@@ -584,7 +584,7 @@ async fn daemon_startup(command: &str) -> Result<()> {
                         if !elevated {
                             let contents = screen.screen().contents();
                             let warning = contents.lines()
-                                .find(|line| line.contains("Running without the shared background server:"))
+                                .find(|line| line.contains("未使用共享后台服务器运行："))
                                 .context("missing rendered fallback warning")?;
                             insta::assert_snapshot!("restrictive_launcher_warning", warning.trim());
                         }

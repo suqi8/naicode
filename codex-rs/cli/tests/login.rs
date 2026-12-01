@@ -575,7 +575,6 @@ async fn relay_login_sessions_lists_sessions_and_marks_current() -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn relay_login_revoke_other_session_keeps_local_login() -> Result<()> {
     let relay = MockServer::start().await;
-    mount_relay_sessions(&relay).await;
     Mock::given(method("DELETE"))
         .and(path("/api/cli/oauth/sessions/sess-other"))
         .and(header("authorization", RELAY_BEARER))
@@ -600,10 +599,8 @@ async fn relay_login_revoke_other_session_keeps_local_login() -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn relay_login_revoke_current_session_logs_out_locally() -> Result<()> {
     let relay = MockServer::start().await;
-    mount_relay_sessions(&relay).await;
-    Mock::given(method("DELETE"))
-        .and(path("/api/cli/oauth/sessions/sess-current"))
-        .and(header("authorization", RELAY_BEARER))
+    Mock::given(method("POST"))
+        .and(path("/api/cli/oauth/revoke"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({"success": true})))
         .expect(1)
         .mount(&relay)
@@ -618,7 +615,7 @@ async fn relay_login_revoke_current_session_logs_out_locally() -> Result<()> {
     insta::assert_snapshot!(String::from_utf8_lossy(&revoke.get_output().stderr), @"已撤销当前会话并退出登录，请重新运行 `naicode login`。");
     assert!(!codex_home.path().join("auth.json").exists());
 
-    // 只查会话、撤销会话；本地登出不再额外调用 revoke 端点。
+    // 本机会话按 session_id 认出，直接走完整登出：只调 revoke，不查列表、不调 DELETE。
     let requests = relay.received_requests().await.unwrap_or_default();
     let calls: Vec<(String, String)> = requests
         .iter()
@@ -626,13 +623,7 @@ async fn relay_login_revoke_current_session_logs_out_locally() -> Result<()> {
         .collect();
     assert_eq!(
         calls,
-        vec![
-            ("GET".to_string(), "/api/cli/oauth/sessions".to_string()),
-            (
-                "DELETE".to_string(),
-                "/api/cli/oauth/sessions/sess-current".to_string()
-            ),
-        ]
+        vec![("POST".to_string(), "/api/cli/oauth/revoke".to_string())]
     );
     Ok(())
 }
@@ -640,7 +631,6 @@ async fn relay_login_revoke_current_session_logs_out_locally() -> Result<()> {
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn relay_login_revoke_reports_server_rejection() -> Result<()> {
     let relay = MockServer::start().await;
-    mount_relay_sessions(&relay).await;
     Mock::given(method("DELETE"))
         .and(path("/api/cli/oauth/sessions/sess-unknown"))
         .respond_with(ResponseTemplate::new(400).set_body_json(json!({
