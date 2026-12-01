@@ -95,12 +95,7 @@ pub(super) async fn run(http: &impl InstallerHttp, legacy: &Daemon) -> Result<Up
             && std::fs::read_to_string(root.join("auto-update-version"))? == name.to_string_lossy(),
         "installer did not prepare a latest-channel daemon package"
     );
-    let entrypoint = if cfg!(windows) {
-        "bin/codex.exe"
-    } else {
-        "bin/codex"
-    };
-    let binary = release.join(entrypoint);
+    let binary = release.join(codex_install_context::PACKAGE_ENTRYPOINT);
     let version = managed_install::managed_codex_version(&binary).await?;
     anyhow::ensure!(
         name.to_string_lossy().starts_with(&format!("{version}-")),
@@ -163,7 +158,9 @@ pub(super) async fn run(http: &impl InstallerHttp, legacy: &Daemon) -> Result<Up
         update_pid_file: legacy
             .update_pid_file
             .with_file_name(crate::DAEMON_UPDATE_PID_FILE_NAME),
-        managed_codex_bin: root.join("current").join(entrypoint),
+        managed_codex_bin: root
+            .join("current")
+            .join(codex_install_context::PACKAGE_ENTRYPOINT),
         ..legacy.clone()
     };
     let running_version = if running.is_some() {

@@ -79,7 +79,7 @@ fn winget_package_starts_and_reselects_daemon() -> Result<()> {
     }
     let selected_metadata: Value =
         serde_json::from_slice(&std::fs::read(current.join("codex-package.json"))?)?;
-    metadata["entrypoint"] = "bin/codex.exe".into();
+    metadata["entrypoint"] = "bin/naicode.exe".into();
     assert_eq!(selected_metadata, metadata);
     let selected_voice: Value = serde_json::from_slice(&std::fs::read(
         current.join("codex-resources/voice/manifest.json"),
@@ -88,7 +88,7 @@ fn winget_package_starts_and_reselects_daemon() -> Result<()> {
         selected_voice,
         serde_json::json!({
             "sha256": {
-                "bin/codex.exe": checksum,
+                "bin/naicode.exe": checksum,
                 "codex-resources/voice/runtime": "untouched"
             }
         })

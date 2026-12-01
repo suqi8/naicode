@@ -14,6 +14,21 @@ pub const CODE_MODE_HOST_EXECUTABLE_NAME: &str = if cfg!(windows) {
 } else {
     "naicode-code-mode-host"
 };
+/// File name of the NaiCode CLI entrypoint inside a package's `bin/` directory.
+/// The Cargo binary is still built as `codex`; release packaging renames it.
+pub const PACKAGE_ENTRYPOINT_EXECUTABLE_NAME: &str = if cfg!(windows) {
+    "naicode.exe"
+} else {
+    "naicode"
+};
+/// The `entrypoint` recorded in `codex-package.json` for NaiCode packages.
+pub const PACKAGE_ENTRYPOINT: &str = if cfg!(windows) {
+    "bin/naicode.exe"
+} else {
+    "bin/naicode"
+};
+/// Unix alias the standalone installer creates at the package root.
+pub const PACKAGE_ENTRYPOINT_ALIAS: &str = "naicode";
 const PACKAGE_METADATA_FILENAME: &str = "codex-package.json";
 const PATH_DIRNAME: &str = "codex-path";
 const RELEASES_DIRNAME: &str = "releases";
