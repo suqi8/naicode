@@ -3679,12 +3679,7 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
     .await?;
     drain_app_events(&mut app, &mut tui, &mut server, &mut events).await?;
     let frame = side_frame(&mut app, &mut tui, size)?;
-    assert_eq!(
-        frame
-            .matches("Wait for permissions to update before switching tasks.")
-            .count(),
-        1
-    );
+    assert_eq!(frame.matches("请等待权限更新完成后再切换任务。").count(), 1);
     assert_eq!(app.current_displayed_thread_id(), Some(parent));
     app.pending_server_profiles.remove(&parent);
     app.local_settings.tui.keymap = toml::from_str("[list]\naccept = ['f5 g']")?;

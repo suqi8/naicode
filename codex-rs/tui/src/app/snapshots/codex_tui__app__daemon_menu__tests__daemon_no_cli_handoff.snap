@@ -2,13 +2,13 @@
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Daemon
-  Not connected to the local background server.
-  Run the Codex CLI to manage the daemon from this menu.
+  后台服务
+  未连接到本地后台服务。
+  请运行 NaiCode CLI，才能在此菜单中管理后台服务。
 
 
-›    Install latest public stable
-     Use this CLI build
-     Restart background server
+›    安装最新公开稳定版
+     使用当前 CLI 构建
+     重启后台服务
 
-  enter select · esc back
+  enter 选择 · esc 返回

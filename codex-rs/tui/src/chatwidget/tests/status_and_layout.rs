@@ -5527,11 +5527,11 @@ async fn blocked_and_failed_hooks_render_feedback_and_errors() {
         .collect::<String>();
     assert_chatwidget_snapshot!("hook_blocked_failed_feedback_history_snapshot", rendered);
     assert!(
-        rendered.contains("Blocked by hook\n  └ run tests before touching the fixture"),
+        rendered.contains("已被钩子阻止\n  └ run tests before touching the fixture"),
         "expected blocked hook feedback: {rendered:?}"
     );
     assert!(
-        rendered.contains("Hook failed\n  └ hook exited with code 7"),
+        rendered.contains("钩子失败\n  └ hook exited with code 7"),
         "expected failed hook error: {rendered:?}"
     );
 }
@@ -5618,7 +5618,7 @@ async fn completed_hook_output_precedes_following_assistant_message() {
         history
     );
     let hook_index = history
-        .find("Blocked by hook")
+        .find("已被钩子阻止")
         .expect("hook feedback should be in history");
     let assistant_index = history
         .find("The hook feedback was applied.")
@@ -5674,7 +5674,7 @@ async fn completed_same_id_hook_output_survives_restart() {
         hook_status_and_history_snapshot(&chat, "restarted", &history)
     );
     assert!(
-        history.contains("Hook stopped\n  └ continue with more context"),
+        history.contains("钩子已停止\n  └ continue with more context"),
         "first hook output should not be overwritten: {history:?}"
     );
 }
@@ -5739,8 +5739,8 @@ async fn running_hooks_fit_around_background_activity_and_finish_without_history
             );
         }
         let rendered = hook_status_frame(&chat, /*width*/ 120);
-        assert!(rendered.contains("1 background terminal running"));
-        assert!(!rendered.contains("Running hooks"));
+        assert!(rendered.contains("1 个后台终端正在运行"));
+        assert!(!rendered.contains("钩子"));
         assert!(!rendered.contains("checking command policy"));
         assert!(drain_insert_history(&mut rx).is_empty());
     }

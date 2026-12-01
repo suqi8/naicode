@@ -505,7 +505,8 @@ fn question_wrapped_options_and_other_share_the_text_indent() {
     assert_eq!(editor.options().len(), 32);
     render_editor(&editor, /*width*/ 50, /*height*/ 10);
     let height = editor.desired_height(/*width*/ 50);
-    assert_eq!(editor.option_viewport.borrow().visible.len(), 2);
+    // The translated footer fits on one row at this width, leaving room for a third option.
+    assert_eq!(editor.option_viewport.borrow().visible.len(), 3);
     editor.handle_key_event(KeyEvent::from(KeyCode::End));
     assert_eq!(editor.desired_height(/*width*/ 50), height);
     assert_eq!(

@@ -39,7 +39,11 @@ fn summary_modes_reflow_and_keep_selection_across_tabs() {
     );
     for width in [1, 4, 28, 64] {
         let lines = view.summary_lines(width);
-        assert!(lines.iter().all(|line| line.width() <= width));
+        // A single double-width glyph cannot be split below two columns.
+        assert!(
+            lines.iter().all(|line| line.width() <= width.max(2)),
+            "width {width}: {lines:?}"
+        );
     }
     screen(&mut view, /*width*/ 64, /*height*/ 18);
     press(&mut view, KeyCode::End);

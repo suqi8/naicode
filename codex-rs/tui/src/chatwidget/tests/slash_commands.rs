@@ -2716,7 +2716,7 @@ async fn copy_shortcut_submits_markdown_and_reports_completion_once() {
     let completion = (1, Ok(crate::clipboard_copy::CopyStatus::Confirmed));
     chat.finish_clipboard(&completion, /*composer_visible*/ true);
     let result = lines_to_single_string(&drain_insert_history(&mut rx)[0]);
-    assert!(result.contains("Copied last message to clipboard"));
+    assert!(result.contains("复制到剪贴板"));
     chat.finish_clipboard(&completion, /*composer_visible*/ true);
     assert!(drain_insert_history(&mut rx).is_empty());
     chat.show_copy_result(

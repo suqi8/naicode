@@ -1536,15 +1536,15 @@ fn tool_groups_expand_independently_inside_a_completed_turn() {
     view.handle_key(KeyCode::F(4).into(), &cells);
     narrow(&mut view);
     view.handle_key(KeyCode::Enter.into(), &cells);
-    assert!(narrow(&mut view).contains("▾ 3 previous messages"));
+    assert!(narrow(&mut view).contains("▾ 之前的 3 条消息"));
     let expanded = turn_screen(&mut view, &cells);
-    assert!(expanded.contains("Checking stderr.") && expanded.contains("▸ Ran 2 commands"));
-    assert!(!expanded.contains("Ran echo hello"));
+    assert!(expanded.contains("Checking stderr.") && expanded.contains("▸ 已运行 2 个命令"));
+    assert!(!expanded.contains("已运行 echo hello"));
     view.handle_key(KeyCode::Down.into(), &cells);
     view.handle_key(KeyCode::Enter.into(), &cells);
     let expanded = turn_screen(&mut view, &cells);
-    assert!(expanded.contains("▾ Ran 2 commands"));
-    assert!(expanded.contains("Ran echo hello") && expanded.contains("Ran echo world"));
+    assert!(expanded.contains("▾ 已运行 2 个命令"));
+    assert!(expanded.contains("已运行 echo hello") && expanded.contains("已运行 echo world"));
     assert!(!expanded.contains("output sentinel"));
     view.begin_search();
     view.paste_search("fixture is missing");
@@ -1565,9 +1565,9 @@ fn tool_groups_expand_independently_inside_a_completed_turn() {
         row("Checking stderr."),
         /*clicks*/ 2,
     );
-    assert!(view.toggle_disclosure_at(&cells, /*column*/ 0, row("previous messages")));
+    assert!(view.toggle_disclosure_at(&cells, /*column*/ 0, row("之前的")));
     let collapsed = turn_screen(&mut view, &cells);
-    assert!(!collapsed.contains("Checking stderr.") && !collapsed.contains("Ran 2 commands"));
+    assert!(!collapsed.contains("Checking stderr.") && !collapsed.contains("已运行 2 个命令"));
     assert!(collapsed.contains("The fixture is missing."));
     assert_eq!(view.search.match_anchor(), Some(matched));
     view.handle_key(KeyCode::Esc.into(), &cells);
@@ -1625,12 +1625,12 @@ fn legacy_progress_stays_visible_until_a_final_answer() {
     ");
     cells.push(completed("search-2", "docs"));
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
-    assert!(turn_screen(&mut view, &cells).contains("⌕ 2 tool calls · Searched the web for docs"));
+    assert!(turn_screen(&mut view, &cells).contains("⌕ 2 个工具调用 · 已搜索网页：docs"));
     view.handle_key(KeyCode::F(4).into(), &cells);
     view.handle_key(KeyCode::Enter.into(), &cells);
     assert!(
         turn_screen(&mut view, &cells)
-            .contains("      Searched the web for fixture\n      Searched the web for docs")
+            .contains("      已搜索网页：fixture\n      已搜索网页：docs")
     );
     let last_row = view.area.y + view.visible.len() as u16 - 1;
     view.begin_selection(&cells, /*column*/ 15, last_row, /*clicks*/ 2);
@@ -1645,17 +1645,19 @@ fn legacy_progress_stays_visible_until_a_final_answer() {
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
     view.scroll(&cells, /*rows*/ -20);
     let held = turn_screen(&mut view, &cells);
-    assert!(held.contains("▸ Image generation failed"), "{held}");
+    assert!(held.contains("▸ 图片生成失败"), "{held}");
     assert_eq!(
-        held.matches("      Searched the web for fixture").count(),
+        held.matches("      已搜索网页：fixture").count(),
         1,
         "{held}"
     );
     view.end_selection(&cells);
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
     let joined = turn_screen(&mut view, &cells);
-    assert!(joined.contains("▾ 3 tool calls"));
-    assert!(joined.contains("      Image generation failed\n      Searched the web for fixture\n      Searched the web for docs"));
+    assert!(joined.contains("▾ 3 个工具调用"));
+    assert!(
+        joined.contains("      图片生成失败\n      已搜索网页：fixture\n      已搜索网页：docs")
+    );
     cells.extend([
         assistant_message("Fixture verified", /*phase*/ None),
         Arc::new(crate::history_cell::FinalMessageSeparator::new(
@@ -1670,7 +1672,7 @@ fn legacy_progress_stays_visible_until_a_final_answer() {
     ]);
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
     let screen = turn_screen(&mut view, &cells);
-    assert!(screen.contains("▸ Worked for 2s"), "{screen}");
+    assert!(screen.contains("▸ 耗时 2s"), "{screen}");
     assert!(screen.contains("Fixture verified") && screen.contains("Review complete"));
     assert!(!screen.contains("Intermediate progress"));
 }

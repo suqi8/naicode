@@ -219,7 +219,7 @@ async fn follow_control_click_preserves_draft_caret_and_composer_geometry() -> R
             app.render_owned_transcript(&mut tui, size)?;
             let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
             let collapsed = super::tests::buffer_text(buffer);
-            assert!(collapsed.contains("6 tool calls"), "{collapsed}");
+            assert!(collapsed.contains("6 个工具调用"), "{collapsed}");
             assert!(app.transcript_view.is_activity_focused());
             snapshots.push(format!(
                 "Collapsed tool group with copy feedback\n{collapsed}"

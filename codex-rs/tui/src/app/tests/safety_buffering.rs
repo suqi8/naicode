@@ -278,11 +278,8 @@ async fn safety_recourse_handles_a_policy_block() -> Result<()> {
             continue;
         }
         if domain == "bio" {
-            assert!(
-                loading
-                    .contains("I can’t help with this request. Preparing alternative suggestions…")
-            );
-            assert!(notice.contains("research and safety considerations."));
+            assert!(loading.contains("我无法协助处理此请求，正在准备替代建议…"));
+            assert!(notice.contains("生物研究和安全考量"));
             continue;
         }
         insta::assert_snapshot!("safety_recourse", format!("{loading}\n\n{notice}"));

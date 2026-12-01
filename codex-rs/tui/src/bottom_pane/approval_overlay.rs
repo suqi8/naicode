@@ -2351,16 +2351,14 @@ mod tests {
 
         let rendered: Vec<String> = (0..buf.area.height)
             .map(|row| {
-                (0..buf.area.width)
-                    .map(|col| buf[(col, row)].symbol().to_string())
-                    .collect()
+                crate::test_cell_text::cells_text((0..buf.area.width).map(|col| &buf[(col, row)]))
             })
             .collect();
 
         assert!(
-            rendered.iter().any(|line| {
-                line.contains("Do you want to approve network access to \"example.com\"?")
-            }),
+            rendered
+                .iter()
+                .any(|line| { line.contains("是否批准访问网络 \"example.com\"？") }),
             "expected network title to include host, got {rendered:?}"
         );
         assert!(

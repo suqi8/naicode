@@ -298,6 +298,6 @@ async fn discovery_shows_a_bounded_warning_without_rpc_details() -> anyhow::Resu
     app.finish_statusline_discovery(successful_scan, Vec::new(), &owner);
     app.chat_widget.handle_key_event(KeyCode::Esc.into());
     app.chat_widget.open_warnings(&[]);
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("No warnings"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("没有警告"));
     Ok(())
 }

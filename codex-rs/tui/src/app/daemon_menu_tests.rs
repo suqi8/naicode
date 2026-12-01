@@ -190,6 +190,10 @@ async fn daemon_menu_is_read_only_and_confirmation_can_cancel_or_handoff() {
             let screen = terminal.backend().vt100().screen();
             for y in 0..area.height {
                 for x in 24..96 {
+                    // vt100 leaves the trailing column of a double-width glyph unpainted.
+                    if unicode_width::UnicodeWidthStr::width(expected[(x - 1, y)].symbol()) > 1 {
+                        continue;
+                    }
                     let expected_bg = match expected[(x, y)].bg {
                         ratatui::style::Color::Rgb(r, g, b) => vt100::Color::Rgb(r, g, b),
                         ratatui::style::Color::Reset => vt100::Color::Default,

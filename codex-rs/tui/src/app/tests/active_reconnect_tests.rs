@@ -411,16 +411,11 @@ async fn reconnect_restores_history_permissions_and_resumes_unsent_input() -> Re
         let history = drain_history(&mut app, &mut tui, &mut session, &mut events).await?;
         let notices = history
             .lines()
-            .filter(|line| {
-                line.contains("Couldn't confirm whether")
-                    || line.contains("background Codex service")
-            })
+            .filter(|line| line.contains("无法确认") || line.contains("后台 Codex 服务"))
             .collect::<Vec<_>>()
             .join("\n");
         if deferred_notice {
-            assert_snapshot!(notices, @r###"
-⚠ A background Codex service is running v2.0.0, older than your Codex CLI
-"###);
+            assert_snapshot!(notices, @"⚠ 后台 Codex 服务正在运行 v2.0.0，版本低于你的 Codex CLI v2.1.0。");
         } else if edit_offline {
             assert!(notices.contains("unacknowledged prompt"));
         } else {

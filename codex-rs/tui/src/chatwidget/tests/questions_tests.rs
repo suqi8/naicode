@@ -983,12 +983,11 @@ prompt_stack_back = ["ctrl-x down", "shift-right"]
         .display_label()
     };
     let rendered = render_bottom_popup(&chat, /*width*/ 100);
-    assert!(rendered.contains(&format!("{} main prompt", hint(KeyCode::Down))));
-    assert!(rendered.contains(&format!("{} next question", hint(KeyCode::Up))));
+    assert!(rendered.contains(&format!("{} 返回主输入框", hint(KeyCode::Down))));
+    assert!(rendered.contains(&format!("{} 下一题", hint(KeyCode::Up))));
     chat.handle_key_event(KeyEvent::new(KeyCode::Right, KeyModifiers::SHIFT));
     assert!(
-        render_bottom_popup(&chat, /*width*/ 100)
-            .contains(&format!("{} to answer", hint(KeyCode::Up)))
+        render_bottom_popup(&chat, /*width*/ 100).contains(&format!("{} 回答", hint(KeyCode::Up)))
     );
 }
 

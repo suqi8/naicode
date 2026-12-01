@@ -155,10 +155,12 @@ fn completion_wraps_metadata_and_preserves_unwrapped_raw_text() {
     ");
     insta::assert_snapshot!(cell.raw_lines()[0].to_string(), @"耗时 2m 5s • 2000年9月6日 2:32 PM • 本地工具：3 次调用（2.5s）");
     for width in [0, 1, 5, 24] {
+        // A single double-width glyph cannot be split below two columns.
         assert!(
             cell.display_lines(width)
                 .iter()
-                .all(|line| line.width() <= usize::from(width))
+                .all(|line| line.width() <= usize::from(width).max(2)),
+            "width {width}"
         );
     }
 }

@@ -2233,7 +2233,7 @@ async fn read_only_history_hides_the_statusline_until_interactive_resume() -> Re
         token_usage_notification(thread_id, "turn-2", /*model_context_window*/ None),
         /*replay_kind*/ None,
     );
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("10 used"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("已用 10"));
     server.shutdown().await?;
     Ok(())
 }

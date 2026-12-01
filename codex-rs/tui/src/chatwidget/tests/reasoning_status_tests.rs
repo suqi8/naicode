@@ -149,10 +149,7 @@ async fn reasoning_status_tracks_items_and_restores_after_tool_activity() {
     assert_eq!(chat.reasoning_header, None);
     assert!(!chat.bottom_pane.status_indicator_visible());
     chat.on_task_started();
-    assert_eq!(
-        chat.bottom_pane.status_widget().unwrap().header(),
-        "Working"
-    );
+    assert_eq!(chat.bottom_pane.status_widget().unwrap().header(), "工作中");
 }
 
 #[tokio::test]

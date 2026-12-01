@@ -201,15 +201,13 @@ fn sidebar_files_chooser_matches_the_grouped_file_inventory() -> color_eyre::eyr
         .content
         .chunks(usize::from(wide.width))
         .map(|row| {
-            row.iter()
-                .map(Cell::symbol)
-                .collect::<String>()
+            crate::test_cell_text::cells_text(row.iter())
                 .trim()
                 .to_owned()
         })
         .filter(|row| !row.is_empty())
         .collect::<Vec<_>>();
-    assert_eq!(path_screen[0], "File path");
+    assert_eq!(path_screen[0], "文件路径");
     assert_eq!(path_screen[1..].join(""), long_path);
     let narrow_path = Rect::new(
         /*x*/ 0, /*y*/ 0, /*width*/ 18, /*height*/ 7,

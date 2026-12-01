@@ -280,7 +280,7 @@ async fn browsing_footer_adapts_to_width() -> Result<()> {
     );
     let mut buffer = Buffer::empty(area);
     overlay.render(area, &mut buffer);
-    assert!(buffer_text(&buffer).contains("Retry history"));
+    assert!(buffer_text(&buffer).contains("重新加载历史"));
     app.close_transcript_overlay(&mut tui);
     Ok(())
 }

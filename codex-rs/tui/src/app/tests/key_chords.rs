@@ -229,7 +229,7 @@ async fn global_chord_keeps_hints_and_completes_before_deadline() -> Result<()> 
         .await?;
     let narrow = buffer_text(tui.terminal.previous_buffer());
     assert!(
-        narrow.contains("… more shortcuts") && narrow.contains("Esc cancel"),
+        narrow.contains("… 更多快捷键") && narrow.contains("Esc 取消"),
         "{narrow}"
     );
     tui.set_owned_screen(/*owned*/ false)?;

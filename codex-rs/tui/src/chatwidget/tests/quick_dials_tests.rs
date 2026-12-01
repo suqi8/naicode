@@ -328,12 +328,12 @@ async fn saved_quick_dials_save_and_clear_picker_snapshots() {
     chat.set_reasoning_effort(Some(ReasoningEffortConfig::Custom("removed-effort".into())));
     assert_eq!(
         chat.current_model_quick_dial(),
-        Err("Choose an available reasoning effort with /model before saving.")
+        Err("保存前请先用 /model 选择一个可用的推理强度。")
     );
     chat.set_reasoning_effort(/*effort*/ None);
     chat.effective_service_tier = Some("removed-speed".into());
     assert_eq!(
         chat.current_model_quick_dial(),
-        Err("Choose an available speed with /model before saving.")
+        Err("保存前请先用 /model 选择一个可用的速度。")
     );
 }

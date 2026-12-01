@@ -1195,7 +1195,7 @@ fn find_expands_only_the_match_and_preserves_manual_disclosures() {
             .unwrap()
             .text
             .to_string()
-            .contains("enter collapse")
+            .contains("enter 收起")
     );
     for (key, expanded) in [
         (KeyCode::Right, true),

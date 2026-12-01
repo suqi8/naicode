@@ -2,21 +2,21 @@
 source: tui/src/app/tests/navigation_reconnect_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 100)"
 ---
-  Agent command center  Group: Project  g
-   All 2   Needs you 0   Working 1   Ready 1   Inactive 0                          tab/⇧tab filter
+  智能体指挥中心  分组：项目  g
+   全部 2   待你处理 0   运行中 1   就绪 1   未活动 0                                tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                               │ Task details
+      任务                                                │ 任务详情
   /tmp/project  2                                         │
     ● New task                                            │ Selected task
-  › ○ Selected task                                       │ ○ Ready
+  › ○ Selected task                                       │ ○ 就绪
                                                           │
-                                                          │ Model: Unknown
-                                                          │ Reasoning: Unknown
+                                                          │ 模型：未知
+                                                          │ 推理：未知
                                                           │
-                                                          │ Project
+                                                          │ 项目
                                                           │ /tmp/project
                                                           │
-                                                          │ Prompt
+                                                          │ 提示词
                                                           │ Selected task
                                                           │
                                                           │
@@ -25,4 +25,4 @@ expression: "render_bottom_popup(&app.chat_widget, 100)"
                                                           │
                                                           │
                                                           │
-  Service v2.0.0 ≠ Codex CLI v0.0.0 · /daemon
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

@@ -514,7 +514,7 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::F(3).into())))
         .await?;
     let screen = side_frame(&mut app, &mut tui, Size::new(140, 20))?;
-    assert!(screen.contains("Find:"), "{screen}");
+    assert!(screen.contains("查找："), "{screen}");
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::Esc.into())))
         .await?;
     assert_eq!(app.current_displayed_thread_id(), Some(child));
@@ -526,7 +526,7 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
     assert_eq!(app.current_displayed_thread_id(), Some(root));
     assert_eq!(app.docked_agent(), None);
     let screen = side_frame(&mut app, &mut tui, Size::new(140, 20))?;
-    assert!(screen.contains("Subagents  2"), "{screen}");
+    assert!(screen.contains("子代理  2"), "{screen}");
     let pane = app.sidebar().unwrap();
     assert!(
         !pane
