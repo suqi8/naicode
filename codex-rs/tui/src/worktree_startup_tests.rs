@@ -32,7 +32,7 @@ async fn explicit_remote_worktree_rejection_is_snapshotted() -> anyhow::Result<(
     )
     .await
     .expect_err("managed worktrees require a local session");
-    insta::assert_snapshot!(error.to_string(), @"`--worktree` is only supported for local sessions");
+    insta::assert_snapshot!(error.to_string(), @"`--worktree` 仅支持本地会话");
     Ok(())
 }
 
@@ -129,6 +129,6 @@ async fn refreshed_bundle_rechecks_source_during_config_reload() -> anyhow::Resu
     )
     .await
     .expect_err("refreshed source distrust must reject");
-    assert!(err.to_string().contains("explicitly untrusted source"));
+    assert!(err.to_string().contains("被明确标记为不受信任的来源"));
     Ok(())
 }

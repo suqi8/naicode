@@ -2,12 +2,11 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-      Enable subagents?
-› As  Subagents are disabled in this TUI session.
+      启用子代理？
+› 让  当前 TUI 会话中子代理已禁用。
 
   GP
-    › 1. Yes, enable  Save on the server for new threads without changing
-                      this thread
-      2. Not now      Keep subagents disabled
+    › 1. 是，启用  保存到服务端，供新会话线程使用，不影响当前线程
+      2. 暂不      保持子代理禁用
 
-      enter select · esc back
+      enter 选择 · esc 返回

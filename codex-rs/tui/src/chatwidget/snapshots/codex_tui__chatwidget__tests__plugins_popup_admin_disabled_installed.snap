@@ -2,21 +2,21 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Plugins
-  Browse plugins from available marketplaces.
-  Installed 1 of 1 available plugins.
+  插件
+  浏览可用应用市场中的插件。
+  已安装 1/1 个可用插件。
 
-   All Plugins   Installed (1)   OpenAI Curated   Workspace   Add Marketplace
+   全部插件   已安装（1）   OpenAI 精选   工作区   添加应用市场
 
-  Type to search plugins
+  输入以搜索插件
 
-› [!] Admin Blocked  Disabled   Press Enter to view plugin details
-
-
+› [!] Admin Blocked  已禁用   按 Enter 查看插件详情
 
 
 
 
 
 
-  ←/→ tabs · enter details · tab toggle · esc close
+
+
+  ←/→ 切换标签 · enter 详情 · tab 开关 · esc 关闭

@@ -138,13 +138,15 @@ async fn pending_status_card_uses_the_corrected_plan_for_its_usage_reply() {
             .display_lines(/*width*/ 90)
             .into_iter()
             .map(|line| line.to_string())
-            .find(|line| line.contains("Thread usage:"))
+            .find(|line| line.contains("线程用量:"))
             .unwrap();
-        rows.push(format!("{original_plan:?} → Ent26: {}", row.trim()));
+        // Label padding depends on the widest localized /status label; compare the value only.
+        let row = row.split_whitespace().collect::<Vec<_>>().join(" ");
+        rows.push(format!("{original_plan:?} → Ent26: {row}"));
     }
     insta::assert_snapshot!(rows.join("\n"), @r"
-    Business → Ent26: Thread usage:        ~$1.80
-    Plus → Ent26: Thread usage:        ~$1.80
+    Business → Ent26: 线程用量: ~$1.80
+    Plus → Ent26: 线程用量: ~$1.80
     ");
 }
 
@@ -295,7 +297,7 @@ async fn status_history_survives_exhausted_billing_retries() {
             .flat_map(|line| line.spans)
             .map(|span| span.content.into_owned())
             .collect::<String>();
-        assert!(rendered.contains("50 credits · ~$2.10"));
+        assert!(rendered.contains("50 积分 · ~$2.10"));
     }
     assert!(chat.thread_usage.status_history_handles.is_empty());
 }
@@ -364,7 +366,7 @@ async fn status_history_updates_again_after_billing_settles() {
             .flat_map(|line| line.spans)
             .map(|span| span.content.into_owned())
             .collect::<String>();
-        assert!(rendered.contains("50 credits · ~$2.10"));
+        assert!(rendered.contains("50 积分 · ~$2.10"));
         assert!(chat.thread_usage.status_history_handles.is_empty());
     }
 }
@@ -546,11 +548,11 @@ async fn transient_zero_cost_preserves_fresh_credits_and_breakdowns() {
     );
     assert_eq!(
         chat.status_line_text(),
-        Some("50 credits · ~$1.82".to_string())
+        Some("50 额度 · ~$1.82".to_string())
     );
     assert_eq!(
         chat.last_terminal_title,
-        Some("50 credits | ~$1.82".to_string())
+        Some("50 额度 | ~$1.82".to_string())
     );
     assert!(chat.thread_usage.settlement_refresh_due_at.is_some());
 }
@@ -601,8 +603,8 @@ async fn transient_zero_credits_preserves_credits_only_estimates() {
     ));
 
     assert_eq!(chat.estimated_thread_usage(), Some(&previous_usage));
-    assert_eq!(chat.status_line_text(), Some("46 credits".to_string()));
-    assert_eq!(chat.last_terminal_title, Some("46 credits".to_string()));
+    assert_eq!(chat.status_line_text(), Some("46 额度".to_string()));
+    assert_eq!(chat.last_terminal_title, Some("46 额度".to_string()));
     assert!(chat.thread_usage.settlement_refresh_due_at.is_some());
 }
 
@@ -717,7 +719,7 @@ async fn credits_only_settlement_completes_without_usd_estimates() {
         ))),
     ));
 
-    assert_eq!(chat.last_terminal_title, Some("50 credits".to_string()));
+    assert_eq!(chat.last_terminal_title, Some("50 额度".to_string()));
     assert_eq!(chat.thread_usage.settlement_baseline_credits_micros, None);
     assert_eq!(chat.thread_usage.settlement_baseline_usd_micros, None);
     assert_eq!(chat.thread_usage.settlement_refresh_due_at, None);
@@ -843,19 +845,21 @@ async fn billing_surfaces_render_for_every_supported_enterprise_plan() {
                 .display_lines(/*width*/ 90)
                 .into_iter()
                 .map(|line| line.to_string())
-                .find(|line| line.contains("Thread usage:"))
+                .find(|line| line.contains("线程用量:"))
                 .unwrap();
-            insta::assert_snapshot!(usage_row, @"  Thread usage:        ~$0.75");
+            // Label padding depends on the widest localized /status label; compare the value only.
+            let usage_row = usage_row.split_whitespace().collect::<Vec<_>>().join(" ");
+            insta::assert_snapshot!(usage_row, @"线程用量: ~$0.75");
             continue;
         }
 
         assert_eq!(
             chat.status_line_text(),
-            Some("5.2 credits · ~$0.21".to_string())
+            Some("5.2 额度 · ~$0.21".to_string())
         );
         assert_eq!(
             chat.last_terminal_title,
-            Some("5.2 credits | ~$0.21".to_string())
+            Some("5.2 额度 | ~$0.21".to_string())
         );
     }
 }

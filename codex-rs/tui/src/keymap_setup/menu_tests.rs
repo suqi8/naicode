@@ -115,7 +115,7 @@ fn disabled_reason_wraps_in_the_description_column() {
     let (tx, _rx) = unbounded_channel();
     let view = ListSelectionView::new(params, AppEventSender::new(tx), runtime.list);
     // Narrow enough that the Chinese disabled reason wraps inside the description column.
-    let width = 62;
+    let width = 54;
     let area = Rect::new(
         /*x*/ 0,
         /*y*/ 0,
@@ -129,10 +129,15 @@ fn disabled_reason_wraps_in_the_description_column() {
         .collect::<Vec<_>>();
     let y = rows
         .iter()
-        .position(|row| row.contains("Remove custom binding (已禁用)"))
+        .position(|row| row.contains("移除自定义绑定 (已禁用)"))
         .expect("disabled action stays visible");
-    let reason_start = rows[y].find("没有可移除").unwrap();
-    let continuation_start = rows[y + 1].find("覆盖").unwrap();
+    let reason_start = rows[y]
+        .find("没有可移除")
+        .unwrap_or_else(|| panic!("reason missing: {rows:#?}"));
+    assert!(!rows[y].contains("没有可移除的自定义根级覆盖"), "{rows:#?}");
+    let continuation_start = rows[y + 1]
+        .find(|ch: char| !ch.is_whitespace())
+        .unwrap_or_else(|| panic!("continuation missing: {rows:#?}"));
     assert_eq!(
         crate::width::display_width(&rows[y + 1][..continuation_start]),
         crate::width::display_width(&rows[y][..reason_start])

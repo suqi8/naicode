@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/status_surface_previews.rs
 expression: status_line_popup_snapshot(&mut chat)
 ---
-  Configure Status Line
-  Select which items to display in the status line.
+  配置状态栏
+  选择要在状态栏中显示的项目。
 
-  Type to search
+  输入以搜索
 
-› Choose a status line provider
+› 选择状态栏提供方
   ───────────────────────
-  [x] Use theme colors           Apply colors from the active /theme
+  [x] 使用主题颜色          应用当前 /theme 的颜色
   ───────────────────────
-  [x] model-with-reasoning       Current model name with reasoning level
-  [x] current-dir                Current working directory
-  [x] thread-name                Current thread name (omitted when unnamed)
-  [ ] model                      Current model name
+  [x] model-with-reasoning  带推理级别的当前模型名称
+  [x] current-dir           当前工作目录
+  [x] thread-name           当前线程名称（未命名时省略）
+  [ ] model                 当前模型名称
 ↓
-  GPT-5.6-Sol default · /tmp/project · thread name
-  enter select · esc back
+  GPT-5.6-Sol 默认 · /tmp/project · 线程名称
+  enter 选择 · esc 返回

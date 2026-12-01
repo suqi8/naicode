@@ -70,7 +70,7 @@ async fn compaction_status_survives_follow_up_and_preserves_turn_time() {
     assert_eq!(chat.input_queue.pending_steers.len(), 1);
     assert_eq!(
         chat.bottom_pane.status_widget().unwrap().header(),
-        "Compacting context"
+        "正在压缩上下文"
     );
     drain_insert_history(&mut rx);
 
@@ -82,10 +82,7 @@ async fn compaction_status_survives_follow_up_and_preserves_turn_time() {
         normalize_compaction_snapshot(lines_to_single_string(&lines))
     );
     assert!(chat.status_state.compaction.is_none());
-    assert_eq!(
-        chat.bottom_pane.status_widget().unwrap().header(),
-        "Working"
-    );
+    assert_eq!(chat.bottom_pane.status_widget().unwrap().header(), "工作中");
     assert!(chat.bottom_pane.status_elapsed().unwrap() >= Duration::from_secs(/*secs*/ 600));
 }
 
@@ -96,7 +93,7 @@ async fn manual_compaction_shows_status_before_backend_events() {
     assert!(chat.bottom_pane.status_indicator_visible());
     assert_eq!(
         chat.bottom_pane.status_widget().unwrap().header(),
-        "Compacting context"
+        "正在压缩上下文"
     );
     assert!(chat.handle_turn_start_rejection("Could not start compaction".to_string()));
     assert!(!chat.bottom_pane.status_indicator_visible());
@@ -125,12 +122,9 @@ async fn compaction_status_clears_when_turn_ends_without_item_completion() {
         assert!(!chat.bottom_pane.status_indicator_visible());
         let history = drain_insert_history(&mut rx);
         let lines: Vec<_> = history.into_iter().flatten().collect();
-        assert!(!lines_to_single_string(&lines).contains("Context compacted"));
+        assert!(!lines_to_single_string(&lines).contains("上下文已压缩"));
         handle_turn_started(&mut chat, "turn-2");
-        assert_eq!(
-            chat.bottom_pane.status_widget().unwrap().header(),
-            "Working"
-        );
+        assert_eq!(chat.bottom_pane.status_widget().unwrap().header(), "工作中");
     }
 }
 
@@ -155,7 +149,7 @@ async fn compaction_history_does_not_start_a_timer_or_finish_live_compaction() {
     );
     let history = drain_insert_history(&mut rx);
     let lines: Vec<_> = history.into_iter().flatten().collect();
-    assert_eq!(lines_to_single_string(&lines).trim(), "• Context compacted");
+    assert_eq!(lines_to_single_string(&lines).trim(), "• 上下文已压缩");
 }
 
 #[tokio::test]
@@ -172,7 +166,7 @@ async fn compaction_snapshot_restores_elapsed_time_and_clears_on_replayed_comple
     );
     assert_eq!(
         chat.bottom_pane.status_widget().unwrap().header(),
-        "Compacting context"
+        "正在压缩上下文"
     );
     assert!(
         chat.status_state
@@ -189,15 +183,12 @@ async fn compaction_snapshot_restores_elapsed_time_and_clears_on_replayed_comple
         Some(ReplayKind::ThreadSnapshot),
     );
     assert!(chat.status_state.compaction.is_none());
-    assert_eq!(
-        chat.bottom_pane.status_widget().unwrap().header(),
-        "Working"
-    );
+    assert_eq!(chat.bottom_pane.status_widget().unwrap().header(), "工作中");
     let lines: Vec<_> = drain_insert_history(&mut rx)
         .into_iter()
         .flatten()
         .collect();
-    assert_eq!(lines_to_single_string(&lines).trim(), "• Context compacted");
+    assert_eq!(lines_to_single_string(&lines).trim(), "• 上下文已压缩");
 }
 
 #[tokio::test]
@@ -226,6 +217,6 @@ async fn compaction_retry_status_returns_to_compacting() {
     chat.handle_server_notification(compaction_started("compact-1"), /*replay_kind*/ None);
     assert_eq!(
         chat.bottom_pane.status_widget().unwrap().header(),
-        "Compacting context"
+        "正在压缩上下文"
     );
 }

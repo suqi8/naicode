@@ -96,9 +96,9 @@ fn chord_capture_instructions_wrap_to_narrow_panes() {
     操作：Jump Top
     list.jump_top
     当前：home
-    先按第一个键，再按第
-    二个键。按 Esc 取
-    消。
+    先按第一个键，再
+    按第二个键。按 Esc
+    取消。
     ");
     assert_eq!(view.desired_height(/*width*/ 24), 9);
 
@@ -212,7 +212,7 @@ fn replacing_one_list_binding_with_chord_preserves_other_alternatives() {
     let chord_item = params
         .items
         .iter()
-        .find(|item| item.name == "home (key chord)")
+        .find(|item| item.name == "home（组合键）")
         .expect("replace-one chord capture option");
     let (tx, mut rx) = unbounded_channel();
     let sender = AppEventSender::new(tx);

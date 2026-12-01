@@ -1,6 +1,5 @@
 ---
 source: tui/src/chatwidget/tests/slash_commands.rs
-assertion_line: 2404
-expression: rendered
+expression: "lines_to_single_string(&drain_insert_history(&mut rx)[0])"
 ---
-• Copy unconfirmed; /export saves chat
+• 复制未确认；可用 /export 保存对话

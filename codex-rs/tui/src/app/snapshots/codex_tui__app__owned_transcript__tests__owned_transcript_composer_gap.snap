@@ -13,7 +13,7 @@ Transcript row 40
 
 › draft
 
-  gpt-test default · /tmp/project
+  gpt-test 默认 · /tmp/project
 
 
 Reading
@@ -23,36 +23,36 @@ Transcript row 32
 Transcript row 33
 Transcript row 34
 Transcript row 35
-                             ↓ Back to bottom · esc
+                                ↓ 回到底部 · esc
 
 › draft
 
-  gpt-test default · /tmp/project
-  esc latest
+  gpt-test 默认 · /tmp/project
+  esc 最新
 
 Resized multiline composer
 Transcript row 30
 Transcript row 31
 Transcript row 32
 Transcript row 33
-         ↓ Back to bottom · esc
+            ↓ 回到底部 · esc
 
 › draft
   second line
   third line
 
-  gpt-test default · /tmp/project
-  esc latest
+  gpt-test 默认 · /tmp/project
+  esc 最新
 
 Tiny terminal
 
 › draft
 
-  gpt-test default · /tmp/project
-  esc latest
+  gpt-test 默认 · /tmp/project
+  esc 最新
 
 Detailed
-• Viewed image assets/detail-image.png
+• 已查看图片 assets/detail-image.png
 
 
 
@@ -62,4 +62,4 @@ Detailed
 
 › preserved draft
 
-  gpt-test default · /tmp/project
+  gpt-test 默认 · /tmp/project

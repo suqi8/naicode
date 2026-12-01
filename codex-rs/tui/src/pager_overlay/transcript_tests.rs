@@ -204,9 +204,9 @@ async fn activity_hint_uses_the_configured_pager_jump_binding() -> Result<()> {
         assert_eq!(overlay.is_scrolled_to_bottom(), binding.is_some());
     }
     assert_snapshot!(snapshots.join("\n"), @"
-    default: New activity · end latest
-    remapped: New activity · f8 latest
-    unbound: New activity
+    default: 有 新 动 态  · end 最 新
+    remapped: 有 新 动 态  · f8 最 新
+    unbound: 有 新 动 态
     ");
     Ok(())
 }
@@ -323,7 +323,7 @@ async fn focus_loss_stops_edge_drag_and_preserves_selection_after_focus_returns(
     row 05
     row 06
     row 07
-    enter copy & follow · esc clear
+    ⌃c 复 制  · enter 复 制 并 跟 随  · esc 清 除
     ");
     overlay.view.jump_to_latest();
     overlay.render(area, &mut Buffer::empty(area));
@@ -460,7 +460,7 @@ async fn jump_top_holds_the_visible_page_until_all_history_arrives() -> Result<(
     line 5
     line 6
     line 7
-    ↑ Loading… · end latest
+    ↑ 加 载 中 … · end 最 新
     ");
     for label in ["earlier", "oldest"] {
         overlay.prepend(vec![Arc::new(TestCell {
@@ -486,7 +486,7 @@ async fn jump_top_holds_the_visible_page_until_all_history_arrives() -> Result<(
     oldest zero
     oldest one
     oldest two
-    end latest
+    end 最 新
     ");
     overlay.handle_event(
         &mut tui,

@@ -556,7 +556,7 @@ async fn app_server_mcp_startup_failure_renders_warning_history() {
     }
     assert_eq!(
         chat.status_state.current_status.header,
-        "正在启动多个 MCP 服务器（0/2）：notes (environment env-a)、notes (environment env-b)"
+        "正在启动多个 MCP 服务器（0/2）：notes（环境 env-a）、notes（环境 env-b）"
     );
 
     assert!(drain_insert_history(&mut rx).is_empty());
@@ -580,7 +580,7 @@ async fn app_server_mcp_startup_failure_renders_warning_history() {
         .collect::<String>();
     assert_eq!(
         failure_text,
-        "⚠ notes (environment env-a): MCP client for `notes` failed to start: handshake failed\n"
+        "⚠ notes（环境 env-a）: MCP client for `notes` failed to start: handshake failed\n"
     );
     assert!(!failure_text.contains("MCP 启动未完成"));
     assert!(chat.bottom_pane.is_task_running());
@@ -604,7 +604,7 @@ async fn app_server_mcp_startup_failure_renders_warning_history() {
         .collect::<String>();
     assert_eq!(
         summary_text,
-        "⚠ MCP 启动未完成（失败：notes (environment env-a)）\n"
+        "⚠ MCP 启动未完成（失败：notes（环境 env-a））\n"
     );
     assert!(!chat.bottom_pane.is_task_running());
 

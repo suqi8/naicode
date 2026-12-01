@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/composer_submission.rs
 expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
 ---
-• Queued follow-up inputs
-  ↳ Preparing images: describe
-    ⇧← edit last queued message
+• 排队的后续输入
+  ↳ 正在准备图片：describe
+    ⇧← 编辑最后一条排队消息
 
 › x
 
-  GPT-5.6-Sol default · /tmp/project
+  GPT-5.6-Sol 默认 · /tmp/project

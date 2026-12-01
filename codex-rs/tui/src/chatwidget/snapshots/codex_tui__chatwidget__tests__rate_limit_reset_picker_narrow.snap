@@ -2,13 +2,12 @@
 source: tui/src/chatwidget/tests/usage.rs
 expression: "render_bottom_popup(&chat, 44)"
 ---
-  Usage limit resets
-  2 usage limit resets available.
+  用量限额重置
+  可用 2 次用量限额重置。
 
 
-› 1. Full reset  Expires 9:39 AM on 18 Jun
-                 2026
-  2. Full reset  Does not expire
-  3. Cancel
+› 1. 完整重置  2026-06-18 9:39 AM 到期
+  2. 完整重置  永不过期
+  3. 取消
 
-  enter choose · esc back
+  enter 选择 · esc 返回

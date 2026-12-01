@@ -27,7 +27,7 @@ fn parse_model_command_args(args: &str) -> Result<ModelCommandArgs, String> {
         slash_command_args::parse_settings(args, crate::slash_command::SlashCommand::Model)?;
     if let Some(unexpected) = parsed.positionals.get(1) {
         return Err(format!(
-            "Unexpected argument '{unexpected}'. Use '--reasoning=<level>' or '--speed=<tier>'."
+            "意外的参数 '{unexpected}'。请使用 '--reasoning=<level>' 或 '--speed=<tier>'。"
         ));
     }
     Ok(ModelCommandArgs {
@@ -72,7 +72,7 @@ fn resolve_reasoning_effort(
                 .join(", ")
         };
         format!(
-            "Reasoning level '{effort}' is unavailable for {}. Available: {available}.",
+            "{} 不支持推理强度 '{effort}'。可用：{available}。",
             model.model
         )
     })
@@ -109,23 +109,17 @@ fn resolve_service_tier(
             )
             .collect::<Vec<_>>()
             .join(", ");
-        format!(
-            "Speed '{speed}' is unavailable for {}. Available: {available}.",
-            model.model
-        )
+        format!("{} 不支持速度 '{speed}'。可用：{available}。", model.model)
     })
 }
 
 fn resolve_model_command(chat: &ChatWidget, args: &str) -> Result<ModelCommand, String> {
     let args = parse_model_command_args(args)?;
     if chat.thread_id().is_none() {
-        return Err("Session is still starting; try /model again in a moment.".into());
+        return Err("会话仍在启动中，请稍后再试 /model。".into());
     }
     if chat.restrict_model_picker_to_luna_reserve() {
-        return Err(
-            "Model arguments are unavailable while using Reserve. Use /model to adjust effort."
-                .into(),
-        );
+        return Err("使用 Reserve 时无法指定模型参数。请使用 /model 调整推理强度。".into());
     }
     if let Some(message) = chat.model_picker_unavailable() {
         return Err(message);
@@ -140,7 +134,7 @@ fn resolve_model_command(chat: &ChatWidget, args: &str) -> Result<ModelCommand, 
         })
     else {
         return Err(format!(
-            "Model '{model_name}' is unavailable. Use /model to see available models."
+            "模型 '{model_name}' 不可用。使用 /model 查看可用模型。"
         ));
     };
     Ok(ModelCommand {

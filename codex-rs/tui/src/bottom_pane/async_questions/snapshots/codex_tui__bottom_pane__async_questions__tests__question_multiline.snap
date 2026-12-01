@@ -1,10 +1,9 @@
 ---
 source: tui/src/bottom_pane/async_questions/state_tests.rs
-assertion_line: 220
 expression: "rendered[0]"
 ---
 
-  1 of 2
+  第  1/2 题
 
   Run this command:
 
@@ -13,7 +12,6 @@ expression: "rendered[0]"
   Then review the diagnostics
   (https://example.com/diagnostics?view=full)?
 
-  Type your answer
+  输 入 你 的 回 答
 
-  enter submit   ⌃] skip   ⇧→ main prompt
-  ⇧← next question
+  enter 提 交    ⌃] 跳 过    ⇧→ 返 回 主 输 入 框    ⇧← 下 一 题

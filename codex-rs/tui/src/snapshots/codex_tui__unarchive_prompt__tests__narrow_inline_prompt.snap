@@ -5,13 +5,11 @@ expression: render_inline(28)
 $ codex fork saved-session
 
 
-  This conversation is
-  archived
+  此会话已归档
   019e72f4-e09a-70f2-b2c2-
   a153a57b8cc0
 
-› 1. Unarchive and fork
-  2. Cancel
+› 1. 取消归档并分叉
+  2. 取消
 
-  enter continue · esc
-  cancel
+  enter 继续 · esc 取消

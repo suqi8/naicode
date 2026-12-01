@@ -1,20 +1,19 @@
 ---
 source: tui/src/daemon_recovery_tests.rs
-assertion_line: 55
 expression: text
 ---
 
-  Background server has incompatible feature settings
+  后 台 服 务 器 的 功 能 设 置 不 兼 容
   This session requires api_key_model_discovery to be enabled
-  These settings persist and can disable functionality for other clients. Restart may
-  interrupt active or queued work.
-  Restart will use these shared feature settings:
+  这 些 设 置 会 持 久 保 存 ， 可 能 导 致 其 他 客 户 端 的 功 能 被 禁 用 。 重 启 可 能 会 中 断 进 行 中 或 排 队 中 的 工 作
+  。
+  重 启 后 将 使 用 以 下 共 享 功 能 设 置 ：
     api_key_model_discovery = true
     code_mode_host = true
     instant_interrupt = true
-    and 1 more
+    另 有  1 项
 
 
-  1. Run without daemon this time
-  2. Restart with these settings (recommended)
-› 3. Cancel
+  1. 本 次 不 使 用 后 台 服 务 器 运 行
+  2. 按 这 些 设 置 重 启 （ 推 荐 ）
+› 3. 取 消

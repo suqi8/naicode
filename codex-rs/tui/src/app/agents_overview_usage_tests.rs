@@ -114,7 +114,7 @@ async fn selected_usage_is_cached_and_account_changes_discard_old_results() -> R
         Some(tokens.clone())
     );
     assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("Tokens: 13K in · 4K out")
+        render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("Token：输入 13K · 输出 4K")
     );
     let mut view = app.agents_overview_view(threads.to_vec(), Some(selected));
     let row = view
@@ -275,8 +275,8 @@ async fn selected_usage_is_cached_and_account_changes_discard_old_results() -> R
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(rendered, @"
-    Tokens: 12K in · 3K out
-    Est. usage: ~$0.75
+    Token：输入 12K · 输出 3K
+    预估用量：~$0.75
     ");
 
     app.agents_overview.usage_disabled = true;
@@ -315,5 +315,5 @@ fn incomplete_billing_groups_do_not_display_partial_token_totals() {
         .into_iter()
         .map(|line| line.to_string())
         .collect::<Vec<_>>();
-    assert_eq!(text, vec!["Tokens: 30 out", "Est. usage: 0 credits"]);
+    assert_eq!(text, vec!["Token：输出 30", "预估用量：0 积分"]);
 }

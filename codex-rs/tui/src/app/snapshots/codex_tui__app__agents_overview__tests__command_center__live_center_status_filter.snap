@@ -2,15 +2,15 @@
 source: tui/src/app/agent_center_tests.rs
 expression: "screen(&view, 40, 12)"
 ---
-  Agent command center  Group: Projec…
-  ‹  Working 0   Ready 1   Inactive 1
+  智能体指挥中心  分组：项目  g
+  ‹  运行中 0   就绪 1   未活动 1
   ────────────────────────────────────
-      Tasks
-  /tmp/project  1 of 3
+      任务
+  /tmp/project  1/3
   › ○ Unloaded task
 
 
 
 
 
-  ? help  esc back  ↑/↓ move  enter o…
+  ? 帮助  esc 返回  ↑/↓ 移动  enter …

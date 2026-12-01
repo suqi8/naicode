@@ -66,7 +66,7 @@ pub fn new_approval_decision_cell(
                     vec![
                         actor.subject().into(),
                         "已批准".bold(),
-                        " 本次请求".into(),
+                        "本次请求".into(),
                         "（仅此一次）".bold(),
                     ]
                 };
@@ -111,7 +111,7 @@ pub fn new_approval_decision_cell(
                     vec![
                         actor.subject().into(),
                         "已批准".bold(),
-                        " 本次请求".into(),
+                        "本次请求".into(),
                         "（本会话内每次）".bold(),
                     ]
                 };
@@ -179,7 +179,7 @@ pub fn new_approval_decision_cell(
                 } else {
                     match actor {
                         ApprovalDecisionActor::User => {
-                            vec![actor.subject().into(), "未批准".bold(), " 本次请求".into()]
+                            vec![actor.subject().into(), "未批准".bold(), "本次请求".into()]
                         }
                         ApprovalDecisionActor::Guardian => {
                             vec!["请求".into(), "已被拒绝".bold()]
@@ -233,7 +233,7 @@ pub fn new_approval_decision_cell(
                         " 的请求".into(),
                     ]
                 } else {
-                    vec![actor.subject().into(), "已取消".bold(), " 本次请求".into()]
+                    vec![actor.subject().into(), "已取消".bold(), "本次请求".into()]
                 };
                 ("✗ ".red(), summary)
             }
@@ -266,8 +266,8 @@ pub enum ApprovalDecisionActor {
 impl ApprovalDecisionActor {
     fn subject(self) -> &'static str {
         match self {
-            Self::User => "你 ",
-            Self::Guardian => "自动审查员 ",
+            Self::User => "你",
+            Self::Guardian => "自动审查员",
         }
     }
 }

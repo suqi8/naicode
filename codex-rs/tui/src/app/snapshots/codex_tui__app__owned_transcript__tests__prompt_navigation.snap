@@ -14,7 +14,7 @@ expression: "normalize_snapshot_paths(buffer_text(crate::custom_terminal::test_s
 
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-test default · /tmp/project
-  Browsing · ↑↓/jk scroll · ←→/hl prompts · ⌃t details · ↵ rewind · esc back
+  gpt-test 默认 · /tmp/project
+  浏览转录记录 · ↑↓/jk 滚动 · ←→/hl 切换提示 · ⌃t 详情 · ↵ 回退 · esc 返回

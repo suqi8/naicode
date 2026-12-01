@@ -1,12 +1,11 @@
 ---
 source: tui/src/bottom_pane/mentions_v2/render_tests.rs
-assertion_line: 71
 expression: text(&buffer)
 ---
-  Mentions
-  Files, directories, plugins, skills
-   All Results   Filesystem Only     ›
-  Type to search mentions
-  界.rs      src/                 File
-› plain.rs   src/                 File
-  enter/tab insert · esc close · ↑/↓ …
+  提及
+  文件、目录、插件、技能和任务
+   全部结果   仅文件系统   插件
+  输入以搜索要提及的内容
+  界.rs      src/                   文件
+› plain.rs   src/                   文件
+  enter/tab 插入 · esc 关闭 · ↑/↓ 选…

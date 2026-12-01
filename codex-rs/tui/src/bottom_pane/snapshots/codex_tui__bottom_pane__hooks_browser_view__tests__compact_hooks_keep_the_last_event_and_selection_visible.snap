@@ -3,12 +3,12 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: text
 ---
 
-  Hooks
-  Lifecycle hooks from config and
-  enabled plugins.
+  钩子
+  来自配置和已启用插件的生命周期钩子。
 
-  Event               Active/Installed
+  事件                已启用/已安装
 ↑
+  UserPromptSubmit    0/0
   SubagentStart       0/0
   SubagentStop        0/0
   Stop                0/0
@@ -17,4 +17,4 @@ expression: text
 › PostModelRequest    0/0
 
 
-  enter details · esc close
+  enter 详情 · esc 关闭

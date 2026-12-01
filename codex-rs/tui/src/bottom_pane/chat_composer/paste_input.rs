@@ -57,7 +57,7 @@ impl ChatComposer {
                     .map(|extension| format!(".{}", extension.to_string_lossy()))
                     .unwrap_or_default();
                 if metadata.len() > crate::clipboard_paste::MAX_PASTED_IMAGE_BYTES {
-                    return Err(std::io::Error::other("image exceeds the 1 GiB input limit"));
+                    return Err(std::io::Error::other("图片超过 1 GiB 输入上限"));
                 }
                 file.rewind()?;
                 crate::clipboard_paste::persist_pasted_image(file, &suffix).map(Some)

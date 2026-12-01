@@ -561,14 +561,14 @@ async fn accepted_model_migration_persists_target_default_reasoning_effort() -> 
                 if selected_model == replacement && effort == Some(target_effort)
         );
     }
-    assert_snapshot!(migration_copies.join("\n"), @r"
-    GPT-5.4 is no longer available
+    assert_snapshot!(migration_copies.join("\n"), @"
+    GPT-5.4 已不再可用
 
-    Codex now uses GPT-6 Sol in place of GPT-5.4. Switch to GPT-6 Sol to continue.
+    Codex 现已使用 GPT-6 Sol 替代 GPT-5.4。请切换到 GPT-6 Sol 以继续。
 
-    GPT-5.4 Mini is no longer available
+    GPT-5.4 Mini 已不再可用
 
-    Codex now uses GPT-6 Luna in place of GPT-5.4 Mini. Switch to GPT-6 Luna to continue.
+    Codex 现已使用 GPT-6 Luna 替代 GPT-5.4 Mini。请切换到 GPT-6 Luna 以继续。
 
     Meet GPT-6 Sol
 
@@ -586,9 +586,9 @@ async fn accepted_model_migration_persists_target_default_reasoning_effort() -> 
 
     Our latest Sol is more intelligent and more efficient so your usage limits go further. This model is a great daily driver for complex tasks, especially coding.
 
-    GPT-5.4 on Amazon Bedrock is no longer offered in Codex
+    GPT-5.4 on Amazon Bedrock 已不再在 Codex 中提供
 
-    Codex now uses GPT-6 Sol on Amazon Bedrock in place of GPT-5.4 on Amazon Bedrock. Switch to GPT-6 Sol on Amazon Bedrock to continue.
+    Codex 现已使用 GPT-6 Sol on Amazon Bedrock 替代 GPT-5.4 on Amazon Bedrock。请切换到 GPT-6 Sol on Amazon Bedrock 以继续。
     ");
     Ok(())
 }

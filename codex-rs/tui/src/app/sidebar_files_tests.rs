@@ -95,26 +95,26 @@ fn sidebar_files_chooser_matches_the_grouped_file_inventory() -> color_eyre::eyr
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(screen.trim(), @"
-    Open in sidebar
+    在 侧 边 栏 中 打 开
 
-    + New side chat
-    Start from this conversation
+    + 新 建 侧 边 对 话
+    从 当 前 对 话 开 始
 
-    Side chats  1
+    侧 边 对 话   1
 
-    ○ Side chat
+    ○ 侧 边 对 话
 
-    Subagents  1
+    子 代 理   1
 
     ○ Reviewer
     Completed
 
-    Files  4
+    文 件   4
 
     › · Makefile
-    Project root
+    项 目 根 目 录
     · figure.png
-    Project root
+    项 目 根 目 录
     · lib.rs
     src
     · guide.md
@@ -161,9 +161,9 @@ fn sidebar_files_chooser_matches_the_grouped_file_inventory() -> color_eyre::eyr
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(file_rows, @"
-     › · Makefile  Project root
-       · guide.md  notes
-       · guide.md  /Users/example/workspaces/re…ct-name/codex-rs/tui/src/app
+    › · Makefile  项 目 根 目 录
+      · guide.md  notes
+      · guide.md  /Users/example/workspaces/re…ct-name/codex-rs/tui/src/app
     ");
     let right_padding = usize::from(sidebar_chooser::body_row(wide, wide.y).right() - 1);
     let [selected, hovered]: [_; 2] = wide_buffer
@@ -201,15 +201,13 @@ fn sidebar_files_chooser_matches_the_grouped_file_inventory() -> color_eyre::eyr
         .content
         .chunks(usize::from(wide.width))
         .map(|row| {
-            row.iter()
-                .map(Cell::symbol)
-                .collect::<String>()
+            crate::test_cell_text::cells_text(row.iter())
                 .trim()
                 .to_owned()
         })
         .filter(|row| !row.is_empty())
         .collect::<Vec<_>>();
-    assert_eq!(path_screen[0], "File path");
+    assert_eq!(path_screen[0], "文件路径");
     assert_eq!(path_screen[1..].join(""), long_path);
     let narrow_path = Rect::new(
         /*x*/ 0, /*y*/ 0, /*width*/ 18, /*height*/ 7,
@@ -403,10 +401,10 @@ fn sidebar_files_scrolls_the_body_without_wrapping_or_moving_the_wheel_selection
         .join("\n");
     insta::assert_snapshot!(screen.trim(), @"
     ↑
-    · file1.rs  Project root
-    · file2.rs  Project root
-    · file3.rs  Project root
-    · file4.rs  Project root
+    · file1.rs  项 目 根 目 录
+    · file2.rs  项 目 根 目 录
+    · file3.rs  项 目 根 目 录
+    · file4.rs  项 目 根 目 录
     ↓
     enter open
     ");

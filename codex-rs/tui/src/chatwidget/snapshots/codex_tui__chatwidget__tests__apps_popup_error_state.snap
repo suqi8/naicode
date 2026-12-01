@@ -2,12 +2,11 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Apps
-  Failed to load apps.
+  应用
+  加载应用失败。
 
 
-     App directory unavailable  Retry the failed app directory request, or press
-                                Esc to continue
-› 1. Retry                      Reload installed and available apps
+     应用目录不可用  重试失败的应用目录请求，或按 Esc 继续
+› 1. 重试            重新加载已安装和可用的应用
 
-  enter select · esc back
+  enter 选择 · esc 返回

@@ -3,11 +3,11 @@ source: tui/src/external_agent_config_migration/source_tests.rs
 expression: terminal.backend()
 ---
 
-Choose an import source
+选择导入来源
 
-  Select the app whose setup you want to import.
+  选择要从哪个应用导入配置。
 
 › 1. Claude Code                                                                
   2. Cursor
 
-  enter continue · esc cancel
+  enter 继续 · esc 取消

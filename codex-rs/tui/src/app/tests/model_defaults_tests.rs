@@ -235,10 +235,10 @@ async fn cloud_ultrafast_toggle_updates_the_conversation_on_admission() -> Resul
             .collect::<Vec<_>>();
         if expected == "ultrafast" {
             insta::allow_duplicates! {
-                insta::assert_snapshot!(messages.join("\n"), @"• Selected ultrafast speed for the next new turn in this conversation");
+                insta::assert_snapshot!(messages.join("\n"), @"• 本会话的下一个新轮次将使用「ultrafast」速度");
             }
         } else {
-            insta::assert_snapshot!(messages.join("\n"), @"• Selected standard speed for the next new turn in this conversation");
+            insta::assert_snapshot!(messages.join("\n"), @"• 本会话的下一个新轮次将使用「标准」速度");
         }
 
         app.chat_widget.apply_external_edit("continue".into());

@@ -10,7 +10,7 @@ use pretty_assertions::assert_eq;
 async fn voice_mute_keymap_updates_the_composer_hint() {
     let (mut chat, _sender, _events, _ops) = make_chatwidget_manual_with_sender().await;
     activate_voice(&mut chat);
-    for (binding, hint) in [("'f8'", "f8 mute"), ("[]", "/voice mute")] {
+    for (binding, hint) in [("'f8'", "f8 静音"), ("[]", "/voice mute")] {
         let config = toml::from_str::<codex_config::types::TuiKeymap>(&format!(
             "[chat]\ntoggle_voice_mute = {binding}"
         ))
@@ -72,8 +72,8 @@ async fn voice_composer_preserves_normal_colors_across_microphone_states() {
                 .join("\n");
             insta::assert_snapshot!(rows, @"
             0:
-            1:  voice ● listening     f9 mute     /voice stop
-            2:    mic ▁▁▁▁▁▁  codex ▁▁▁▁▁▁
+            1:  语 音  ● 聆 听 中        f9 静 音        /voice stop
+            2:    麦 克 风  ▁▁▁▁▁▁  codex ▁▁▁▁▁▁
             3:
             4: › typed
             ");
@@ -172,7 +172,7 @@ async fn voice_meters_do_not_sample_again_on_early_redraws() {
     let render_meter = |chat: &ChatWidget, width| {
         render_bottom_popup(chat, width)
             .lines()
-            .find(|line| line.contains("mic "))
+            .find(|line| line.contains("麦克风 "))
             .unwrap()
             .trim()
             .to_string()
@@ -356,8 +356,8 @@ async fn narrow_voice_footer_keeps_the_stop_control_before_meters() {
     chat.update_realtime_footer();
 
     let footer = render_bottom_popup(&chat, /*width*/ 46);
-    assert!(footer.contains("voice ● speaking"));
-    assert!(footer.contains("f9 mute"));
+    assert!(footer.contains("语音 ● 说话中"));
+    assert!(footer.contains("f9 静音"));
     assert!(footer.contains("/voice stop"));
     chat.realtime_conversation.speaker_active_until = None;
     chat.realtime_conversation.speaker_level = 1;
@@ -374,15 +374,15 @@ async fn narrow_voice_footer_keeps_the_stop_control_before_meters() {
     );
     assert_eq!(chat.realtime_conversation.speaker_active_until, None);
     let interrupted = render_bottom_popup(&chat, /*width*/ 45);
-    assert!(interrupted.contains("voice ● heard"));
-    assert!(interrupted.contains("f9 mute"));
+    assert!(interrupted.contains("语音 ● 已听到"));
+    assert!(interrupted.contains("f9 静音"));
     assert!(interrupted.contains("/voice stop"));
     chat.realtime_conversation.interruption_acknowledged_until =
         Some(std::time::Instant::now() - super::super::INTERRUPTION_ACKNOWLEDGMENT);
     chat.realtime_conversation.speaker_active_until =
         Some(std::time::Instant::now() - super::super::SPEAKER_ACTIVITY_HOLD);
     chat.update_realtime_footer();
-    assert!(render_bottom_popup(&chat, /*width*/ 47).contains("voice ● listening"));
+    assert!(render_bottom_popup(&chat, /*width*/ 47).contains("语音 ● 聆听中"));
     for (peak, expected) in [
         (0, 0),
         (1, 0),
@@ -587,15 +587,8 @@ async fn clipped_voice_composer_keeps_the_draft_and_cursor_visible() {
         let rows = buffer
             .content
             .chunks(/*chunk_size*/ 47)
-            .map(|cells| {
-                cells
-                    .iter()
-                    .map(ratatui::buffer::Cell::symbol)
-                    .collect::<String>()
-                    .trim()
-                    .to_string()
-            })
-            .filter(|line| line.contains("voice") || line.contains("typed"))
+            .map(|cells| crate::test_cell_text::cells_text(cells).trim().to_string())
+            .filter(|line| line.contains("语音") || line.contains("typed"))
             .collect::<Vec<_>>()
             .join("\n");
         assert!(rows.contains("› typed"));
@@ -605,15 +598,15 @@ async fn clipped_voice_composer_keeps_the_draft_and_cursor_visible() {
 
     insta::assert_snapshot!(layouts.join("\n\n"), @"
     5 rows:
-    voice ● listening     f9 mute     /voice stop
+    语音 ● 聆听中       f9 静音       /voice stop
     › typed
 
     6 rows:
-    voice ● listening     f9 mute     /voice stop
+    语音 ● 聆听中       f9 静音       /voice stop
     › typed
 
     8 rows:
-    voice ● listening     f9 mute     /voice stop
+    语音 ● 聆听中       f9 静音       /voice stop
     › typed
     ");
 }
@@ -634,8 +627,8 @@ async fn compact_voice_meters_keep_real_speaker_history_when_the_microphone_is_m
     .into();
     chat.update_realtime_footer();
     let live = render_bottom_popup(&chat, /*width*/ 45);
-    let meters = live.lines().find(|line| line.contains("mic")).unwrap();
-    assert!(meters.contains("mic ▁▃▄▅▇█"));
+    let meters = live.lines().find(|line| line.contains("麦克风")).unwrap();
+    assert!(meters.contains("麦克风 ▁▃▄▅▇█"));
     assert!(meters.contains("codex █▇▅▃▂▁"));
     assert_eq!(
         live.lines().filter(|line| line.contains("codex")).count(),
@@ -647,7 +640,7 @@ async fn compact_voice_meters_keep_real_speaker_history_when_the_microphone_is_m
         chat.realtime_conversation.transcript_role = Some(role.to_string());
         chat.update_realtime_footer();
         let muted = render_bottom_popup(&chat, /*width*/ 45);
-        assert!(muted.contains("mic ▁▁▁▁▁▁"));
+        assert!(muted.contains("麦克风 ▁▁▁▁▁▁"));
         assert!(muted.contains("codex █▇▅▃▂▁"));
     }
     chat.thread_id = Some(ThreadId::new());

@@ -37,7 +37,7 @@ fn switches_to_bounded_storage_after_the_byte_budget_and_preserves_split_crlf() 
 
     output.push_str("y");
     let line = output.transcript_lines().next().expect("bounded line");
-    assert!(line.contains("bytes omitted"));
+    assert!(line.contains("... 已省略 ") && line.contains(" 字节 ..."));
     assert!(line.ends_with("xy"));
 
     for carriage_returns in ["\r", "\r\r"] {
@@ -80,7 +80,10 @@ fn truncated_ansi_sequence_does_not_hide_the_retained_tail() {
         .map(|span| span.content.into_owned())
         .collect::<String>();
 
-    assert!(rendered.contains("bytes omitted"), "{rendered}");
+    assert!(
+        rendered.contains("... 已省略 ") && rendered.contains(" 字节 ..."),
+        "{rendered}"
+    );
     assert!(rendered.ends_with("visible-tail"), "{rendered}");
     assert_eq!(
         output.transcript_lines().next().expect("transcript line"),
@@ -106,7 +109,7 @@ fn bounds_long_no_newline_output_and_preserves_utf8_head_and_tail() {
     assert!(line.starts_with("🦀🦀🦀"));
     assert!(line.ends_with("🦀🦀🦀"));
     assert!(line.contains(&format!(
-        "... {} bytes omitted ...",
+        "... 已省略 {} 字节 ...",
         600 * chunk.len() - retained_bytes
     )));
     assert!(line.len() < LIVE_COMMAND_OUTPUT_MAX_BYTES);
@@ -129,7 +132,7 @@ fn retained_output_stays_within_the_live_byte_budget() {
     assert!(lines.last().expect("tail line").ends_with(" partial-tail"));
     assert_eq!(
         output.transcript_lines().nth(50).expect("omission line"),
-        "… +80 lines"
+        "… +80 行"
     );
     assert!(lines.iter().map(|line| line.len()).sum::<usize>() <= LIVE_COMMAND_OUTPUT_MAX_BYTES);
 }

@@ -17,7 +17,6 @@ use codex_app_server_protocol::McpResourceContent;
 use codex_config::types::BuiltinStatusLine;
 use pretty_assertions::assert_eq;
 use ratatui::buffer::Buffer;
-use ratatui::buffer::Cell;
 use ratatui::layout::Rect;
 use serde_json::json;
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -68,7 +67,7 @@ fn footer(chat: &ChatWidget) -> Option<String> {
     );
     let mut buffer = Buffer::empty(area);
     content.render(area, &mut buffer, StatusLineFocus::Focused);
-    let row: String = buffer.content.iter().map(Cell::symbol).collect();
+    let row = crate::test_cell_text::cells_text(buffer.content.iter());
     Some(row.trim_end().to_owned())
 }
 
@@ -148,7 +147,7 @@ async fn statusline_reader_waits_for_the_displayed_thread_and_keeps_its_result()
     chat.refresh_status_line();
     let ready = footer(&chat).unwrap();
     insta::assert_snapshot!(format!("{initializing}\n{ready}"), @"
-    Initializing…
+    正在初始化…
     Ready
     ");
     chat.handle_statusline_read(finish(token, /*root*/ None), &server, &metrics, &app_config);
@@ -165,7 +164,7 @@ async fn statusline_reader_waits_for_the_displayed_thread_and_keeps_its_result()
     chat.refresh_status_line();
     let [resumed] = read_events(&mut rx).try_into().unwrap();
     chat.handle_statusline_read(finish(token, /*root*/ None), &server, &metrics, &app_config);
-    assert_eq!(footer(&chat).as_deref(), Some("Initializing…"));
+    assert_eq!(footer(&chat).as_deref(), Some("正在初始化…"));
     let token = resumed.token;
     chat.primary_environment_cwd = Some(crate::session_state::EnvironmentCwd {
         path: chat.config.cwd.join("executor-checkout").into(),
@@ -186,7 +185,7 @@ async fn statusline_reader_waits_for_the_displayed_thread_and_keeps_its_result()
     );
     assert!(snapshot.await.is_err());
     let [replacement] = read_events(&mut rx).try_into().unwrap();
-    assert_eq!(footer(&chat).as_deref(), Some("Initializing…"));
+    assert_eq!(footer(&chat).as_deref(), Some("正在初始化…"));
     let token = replacement.token;
     chat.thread_id = Some(ThreadId::new());
     chat.refresh_status_line();
@@ -196,7 +195,7 @@ async fn statusline_reader_waits_for_the_displayed_thread_and_keeps_its_result()
         &metrics,
         &app_config,
     );
-    assert_eq!(footer(&chat).as_deref(), Some("Initializing…"));
+    assert_eq!(footer(&chat).as_deref(), Some("正在初始化…"));
     assert!(collector.snapshot().is_empty());
 }
 
@@ -392,7 +391,7 @@ async fn statusline_invalid_content_stops_polling_immediately() {
     respond(invalid, "{");
     reader.dispatch().await;
     assert_eq!(failed.elapsed(), Duration::ZERO);
-    insta::assert_snapshot!(footer(&reader.chat).unwrap(), @"Status line failed · /statusline");
+    insta::assert_snapshot!(footer(&reader.chat).unwrap(), @"状态栏出错 · /statusline");
     assert!(!reader.chat.provider_needs_snapshot());
     reader.chat.refresh_status_line();
     advance(/*millis*/ 60_000).await;
@@ -420,7 +419,7 @@ async fn statusline_rpc_error_stops_polling_immediately() {
     assert_eq!(failed.elapsed(), Duration::ZERO);
     assert_eq!(
         footer(&reader.chat).as_deref(),
-        Some("Status line failed · /statusline")
+        Some("状态栏出错 · /statusline")
     );
     advance(/*millis*/ 60_000).await;
     reader.assert_idle();
@@ -474,7 +473,7 @@ async fn statusline_deadline_wins_when_a_late_reply_is_already_queued() {
     reader.dispatch().await;
     assert_eq!(
         footer(&reader.chat).as_deref(),
-        Some("Status line timed out · /statusline")
+        Some("状态栏超时 · /statusline")
     );
 }
 
@@ -491,7 +490,7 @@ async fn statusline_hung_read_stops_polling_after_one_second() {
     assert_eq!(started.elapsed(), Duration::from_secs(1));
     assert_eq!(
         footer(&reader.chat).as_deref(),
-        Some("Status line timed out · /statusline")
+        Some("状态栏超时 · /statusline")
     );
     assert!(held.is_closed());
     reader.chat.local_settings.tui.status_line_provider = None;
@@ -518,7 +517,7 @@ async fn statusline_startup_timeout_stops_before_the_first_read() {
     assert_eq!(started.elapsed(), Duration::from_secs(5));
     assert_eq!(
         footer(&reader.chat).as_deref(),
-        Some("Status line timed out · /statusline")
+        Some("状态栏超时 · /statusline")
     );
     assert!(held.is_closed());
     reader.chat.refresh_status_line();
@@ -553,7 +552,7 @@ async fn statusline_hung_retry_reports_the_remaining_startup_deadline() {
     assert!(held.is_closed());
     assert_eq!(started.elapsed(), LOOKUP_TIMEOUT);
     insta::assert_snapshot!(
-        footer(&reader.chat).unwrap(), @"Status line timed out · /statusline"
+        footer(&reader.chat).unwrap(), @"状态栏超时 · /statusline"
     );
 }
 
@@ -604,7 +603,7 @@ async fn statusline_changing_provider_or_reconnecting_discards_the_previous_read
             let step = ReadStep::Finished(reader.owner.backend_id(), result);
             reader.handle(StatuslineReadEvent { token: old, step });
         }
-        assert_eq!(footer(&reader.chat).as_deref(), Some("Initializing…"));
+        assert_eq!(footer(&reader.chat).as_deref(), Some("正在初始化…"));
         held = next;
     }
     assert_eq!(reader.collector.snapshot(), ["provider_started 3"]);
@@ -621,7 +620,7 @@ async fn statusline_explicit_reselection_restarts_a_failed_reader() {
     reader.assert_idle();
     assert_eq!(
         footer(&reader.chat).as_deref(),
-        Some("Status line timed out · /statusline")
+        Some("状态栏超时 · /statusline")
     );
 
     // An explicit choice can arrive while the displayed thread is starting.

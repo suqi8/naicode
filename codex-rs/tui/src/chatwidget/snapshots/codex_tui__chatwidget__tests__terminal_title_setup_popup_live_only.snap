@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/status_surface_previews.rs
 expression: terminal_title_popup_snapshot(&mut chat)
 ---
-  Configure Terminal Title
-  Select which items to display in the terminal title.
+  配置终端标题
+  选择要在终端标题中显示的项目。
 
-  Type to search
+  输入以搜索
 
-› [x] project-name   Project name (falls back to current directory name)
-  [x] thread-title   Current thread title, or thread identifier when unnamed
-  [x] git-branch     Current Git branch (omitted when unavailable)
-  [x] task-progress  Latest task progress from update_plan (omitted until available)
-  [ ] app-name       Codex app name
-  [ ] current-dir    Current working directory
-  [ ] activity       Spinner while working, action-required message while blocked
-  [ ] run-state      Compact session run-state text (Ready, Working, Thinking)
+› [x] project-name   项目名称（回退为当前目录名）
+  [x] thread-title   当前线程标题，未命名时显示线程标识符
+  [x] git-branch     当前 Git 分支（不可用时省略）
+  [x] task-progress  来自 update_plan 的最新任务进度（可用前省略）
+  [ ] app-name       NaiCode 应用名称
+  [ ] current-dir    当前工作目录
+  [ ] activity       工作时显示加载指示器，阻塞时显示需操作消息
+  [ ] run-state      紧凑的会话运行状态文本（就绪、工作中、思考中）
 ↓
-  preview-live-root | Live preview thread | feature/live-preview-branch | Tasks 2/5
-  space toggle · ←/→ reorder · enter save · esc cancel
+  preview-live-root | Live preview thread | feature/live-preview-branch | 任务 2/5
+  space 切换 · ←/→ 排序 · enter 保存 · esc 取消

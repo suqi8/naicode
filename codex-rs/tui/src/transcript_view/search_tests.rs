@@ -146,7 +146,7 @@ fn find_keeps_context_and_allows_reading_without_losing_the_query() {
     view.handle_key(KeyCode::Enter.into(), &cells);
     insta::assert_snapshot!(
         view.footer(/*width*/ 80, crate::motion::MotionMode::Reduced).unwrap().text.to_string(),
-        @"Find · ctrl+p older · ctrl+n newer · esc latest"
+        @"查找 · ctrl+p 较早 · ctrl+n 较新 · esc 最新"
     );
     assert_eq!(
         (
@@ -704,7 +704,7 @@ fn previous_match_continues_through_regrouped_pages_without_revisiting_newer_hit
         ),
         (EntryKey::cell(&middle), true),
     );
-    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"Searching earlier history… · full transcript · esc cancel");
+    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"正在搜索更早的历史… · 完整转录记录 · esc 取消");
 
     let oldest = cell("needle oldest");
     cells.insert(/*index*/ 0, Arc::clone(&oldest));
@@ -796,7 +796,7 @@ fn enter_preserves_the_initial_scan_and_each_older_page_until_the_first_match() 
     view.begin_search();
     view.paste_search("LONG T0000 USER");
     view.handle_search_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE), &cells);
-    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"Searching… · full transcript · esc cancel");
+    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"正在搜索… · 完整转录记录 · esc 取消");
     assert!(view.advance_search(&cells));
     let Progress::Scanning(before) = view.search.progress else {
         panic!("initial scan should still have unread text");
@@ -833,7 +833,7 @@ fn enter_preserves_the_initial_scan_and_each_older_page_until_the_first_match() 
     ));
     finish_scan(&mut view, &cells);
     assert!(view.search.needs_history(view.history));
-    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"Searching earlier history… · full transcript · esc cancel");
+    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"正在搜索更早的历史… · 完整转录记录 · esc 取消");
 
     for page in ["middle page without a hit", "LONG T0000 USER"] {
         view.handle_search_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE), &cells);
@@ -1035,7 +1035,7 @@ fn next_previous_highlight_and_cancel_share_the_transcript_position() {
             true, true, true, true, true, true, false, false, false, false
         ]
     );
-    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"enter accept · ⌃p older · ⌃n newer · full transcript · esc cancel");
+    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"enter 确认 · ⌃p 较早 · ⌃n 较新 · 完整转录记录 · esc 取消");
     view.handle_search_key(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE), &cells);
     assert!(matches!(view.search.progress, Progress::Found));
     view.handle_key(KeyCode::Esc.into(), &cells);
@@ -1086,7 +1086,7 @@ fn legacy_search_shortcuts_navigate_in_both_directions_without_wrapping() {
             (2, true)
         ],
     );
-    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"No more matches · enter accept · ⌃p older · ⌃n newer · esc cancel");
+    insta::assert_snapshot!(view.search.status_line(/*width*/ 80, view.history).to_string(), @"没有更多匹配 · enter 确认 · ⌃p 较早 · ⌃n 较新 · 完整转录记录 · esc 取消");
 }
 
 #[test]
@@ -1174,9 +1174,9 @@ fn find_expands_only_the_match_and_preserves_manual_disclosures() {
         );
     }
     insta::assert_snapshot!(hints.join("\n"), @"
-    ↑ Loading earlier messages… · esc latest
-    Retry history: ⌥</⌃home.  esc latest
-    ↑ previous · ↓ next · enter expand · esc back
+    ↑ 正在加载更早的消息… · esc latest
+    重新加载历史：⌥</⌃home。 esc latest
+    ↑ 上一个 · ↓ 下一个 · enter 展开 · esc 返回
     ");
     view.handle_key(KeyCode::Enter.into(), &cells);
     view.handle_key(KeyCode::Esc.into(), &cells);
@@ -1195,7 +1195,7 @@ fn find_expands_only_the_match_and_preserves_manual_disclosures() {
             .unwrap()
             .text
             .to_string()
-            .contains("enter collapse")
+            .contains("enter 收起")
     );
     for (key, expanded) in [
         (KeyCode::Right, true),
@@ -1507,7 +1507,7 @@ fn failed_history_waits_for_explicit_retry_and_empty_query_cancels_loading() {
         view.search
             .status_line(/*width*/ 32, view.history)
             .to_string(),
-        "⌃p retry · esc cancel",
+        "⌃p 重试 · esc 取消",
     );
     view.handle_search_key(
         KeyEvent::new(KeyCode::Char('n'), KeyModifiers::CONTROL),
@@ -1818,7 +1818,7 @@ fn bounded_query_paste_keeps_the_suffix_and_whole_graphemes() {
         (view.search.editor.text(), view.search.query_truncated),
         (full.as_str(), true)
     );
-    insta::assert_snapshot!(view.search.status_line(/*width*/ 100, view.history).to_string(), @"Searching… · full transcript · esc cancel · query limited to 4 KiB");
+    insta::assert_snapshot!(view.search.status_line(/*width*/ 100, view.history).to_string(), @"正在搜索… · 完整转录记录 · esc 取消 · 查询已截断至 4 KiB");
     view.handle_search_key(KeyEvent::new(KeyCode::Delete, KeyModifiers::NONE), &[]);
     assert_eq!(view.search.editor.text(), &full[..full.len() - 1]);
 }
@@ -1834,9 +1834,9 @@ fn query_projection_scrolls_the_existing_editor_and_tracks_its_caret() {
     assert_eq!(
         (end.to_string(), end_cursor, start.to_string(), start_cursor),
         (
-            "Find: ijklmno ".to_string(),
+            "查找：ijklmno ".to_string(),
             13,
-            "Find: abcdefgh".to_string(),
+            "查找：abcdefgh".to_string(),
             6
         ),
     );

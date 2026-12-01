@@ -44,7 +44,7 @@ pub(super) fn model_name(thread: &Thread) -> &str {
         .model
         .as_deref()
         .filter(|model| !model.is_empty())
-        .unwrap_or("Unknown")
+        .unwrap_or("未知")
 }
 
 impl AgentsOverviewView {
@@ -155,9 +155,7 @@ impl App {
                 .apply()
                 .await
         {
-            self.add_agents_overview_error(format!(
-                "Failed to save Command Center grouping: {err}"
-            ));
+            self.add_agents_overview_error(format!("保存指挥中心分组设置失败：{err}"));
         }
     }
 }

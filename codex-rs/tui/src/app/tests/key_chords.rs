@@ -229,7 +229,7 @@ async fn global_chord_keeps_hints_and_completes_before_deadline() -> Result<()> 
         .await?;
     let narrow = buffer_text(tui.terminal.previous_buffer());
     assert!(
-        narrow.contains("… more shortcuts") && narrow.contains("Esc cancel"),
+        narrow.contains("… 更多快捷键") && narrow.contains("Esc 取消"),
         "{narrow}"
     );
     tui.set_owned_screen(/*owned*/ false)?;
@@ -1326,9 +1326,9 @@ async fn sidebar_chooser_resize_survives_startup_thread_assignment() -> Result<(
         .take(3)
         .collect::<Vec<_>>();
     insta::assert_snapshot!(body.join("\n"), @"
-    Open in sidebar
-    You can start a side chat after your first message
-    in the main chat.
+    在侧边栏中打开
+    在主对话中发送第一条消息后，即可开始侧边对话。
+    esc 返回 · ⌃x - 隐藏面板
     ");
     Box::pin(press(&mut app, &mut tui, &mut server, ctrl('x'))).await?;
     Box::pin(press(
@@ -1585,9 +1585,11 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
         .map(|(_, sidebar)| sidebar.trim())
         .filter(|row| !row.is_empty())
         .collect();
-    insta::assert_snapshot!(hints.join("\n"), @"The side conversation could not be
-prepared.
-←/→ resize · Enter/Esc done");
+    insta::assert_snapshot!(hints.join("\n"), @"
+    The side conversation could not be
+    prepared.
+    ←/→ 调整大小 · Enter/Esc 完成
+    ");
     Box::pin(press(
         &mut app,
         &mut tui,

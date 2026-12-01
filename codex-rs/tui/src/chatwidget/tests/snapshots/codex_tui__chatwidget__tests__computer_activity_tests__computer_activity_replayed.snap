@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/computer_activity_tests.rs
 expression: "lines_to_single_string(&outputs[0].0)"
 ---
-• Used computer · 4 actions
+• 已操作电脑 · 4 个操作
   ├ Inspect page 3
   ├ Inspect page 4
-  └ 2 more · ⌃t
+  └ 另有 2 项 · ⌃t

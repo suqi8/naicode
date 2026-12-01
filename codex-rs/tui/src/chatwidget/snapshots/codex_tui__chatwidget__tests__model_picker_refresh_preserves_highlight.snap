@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Select Model and Effort
+  选择模型和推理级别
 
 
-› 1. Renamed model                  Legacy balanced model for agentic coding.
-  2. Shared display name (current)  Legacy coding model.
+› 1. Renamed model                Legacy balanced model for agentic coding.
+  2. Shared display name（当前）  Legacy coding model.
 
-  enter select · esc back
+  enter 选择 · esc 返回

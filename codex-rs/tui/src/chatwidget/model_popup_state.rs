@@ -10,8 +10,9 @@ use super::*;
 impl ChatWidget {
     pub(crate) fn model_picker_unavailable(&self) -> Option<String> {
         match self.model_catalog.provider_write.try_lock() {
-            Ok(changed) => changed.then(|| "The model list may be out of date. Restart the app server and TUI to refresh /model.".into()),
-            Err(_) => Some("Saving the default provider. Try /model after the save finishes.".into()),
+            Ok(changed) => changed
+                .then(|| "模型列表可能已过期。请重启 app server 和 TUI 以刷新 /model。".into()),
+            Err(_) => Some("正在保存默认提供方，保存完成后再试 /model。".into()),
         }
     }
 
@@ -89,7 +90,7 @@ impl ChatWidget {
         if loading {
             match &result {
                 Ok(presets) => self.open_model_popup_with_presets(presets.clone()),
-                Err(_) => self.add_error_message("Could not load models. Try /model again.".into()),
+                Err(_) => self.add_error_message("无法加载模型，请重试 /model。".into()),
             }
             if self.no_modal_or_popup_active() {
                 self.on_modal_or_popup_closed();

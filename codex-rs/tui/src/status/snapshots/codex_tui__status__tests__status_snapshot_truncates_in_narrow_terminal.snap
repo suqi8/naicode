@@ -4,18 +4,16 @@ expression: sanitized
 ---
 /status
 
-  >_ OpenAI Codex (v0.0.0)
+  ▰▰ NAICODE ▰▰  酸奶中转站 v1.3.8102
 
-  Visit https://chatgpt.com/settings/usage for up-to-date
-  information on rate limits and credits
+  访问 https://closedai.kylenqaq.com 查看酸奶中转站的
+  余额、用量与充值
 
-  Model:           gpt-5.1-codex-max (reasoning high, summaries
-                   detailed)
-  Directory:       [[workspace]]
-  Permissions:     Custom (workspace with network access, Ask for
-                   approval)
-  Agents.md:       <none>
+  模型:        gpt-5.1-codex-max (推理 high, 推理摘要 detailed)
+  目录:        /workspace/tests
+  权限:        自定义（工作区，可联网，请求批准）
+  Agents.md:   <none>
 
-  Token usage:     1.9K total  (1K input + 900 output)
-  Context window:  100% left (2.25K used / 272K)
-  5h limit:        [██████░░░░░░░░░░░░░░] 28% left (resets 03:14)
+  令牌用量:    1.9K 总计  (1K 输入 + 900 输出)
+  上下文窗口:  100% 剩余 (2.25K 已用 / 272K)
+  5 小时限额:  [██████░░░░░░░░░░░░░░] 28% 剩余 (重置于 03:14)

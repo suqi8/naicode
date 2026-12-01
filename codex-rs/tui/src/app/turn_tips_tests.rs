@@ -263,7 +263,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
                 &tui.terminal,
             )),
         );
-        let shown = screen.contains("└ 提 示 ：");
+        let shown = screen.contains("└ 提示：");
         if shown && !working {
             assert!(screen.contains("• Done."), "{screen}");
         }
@@ -283,7 +283,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
                 !buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
                     &tui.terminal
                 ))
-                .contains("提 示 ：")
+                .contains("提示：")
             );
             tui.terminal.resize(size)?;
             app.render_owned_transcript(&mut tui, size)?;
@@ -295,9 +295,11 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
                 let (row, line) = screen
                     .lines()
                     .enumerate()
-                    .find(|(_, line)| line.contains("└ 提 示 ："))
+                    .find(|(_, line)| line.contains("└ 提示："))
                     .unwrap();
-                let column = line[..line.find("/help").unwrap()].chars().count() as u16;
+                let column =
+                    unicode_width::UnicodeWidthStr::width(&line[..line.find("/help").unwrap()])
+                        as u16;
                 for (kind, column) in [
                     (Down(Left), column),
                     (Drag(Left), column + 5),
@@ -378,7 +380,7 @@ async fn turn_tip_placements_and_completion_barrier() -> Result<()> {
                 buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
                     &tui.terminal
                 ))
-                .contains("No matches")
+                .contains("无匹配")
             );
             app.transcript_view.cancel_search();
             app.transcript_cells
@@ -483,7 +485,7 @@ async fn working_tip_stays_put_through_mouse_selection() -> Result<()> {
                 .position(|line| line.contains("Response row 9")),
             Some(usize::from(response_row)),
         );
-        assert!(screen.contains("└ 提 示 ：  Try /help."), "{screen}");
+        assert!(screen.contains("└ 提示： Try /help."), "{screen}");
         if kind == Down(Left) {
             insta::assert_snapshot!(
                 "working_tip_mouse_down",
@@ -505,9 +507,10 @@ async fn working_tip_stays_put_through_mouse_selection() -> Result<()> {
     let (tip_row, tip_line) = before
         .lines()
         .enumerate()
-        .find(|(_, line)| line.contains("└ 提 示 ："))
+        .find(|(_, line)| line.contains("└ 提示："))
         .unwrap();
-    let column = tip_line[..tip_line.find("/help").unwrap()].chars().count() as u16;
+    let column =
+        unicode_width::UnicodeWidthStr::width(&tip_line[..tip_line.find("/help").unwrap()]) as u16;
     for (kind, column) in [
         (Down(Left), column),
         (Drag(Left), column + 5),
@@ -558,7 +561,7 @@ async fn working_tip_stays_put_through_mouse_selection() -> Result<()> {
         !buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
             &tui.terminal,
         ))
-        .contains("└ 提 示 ：")
+        .contains("└ 提示：")
     );
     {
         let mut selection = app.chat_widget.rendered_selection.borrow_mut();

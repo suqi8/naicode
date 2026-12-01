@@ -5,26 +5,26 @@ expression: "outputs.join(\"\\n\\n\")"
 network_proxy:
 /debug-config
 
-Config layer stack (lowest precedence first):
+配置层栈（优先级从低到高）：
   <none>
 
-Requirements:
-  - permissions.network: enabled=true (source: enterprise-managed requirements Network policy (network))
+要求：
+  - permissions.network: enabled=true（来源：enterprise-managed requirements Network policy (network)）
 
 experimental_network:
 /debug-config
 
-Config layer stack (lowest precedence first):
+配置层栈（优先级从低到高）：
   <none>
 
-Requirements:
-  - permissions.network: enabled=true (source: enterprise-managed requirements Network policy (network))
+要求：
+  - permissions.network: enabled=true（来源：enterprise-managed requirements Network policy (network)）
 
 permissions.network:
 /debug-config
 
-Config layer stack (lowest precedence first):
+配置层栈（优先级从低到高）：
   <none>
 
-Requirements:
-  - permissions.network: enabled=true (source: enterprise-managed requirements Network policy (network))
+要求：
+  - permissions.network: enabled=true（来源：enterprise-managed requirements Network policy (network)）

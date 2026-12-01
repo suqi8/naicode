@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/luna_reserve_usage_tests.rs
 expression: rendered
 ---
-• Working (0s • esc to interrupt)
+• 工作中 (0s • 按 esc 中断)
 
 
 › x
 
-  Luna Reserve default · /tmp/project
-  tab to queue message
+  Luna Reserve 默认 · /tmp/project
+  tab 加入消息队列

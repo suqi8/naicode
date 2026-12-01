@@ -642,7 +642,7 @@ async fn startup_remote_current_cwd_without_override_is_rejected() -> color_eyre
 
     assert_eq!(
         error.to_string(),
-        "`tui.resume_cwd = \"current\"` requires `--cd` when using a remote workspace"
+        "使用远程工作区时，`tui.resume_cwd = \"current\"` 需要同时指定 `--cd`"
     );
     let explicit = resolve_startup_resume_or_fork_cwd(
         backend_id,
@@ -741,7 +741,7 @@ fn session_target_display_label_falls_back_to_thread_id() {
         history_mode: None,
     };
 
-    assert_eq!(target.display_label(), format!("thread {thread_id}"));
+    assert_eq!(target.display_label(), format!("线程 {thread_id}"));
 }
 
 #[tokio::test]
@@ -912,7 +912,7 @@ fn workload_identity_requires_an_embedded_app_server() -> color_eyre::Result<()>
     .expect_err("remote hosts must own workload identity");
     assert_eq!(
         error.to_string(),
-        "workload identity must be configured on the remote app-server host"
+        "工作负载身份必须在远程 app-server 主机上配置"
     );
     Ok(())
 }

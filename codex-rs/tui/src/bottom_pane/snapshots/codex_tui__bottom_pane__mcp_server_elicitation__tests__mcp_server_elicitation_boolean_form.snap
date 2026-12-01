@@ -3,17 +3,17 @@ source: tui/src/bottom_pane/mcp_server_elicitation.rs
 expression: "render_snapshot(&overlay, Rect::new(0, 0, 120, 16))"
 ---
                                                                                                                         
-  Field 1/1 (1 required unanswered)                                                                                     
-  Server: server-1 (environment env-b)                                                                                  
+  字 段  1/1（ 1 个 必 填 项 未 回 答 ）                                                                                           
+  服 务 器 ： server-1（ 环 境  env-b）                                                                                         
                                                                                                                         
   Allow this request?                                                                                                   
                                                                                                                         
   Confirm                                                                                                               
   Approve the pending action.                                                                                           
-  › 1. True                                                                                                             
-    2. False                                                                                                            
+  › 1. 是                                                                                                                
+    2. 否                                                                                                                
                                                                                                                         
                                                                                                                         
                                                                                                                         
                                                                                                                         
-  enter to submit | esc to cancel
+  enter 提 交  | esc 取 消

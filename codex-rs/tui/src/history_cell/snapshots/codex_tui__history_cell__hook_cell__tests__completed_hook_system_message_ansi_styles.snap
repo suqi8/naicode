@@ -4,7 +4,7 @@ expression: lines
 ---
 [
     Line::from_iter([
-        Span::from("↳ Hook · ").dim(),
+        Span::from("↳ 钩子 · ").dim(),
         Span::from("Styled output").light_green().bold(),
     ]),
     Line::from_iter([

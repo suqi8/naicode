@@ -1,6 +1,5 @@
 ---
 source: tui/src/app/owned_transcript_tests.rs
-assertion_line: 1831
 expression: "normalize_snapshot_paths(buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal)))"
 ---
 
@@ -21,9 +20,9 @@ expression: "normalize_snapshot_paths(buffer_text(crate::custom_terminal::test_s
 
 
 
-                                                    Selecting text · esc cancel
+                                                        正在选择文本 · esc 取消
 
 › draft stays here
 
-  GPT-5.6-Sol default · /tmp/project
-                                                       ⚠ 1 warning · f2 to view
+  GPT-5.6-Sol 默认 · /tmp/project
+                                                           ⚠ 1 条警告 · f2 查看

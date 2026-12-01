@@ -120,7 +120,7 @@ fn voice_toggle_default_yields_to_existing_shortcuts_and_chord_prefixes() {
         ("ctrl-c", "fixed.interrupt_or_quit"),
         ("ctrl-t", "open_transcript"),
         #[cfg(unix)]
-        ("ctrl-z", "ctrl-z is reserved for suspend"),
+        ("ctrl-z", "ctrl-z 保留用于挂起"),
     ] {
         let config =
             toml::from_str::<TuiKeymap>(&format!("[chat]\ntoggle_voice = '{binding}'")).unwrap();
@@ -222,7 +222,7 @@ fn voice_toggle_reserves_text_input() {
         assert!(
             RuntimeKeymap::from_config(&config)
                 .expect_err("voice shortcuts must not intercept typing")
-                .contains("printable keys are reserved for text input")
+                .contains("可打印按键保留用于文本输入")
         );
     }
 }

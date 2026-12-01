@@ -60,7 +60,7 @@ impl ExternalAgentConfigDetection {
         source: ExternalAgentConfigMigrationSource,
         error: impl std::fmt::Display,
     ) {
-        self.errors.push(format!("{}: {error}", source.label()));
+        self.errors.push(format!("{}：{error}", source.label()));
     }
 
     fn finish(self) -> ExternalAgentConfigDetectionOutcome {

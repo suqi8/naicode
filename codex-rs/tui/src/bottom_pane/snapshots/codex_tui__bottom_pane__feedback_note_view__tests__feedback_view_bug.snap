@@ -2,13 +2,11 @@
 source: tui/src/bottom_pane/feedback_note_view_tests.rs
 expression: rendered
 ---
-▌ Tell us more (bug)
+▌ 告诉我们更多（缺陷）
 ▌
-▌ Feedback sent to OpenAI can be used to improve ChatGPT.
-▌ Learn more.
-▌ You can also save feedback to a ZIP file, which is not
-▌ sent to OpenAI.
+▌ 发送给 OpenAI 的反馈可用于改进 ChatGPT。了解详情。
+▌ 你也可以将反馈保存为 ZIP 文件，该文件不会发送给 OpenAI。
 ▌
-▌ (optional) Write a short description to help us further
+▌ （可选）写一段简短说明以帮助我们改进
 
-⌃s save ZIP · enter send to OpenAI · esc cancel
+⌃s 保存 ZIP · enter 发送给 OpenAI · esc 取消

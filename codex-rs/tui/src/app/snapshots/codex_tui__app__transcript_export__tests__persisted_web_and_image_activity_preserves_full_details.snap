@@ -1,22 +1,21 @@
 ---
 source: tui/src/app/transcript_export_tests.rs
-assertion_line: 227
 expression: "render_markdown_transcript(&cells).expect(\"exported transcript\")"
 ---
-# Codex conversation
+# NaiCode 对话
 
-## Reasoning
+## 推理
 
 Inspect **the saved result**.
 
-## Activity
+## 活动
 
-    Opened https://example.com/long/path?query=full#details
+    已打开 https://example.com/long/path?query=full#details
 
-## Activity
+## 活动
 
-    Searched for 'needle' in https://example.com/long/path
+    已查找 'needle' 位于 https://example.com/long/path
 
-## Activity
+## 活动
 
-    Viewed image C:\workspace\assets\screenshot.png
+    已查看图片 C:\workspace\assets\screenshot.png

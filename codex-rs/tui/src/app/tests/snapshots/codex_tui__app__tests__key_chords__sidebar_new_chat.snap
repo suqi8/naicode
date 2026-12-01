@@ -1,17 +1,16 @@
 ---
 source: tui/src/app/tests/key_chords.rs
-assertion_line: 1372
 expression: frame
 ---
                                                                                │                                     +
                                                                                │
-                                                                               │ Open in sidebar
+                                                                               │ 在侧边栏中打开
                                                                                │
-                                                                               │ › + New side chat
-                                                                               │     Start from this conversation
+                                                                               │ › + 新建侧边对话
+                                                                               │     从当前对话开始
                                                                                │
                                                                                │
 › parent draft                                                                 │
                                                                                │
-  gpt-test default                                                             │
-                                                                               │ f5 g open · esc back · ↑/↓ move …
+  gpt-test 默认                                                                │
+                                                                               │ f5 g 打开 · esc 返回 · ↑/↓ 移动 …

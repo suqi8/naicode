@@ -1,6 +1,5 @@
 ---
 source: tui/src/app/tests/realtime_requests.rs
-assertion_line: 1679
 expression: message
 ---
-■ Voice preference was saved but not applied: Overridden by session flags
+■ 音色偏好已保存但未生效：Overridden by session flags

@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/tests/quick_dials_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Start preset from current settings
+  从当前设置创建预设
 
 
-› 1. Current model           /model gpt-5.5 --speed=standard
-  2. Current permissions     /permissions :workspace --approval-policy=on-
-                             request --reviewer=user
-  3. Current terminal title  /title model project-name model
-  4. Current status line     /statusline model project-name model --no-colors
+› 1. 当前模型      /model gpt-5.5 --speed=standard
+  2. 当前权限      /permissions :workspace --approval-policy=on-request
+                   --reviewer=user
+  3. 当前终端标题  /title model project-name model
+  4. 当前状态栏    /statusline model project-name model --no-colors
 
-  enter select · esc back
+  enter 选择 · esc 返回

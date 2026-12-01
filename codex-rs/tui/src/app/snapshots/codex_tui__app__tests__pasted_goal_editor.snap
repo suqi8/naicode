@@ -2,8 +2,8 @@
 source: tui/src/app/tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Edit goal
+  编辑目标
 
 › Use hello
 
-  enter submit · esc back
+  enter submit · esc 返回

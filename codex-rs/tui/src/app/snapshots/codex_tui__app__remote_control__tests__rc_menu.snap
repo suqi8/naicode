@@ -2,56 +2,53 @@
 source: tui/src/app/remote_control_tests.rs
 expression: "views.join(\"\\n\\n\")"
 ---
-  Remote control
-  Remote control requires the local background server
+  远程控制
+  远程控制需要本地后台服务器
 
 
-›    Enable (disabled)
+›    启用（不可用）
 
-  enter select · esc back
+  enter 选择 · esc 返回
 
-  Remote control
-  Applies to local sessions; cloud sessions are unaffected.
-
-
-› 1. Enable
-     Add device (disabled)  Enable remote control first
-
-  enter select · esc back
-
-  Remote control
-  Applies to local sessions; cloud sessions are unaffected.
+  远程控制
+  仅作用于本地会话，不影响云端会话。
 
 
-› 1. Disable
-  2. Add device
+› 1. 启用
+     添加设备 (已禁用)  请先启用远程控制
 
-  enter select · esc back
+  enter 选择 · esc 返回
 
-  Remote control
-  Remote control is off now, but may return after restart. Choose Disable to
-  save the preference.
-
-
-› 1. Disable
-     Add device (disabled)  Enable remote control first
-
-  enter select · esc back
-
-  Add device
-  Enter this pairing code on your other device: ABCD-EFGH. If it expires,
-  select Add device again.
+  远程控制
+  仅作用于本地会话，不影响云端会话。
 
 
-› 1. Done
+› 1. 停用
+  2. 添加设备
 
-  enter select · esc back
+  enter 选择 · esc 返回
 
-  Remote control
-  Contact your administrator to update the background server for persistent
-  remote control.
+  远程控制
+  远程控制当前已关闭，但重启后可能恢复。请选择「停用」以保存该偏好。
 
 
-›    Enable (disabled)
+› 1. 停用
+     添加设备 (已禁用)  请先启用远程控制
 
-  enter select · esc back
+  enter 选择 · esc 返回
+
+  添加设备
+  请在另一台设备上输入此配对码：ABCD-EFGH。如已过期，请再次选择「添加设备」。
+
+
+› 1. 完成
+
+  enter 选择 · esc 返回
+
+  远程控制
+  请联系管理员更新后台服务器，以使用持久远程控制。
+
+
+›    启用（不可用）
+
+  enter 选择 · esc 返回

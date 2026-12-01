@@ -686,9 +686,9 @@ impl App {
         );
         let composer = self.first_screen_composer();
         let latest_navigation = if self.enter_returns_to_latest() {
-            "enter/esc latest"
+            "enter/esc 最新"
         } else {
-            "esc latest"
+            "esc 最新"
         };
         self.sync_owned_transcript(area.width);
         let transcript_width = self
@@ -963,7 +963,7 @@ impl App {
         let footer = self
             .pane_resize
             .is_none()
-            .then(|| view.footer_with_navigation(body.width, prepared.motion, "end latest"))
+            .then(|| view.footer_with_navigation(body.width, prepared.motion, "end 最新"))
             .flatten();
         let hints = crate::footer_hint::HintLine::new(
             [

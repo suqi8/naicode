@@ -2,13 +2,14 @@
 source: tui/src/app/provider_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 100)"
 ---
-  Model providers
-  Current chat: test-provider · Default for new chats: gateway
+  模型提供方
+  当前会话：test-provider · 新会话默认：gateway
 
 
-› 1. ● Example Gateway                    gateway
-  2. ○ OpenAI                             openai
-  3. Create a custom provider or gateway
+› 1. ● Example Gateway       gateway
+  2. ○ Naicode Relay         newapi
+  3. ○ OpenAI                openai
+  4. 创建自定义提供方或网关
 
-  New chats now use Example Gateway.
-  enter details · esc back
+  新会话现在将使用 Example Gateway。
+  enter 详情 · esc 返回

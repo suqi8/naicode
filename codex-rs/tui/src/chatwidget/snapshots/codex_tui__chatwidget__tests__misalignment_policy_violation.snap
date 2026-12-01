@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/misalignment_policy_tests.rs
 expression: popup
 ---
-  Chat stopped as a precaution
-  We couldn’t confirm the agent was acting safely and following your
-  instructions. To continue working, start or resume another chat.
+  出于预防已停止会话
+  我们无法确认智能体在安全行事并遵循你的指示。如需继续工作，请新建或恢复其他会
+  话。
 
 
-› 1. New chat
-  2. Agent command center
-  3. Resume another chat
+› 1. 新建会话
+  2. 智能体指挥中心
+  3. 恢复其他会话

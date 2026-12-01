@@ -7,31 +7,31 @@ initial:
                             ⠈     ⢀     ⠁                 ⠂
 ›⠁Ask Codex to do anything         ⠈      ⠁
        ⢀            ⠠     ⠄         ⠠          ⢀    ⠠     ⡀
-  ? for shortcuts                                            100% context left
+  ? 查 看 快 捷 键                                                  剩 余 上 下 文  100%
 searching:
 
 › stored draft
 
-  reverse-i-search: stored  enter accept · esc cancel
+  reverse-i-search: stored  enter 接 受  · esc 取 消
 after escape:
                                         ⠁               ⡀   ⠄           ⠄   ⠄
 › Ask Codex to do anything                                   ⠈
       ⠠                             ⠠        ⢀ ⢀     ⡀                         ⠄
-  ? for shortcuts                                            100% context left
+  ? 查 看 快 捷 键                                                  剩 余 上 下 文  100%
 
 expires while open: true
 initial:
                             ⠈     ⢀     ⠁                 ⠂
 ›⠁Ask Codex to do anything         ⠈      ⠁
        ⢀            ⠠     ⠄         ⠠          ⢀    ⠠     ⡀
-  ? for shortcuts                                            100% context left
+  ? 查 看 快 捷 键                                                  剩 余 上 下 文  100%
 searching:
 
 › stored draft
 
-  reverse-i-search: stored  enter accept · esc cancel
+  reverse-i-search: stored  enter 接 受  · esc 取 消
 after escape:
 
 › Ask Codex to do anything
 
-  ? for shortcuts                                            100% context left
+  ? 查 看 快 捷 键                                                  剩 余 上 下 文  100%

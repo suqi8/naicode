@@ -2,5 +2,5 @@
 source: tui/src/chatwidget/realtime_tests/lifecycle.rs
 expression: rendered
 ---
-■ Voice stopped because your session locked.
-• Voice conversation ended: requested
+■ 由于系统会话已锁定，语音已停止。
+• 语音对话已结束：requested

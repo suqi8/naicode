@@ -2,9 +2,8 @@
 source: tui/src/keymap_setup.rs
 expression: rendered
 ---
-Keypress Inspector
-Press any key to see what Codex receives. Esc is inspected; Ctrl+C closes.
-Still waiting? If nothing changes when you press a key, your terminal is not sending that key to
-Codex. Only received keys can be assigned as shortcuts.
+按键检查器
+按任意键查看 NaiCode 收到的内容；Esc 也会检测，Ctrl+C 关闭。
+仍在等待？如果按键后没有变化，说明终端没有向 NaiCode 发送该按键；只有收到的按键才能设为快捷键。
 
-Waiting for a keypress...
+正在等待按键……

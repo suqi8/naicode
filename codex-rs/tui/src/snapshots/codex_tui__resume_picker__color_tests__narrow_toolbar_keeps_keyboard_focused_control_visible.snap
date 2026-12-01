@@ -2,32 +2,32 @@
 source: tui/src/resume_picker_color_tests.rs
 expression: "snapshots.join(\"\\n\\n\")"
 ---
-Resume 38x12 Filter: Cwd
- Filter: Cwd
+Resume 38x12 筛选： 当前目录
+ 筛选： 当前目录
 
-Resume 38x12 Status: Archived
- Status: Archived
+Resume 38x12 状态： 已归档
+ 状态： 已归档
 
-Resume 38x12 Sort: Updated
- Sort: Updated
+Resume 38x12 排序： 更新时间
+ 排序： 更新时间
 
-Resume 24x9 Filter: Cwd
- Filter: Cwd
+Resume 24x9 筛选： 当前目录
+ 筛选： 当前目录
 
-Resume 24x9 Status: Archived
- Status: Archived
+Resume 24x9 状态： 已归档
+ 状态： 已归档
 
-Resume 24x9 Sort: Updated
- Sort: Updated
+Resume 24x9 排序： 更新时间
+ 排序： 更新时间
 
-Fork 38x12 Filter: Cwd
- Filter: Cwd    Sort: Updated
+Fork 38x12 筛选： 当前目录
+ 筛选： 当前目录    排序： 更新时间
 
-Fork 38x12 Sort: Updated
- Filter: Cwd    Sort: Updated
+Fork 38x12 排序： 更新时间
+ 筛选： 当前目录    排序： 更新时间
 
-Fork 24x9 Filter: Cwd
- Filter: Cwd
+Fork 24x9 筛选： 当前目录
+ 筛选： 当前目录
 
-Fork 24x9 Sort: Updated
- Sort: Updated
+Fork 24x9 排序： 更新时间
+ 排序： 更新时间

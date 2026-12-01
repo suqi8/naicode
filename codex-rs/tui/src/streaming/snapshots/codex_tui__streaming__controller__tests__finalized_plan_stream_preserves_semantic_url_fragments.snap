@@ -6,7 +6,7 @@ expression: lines
     HyperlinkLine {
         line: Line::from_iter([
             Span::from("• ").dim(),
-            Span::from("Proposed Plan").bold(),
+            Span::from("拟定计划").bold(),
         ]),
         hyperlinks: [],
     },

@@ -2,13 +2,13 @@
 source: tui/src/app/statusline_picker_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 67)"
 ---
-  Select a status line provider
+  选择状态栏提供方
 
 
-  1. Calendar (current)   work / calendar
-› 2. Default status line
-  3. Alerts               health / alerts
-  4. Quota                health / quota
-  5. Usage                usage / limits
+  1. Calendar（当前）  work / calendar
+› 2. 默认状态栏
+  3. Alerts            health / alerts
+  4. Quota             health / quota
+  5. Usage             usage / limits
 
-  enter select · esc back
+  enter 选择 · esc 返回

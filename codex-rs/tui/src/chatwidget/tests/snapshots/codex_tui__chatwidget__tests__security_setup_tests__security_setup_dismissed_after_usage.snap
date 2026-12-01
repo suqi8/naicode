@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/security_setup_tests.rs
 expression: rendered
 ---
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  test-model-a default · /tmp/project
-  ? for shortcuts
+  test-model-a 默认 · /tmp/project
+  ? 查看快捷键

@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/luna_reserve_usage_tests.rs
 expression: rendered
 ---
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  Luna Reserve default · /tmp/project
-  ? for shortcuts
+  Luna Reserve 默认 · /tmp/project
+  ? 查看快捷键

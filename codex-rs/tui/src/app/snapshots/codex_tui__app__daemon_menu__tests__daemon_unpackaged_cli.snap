@@ -2,12 +2,12 @@
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Daemon
-  Not connected to the local background server.
+  后台服务
+  未连接到本地后台服务。
 
 
-› 1. Install latest public stable
-     Use this CLI build (disabled)  This CLI has no local package to copy
-     Restart background server
+› 1. 安装最新公开稳定版
+     使用当前 CLI 构建 (已禁用)  当前 CLI 没有可复制的本地安装包
+     重启后台服务
 
-  enter select · esc back
+  enter 选择 · esc 返回

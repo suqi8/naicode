@@ -25,7 +25,7 @@ fn wrapped_added_code_keeps_indentation_and_graphemes_when_copied_and_resized() 
         patch.display_hyperlink_lines(/*width*/ 40),
         /*width*/ 40,
     );
-    let expected = "• Added test.rs (+2 -0)\n+    let message = \"a long value with 界 e\u{301} and 👩‍💻 inside\";\n+    return message;";
+    let expected = "• 已添加 test.rs (+2 -0)\n+    let message = \"a long value with 界 e\u{301} and 👩‍💻 inside\";\n+    return message;";
     assert_eq!(layout.text(), expected);
     assert_eq!(layout.rewrap(/*width*/ 18).text(), expected);
     assert!(layout.row_count() > 3);

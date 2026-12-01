@@ -62,14 +62,8 @@ fn analytics_sections_adapt_to_terminal_colors() {
                         .chunks(usize::from(area.width))
                         .nth(/*n*/ 1)
                         .unwrap()
-                        .windows(label.len())
-                        .find(|cells| {
-                            cells
-                                .iter()
-                                .map(ratatui::buffer::Cell::symbol)
-                                .collect::<String>()
-                                == label
-                        })
+                        .windows(unicode_width::UnicodeWidthStr::width(label))
+                        .find(|cells| crate::test_cell_text::cells_text(cells.iter()) == label)
                         .expect("the report tab is visible");
                     let heading = &tab[0];
                     let active = crate::bottom_pane::active_tab_style();

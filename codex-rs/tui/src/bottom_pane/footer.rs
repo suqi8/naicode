@@ -612,8 +612,8 @@ pub(crate) fn status_line_right_indicator_line(
 
 pub(crate) fn side_conversation_context_line(label: &str) -> Line<'static> {
     let mut line = Line::default();
-    let rest = if let Some(rest) = label.strip_prefix("Side ") {
-        line.extend(["Side".magenta().bold(), " ".into()]);
+    let rest = if let Some(rest) = label.strip_prefix("侧边对话 ") {
+        line.extend(["侧边对话".magenta().bold(), " ".into()]);
         rest
     } else {
         label
@@ -622,7 +622,7 @@ pub(crate) fn side_conversation_context_line(label: &str) -> Line<'static> {
         if index > 0 {
             line.push_span(" · ".set_style(secondary_text_style()));
         }
-        if let Some((keys, action)) = [" to switch", " to close", " to archive", " for side"]
+        if let Some((keys, action)) = [" 切换", " 关闭", " 归档", " 侧边对话"]
             .into_iter()
             .find_map(|action| part.strip_suffix(action).map(|keys| (keys, action)))
         {

@@ -2,14 +2,12 @@
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: popup
 ---
-  Approaching rate limits
-  Switch to gpt-6-luna for lower credit usage?
+  即将达到速率限制
+  切换到 gpt-6-luna 以降低额度消耗？
 
 
-› 1. Switch to gpt-6-luna                   Fast and affordable model for easier
-                                            tasks.
-  2. Keep current model
-  3. Keep current model (never show again)  Hide future rate limit reminders
-                                            about switching models
+› 1. 切换到 gpt-6-luna         Fast and affordable model for easier tasks.
+  2. 保持当前模型
+  3. 保持当前模型（不再显示）  不再提醒因速率限制切换模型
 
-  enter select · esc back
+  enter 选择 · esc 返回

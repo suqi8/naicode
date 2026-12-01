@@ -3,25 +3,25 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: "render_lines(&view, 112)"
 ---
                                                                                                                 
-  PreToolUse hooks                                                                                              
-  Turn hooks on or off. Your changes are saved automatically.                                                   
+  PreToolUse 钩子                                                                                                 
+  开启或关闭钩子。你的更改会自动保存。                                                                                            
 ↑                                                                                                               
   [x]  3  Check tool 3                                                                                          
-  [x]  4  Unnamed hook                                                                                          
+  [x]  4  未命名钩子                                                                                                 
   [x]  5  Check tool 5                                                                                          
-  [x]  6  Unnamed hook                                                                                          
+  [x]  6  未命名钩子                                                                                                 
   [x]  7  Check tool 7                                                                                          
-  [x]  8  Unnamed hook                                                                                          
+  [x]  8  未命名钩子                                                                                                 
   [x]  9  Check tool 9                                                                                          
-› [x] 10  Unnamed hook                                                                                          
+› [x] 10  未命名钩子                                                                                                 
 ↓                                                                                                               
-  Event     PreToolUse                                                                                          
-  Matcher   Bash                                                                                                
-  Source    User config - /tmp/hooks.json                                                                       
-  Command   /tmp/hook-9.sh                                                                                      
-  Mode      Sync                                                                                                
-  Timeout   30s                                                                                                 
-  Trust     Trusted                                                                                             
+  事件      PreToolUse                                                                                            
+  匹配器    Bash                                                                                                   
+  来源      用户配置 - /tmp/hooks.json                                                                                
+  命令      /tmp/hook-9.sh                                                                                        
+  模式      同步                                                                                                    
+  超时      30s                                                                                                   
+  信任      已信任                                                                                                   
                                                                                                                 
                                                                                                                 
-  space/enter toggle · esc back
+  space/enter 切换 · esc 返回

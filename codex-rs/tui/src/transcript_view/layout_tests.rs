@@ -211,9 +211,7 @@ fn fullscreen_image_previews_follow_layout_without_entering_text_surfaces() {
     let collapsed = frame(&buf);
     let collapsed_areas: Vec<_> = view.image_placements().iter().map(|p| p.area).collect();
     assert_eq!(collapsed_areas.len(), 1);
-    assert!(
-        collapsed.find("Here is the image.").unwrap() < collapsed.find("Generated image").unwrap()
-    );
+    assert!(collapsed.find("Here is the image.").unwrap() < collapsed.find("已生成图片").unwrap());
     assert_eq!(collapsed_areas[0].x, area.x + 2);
     assert!(collapsed_areas[0].height > 6);
     view.sync_turn_details(&cells, /*enabled*/ false, /*active*/ None);

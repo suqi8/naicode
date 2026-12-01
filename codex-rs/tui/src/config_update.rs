@@ -213,9 +213,7 @@ pub(crate) async fn read_remote_project_trust(
 ) -> Result<Option<RemoteProjectTrust>> {
     let cwd_string = cwd
         .to_str()
-        .ok_or_else(|| {
-            color_eyre::eyre::eyre!("Cannot check folder trust: directory path is not valid UTF-8")
-        })?
+        .ok_or_else(|| color_eyre::eyre::eyre!("无法检查文件夹信任：目录路径不是有效的 UTF-8"))?
         .to_owned();
     let cwd = match LegacyAppPathString::from_string(cwd_string.clone()).to_inferred_path_uri() {
         Some(cwd) => cwd,
@@ -389,7 +387,7 @@ pub(crate) async fn read_remote_project_trust(
         })
     {
         return Err(color_eyre::eyre::eyre!(
-            "remote project directory is inside an explicitly untrusted project; pass the repository root explicitly with --cd"
+            "远程项目目录位于被明确标记为不受信任的项目内；请用 --cd 明确指定仓库根目录"
         ));
     }
 

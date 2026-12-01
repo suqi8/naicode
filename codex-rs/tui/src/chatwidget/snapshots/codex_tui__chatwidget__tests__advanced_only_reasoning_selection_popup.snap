@@ -2,9 +2,9 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Select Reasoning Level for GPT-5.5
+  为 GPT-5.5 选择推理级别
 
 
-› 1. More reasoning…  Ultra consumes usage limits faster
+› 1. 更多推理…  极限会更快消耗用量额度
 
-  enter select · esc back
+  enter 选择 · esc 返回

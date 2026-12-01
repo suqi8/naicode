@@ -2,13 +2,12 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: confirmation
 ---
-                Plugins
-› Ask Codex to  Remove Repo Marketplace marketplace?
-                This removes the configured marketplace from Codex.
+                插件
+› 让 NaiCode 帮 移除应用市场 Repo Marketplace？
+                这会从 NaiCode 中移除已配置的应用市场。
   GPT-5.6-Sol
 
-              › 1. Remove marketplace  Remove this marketplace from the available
-                                       plugin list
-                2. Back to plugins     Keep this marketplace installed
+              › 1. 移除应用市场  从可用插件列表中移除此应用市场
+                2. 返回插件列表  保留此应用市场
 
-                enter select · esc close
+                enter 选择 · esc 关闭

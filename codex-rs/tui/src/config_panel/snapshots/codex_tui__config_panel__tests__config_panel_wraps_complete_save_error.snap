@@ -3,21 +3,20 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&panel, 50)"
 ---
 
-  Configuration
+  配置
   Failed to save status line settings:
   permission denied while writing config.toml
 
-   Appearance   Notifications   Input          ›
+   外观   通知   输入   会话   文本选择
 
-› Theme                   Automatic ›
-  Effects                 Configure ›
-  Tips                    [ ] Off
-  Status line colors      [ ] Off
-  Status line display     Configure ›
-  Terminal title display  Configure ›
+› 主题           自动 ›
+  特效           配置 ›
+  提示           [ ] 关
+  状态栏颜色     [ ] 关
+  状态栏显示     配置 ›
+  终端标题显示   配置 ›
 
-  Choose a syntax color palette with a live
-  preview
+  选择语法高亮配色，并实时预览
 
-  left/right group · / search · enter open · esc
-  clear search/close
+  left/right 切换分组 · / 搜索 · enter 打开 · esc
+  清除搜索/关闭

@@ -18,36 +18,36 @@ impl App {
         let details = self
             .keymap
             .primary_hint(crate::keymap::KeymapContext::Global, "open_transcript")
-            .map(|key| (key.display_label(), "details"));
+            .map(|key| (key.display_label(), "详情"));
         let mut full_hints = vec![
-            ("↑↓/jk".to_string(), "scroll"),
-            ("←→/hl".to_string(), "prompts"),
+            ("↑↓/jk".to_string(), "滚动"),
+            ("←→/hl".to_string(), "切换提示"),
         ];
         full_hints.extend(details.clone());
-        full_hints.extend([("↵".to_string(), "rewind"), ("esc".to_string(), "back")]);
+        full_hints.extend([("↵".to_string(), "回退"), ("esc".to_string(), "返回")]);
         let mut compact_hints = vec![("↑↓/jk ←→/hl".to_string(), "")];
         compact_hints.extend(details);
-        compact_hints.extend([("↵".to_string(), "rewind"), ("esc".to_string(), "back")]);
+        compact_hints.extend([("↵".to_string(), "回退"), ("esc".to_string(), "返回")]);
         let line = first_fitting_line(
             [
-                ("Browsing transcript", full_hints.clone()),
-                ("Browsing", full_hints),
-                ("Browsing", compact_hints),
+                ("浏览转录记录", full_hints.clone()),
+                ("浏览中", full_hints),
+                ("浏览中", compact_hints),
                 (
-                    "Browsing",
+                    "浏览中",
                     vec![
                         ("↑↓/jk ←→/hl".to_string(), ""),
-                        ("↵".to_string(), "rewind"),
+                        ("↵".to_string(), "回退"),
                         ("esc".to_string(), ""),
                     ],
                 ),
                 (
-                    "Browsing",
-                    vec![("↵".to_string(), "rewind"), ("esc".to_string(), "back")],
+                    "浏览中",
+                    vec![("↵".to_string(), "回退"), ("esc".to_string(), "返回")],
                 ),
-                ("Browsing", vec![("esc".to_string(), "back")]),
-                ("Browsing", vec![("esc".to_string(), "")]),
-                ("Browsing", Vec::new()),
+                ("浏览中", vec![("esc".to_string(), "返回")]),
+                ("浏览中", vec![("esc".to_string(), "")]),
+                ("浏览中", Vec::new()),
             ]
             .map(|(label, hints)| {
                 let mut line = Line::from(label.fg(crate::style::accent_color()));

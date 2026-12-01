@@ -1,5 +1,5 @@
 ---
 source: tui/src/app/tests.rs
-expression: "frame.lines().find(|row| row.contains(\"Find:\")).unwrap()"
+expression: "frame.lines().find(|row| row.contains(\"查找：\")).unwrap()"
 ---
-  Find: parent-2x4                                             │  GPT-6.2-Sol default
+  查找：parent-2x4                                             │  GPT-6.2-Sol 默认

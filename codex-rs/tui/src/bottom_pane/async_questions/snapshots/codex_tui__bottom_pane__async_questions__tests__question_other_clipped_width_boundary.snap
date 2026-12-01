@@ -3,4 +3,4 @@ source: tui/src/bottom_pane/async_questions/state_tests.rs
 expression: buffer_text(&buffer)
 ---
      xyzabcd
-› 3. Other
+› 3. 其 他

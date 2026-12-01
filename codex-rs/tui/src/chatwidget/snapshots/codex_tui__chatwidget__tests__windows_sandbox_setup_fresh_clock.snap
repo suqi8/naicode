@@ -1,12 +1,11 @@
 ---
 source: tui/src/chatwidget/tests/permissions.rs
-assertion_line: 610
 expression: "setup.replace(&chat.config.cwd.display().to_string(), \"[CWD]\")"
 ---
-• Setting up sandbox... (0s)
-  └ Hang tight, this may take a few minutes
+• 正在设置沙箱... (0s)
+  └ 请稍候，这可能需要几分钟
 
 
-› Input disabled until setup completes.
+› 设置完成前禁止输入。
 
-  GPT-5.6-Sol default · [CWD]
+  GPT-5.6-Sol 默认 · [CWD]

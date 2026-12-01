@@ -137,7 +137,7 @@ fn current_prefixed_token_bounds_right_candidate_before_bound_element() {
 #[test]
 fn current_prefixed_token_stops_before_overlapping_element() {
     let editable = "$other";
-    let placeholder = "[Pasted Content 1001 chars]";
+    let placeholder = "[已粘贴 1001 个字符]";
     let text = format!("{editable}{placeholder}");
     let mut textarea = TextArea::new();
     textarea.insert_str(&text);

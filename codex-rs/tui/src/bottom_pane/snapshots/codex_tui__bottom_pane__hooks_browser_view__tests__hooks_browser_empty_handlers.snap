@@ -3,10 +3,10 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: "render_lines(&view, 112)"
 ---
                                                                                                                 
-  PermissionRequest hooks                                                                                       
-  Turn hooks on or off. Your changes are saved automatically.                                                   
-  No hooks installed for this event.                                                                            
+  PermissionRequest 钩子                                                                                          
+  开启或关闭钩子。你的更改会自动保存。                                                                                            
+  此事件未安装任何钩子。                                                                                                   
                                                                                                                 
                                                                                                                 
                                                                                                                 
-  esc back
+  esc 返回

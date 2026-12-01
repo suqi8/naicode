@@ -175,8 +175,8 @@ impl BackendSessions {
         let slot = self.displayed.0;
         self.entries[slot].listening.then(|| match (target, slot) {
             (AppServerTarget::Cloud, _) => "Cloud".to_string(),
-            (_, 0) => "Local".to_string(),
-            (_, index) => format!("Connection {}", index + 1),
+            (_, 0) => "本地".to_string(),
+            (_, index) => format!("连接 {}", index + 1),
         })
     }
 

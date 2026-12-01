@@ -2,15 +2,15 @@
 source: tui/src/app/provider_tests.rs
 expression: terminal.backend()
 ---
-"/ Model provider details/ / / / / / / / / / / / / / / / / / / / / / / / "
+"/ 模型提供方详情/ / / / / / / / / / / / / / / / / / / / / / / / / / / / " Hidden by multi-width symbols: [(3, " "), (5, " "), (7, " "), (9, " "), (11, " "), (13, " "), (15, " ")]
 "Existing                                                                "
 "                                                                        "
-"Provider ID  seed                                                       "
-"Name  Existing                                                          "
-"Base URL  Not reported                                                  "
-"API key variable  CATALOG_KEY                                           "
+"提供方 ID  seed                                                         " Hidden by multi-width symbols: [(1, " "), (3, " "), (5, " ")]
+"名称  Existing                                                          " Hidden by multi-width symbols: [(1, " "), (3, " ")]
+"Base URL  未报告                                                        " Hidden by multi-width symbols: [(11, " "), (13, " "), (15, " ")]
+"API 密钥变量  CATALOG_KEY                                               " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " ")]
 "~                                                                       "
 "───────────────────────────────────────────────────────────────── 100% ─"
-" ↑/↓ to scroll · pgup/pgdn to page · home/end to jump                   "
-" q close · enter Edit configuration                                     "
+" ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳转                              " Hidden by multi-width symbols: [(6, " "), (8, " "), (23, " "), (25, " "), (39, " "), (41, " ")]
+" q 关闭 · enter 编辑配置                                                " Hidden by multi-width symbols: [(4, " "), (6, " "), (17, " "), (19, " "), (21, " "), (23, " ")]
 "                                                                        "

@@ -2,25 +2,25 @@
 source: tui/src/app/agent_center_tests.rs
 expression: "screen(&view, 160, 22)"
 ---
-  Agent command center  Group: Project  g
-   All 6   Needs you 2   Working 1   Ready 2   Inactive 1                                                                                      tab/⇧tab filter
+  智能体指挥中心  分组：项目  g
+   全部 6   待你处理 2   运行中 1   就绪 2   未活动 1                                                                                            tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                                                                   Status         Updated  │ Task details
-  Pinned  2                                                                                                           │
-  › ○ ☁️  Current task                                                                         Ready              now  │ ☁️  Current task
-    ● Needs an answer                                                                         Needs input     2h ago  │ ○ Ready
+      任务                                                                                    状态          更新时间  │ 任务详情
+  已置顶  2                                                                                                           │
+  › ○ ☁️ Current task                                                                         就绪              刚刚  │ ☁️ Current task
+    ● Needs an answer                                                                         待你处理      2 小时前  │ ○ 就绪
                                                                                                                       │
-  /tmp/project  4                                                                                                     │ Model: Unknown
-    ○ ☁️  A longer task title that uses the available column                           voice   Ready           5m ago  │ Reasoning: Unknown
-    ● ☁️  Failed task                                                                          Error           1h ago  │
-    ● Working task                                                                            Working         1d ago  │ Project
-    ○ Unloaded task                                                                           Inactive        2d ago  │ /tmp/project
+  /tmp/project  4                                                                                                     │ 模型：未知
+    ○ ☁️ A longer task title that uses the available column                           语音    就绪          5 分钟前  │ 推理：未知
+    ● ☁️ Failed task                                                                          出错          1 小时前  │
+    ● Working task                                                                            运行中          1 天前  │ 项目
+    ○ Unloaded task                                                                           未活动          2 天前  │ /tmp/project
                                                                                                                       │
-                                                                                                                      │ Prompt
+                                                                                                                      │ 提示词
                                                                                                                       │ Current task
                                                                                                                       │
                                                                                                                       │
                                                                                                                       │
                                                                                                                       │
                                                                                                                       │
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

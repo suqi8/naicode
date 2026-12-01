@@ -683,9 +683,7 @@ impl App {
             self.reject_unsupported_app_server_request(
                 super::app_server_requests::UnsupportedAppServerRequest {
                     request_id: request.id().clone(),
-                    message:
-                        "temporary structured threads cannot request tools or user interaction"
-                            .to_string(),
+                    message: "临时结构化会话无法请求工具或用户交互。".to_string(),
                 },
                 &buffered_request,
             )
@@ -800,7 +798,7 @@ impl App {
             self.reject_unsupported_app_server_request(
                 super::app_server_requests::UnsupportedAppServerRequest {
                     request_id: request.id().clone(),
-                    message: "side conversation was closed".to_string(),
+                    message: "侧边对话已关闭。".to_string(),
                 },
                 &buffered_request,
             )
@@ -839,7 +837,7 @@ impl App {
             self.reject_unsupported_app_server_request(
                 super::app_server_requests::UnsupportedAppServerRequest {
                     request_id: request_id.clone(),
-                    message: format!("failed to localize requested filesystem paths: {err}"),
+                    message: format!("无法解析请求的文件系统路径：{err}"),
                 },
                 &buffered_request,
             )

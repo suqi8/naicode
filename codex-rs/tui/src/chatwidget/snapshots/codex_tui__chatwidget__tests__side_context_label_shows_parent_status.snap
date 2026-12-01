@@ -1,10 +1,10 @@
 ---
 source: tui/src/chatwidget/tests/side.rs
-expression: terminal.backend()
+expression: normalized_backend_snapshot(terminal.backend())
 ---
 "                                                                                "
 "                                                                                "
-"› Ask a follow-up question                                                      "
+"› 提一个后续问题                                                                " Hidden by multi-width symbols: [(3, " "), (5, " "), (7, " "), (9, " "), (11, " "), (13, " "), (15, " ")]
 "                                                                                "
-"  GPT-5.6-Sol default · /tmp/project                                            "
+"  GPT-5.6-Sol 默认 · /tmp/project                                               " Hidden by multi-width symbols: [(15, " "), (17, " ")]
 "  Side from main thread · main needs input · ctrl+/ to switch · ctrl+c to close "

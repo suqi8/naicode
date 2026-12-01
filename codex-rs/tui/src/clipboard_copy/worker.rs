@@ -20,7 +20,7 @@ use std::time::Duration;
 use std::time::Instant;
 
 const SETUP_TIMEOUT: Duration = Duration::from_secs(/*secs*/ 5);
-const SETUP_TIMEOUT_MESSAGE: &str = "clipboard setup timed out; copy abandoned";
+const SETUP_TIMEOUT_MESSAGE: &str = "剪贴板准备超时，已放弃复制";
 
 enum Setup {
     Pending(Instant),
@@ -59,7 +59,7 @@ impl CopySetup {
                 .as_ref()
                 .is_some_and(|owner| owner.strong_count() == 0)
         {
-            return Err("selection ended before clipboard delivery".into());
+            return Err("写入剪贴板前选择已结束".into());
         }
         *setup = Setup::Delivering;
         Ok(())
@@ -196,7 +196,7 @@ impl ClipboardWorker {
             return Ok(CopyStatus::Busy);
         }
         if text.is_empty() {
-            return Err("nothing to copy: the selected content is empty".into());
+            return Err("没有可复制的内容：所选内容为空".into());
         }
         self.ensure_started(frames.clone())?;
         self.next_id += 1;
@@ -208,14 +208,14 @@ impl ClipboardWorker {
         });
         self.requests
             .as_ref()
-            .ok_or("clipboard worker stopped")?
+            .ok_or("剪贴板工作线程已停止")?
             .send(Request::Copy {
                 text,
                 format,
                 destination,
                 setup: Arc::clone(&setup),
             })
-            .map_err(|_| "clipboard worker stopped".to_string())?;
+            .map_err(|_| "剪贴板工作线程已停止".to_string())?;
         self.pending = Some((id, setup));
         // Retain the last completion while a newer request runs so a temporarily hidden
         // view can still finish its feedback. Consumers already match request IDs.
@@ -227,9 +227,9 @@ impl ClipboardWorker {
         self.ensure_started(frames)?;
         self.requests
             .as_ref()
-            .ok_or("clipboard worker stopped")?
+            .ok_or("剪贴板工作线程已停止")?
             .send(Request::WarmTextReader)
-            .map_err(|_| "clipboard worker stopped".to_string())
+            .map_err(|_| "剪贴板工作线程已停止".to_string())
     }
 
     fn ensure_started(&mut self, frames: FrameRequester) -> Result<(), String> {
@@ -293,20 +293,17 @@ impl ClipboardWorker {
     }
 
     fn start_read(&mut self) -> Result<(), String> {
-        let read = self
-            .pending_read
-            .as_mut()
-            .ok_or("no clipboard read pending")?;
+        let read = self.pending_read.as_mut().ok_or("没有待处理的剪贴板读取")?;
         let (response, receiver) = mpsc::channel();
         self.requests
             .as_ref()
-            .ok_or("clipboard worker stopped")?
+            .ok_or("剪贴板工作线程已停止")?
             .send(Request::Read {
                 source: read.source,
                 deadline: read.deadline,
                 response,
             })
-            .map_err(|_| "clipboard worker stopped".to_string())?;
+            .map_err(|_| "剪贴板工作线程已停止".to_string())?;
         read.response = Some(receiver);
         Ok(())
     }
@@ -458,7 +455,7 @@ impl ClipboardWorker {
                 drop((lease, primary_lease));
                 drop(outgoing);
             })
-            .map_err(|error| format!("could not start clipboard worker: {error}"))?;
+            .map_err(|error| format!("无法启动剪贴板工作线程：{error}"))?;
         self.requests = Some(requests);
         self.responses = Some(responses);
         Ok(())
@@ -490,7 +487,7 @@ impl ClipboardWorker {
                         self.read_result = Some((
                             read.deadline,
                             read.owner.clone(),
-                            Err("clipboard worker stopped".into()),
+                            Err("剪贴板工作线程已停止".into()),
                         ));
                     }
                     self.pending_read = None;
@@ -532,7 +529,7 @@ impl ClipboardWorker {
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
                     if !matches!(self.completed, Some((completed_id, _)) if completed_id == id) {
-                        self.completed = Some((id, Err("clipboard worker stopped".into())));
+                        self.completed = Some((id, Err("剪贴板工作线程已停止".into())));
                     }
                     self.pending = None;
                 }

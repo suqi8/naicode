@@ -2,12 +2,12 @@
 source: tui/src/chatwidget/tests/guardian.rs
 expression: "render_bottom_popup(&chat, 110)"
 ---
-  Auto-review Denials
-  Select a denied action to approve.
+  自动审阅拒绝记录
+  选择一个被拒绝的操作以批准。
 
 
 
-  Action                                  Rationale
-› send input to terminal 42: "confirm\n"  Would confirm a destructive operation.
+  操作                             理由
+› 向终端 42 发送输入："confirm\n"  Would confirm a destructive operation.
 
-  enter select · esc back
+  enter 选择 · esc 返回

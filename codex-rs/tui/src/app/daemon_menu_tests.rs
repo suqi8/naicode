@@ -19,22 +19,22 @@ async fn daemon_version_notice_preserves_manual_update_guidance() {
     app.chat_widget.show_bottom_pane_view(Box::new(view));
     let mut notices = Vec::new();
     for (client, server, comparison) in [
-        ("0.155.0-alpha.23", "0.155.0-alpha.22", "older than"),
-        ("0.155.0-alpha.23", "0.156.0", "different from"),
-        ("0.0.0", "0.156.0", "different from"),
+        ("0.155.0-alpha.23", "0.155.0-alpha.22", "版本低于"),
+        ("0.155.0-alpha.23", "0.156.0", "版本不同于"),
+        ("0.0.0", "0.156.0", "版本不同于"),
     ] {
         app.local_settings.tui.show_server_version_notice = true;
         assert_eq!(
             app.initialize_server_version_notice(client, Some(server)),
             Some(format!(
-                "A background Codex service is running v{server}, {comparison} your Codex CLI v{client}."
+                "后台 Codex 服务正在运行 v{server}，{comparison}你的 Codex CLI v{client}。"
             ))
         );
         let overview = render_bottom_popup(&app.chat_widget, /*width*/ 100);
         notices.push(
             overview
                 .lines()
-                .find(|line| line.contains("Service v"))
+                .find(|line| line.contains("服务 v"))
                 .unwrap()
                 .trim()
                 .to_string(),
@@ -56,9 +56,9 @@ async fn daemon_version_notice_preserves_manual_update_guidance() {
         );
     }
     insta::assert_snapshot!(notices.join("\n"), @"
-    Service v0.155.0-alpha.22 < Codex CLI v0.155.0-alpha.23 · /daemon
-    Service v0.156.0 ≠ Codex CLI v0.155.0-alpha.23 · /daemon
-    Service v0.156.0 ≠ Codex CLI v0.0.0 · /daemon
+    服务 v0.155.0-alpha.22 < NaiCode CLI v0.155.0-alpha.23 · /daemon
+    服务 v0.156.0 ≠ NaiCode CLI v0.155.0-alpha.23 · /daemon
+    服务 v0.156.0 ≠ NaiCode CLI v0.0.0 · /daemon
     ");
 }
 
@@ -89,7 +89,7 @@ async fn daemon_menu_is_read_only_and_confirmation_can_cancel_or_handoff() {
     let view = app.agents_overview_view(Vec::new(), /*selected_thread_id*/ None);
     app.chat_widget.show_bottom_pane_view(Box::new(view));
     let overview = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-    insta::assert_snapshot!(overview.lines().find(|line| line.contains("Service v")).unwrap().trim(), @"Service v0.153.0 < Codex CLI v0.154.0 · /daemon");
+    insta::assert_snapshot!(overview.lines().find(|line| line.contains("服务 v")).unwrap().trim(), @"服务 v0.153.0 < NaiCode CLI v0.154.0 · /daemon");
     let executable = app.daemon_cli_executable.clone();
     for (width, source, snapshot) in [
         (
@@ -190,6 +190,10 @@ async fn daemon_menu_is_read_only_and_confirmation_can_cancel_or_handoff() {
             let screen = terminal.backend().vt100().screen();
             for y in 0..area.height {
                 for x in 24..96 {
+                    // vt100 leaves the trailing column of a double-width glyph unpainted.
+                    if unicode_width::UnicodeWidthStr::width(expected[(x - 1, y)].symbol()) > 1 {
+                        continue;
+                    }
                     let expected_bg = match expected[(x, y)].bg {
                         ratatui::style::Color::Rgb(r, g, b) => vt100::Color::Rgb(r, g, b),
                         ratatui::style::Color::Reset => vt100::Color::Default,

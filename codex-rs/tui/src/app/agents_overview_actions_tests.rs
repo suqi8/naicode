@@ -156,16 +156,15 @@ async fn cloud_archive_preserves_attached_child_and_other_tasks() -> Result<()> 
 
     app.confirm_agents_overview_action(parent, AgentsOverviewAction::Archive);
     insta::assert_snapshot!(render_bottom_popup(&app.chat_widget, /*width*/ 80), @"
-          Archive “Cloud parent”?
-    › Ke  This stops any running work in this task and archives it. Child
-          agents stay unchanged. Its history can be restored from the resume
-      gp  picker.
+          归档“Cloud parent”？
+    › Ke  这会停止此任务中所有正在运行的工作并将其归档，子代理保持不变。之后可
+          在会话恢复选择器中恢复其历史记录。
+      gp
 
+        › 1. 取消
+          2. 归档任务
 
-        › 1. Cancel
-          2. Archive task
-
-          enter select · esc back
+          enter 选择 · esc 返回
     ");
     app.chat_widget.handle_key_event(KeyCode::Esc.into());
 

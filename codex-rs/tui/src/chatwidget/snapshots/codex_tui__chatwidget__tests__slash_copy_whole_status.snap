@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: "whole_status.replace(&directory,\n\"[[workspace]]\").replace(crate::version::CODEX_CLI_VERSION, \"VERSION\")"
 ---
->_ OpenAI Codex (vVERSION)
+▰▰ NAICODE ▰▰  酸奶中转站 vVERSION
 
-  Visit https://chatgpt.com/settings/usage for up-to-date
-  information on rate limits and credits
+  访问 https://closedai.kylenqaq.com 查看酸奶中转站的
+  余额、用量与充值
 
-  Model:               GPT-5.5 (reasoning medium, summaries auto)
-  Model provider:      openai
-  Directory:           [[workspace]]
-  Permissions:         Read Only (Ask for approval)
-  Agents.md:           <none>
-  Thread name:         Clipboard example
-  Collaboration mode:  Default
-  Session:             00000000-0000-0000-0000-000000000123
+  模型:        GPT-5.5 (推理 medium, 推理摘要 auto)
+  模型提供方:  newapi
+  目录:        [[workspace]]
+  权限:        只读（请求批准）
+  Agents.md:   <none>
+  线程名称:    Clipboard example
+  协作模式:    Default
+  会话:        00000000-0000-0000-0000-000000000123
 
-  Token usage:         0 total  (0 input + 0 output)
-  Limits:              data not available yet
+  令牌用量:    0 总计  (0 输入 + 0 输出)
+  用量限制:    数据尚不可用

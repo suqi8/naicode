@@ -2,11 +2,11 @@
 source: tui/src/app/statusline_picker_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 67)"
 ---
-  Select a status line provider
-  Plugin providers are unavailable while disconnected.
+  选择状态栏提供方
+  断开连接时无法使用插件提供方。
 
 
-     calendar (Unavailable) (current)  work / calendar
-› 1. Default status line
+     calendar（不可用）（当前）  work / calendar
+› 1. 默认状态栏
 
-  enter select · esc back
+  enter 选择 · esc 返回

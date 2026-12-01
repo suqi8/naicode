@@ -113,7 +113,7 @@ async fn permission_shortcut_confirms_without_persisting() -> Result<()> {
     );
     insta::assert_snapshot!(
         next_history_message(&mut events),
-        @"• Permission selection requested: Read Only"
+        @"• 已请求切换权限：Read Only"
     );
 
     let notification = next_thread_settings_updated(&mut app_server, thread_id).await;

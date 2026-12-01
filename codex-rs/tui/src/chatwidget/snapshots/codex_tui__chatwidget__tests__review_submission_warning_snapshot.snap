@@ -1,7 +1,5 @@
 ---
 source: tui/src/chatwidget/tests/review_mode.rs
-assertion_line: 307
 expression: last
 ---
-⚠ Steer messages aren't supported during /review. Press Ctrl+C now to cancel the
-  review.
+⚠ /review 期间不支持引导消息。现在按 Ctrl+C 可取消审阅。

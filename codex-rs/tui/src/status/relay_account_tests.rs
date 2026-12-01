@@ -92,15 +92,15 @@ async fn relay_login_hides_estimated_usd_cost() {
         rendered.push(
             render(&composite)
                 .lines()
-                .find(|line| line.contains("Thread usage"))
+                .find(|line| line.contains("线程用量"))
                 .map(|line| line.split_whitespace().collect::<Vec<_>>().join(" ")),
         );
     }
     assert_eq!(
         rendered,
         vec![
-            Some("Thread usage: 2 credits".to_string()),
-            Some("Thread usage: 2 credits · ~$0.12".to_string()),
+            Some("线程用量: 2 积分".to_string()),
+            Some("线程用量: 2 积分 · ~$0.12".to_string()),
         ]
     );
 }

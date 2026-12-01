@@ -15,7 +15,7 @@ expression: display(&rendered)
                   ████████████
   0 ────────────────────────────────────────
                        ▲
-                    Jan 15
+                    1月15日
 
 Palette:
 0: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset)
@@ -39,4 +39,4 @@ Rows (column:palette):
 10: 0:0 18:4 30:0
 11: 0:0 2:2 3:0 4:2
 12: 0:0 23:5 24:0
-13: 0:0 20:6 26:0
+13: 0:0 20:6 27:0

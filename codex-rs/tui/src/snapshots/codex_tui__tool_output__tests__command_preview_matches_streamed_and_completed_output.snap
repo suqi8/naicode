@@ -3,14 +3,14 @@ source: tui/src/tool_output_tests.rs
 expression: "format!(\"history:\\n{}\\n\\ncompact:\\n{}\\n\\ntranscript:\\n{}\",\ncompleted.iter().map(ToString::to_string).collect::<Vec<_>>().join(\"\\n\"),\nvisible_lines(cell.compact_hyperlink_lines(80)).iter().map(ToString::to_string).collect::<Vec<_>>().join(\"\\n\"),\ncell.transcript_lines(80).iter().map(ToString::to_string).collect::<Vec<_>>().join(\"\\n\"),)"
 ---
 history:
-• Ran echo output
+• 已运行 echo output
   └ first
     second
     third
-    +2 lines (⌃t to view transcript)
+    +2 行（按 ⌃t 查看会话记录）
 
 compact:
-• Ran echo output
+• 已运行 echo output
   └ third
     fourth
     fifth

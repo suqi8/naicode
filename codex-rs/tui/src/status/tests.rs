@@ -264,9 +264,9 @@ fn permissions_text_for_width(config: &Config, width: u16) -> Option<String> {
     );
     render_lines(&composite.display_lines(width))
         .iter()
-        .find(|line| line.contains("Permissions:"))
+        .find(|line| line.contains("权限:"))
         .and_then(|line| {
-            line.split("Permissions:")
+            line.split("权限:")
                 .nth(1)
                 .map(str::trim)
                 .map(|text| text.trim_end_matches('│'))
@@ -483,7 +483,7 @@ async fn status_permissions_non_default_workspace_write_uses_workspace_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Custom (workspace with network access, Ask for approval)")
+        Some("自定义（工作区，可联网，请求批准）")
     );
 }
 
@@ -506,7 +506,7 @@ async fn status_permissions_named_read_only_profile_shows_builtin_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Read Only (Ask for approval)")
+        Some("只读（请求批准）")
     );
 }
 
@@ -536,7 +536,7 @@ async fn status_permissions_read_only_profile_shows_additional_writable_roots() 
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Read Only (Ask for approval)")
+        Some("只读（请求批准）")
     );
 }
 
@@ -559,7 +559,7 @@ async fn status_permissions_named_workspace_profile_shows_builtin_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Workspace (Ask for approval)")
+        Some("工作区（请求批准）")
     );
 }
 
@@ -583,7 +583,7 @@ async fn status_permissions_workspace_auto_review_shows_reviewer_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Workspace (Approve for me)")
+        Some("工作区（自动批准）")
     );
 }
 
@@ -612,7 +612,7 @@ async fn status_permissions_named_profile_shows_additional_writable_roots() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Workspace (Ask for approval)")
+        Some("工作区（请求批准）")
     );
 }
 
@@ -641,10 +641,7 @@ async fn status_permissions_workspace_roots_show_additional_directories() {
 
     assert_eq!(
         permissions_text_for(&config),
-        Some(format!(
-            "Workspace [{}] (Ask for approval)",
-            extra_root.display()
-        ))
+        Some(format!("工作区 [{}]（请求批准）", extra_root.display()))
     );
 }
 
@@ -677,10 +674,7 @@ async fn status_permissions_workspace_roots_include_profile_defined_directories(
 
     assert_eq!(
         permissions_text_for(&config),
-        Some(format!(
-            "Workspace [{}] (Ask for approval)",
-            profile_root.display()
-        ))
+        Some(format!("工作区 [{}]（请求批准）", profile_root.display()))
     );
 }
 
@@ -708,7 +702,7 @@ async fn status_permissions_broadened_workspace_profile_shows_builtin_label() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Workspace with network access (Ask for approval)")
+        Some("工作区，可联网（请求批准）")
     );
 }
 
@@ -726,7 +720,7 @@ async fn status_permissions_user_defined_profile_shows_name() {
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Profile locked (read-only, Ask for approval)")
+        Some("权限配置 locked（只读，请求批准）")
     );
 }
 
@@ -952,7 +946,7 @@ async fn status_permissions_full_disk_managed_with_network_is_danger_full_access
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Custom (danger-full-access, Ask for approval)")
+        Some("自定义（danger-full-access，请求批准）")
     );
 }
 
@@ -975,7 +969,7 @@ async fn status_permissions_full_disk_managed_without_network_is_external_sandbo
 
     assert_eq!(
         permissions_text_for(&config).as_deref(),
-        Some("Custom (external-sandbox, Ask for approval)")
+        Some("自定义（external-sandbox，请求批准）")
     );
 }
 
@@ -2180,7 +2174,7 @@ async fn status_snapshot_treats_refreshing_empty_limits_as_unavailable() {
         }
     }
     let sanitized = sanitize_directory(rendered_lines).join("\n");
-    assert!(sanitized.contains("用量限制:        此账户不可用"));
+    assert!(sanitized.contains("用量限制:    此账户不可用"));
 }
 
 #[tokio::test]
@@ -2382,11 +2376,11 @@ async fn status_context_window_uses_last_usage() {
     let rendered_lines = render_lines(&composite.display_lines(/*width*/ 80));
     let context_line = rendered_lines
         .into_iter()
-        .find(|line| line.contains("Context window"))
+        .find(|line| line.contains("上下文窗口"))
         .expect("context line");
 
     assert!(
-        context_line.contains("13.7K used / 272K"),
+        context_line.contains("13.7K 已用 / 272K"),
         "expected context line to reflect last usage tokens, got: {context_line}"
     );
     assert!(
@@ -2424,7 +2418,7 @@ async fn status_permissions_include_executor_profile_root() {
 
     assert_snapshot!(
         permissions_text_for_width(&config, /*width*/ 160).expect("permissions line"),
-        @r"Profile executor (workspace [\\server\share\foreign], Ask for approval)"
+        @r"权限配置 executor（工作区 [\\server\share\foreign]，请求批准）"
     );
 }
 

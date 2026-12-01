@@ -1,18 +1,16 @@
 ---
 source: tui/src/bottom_pane/skills_toggle_view.rs
-assertion_line: 569
 expression: "render_lines(&view, 48)"
 ---
                                                 
-  Enable/Disable Skills                         
-  Turn skills on or off. Your changes are       
-  saved automatically.                          
+  启 用 /禁 用 技 能                                  
+  打 开 或 关 闭 技 能 。 你 的 更 改 会 自 动 保 存 。           
                                                 
-  Type to search skills                         
+  输 入 以 搜 索 技 能                                 
                                                 
 › [x] superpowers-systematic-debugging (polish) 
   [ ] superpowers-verification-before-completio…
                                                 
                                                 
                                                 
-  space/enter toggle · esc close
+  space/enter 切 换  · esc 关 闭

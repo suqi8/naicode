@@ -502,7 +502,7 @@ impl StatusHistoryCell {
             Span::from(format!("{percent}% 剩余")),
             Span::from(" (").dim(),
             Span::from(used_fmt).dim(),
-            Span::from(" used / ").dim(),
+            Span::from(" 已用 / ").dim(),
             Span::from(window_fmt).dim(),
             Span::from(")").dim(),
         ])
@@ -679,18 +679,18 @@ fn status_permission_summary(
     let summary = summarize_permission_profile(permission_profile, cwd, workspace_roots);
     if let Some(details) = summary.strip_prefix("read-only") {
         if details.contains("(network access enabled)") {
-            return "read-only with network access".to_string();
+            return "只读，可联网".to_string();
         }
-        return "read-only".to_string();
+        return "只读".to_string();
     }
     if let Some(details) = summary.strip_prefix("workspace-write") {
         if details.contains("(network access enabled)") {
-            return "workspace with network access".to_string();
+            return "工作区，可联网".to_string();
         }
-        return "workspace".to_string();
+        return "工作区".to_string();
     }
     if summary == "custom permissions (network access enabled)" {
-        return "custom permissions with network access".to_string();
+        return "自定义权限，可联网".to_string();
     }
     summary
 }
@@ -719,23 +719,23 @@ fn status_permissions_label(
     let active_id = active_permission_profile.map(|active| active.id.as_str());
     match active_id {
         Some(BUILT_IN_PERMISSION_PROFILE_READ_ONLY) => {
-            let label = if sandbox == "read-only with network access" {
-                "Read Only with network access"
+            let label = if sandbox == "只读，可联网" {
+                "只读，可联网"
             } else {
-                "Read Only"
+                "只读"
             };
-            return format!("{label} ({approval})");
+            return format!("{label}（{approval}）");
         }
         Some(BUILT_IN_PERMISSION_PROFILE_WORKSPACE) => match sandbox {
-            "workspace" => {
+            "工作区" => {
                 return format!(
-                    "Workspace{} ({approval})",
+                    "工作区{}（{approval}）",
                     workspace_root_suffix.unwrap_or("")
                 );
             }
-            "workspace with network access" => {
+            "工作区，可联网" => {
                 return format!(
-                    "Workspace with network access{} ({approval})",
+                    "工作区，可联网{}（{approval}）",
                     workspace_root_suffix.unwrap_or("")
                 );
             }
@@ -745,39 +745,39 @@ fn status_permissions_label(
             if permission_profile == &PermissionProfile::Disabled =>
         {
             return if approval_policy == AskForApproval::Never {
-                "Full Access".to_string()
+                "完全访问".to_string()
             } else {
-                format!("No Sandbox ({approval})")
+                format!("无沙箱（{approval}）")
             };
         }
         Some(id) => {
             let sandbox = decorate_workspace_sandbox_label(sandbox, workspace_root_suffix);
-            return format!("Profile {id} ({sandbox}, {approval})");
+            return format!("权限配置 {id}（{sandbox}，{approval}）");
         }
         None => {}
     }
 
-    if sandbox == "read-only" {
-        return format!("Read Only ({approval})");
+    if sandbox == "只读" {
+        return format!("只读（{approval}）");
     }
-    if approval_policy == AskForApproval::OnRequest && sandbox == "workspace" {
+    if approval_policy == AskForApproval::OnRequest && sandbox == "工作区" {
         return format!(
-            "Workspace{} ({approval})",
+            "工作区{}（{approval}）",
             workspace_root_suffix.unwrap_or("")
         );
     }
     if approval_policy == AskForApproval::Never
         && permission_profile == &PermissionProfile::Disabled
     {
-        return "Full Access".to_string();
+        return "完全访问".to_string();
     }
     let sandbox = decorate_workspace_sandbox_label(sandbox, workspace_root_suffix);
-    format!("Custom ({sandbox}, {approval})")
+    format!("自定义（{sandbox}，{approval}）")
 }
 
 fn decorate_workspace_sandbox_label(sandbox: &str, workspace_root_suffix: Option<&str>) -> String {
     match workspace_root_suffix {
-        Some(suffix) if sandbox.starts_with("workspace") => format!("{sandbox}{suffix}"),
+        Some(suffix) if sandbox.starts_with("工作区") => format!("{sandbox}{suffix}"),
         _ => sandbox.to_string(),
     }
 }
@@ -789,8 +789,8 @@ fn status_approval_label(
 ) -> String {
     if approval_policy == AskForApproval::OnRequest {
         return match approvals_reviewer {
-            ApprovalsReviewer::AutoReview => "Approve for me".to_string(),
-            ApprovalsReviewer::User => "Ask for approval".to_string(),
+            ApprovalsReviewer::AutoReview => "自动批准".to_string(),
+            ApprovalsReviewer::User => "请求批准".to_string(),
         };
     }
 
@@ -828,7 +828,7 @@ impl StatusHistoryCell {
             _ => None,
         };
 
-        let mut labels: Vec<String> = vec!["模型", "Directory", "Permissions", "Agents.md"]
+        let mut labels: Vec<String> = vec!["模型", "目录", "权限", "Agents.md"]
             .into_iter()
             .map(str::to_string)
             .collect();
@@ -870,7 +870,7 @@ impl StatusHistoryCell {
         }
         push_label(&mut labels, &mut seen, "令牌用量");
         if self.token_usage.context_window.is_some() {
-            push_label(&mut labels, &mut seen, "Context window");
+            push_label(&mut labels, &mut seen, "上下文窗口");
         }
         self.collect_rate_limit_labels(&rate_limit_state, &mut seen, &mut labels);
         self.thread_usage.push_labels(&mut labels, &mut seen);
@@ -910,8 +910,8 @@ impl StatusHistoryCell {
         if let Some(model_provider) = self.model_provider.as_ref() {
             lines.push(formatter.line("模型提供方", vec![Span::from(model_provider.clone())]));
         }
-        lines.push(formatter.line("Directory", vec![Span::from(directory_value)]));
-        lines.push(formatter.line("Permissions", vec![Span::from(self.permissions.clone())]));
+        lines.push(formatter.line("目录", vec![Span::from(directory_value)]));
+        lines.push(formatter.line("权限", vec![Span::from(self.permissions.clone())]));
         lines.push(formatter.line("Agents.md", vec![Span::from(agents_summary)]));
 
         if let Some(account_value) = account_value {
@@ -943,7 +943,7 @@ impl StatusHistoryCell {
         lines.push(formatter.line("令牌用量", self.token_usage_spans()));
 
         if let Some(spans) = self.context_window_spans() {
-            lines.push(formatter.line("Context window", spans));
+            lines.push(formatter.line("上下文窗口", spans));
         }
 
         lines.extend(self.rate_limit_lines(&rate_limit_state, available_width, &formatter));

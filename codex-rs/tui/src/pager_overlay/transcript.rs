@@ -114,7 +114,7 @@ impl TranscriptOverlay {
         Span::from("/ ".repeat(area.width as usize / 2))
             .dim()
             .render(header, buf);
-        "/ 会 话 记 录".dim().render(header, buf);
+        "/ 会话记录".dim().render(header, buf);
         let status = Rect::new(
             area.x,
             self.content_area.bottom(),
@@ -131,9 +131,7 @@ impl TranscriptOverlay {
         let latest_navigation = self
             .keymap
             .primary_hint("jump_bottom", &self.keymap.jump_bottom)
-            .map_or_else(String::new, |hint| {
-                format!("{} latest", hint.display_label())
-            });
+            .map_or_else(String::new, |hint| format!("{} 最新", hint.display_label()));
         if let Some(mut footer) =
             self.view
                 .footer_with_navigation(status.width, self.motion, &latest_navigation)
@@ -161,7 +159,7 @@ impl TranscriptOverlay {
                 self.view
                     .status_line_with_navigation(
                         &format!(
-                            "{} select",
+                            "{} 选择",
                             crate::key_hint::ctrl(KeyCode::Char(' ')).display_label()
                         ),
                         self.motion,

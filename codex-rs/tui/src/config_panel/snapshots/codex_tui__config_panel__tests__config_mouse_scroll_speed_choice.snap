@@ -3,15 +3,15 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&picker, 80)"
 ---
 
-  Mouse scroll speed
-  Choose a mouse-wheel speed for the fullscreen transcript
+  鼠标滚动速度
+  选择全屏对话记录中的鼠标滚轮速度
 
 
   1. 0.5×
-  2. 1× (default)
+  2. 1×（默认）
   3. 1.5×
-› 4. 1.75× (current)
+› 4. 1.75×（当前）
   5. 2×
   6. 3×
 
-  enter select · esc back
+  enter 选择 · esc 返回

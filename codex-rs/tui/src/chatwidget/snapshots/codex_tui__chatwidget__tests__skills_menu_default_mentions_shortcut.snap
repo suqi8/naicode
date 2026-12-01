@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Skills
-  Choose an action
+  技能
+  选择一个操作
 
 
-› 1. List skills            Tip: press $ to open this list directly
-  2. Enable/Disable Skills  Enable or disable skills
+› 1. 列出技能       提示：按 $ 可直接打开此列表
+  2. 启用/禁用技能  启用或禁用技能
 
-  enter select · esc back
+  enter 选择 · esc 返回

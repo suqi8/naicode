@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Copy to clipboard
+  复制到剪贴板
 
 
-› 1. Whole response  Here is the command:
-  2. sh code         echo current
+› 1. 完整回复  Here is the command:
+  2. sh 代码   echo current
 
-  enter select · esc back
+  enter 选择 · esc 返回

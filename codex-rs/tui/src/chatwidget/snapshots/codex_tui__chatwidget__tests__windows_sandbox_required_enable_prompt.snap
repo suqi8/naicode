@@ -2,12 +2,11 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 120)"
 ---
-  Your organization requires the default Codex agent sandbox to continue. Set it up to protect your files and control
-  network access.
-  Learn more <https://developers.openai.com/codex/windows>
+  组织策略要求启用默认的 NaiCode 智能体沙箱才能继续。请完成设置，以保护你的文件并控制网络访问。
+  了解更多 <https://developers.openai.com/codex/windows>
 
 
-› 1. Set up default sandbox (requires Administrator permissions)
-  2. Quit
+› 1. 设置默认沙箱（需要管理员权限）
+  2. 退出
 
-  enter select · esc back
+  enter 选择 · esc 返回

@@ -3,13 +3,13 @@ source: tui/src/bottom_pane/async_questions/state_tests.rs
 expression: buffer_text(&buffer)
 ---
 
-  2 of 2
+  第  2/2 题
   Second
 
   › 1. Option 1 is long enough to wrap across
        rows
     2. Option 2 is long enough to wrap across
        rows
+    3. Option 3 is long enough to wrap across
 
-  f9 submit   ⌃] skip   option 1/13
-  ⇧→ prev question
+  f9 提 交    ⌃] 跳 过    选 项  1/13   ⇧→ 上 一 题

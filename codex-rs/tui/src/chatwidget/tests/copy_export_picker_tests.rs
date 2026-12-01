@@ -74,7 +74,7 @@ async fn copy_export_picker_custom_keys_preserve_payloads_and_composer_draft() {
     chat.show_copy_picker();
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(popup.contains("..."), "{popup}");
-    assert!(popup.contains("f3 select · f2 back"), "{popup}");
+    assert!(popup.contains("f3 选择 · f2 返回"), "{popup}");
     chat.handle_key_event(KeyEvent::from(KeyCode::F(/*n*/ 3)));
     let copied = std::iter::from_fn(|| rx.try_recv().ok()).find_map(|event| match event {
         AppEvent::CopySelection {
@@ -86,7 +86,7 @@ async fn copy_export_picker_custom_keys_preserve_payloads_and_composer_draft() {
     });
     assert_eq!(
         copied,
-        Some((source, "Whole response".into(), CopyFormat::Markdown))
+        Some((source, "完整回复".into(), CopyFormat::Markdown))
     );
     assert_eq!(chat.bottom_pane.composer_text(), "Keep this draft");
 

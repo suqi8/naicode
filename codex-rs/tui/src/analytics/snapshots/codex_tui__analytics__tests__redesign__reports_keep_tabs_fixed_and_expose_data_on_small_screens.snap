@@ -2,28 +2,28 @@
 source: tui/src/analytics/redesign_tests.rs
 expression: "format!(\"{tokens}\\n{failed}\")"
 ---
-" Usage · Business                       "
-"  Overview   Credits   Tokens         › "
+" 用量 · Business                        " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  概览   积分   Token   插件   技能     " Hidden by multi-width symbols: [(3, " "), (5, " "), (10, " "), (12, " "), (25, " "), (27, " "), (32, " "), (34, " ")]
 " ────────────────────────────────────── "
-" r 7d/30d · Aug 27–Sep 2, 2026          "
-" g Model · m All models                 "
-" Updated · Sep 2 16:00 UTC              "
-" 4.4M tokens                            "
+" r 7天/30天 · 2026年8月27日–9月2日      " Hidden by multi-width symbols: [(5, " "), (10, " "), (19, " "), (22, " "), (26, " "), (30, " "), (33, " ")]
+" g 模型 · m 全部模型                    " Hidden by multi-width symbols: [(4, " "), (6, " "), (13, " "), (15, " "), (17, " "), (19, " ")]
+" 更新于 9月2日 16:00 UTC                " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (10, " "), (13, " ")]
+" 4.4M token                             "
 "                                        "
 " ────────────────────────────────────── "
-" Sep 2 · 731,000 tokens                 "
-" Model                           Tokens "
+" 9月2日 · 731,000 token                 " Hidden by multi-width symbols: [(3, " "), (6, " ")]
+" 模型                             Token " Hidden by multi-width symbols: [(2, " "), (4, " ")]
 " ● GPT-5.5                      731,000 "
 "                                        "
 "                                        "
-" ←/→ day · enter details · esc back     "
-" tab report · z all · ? · R refresh     "
+" ←/→ 日期 · enter 详情 · esc 返回       " Hidden by multi-width symbols: [(6, " "), (8, " "), (19, " "), (21, " "), (30, " "), (32, " ")]
+" tab 报告 · z 总览 · ? · R 刷新         " Hidden by multi-width symbols: [(6, " "), (8, " "), (15, " "), (17, " "), (28, " "), (30, " ")]
 
-" Usage · Business                       "
-"  Overview   Credits   Tokens         › "
+" 用量 · Business                        " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  概览   积分   Token   插件   技能     " Hidden by multi-width symbols: [(3, " "), (5, " "), (10, " "), (12, " "), (25, " "), (27, " "), (32, " "), (34, " ")]
 " ────────────────────────────────────── "
-" r 7d/30d · Aug 27–Sep 2, 2026          "
-" g Model · m All models                 "
+" r 7天/30天 · 2026年8月27日–9月2日      " Hidden by multi-width symbols: [(5, " "), (10, " "), (19, " "), (22, " "), (26, " "), (30, " "), (33, " ")]
+" g 模型 · m 全部模型                    " Hidden by multi-width symbols: [(4, " "), (6, " "), (13, " "), (15, " "), (17, " "), (19, " ")]
 "                                        "
 " Couldn't load tokens.                  "
 "                                        "
@@ -33,5 +33,5 @@ expression: "format!(\"{tokens}\\n{failed}\")"
 "                                        "
 "                                        "
 "                                        "
-" ←/→ day · esc back                     "
-" tab report · z all · ? · R refresh     "
+" ←/→ 日期 · esc 返回                    " Hidden by multi-width symbols: [(6, " "), (8, " "), (17, " "), (19, " ")]
+" tab 报告 · z 总览 · ? · R 刷新         " Hidden by multi-width symbols: [(6, " "), (8, " "), (15, " "), (17, " "), (28, " "), (30, " ")]

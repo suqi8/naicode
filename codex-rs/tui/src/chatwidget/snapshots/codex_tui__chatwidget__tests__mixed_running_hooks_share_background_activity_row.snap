@@ -4,20 +4,20 @@ expression: "format!(\"80 columns:\\n{}\\n120 columns:\\n{}\", hook_status_frame
 ---
 80 columns:
 "                                                                                "
-"• Working (0s • esc to interrupt) · 1 background terminal running · /ps to view…"
-"  └ Running hooks                                                               "
+"• 工作中 (0s • 按 esc 中断) · 1 个后台终端正在运行 · /ps 查看 · /stop 关闭      " Hidden by multi-width symbols: [(3, " "), (5, " "), (7, " "), (16, " "), (23, " "), (25, " "), (33, " "), (35, " "), (37, " "), (39, " "), (41, " "), (43, " "), (45, " "), (47, " "), (49, " "), (58, " "), (60, " "), (71, " "), (73, " ")]
+"  └ 正在运行多个钩子                                                            " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (13, " "), (15, " "), (17, " "), (19, " ")]
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› 让 NaiCode 帮你做任何事                                                       " Hidden by multi-width symbols: [(3, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " ")]
 "                                                                                "
-"  GPT-5.6-Sol default · /tmp/project                                            "
-"  ? for shortcuts                                                               "
+"  GPT-5.6-Sol 默认 · /tmp/project                                               " Hidden by multi-width symbols: [(15, " "), (17, " ")]
+"  ? 查看快捷键                                                                  " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (13, " ")]
 120 columns:
 "                                                                                                                        "
-"• Working (0s • esc to interrupt) · 1 background terminal running · /ps to view · /stop to close · Running hooks        "
+"• 工作中 (0s • 按 esc 中断) · 1 个后台终端正在运行 · /ps 查看 · /stop 关闭 · 正在运行多个钩子                           " Hidden by multi-width symbols: [(3, " "), (5, " "), (7, " "), (16, " "), (23, " "), (25, " "), (33, " "), (35, " "), (37, " "), (39, " "), (41, " "), (43, " "), (45, " "), (47, " "), (49, " "), (58, " "), (60, " "), (71, " "), (73, " "), (78, " "), (80, " "), (82, " "), (84, " "), (86, " "), (88, " "), (90, " "), (92, " ")]
 "                                                                                                                        "
 "                                                                                                                        "
-"› Ask Codex to do anything                                                                                              "
+"› 让 NaiCode 帮你做任何事                                                                                               " Hidden by multi-width symbols: [(3, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " ")]
 "                                                                                                                        "
-"  GPT-5.6-Sol default · /tmp/project                                                                                    "
-"  ? for shortcuts                                                                                                       "
+"  GPT-5.6-Sol 默认 · /tmp/project                                                                                       " Hidden by multi-width symbols: [(15, " "), (17, " ")]
+"  ? 查看快捷键                                                                                                          " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (13, " ")]

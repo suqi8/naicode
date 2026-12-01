@@ -4,18 +4,18 @@ expression: sanitized
 ---
 /status
 
-  >_ OpenAI Codex (v0.0.0)
+  ▰▰ NAICODE ▰▰  酸奶中转站 v1.3.8102
 
-  Visit https://chatgpt.com/settings/usage for up-to-date
-  information on rate limits and credits
+  访问 https://closedai.kylenqaq.com 查看酸奶中转站的
+  余额、用量与充值
 
-  Model:           gpt-5.1-codex-max (reasoning none, summaries auto)
-  Directory:       [[workspace]]
-  Permissions:     Custom (workspace with network access, Ask for approval)
-  Agents.md:       <none>
-  Session:         0f0f3c13-6cf9-4aa4-8b80-7d49c2f1be2e
-  Forked from:     e9f18a88-8081-4e51-9d4e-8af5cde2d8dd
+  模型:        gpt-5.1-codex-max (推理 none, 推理摘要 auto)
+  目录:        /workspace/tests
+  权限:        自定义（工作区，可联网，请求批准）
+  Agents.md:   <none>
+  会话:        0f0f3c13-6cf9-4aa4-8b80-7d49c2f1be2e
+  分叉自:      e9f18a88-8081-4e51-9d4e-8af5cde2d8dd
 
-  Token usage:     1.2K total  (800 input + 400 output)
-  Context window:  100% left (1.2K used / 272K)
-  Limits:          data not available yet
+  令牌用量:    1.2K 总计  (800 输入 + 400 输出)
+  上下文窗口:  100% 剩余 (1.2K 已用 / 272K)
+  用量限制:    数据尚不可用

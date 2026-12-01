@@ -27,11 +27,7 @@ fn render_chat_widget(app: &App) -> String {
     let mut buffer = Buffer::empty(area);
     app.chat_widget.render(area, &mut buffer);
     (area.y..area.bottom())
-        .map(|y| {
-            (area.x..area.right())
-                .map(|x| buffer[(x, y)].symbol())
-                .collect::<String>()
-        })
+        .map(|y| crate::test_cell_text::cells_text((area.x..area.right()).map(|x| &buffer[(x, y)])))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -186,9 +182,9 @@ stream_max_retries = 0
             .map(ToString::to_string)
             .collect::<Vec<_>>(),
         vec![
-            "Conversation recap",
+            "对话回顾",
             "Finished parsing.",
-            "Next: Run focused tests.",
+            "下一步：Run focused tests.",
         ]
     );
 
@@ -254,7 +250,7 @@ async fn manual_recap_works_when_auto_recap_disabled() -> Result<()> {
     )
     .await?;
     assert!(
-        render_chat_widget(&app).contains("Generating conversation recap…"),
+        render_chat_widget(&app).contains("正在生成对话回顾…"),
         "manual recap should show progress while generation is in flight"
     );
     let started_event = tokio::time::timeout(Duration::from_secs(/*secs*/ 5), app_event_rx.recv())
@@ -295,7 +291,7 @@ async fn manual_recap_works_when_auto_recap_disabled() -> Result<()> {
         .is_none()
     );
     assert!(
-        !render_chat_widget(&app).contains("Generating conversation recap…"),
+        !render_chat_widget(&app).contains("正在生成对话回顾…"),
         "manual recap progress should clear when generation finishes"
     );
 
@@ -575,7 +571,7 @@ async fn temporary_recap_threads_disable_memories_and_remote_mcp_servers() -> Re
                 AppServerRequestId::Integer(id),
                 Some(serde_json::json!({
                     "code": -32000,
-                    "message": "temporary structured threads cannot request tools or user interaction"
+                    "message": "临时结构化会话无法请求工具或用户交互。"
                 }))
             ))
             .to_vec()

@@ -2,27 +2,27 @@
 source: tui/src/app/agents_overview_tests.rs
 expression: "render_bottom_popup(&app.chat_widget,\n96).replace(&format!(\"{project}  3\"),\n&normalized_project_group).replace(&project, \"/tmp/project\")"
 ---
-  Agent command center  Group: Project  g
-   All 3   Needs you 1   Working 1   Ready 0   Inactive 1                      tab/⇧tab filter
+  智能体指挥中心  分组：项目  g
+   全部 3   待你处理 1   运行中 1   就绪 0   未活动 1                            tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                           │ Task details
+      任务                                            │ 任务详情
   /tmp/project  3                                     │
   › ● Build the dashboard                             │ Build the dashboard
-    ● Repair authentication                           │ ● Needs input
+    ● Repair authentication                           │ ● 待你处理
     ○ Review yesterday's changes                      │
-                                                      │ Model: gpt-6.2-sol
-                                                      │ Reasoning: Unknown
+                                                      │ 模型：gpt-6.2-sol
+                                                      │ 推理：未知
                                                       │
-                                                      │ Project
+                                                      │ 项目
                                                       │ /tmp/project
                                                       │
-                                                      │ Agent: Inspect keyboard shortcuts
-                                                      │ Open task to review.
-                                                      │ Waiting for approval.
+                                                      │ 智能体：Inspect keyboard shortcuts
+                                                      │ 打开任务以查看。
+                                                      │ 等待批准。
                                                       │
-                                                      │ Prompt
+                                                      │ 提示词
                                                       │ Build the dashboard
                                                       │
                                                       │
                                                       │
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

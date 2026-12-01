@@ -99,7 +99,7 @@ fn preview_counts_newline_dense_output() {
     assert_eq!(rendered, PREVIEW_LINES);
     assert_eq!(
         preview.iter().map(ToString::to_string).collect::<Vec<_>>(),
-        ["", "", "", "+99997 lines (⌃t to view transcript)"],
+        ["", "", "", "+99997 行（按 ⌃t 查看会话记录）"],
     );
 }
 
@@ -125,10 +125,7 @@ fn preview_caps_combining_text_across_styled_spans() {
     );
     assert_eq!(
         visible_lines(preview),
-        vec![
-            expected_line,
-            "+2 lines (⌃t to view transcript)".dim().into()
-        ],
+        vec![expected_line, "+2 行（按 ⌃t 查看会话记录）".dim().into()],
     );
 }
 

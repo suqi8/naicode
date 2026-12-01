@@ -238,9 +238,16 @@ fn copying_live_selection_retains_the_displayed_revision() {
     assert!(!view.tail_visible);
     assert!(view.follow_control.area.is_some());
     assert!(format!("{buffer:?}").contains("original live text"));
-    assert!(
-        crate::transcript_view::tests::text(&buffer).contains("New activity · ↓ Back to bottom")
-    );
+    // `transcript_view::tests::text` joins every cell, so wide graphemes come back spaced out.
+    let rendered = (buffer.area.top()..buffer.area.bottom())
+        .map(|y| {
+            crate::test_cell_text::cells_text(
+                (buffer.area.left()..buffer.area.right()).map(|x| &buffer[(x, y)]),
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(rendered.contains("有新动态 · ↓ 回到底部"));
     view.jump_to_latest();
     let buffer = paint(&mut view, &cells, /*width*/ 40);
     assert!(format!("{buffer:?}").contains("changed live text"));

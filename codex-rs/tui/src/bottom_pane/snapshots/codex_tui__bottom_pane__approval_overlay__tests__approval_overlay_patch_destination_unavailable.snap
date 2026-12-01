@@ -3,14 +3,14 @@ source: tui/src/bottom_pane/approval_overlay.rs
 expression: "normalize_snapshot_paths(render_overlay_lines(&view, 120))"
 ---
 
-  Would you like to make the following edits?
+  是否进行以下修改？
 
-  Description: Apply proposed file edits
-  Destination: unavailable
+  说明：应用建议的文件修改
+  目标文件：不可用
 
 
-› 1. Yes, proceed (y)
-  2. Yes, and don't ask again for these files (a)
-  3. No, and tell Codex what to do differently (esc)
+› 1. 是，继续 (y)
+  2. 是，且不再询问这些文件 (a)
+  3. 否，并告诉 NaiCode 换一种做法 (esc)
 
-  Press enter to confirm or esc to cancel
+  按 enter 确认，或 esc 取消

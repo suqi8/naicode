@@ -86,7 +86,7 @@ pub(super) fn editor_directory(
     } else {
         Vec::new()
     };
-    let mut error = Report::msg("editor directory must not be writable");
+    let mut error = Report::msg("编辑器目录不能是可写目录");
     let mut rejected_writable = false;
 
     for candidate_home in candidate_homes {
@@ -96,11 +96,11 @@ pub(super) fn editor_directory(
                 if canonicalize_error.kind() == std::io::ErrorKind::NotFound =>
             {
                 let Some(parent) = candidate_home.parent() else {
-                    error = Report::msg("editor directory has no parent");
+                    error = Report::msg("编辑器目录没有父目录");
                     continue;
                 };
                 let Some(name) = candidate_home.file_name() else {
-                    error = Report::msg("editor directory has no parent");
+                    error = Report::msg("编辑器目录没有父目录");
                     continue;
                 };
                 match dunce::canonicalize(parent) {
@@ -143,7 +143,7 @@ pub(super) fn editor_directory(
                     is_writable
                 })
         {
-            error = Report::msg("editor directory must not be writable");
+            error = Report::msg("编辑器目录不能是可写目录");
             rejected_writable = true;
             continue;
         }
@@ -155,7 +155,7 @@ pub(super) fn editor_directory(
         match dunce::canonicalize(&editor_directory) {
             Ok(path) if path == editor_directory => return Ok(editor_directory),
             Ok(_) => {
-                error = Report::msg("editor directory must not contain symbolic links");
+                error = Report::msg("编辑器目录不能包含符号链接");
             }
             Err(canonicalize_error) => {
                 error = canonicalize_error.into();
@@ -164,7 +164,7 @@ pub(super) fn editor_directory(
     }
 
     if rejected_writable {
-        Err(Report::msg("editor directory must not be writable"))
+        Err(Report::msg("编辑器目录不能是可写目录"))
     } else {
         Err(error)
     }
@@ -223,7 +223,7 @@ pub(crate) async fn run_editor(
         .await?;
 
     if !status.success() {
-        return Err(Report::msg(format!("editor exited with status {status}")));
+        return Err(Report::msg(format!("编辑器退出状态异常：{status}")));
     }
 
     let contents = fs::read_to_string(&temp_path)?;

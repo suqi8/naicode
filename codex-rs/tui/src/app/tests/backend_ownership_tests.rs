@@ -69,7 +69,7 @@ async fn foreign_backend_selection_cannot_resume_same_id_or_unarchive() -> Resul
         })
         .collect();
     insta::assert_snapshot!(errors.join("\n"), @r###"
-    ■ This session belongs to a different backend. Open the session picker again.
+    ■ 此会话属于其他后端，请重新打开会话选择器。
     "###);
     for action in [
         SessionStartAction::Resume(
@@ -96,7 +96,7 @@ async fn foreign_backend_selection_cannot_resume_same_id_or_unarchive() -> Resul
             result
                 .unwrap_err()
                 .to_string()
-                .contains("different backend")
+                .contains("此会话属于其他后端")
         );
     }
     assert!(
@@ -294,7 +294,7 @@ async fn startup_rejects_foreign_resume_and_fork_before_requests() -> Result<()>
             result
                 .unwrap_err()
                 .to_string()
-                .contains("different backend")
+                .contains("此会话属于其他后端")
         );
         assert!(requests.lock().unwrap().is_empty());
         proxy.abort();
@@ -347,7 +347,7 @@ async fn prepared_resume_cannot_activate_through_another_backend() -> Result<()>
     let Some(AppEvent::InsertHistoryCell(cell)) = events.recv().await else {
         panic!("expected backend mismatch error");
     };
-    insta::assert_snapshot!(lines_to_single_string(&cell.display_lines(/*width*/ 100)), @"■ This session belongs to a different backend. Open the session picker again.");
+    insta::assert_snapshot!(lines_to_single_string(&cell.display_lines(/*width*/ 100)), @"■ 此会话属于其他后端，请重新打开会话选择器。");
     server.shutdown().await?;
     proxy.abort();
     Ok(())

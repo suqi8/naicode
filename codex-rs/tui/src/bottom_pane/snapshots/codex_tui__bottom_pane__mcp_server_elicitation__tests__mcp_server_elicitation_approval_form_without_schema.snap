@@ -3,10 +3,10 @@ source: tui/src/bottom_pane/mcp_server_elicitation.rs
 expression: "render_snapshot(&overlay, Rect::new(0, 0, 120, 16))"
 ---
                                                                                                                         
-  Field 1/1                                                                                                             
+  字 段  1/1                                                                                                              
   Allow this request?                                                                                                   
-  › 1. Allow   Run the tool and continue                                                                                
-    2. Cancel  Cancel this tool call                                                                                    
+  › 1. 允 许   运 行 该 工 具 并 继 续                                                                                            
+    2. 取 消   取 消 此 工 具 调 用                                                                                              
                                                                                                                         
                                                                                                                         
                                                                                                                         
@@ -16,4 +16,4 @@ expression: "render_snapshot(&overlay, Rect::new(0, 0, 120, 16))"
                                                                                                                         
                                                                                                                         
                                                                                                                         
-  enter to submit | esc to cancel
+  enter 提 交  | esc 取 消

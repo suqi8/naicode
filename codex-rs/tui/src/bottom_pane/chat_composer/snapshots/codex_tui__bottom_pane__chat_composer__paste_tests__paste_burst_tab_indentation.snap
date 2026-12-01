@@ -1,6 +1,5 @@
 ---
 source: tui/src/bottom_pane/chat_composer/paste_tests.rs
-assertion_line: 38
 expression: terminal.backend()
 ---
 "                                                            "
@@ -10,4 +9,4 @@ expression: terminal.backend()
 "                                                            "
 "                                                            "
 "                                                            "
-"  tab to queue message                   100% context left  "
+"  tab 加入消息队列                         剩余上下文 100%  " Hidden by multi-width symbols: [(7, " "), (9, " "), (11, " "), (13, " "), (15, " "), (17, " "), (44, " "), (46, " "), (48, " "), (50, " "), (52, " ")]

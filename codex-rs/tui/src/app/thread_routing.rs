@@ -867,7 +867,7 @@ impl App {
                             force_reload: *force_reload,
                         })
                         .await,
-                    "failed to refresh skills",
+                    "刷新技能失败",
                 );
                 Ok(true)
             }
@@ -978,10 +978,8 @@ impl App {
                 if app_server.thread_params_mode()
                     == crate::app_server_session::ThreadParamsMode::Cloud
                 {
-                    self.chat_widget.reject_user_shell_command(
-                        "Shell commands starting with ! are unavailable in Cloud conversations."
-                            .into(),
-                    );
+                    self.chat_widget
+                        .reject_user_shell_command("云端对话不支持以 ! 开头的 Shell 命令。".into());
                     return Ok(true);
                 }
                 app_server

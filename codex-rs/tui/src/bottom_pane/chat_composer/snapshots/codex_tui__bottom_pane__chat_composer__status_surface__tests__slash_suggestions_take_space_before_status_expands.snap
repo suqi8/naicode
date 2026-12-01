@@ -2,9 +2,9 @@
 source: tui/src/bottom_pane/chat_composer/status_surface_tests.rs
 expression: frame(&buf)
 ---
-|› /model     choose what model and reasoning effort to use                      |
-|  /memories  configure memory use and generation                                |
-|  /mention   mention a file                                                     |
+|› /model     选择分组与模型，查看倍率和价格                                     |
+|  /memories  配置记忆的使用与生成                                               |
+|  /mention   提及一个文件                                                       |
 |                                                                                |
 |› /m                                                                            |
 |                                                                                |

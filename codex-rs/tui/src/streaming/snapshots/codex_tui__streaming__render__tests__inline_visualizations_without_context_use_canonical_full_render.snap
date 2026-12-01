@@ -12,7 +12,7 @@ expression: render.lines
         hyperlinks: [],
     },
     HyperlinkLine {
-        line: Line::from(Span::from("Visualization unavailable on this device.").fg(Color::Reset).italic()),
+        line: Line::from(Span::from("此设备无法显示可视化内容。").fg(Color::Reset).italic()),
         hyperlinks: [],
     },
 ]

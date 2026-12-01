@@ -94,7 +94,7 @@ async fn inline_status_surface_commands_are_session_only_and_atomic() {
     );
     assert_eq!(chat.status_surface_overrides, before_ambiguous);
     let rendered = rendered_history(ambiguous_events);
-    insta::assert_snapshot!(rendered, @"■ Ambiguous status-line item 'monthly-limit'. Use 'five-hour-limit' or 'weekly-limit'.\n");
+    insta::assert_snapshot!(rendered, @"■ 状态栏项「monthly-limit」有歧义，请使用 'five-hour-limit' 或 'weekly-limit'。");
 
     dispatch_inline(
         &mut chat,
@@ -118,7 +118,7 @@ async fn inline_status_surface_commands_are_session_only_and_atomic() {
             .any(|event| matches!(event, AppEvent::SettingsSelectionClosed))
     );
     let rendered = rendered_history(invalid_events);
-    insta::assert_snapshot!(rendered, @"■ Specify only one of --colors or --no-colors.\n");
+    insta::assert_snapshot!(rendered, @"■ --colors 与 --no-colors 只能指定其一。");
 
     dispatch_inline(&mut chat, &mut events, SlashCommand::Statusline, "--colors");
     assert_eq!(

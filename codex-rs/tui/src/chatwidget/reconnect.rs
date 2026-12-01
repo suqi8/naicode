@@ -48,10 +48,10 @@ impl ChatWidget {
         self.bottom_pane.ensure_status_indicator();
         self.bottom_pane
             .set_interrupt_hint_visible(/*visible*/ false);
-        self.set_status_header("Reconnecting to server…".to_string());
+        self.set_status_header("正在重新连接服务器…".to_string());
         self.set_footer_hint_override(Some(vec![(
             crate::key_hint::ctrl(KeyCode::Char('c')).display_label(),
-            "quit".into(),
+            "退出".into(),
         )]));
         self.statusline_disconnected = true;
         self.refresh_status_line();
@@ -110,12 +110,11 @@ impl ChatWidget {
         {
             let preview = user_message_preview_text(message, /*history_record*/ None);
             let preview = if preview.trim().is_empty() {
-                "message with attachments".into()
+                "带附件的消息".into()
             } else {
                 crate::text_formatting::truncate_text(&preview, /*max_graphemes*/ 80)
             };
-            let notice =
-                format!("Couldn't confirm whether “{preview}” was sent. It hasn't been resent.");
+            let notice = format!("无法确认“{preview}”是否已发送，未重新发送。");
             self.add_info_message(notice, /*hint*/ None);
         }
         self.turn_lifecycle.restore_running(running, Instant::now());
@@ -253,7 +252,7 @@ impl ChatWidget {
         if mode == RestrictedInputMode::Disconnected {
             self.set_footer_hint_override(Some(vec![(
                 crate::key_hint::ctrl(KeyCode::Char('c')).display_label(),
-                "quit".into(),
+                "退出".into(),
             )]));
         }
         if startup_key_handled {
@@ -294,9 +293,9 @@ impl ChatWidget {
     }
 
     pub(crate) fn reconnect_failed(&mut self) {
-        self.set_status_header("Reconnect failed — check the endpoint, then relaunch".into());
+        self.set_status_header("重新连接失败 — 请检查端点后重新启动".into());
         self.add_error_message(
-            "Automatic reconnect could not restore this session. Your draft is still editable. Copy it before quitting with Ctrl+C, then reconnect with the same command.".into(),
+            "自动重连未能恢复此会话。草稿仍可编辑，请在按 Ctrl+C 退出前复制，然后用相同命令重新连接。".into(),
         );
     }
 }

@@ -2,9 +2,9 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: popup
 ---
-  Rename thread
-  Suggested from this conversation
+  重命名线程
+  根据本次对话生成的建议
 
 › Fix login timeout
 
-  enter submit · esc back
+  enter submit · esc 返回

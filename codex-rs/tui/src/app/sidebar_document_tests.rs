@@ -117,7 +117,7 @@ async fn document_preview_scenario() -> Result<()> {
     };
     Box::pin(app.handle_event(&mut tui, &mut server, next_document_event(true).await)).await?;
     let loading = side_frame(&mut app, &mut tui, size)?;
-    assert!(loading.contains("正 在 打 开 …"), "{loading}");
+    assert!(loading.contains("正在打开…"), "{loading}");
 
     Box::pin(app.handle_event(&mut tui, &mut server, next_document_event(false).await)).await?;
     let error = side_frame(&mut app, &mut tui, Size::new(size.width, /*height*/ 24))?;
@@ -128,14 +128,11 @@ async fn document_preview_scenario() -> Result<()> {
         .collect();
     let directory = dir.path().canonicalize()?;
     assert!(
-        pane_text.contains(&format!(
-            "找 不 到 文 件guide.md位 于  {}",
-            directory.display()
-        )),
+        pane_text.contains(&format!("找不到文件guide.md位于 {}", directory.display())),
         "{error}"
     );
 
-    assert!(pane_text.ends_with("esc 关 闭"), "{error}");
+    assert!(pane_text.ends_with("esc 关闭"), "{error}");
 
     std::fs::write(
         dir.path().join("guide.md"),
@@ -187,12 +184,12 @@ async fn document_preview_scenario() -> Result<()> {
     First section.
     ");
     let sidebar = app.conversation_frame.panel_area().expect("document panel");
-    assert!(!screen.contains("Back to bottom"), "{screen}");
+    assert!(!screen.contains("回到底部"), "{screen}");
     let gap = visible_sidebar_row(&tui, sidebar, sidebar.bottom() - 2);
     let hints = visible_sidebar_row(&tui, sidebar, sidebar.bottom() - 1);
     insta::assert_snapshot!(format!("{gap:?}\n{hints}"), @r#"
     ""
-    ↑/↓ 阅 读  · f3 查 找  · Tab 链 接  · ⌃x [ 选 择  · Esc 关 闭
+    ↑/↓ 阅读 · f3 查找 · Tab 链接 · ⌃x [ 选择 · Esc 关闭
     "#);
     let original_scroll = app.keymap.pager.scroll_down.clone();
     for key in [
@@ -203,7 +200,7 @@ async fn document_preview_scenario() -> Result<()> {
         Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(key))).await?;
         let scrolled = side_frame(&mut app, &mut tui, size)?;
         assert!(!scrolled.contains("# Guide"), "{scrolled}");
-        assert!(!scrolled.contains("Back to bottom"), "{scrolled}");
+        assert!(!scrolled.contains("回到底部"), "{scrolled}");
         Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::Home.into())))
             .await?;
         side_frame(&mut app, &mut tui, size)?;
@@ -234,9 +231,9 @@ async fn document_preview_scenario() -> Result<()> {
     let find = side_frame(&mut app, &mut tui, size)?;
     let footer = find
         .lines()
-        .find_map(|line| line.find("Find: ").map(|start| line[start..].trim_end()))
+        .find_map(|line| line.find("查找：").map(|start| line[start..].trim_end()))
         .expect("document Find editor");
-    insta::assert_snapshot!(footer, @"Find: egg");
+    insta::assert_snapshot!(footer, @"查找：egg");
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::Esc.into())))
         .await?;
     let select = crossterm::event::KeyEvent::new(KeyCode::F(8), KeyModifiers::NONE);
@@ -247,7 +244,7 @@ async fn document_preview_scenario() -> Result<()> {
     side_frame(&mut app, &mut tui, size)?;
     let sidebar = app.conversation_frame.panel_area().expect("document panel");
     let footer = visible_sidebar_row(&tui, sidebar, sidebar.bottom() - 1);
-    insta::assert_snapshot!(footer, @"m mark paragraph · q close");
+    insta::assert_snapshot!(footer, @"方向键 移动 · m 标记 段落 · v 标记文本");
     for key in [KeyCode::Char('v'), KeyCode::Right] {
         Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(key.into()))).await?;
     }
@@ -469,7 +466,7 @@ async fn document_preview_scenario() -> Result<()> {
     insta::assert_snapshot!(preview, @"
     guide.md      ×  main.rs       ×                              +
     3 let value = 3;                                               ↑
-    ↑/↓ 阅 读  · f3 查 找  · Tab 链 接  · f8 选 择  · Esc 清 除 高 亮
+    ↑/↓ 阅读 · f3 查找 · Tab 链接 · f8 选择 · Esc 清除高亮
     ");
     let panel = app.conversation_frame.panel_area().unwrap();
     let buffer = tui.terminal.previous_buffer();
@@ -532,15 +529,15 @@ async fn document_preview_scenario() -> Result<()> {
         .map(|row| row.rsplit('│').next().unwrap_or(row).trim())
         .filter(|row| {
             row.contains("PNG ·")
-                || row.contains("当 前 终 端 无 法 预 览 图 片")
-                || row.contains("←/→ 切 换 标 签")
+                || row.contains("当前终端无法预览图片")
+                || row.contains("←/→ 切换标签")
         })
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(image_rows, @"
     PNG · 24 × 16
-    当 前 终 端 无 法 预 览 图 片
-    ←/→ 切 换 标 签  · Esc 关 闭
+    当前终端无法预览图片
+    ←/→ 切换标签 · Esc 关闭
     ");
     assert_eq!(app.sidebar().unwrap().documents.len(), 2);
     app.open_document(
@@ -696,7 +693,7 @@ size 123
     assert_eq!(app.sidebar().unwrap().documents.len(), tab_count);
     assert!(std::iter::from_fn(|| events.try_recv().ok()).any(|event| {
         matches!(event, AppEvent::InsertHistoryCell(cell) if cell.display_lines(/*width*/ 120).iter()
-            .any(|line| line.to_string().contains("Could not open ~/notes.md:")))
+            .any(|line| line.to_string().contains("无法打开 ~/notes.md：")))
     }));
 
     // Replace the file like an editor doing an atomic save. The new last line should
@@ -739,7 +736,7 @@ size 123
     // restore the scrolled reader, even after the intervening error frame.
     let moved = dir.path().join("moved");
     std::fs::rename(&directory, &moved)?;
-    wait_for_preview(&mut app, &mut tui, &mut server, "找 不 到 文 件").await?;
+    wait_for_preview(&mut app, &mut tui, &mut server, "找不到文件").await?;
     std::fs::rename(moved, directory)?;
     wait_for_preview(&mut app, &mut tui, &mut server, "Updated ending.").await?;
     let sidebar = app.conversation_frame.panel_area().expect("document panel");
@@ -754,11 +751,11 @@ size 123
 
 fn visible_sidebar_row(tui: &crate::tui::Tui, sidebar: Rect, row: u16) -> String {
     let buffer = tui.terminal.previous_buffer();
-    (sidebar.x..sidebar.right())
-        .map(|column| buffer[(column, row)].symbol())
-        .collect::<String>()
-        .trim()
-        .to_owned()
+    crate::test_cell_text::cells_text(
+        (sidebar.x..sidebar.right()).map(|column| &buffer[(column, row)]),
+    )
+    .trim()
+    .to_owned()
 }
 
 #[test]

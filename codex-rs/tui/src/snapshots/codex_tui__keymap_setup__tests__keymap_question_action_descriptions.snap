@@ -3,22 +3,22 @@ source: tui/src/keymap_setup.rs
 expression: descriptions
 ---
 
-  Edit Shortcut
+  编辑快捷键
   Edit Queued Message · Chat
-  Current shift-left, alt-up · Default keymap
-  Config `tui.keymap.chat.edit_queued_message`
-  Move forward through questions, then edit the last queued message.
+  当前 shift-left, alt-up · 默认键位映射
+  配置 `tui.keymap.chat.edit_queued_message`
+  向前浏览问题，然后编辑最近排队的消息。
 
 
-  Edit Shortcut
+  编辑快捷键
   Prompt Stack Back · Chat
-  Current shift-right, alt-down · Default keymap
-  Config `tui.keymap.chat.prompt_stack_back`
-  Move back through questions toward the composer.
+  当前 shift-right, alt-down · 默认键位映射
+  配置 `tui.keymap.chat.prompt_stack_back`
+  向后浏览问题，回到输入框。
 
 
-  Edit Shortcut
+  编辑快捷键
   Skip Question · Chat
-  Current ctrl-] · Default keymap
-  Config `tui.keymap.chat.skip_question`
-  Skip the focused question.
+  当前 ctrl-] · 默认键位映射
+  配置 `tui.keymap.chat.skip_question`
+  跳过当前聚焦的问题。

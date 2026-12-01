@@ -2,11 +2,10 @@
 source: tui/src/chatwidget/tests/worktree_picker_tests.rs
 expression: popup
 ---
-  Where should the forked conversation run?
+  分叉出的会话要在哪里运行？
 
 
-› 1. Use current Git worktree  Keep using the current working directory
-  2. Create new Git worktree   Create a separate checkout of this repository in
-                               another directory
+› 1. 使用当前 Git 工作树  继续使用当前工作目录
+  2. 新建 Git 工作树      在另一个目录中为此仓库创建独立的检出目录
 
-  enter select · esc back
+  enter 选择 · esc 返回

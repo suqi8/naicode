@@ -4,16 +4,15 @@ expression: "normalize_snapshot_paths(render_bottom_popup(&app.chat_widget, 80))
 ---
 • Working
 
-• Messages to be submitted after next tool call (press esc to interrupt and send
-  immediately)
+• 将在下次工具调用后提交的消息（按 esc 可中断并立即发送）
   ↳ first steer
   ↳ second steer
 
-• Queued follow-up inputs
+• 排队的后续输入
   ↳ follow-up
-    ⇧← edit last queued message
+    ⇧← 编辑最后一条排队消息
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-test default · /tmp/project
-  ? for shortcuts
+  gpt-test 默认 · /tmp/project
+  ? 查看快捷键

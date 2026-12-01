@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: "render_bottom_popup(&chat, 80).lines().next().unwrap()"
 ---
-› /daybreak  Enable broader access for cybersecurity work
+› /daybreak  开启网络安全工作的扩展访问权限

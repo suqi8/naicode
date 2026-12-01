@@ -42,13 +42,7 @@ fn text(buffer: &Buffer) -> String {
     buffer
         .content
         .chunks(usize::from(buffer.area.width))
-        .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
-        })
+        .map(|row| crate::test_cell_text::cells_text(row).trim_end().to_owned())
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -102,11 +96,10 @@ fn light_warning_notice_clears_inherited_dimming() {
 fn warning_notice_respects_shortcuts_and_interactive_hints() {
     let mut composer = composer();
     composer.footer.show_warnings_key = Some(crate::key_hint::plain(KeyCode::F(12)).into());
-    assert!(text(&render(&composer, /*width*/ 64, /*count*/ 2)).contains("f12 to view"));
+    assert!(text(&render(&composer, /*width*/ 64, /*count*/ 2)).contains("f12 查看"));
     composer.footer.show_warnings_key = None;
     assert!(
-        text(&render(&composer, /*width*/ 64, /*count*/ 2))
-            .contains("⚠ 2 warnings · /warnings to view")
+        text(&render(&composer, /*width*/ 64, /*count*/ 2)).contains("⚠ 2 条警告 · /warnings 查看")
     );
     let interactive = TranscriptFooter {
         text: Line::from("Find: needle").into(),

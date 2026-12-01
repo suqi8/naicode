@@ -46,19 +46,17 @@ fn clipped_exec_approval_opens_the_complete_command() {
             view.render(area, &mut buffer);
             let rows: Vec<String> = (0..height)
                 .map(|y| {
-                    (0..width)
-                        .map(|x| buffer[(x, y)].symbol())
-                        .collect::<String>()
+                    crate::test_cell_text::cells_text((0..width).map(|x| &buffer[(x, y)]))
                         .trim_end()
                         .to_owned()
                 })
                 .collect();
             let elision = rows.iter().find(|row| row.contains("[…")).unwrap();
-            assert_eq!(elision.contains("⌃g view all"), binding.is_some());
-            assert!(rows.last().unwrap().contains("cancel"));
+            assert_eq!(elision.contains("⌃g 查看全部"), binding.is_some());
+            assert!(rows.last().unwrap().contains("取消"));
             assert!(!rows.iter().any(|row| row.contains("destructive_suffix")));
             assert!(!rows.iter().any(|row| row.contains("reason_suffix")));
-            assert!(rows.iter().any(|row| row.contains("Yes, proceed")));
+            assert!(rows.iter().any(|row| row.contains("是，继续")));
             snapshots.push(format!(
                 "bound={} {width}x{height}\n{}",
                 binding.is_some(),

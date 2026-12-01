@@ -1,26 +1,25 @@
 ---
 source: tui/src/app/tests/saved_chat_loading_tests.rs
-assertion_line: 138
 expression: "format!(\"Waiting\\n{waiting}\\n\\nRetry\\n{retry}\")"
 ---
 Waiting
                                                                   +
- Open in sidebar
-   + New side chat                    Start from this conversation
- Side chats  4
-   ○ Side chat 1
-   ○ Side chat 2
-   ○ Side chat 3
- › ○ Side chat 4  Waiting to open…
- enter open · esc cancel opening · ↑/↓ move · ⌃x - hide pane
+ 在侧边栏中打开
+   + 新建侧边对话                                   从当前对话开始
+ 侧边对话  4
+   ○ 侧边对话 1
+   ○ 侧边对话 2
+   ○ 侧边对话 3
+ › ○ 侧边对话 4  等待打开…
+ enter 打开 · esc 取消打开 · ↑/↓ 移动 · ⌃x - 隐藏面板
 
 Retry
                                                                   +
- Open in sidebar
-   + New side chat                    Start from this conversation
- Side chats  4
-   ○ Side chat 1
-   ○ Side chat 2
-   ○ Side chat 3
- › ○ Side chat 4  Retry · thread not loaded: offline
- enter retry · esc back · ↑/↓ move · ⌃x - hide pane
+ 在侧边栏中打开
+   + 新建侧边对话                                   从当前对话开始
+ 侧边对话  4
+   ○ 侧边对话 1
+   ○ 侧边对话 2
+   ○ 侧边对话 3
+ › ○ 侧边对话 4  重试 · thread not loaded: offline
+ enter 重试 · esc 返回 · ↑/↓ 移动 · ⌃x - 隐藏面板

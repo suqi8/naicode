@@ -4,6 +4,12 @@ use codex_app_server_protocol::ImageReference;
 use pretty_assertions::assert_eq;
 use std::collections::VecDeque;
 
+/// `render_bottom_first_row` keeps the blank cell after each wide glyph, so headers are
+/// compared with whitespace removed.
+fn compact_header(header: &str) -> String {
+    header.split_whitespace().collect()
+}
+
 #[tokio::test]
 async fn interrupted_turn_restores_queued_messages_with_images_and_elements() {
     let (mut chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -110,7 +116,7 @@ async fn entered_review_mode_uses_request_hint() {
 
     let cells = drain_insert_history(&mut rx);
     let banner = lines_to_single_string(cells.last().expect("review banner"));
-    assert_eq!(banner, ">> Code review started: feature branch <<\n");
+    assert_eq!(banner, ">> 代码审查已开始：feature branch <<\n");
     assert!(chat.review.is_review_mode);
 }
 
@@ -123,7 +129,7 @@ async fn entered_review_mode_defaults_to_current_changes_banner() {
 
     let cells = drain_insert_history(&mut rx);
     let banner = lines_to_single_string(cells.last().expect("review banner"));
-    assert_eq!(banner, ">> Code review started: current changes <<\n");
+    assert_eq!(banner, ">> 代码审查已开始：current changes <<\n");
     assert!(chat.review.is_review_mode);
 }
 
@@ -134,7 +140,7 @@ async fn live_review_prompt_item_is_not_rendered() {
     handle_entered_review_mode(&mut chat, "changes against 'main'");
     let cells = drain_insert_history(&mut rx);
     assert_eq!(cells.len(), 1);
-    assert!(lines_to_single_string(&cells[0]).contains("Code review started"));
+    assert!(lines_to_single_string(&cells[0]).contains("代码审查已开始"));
 
     complete_user_message(
         &mut chat,
@@ -164,7 +170,7 @@ async fn live_app_server_review_prompt_item_is_not_rendered() {
     );
     let cells = drain_insert_history(&mut rx);
     assert_eq!(cells.len(), 1);
-    assert!(lines_to_single_string(&cells[0]).contains("Code review started"));
+    assert!(lines_to_single_string(&cells[0]).contains("代码审查已开始"));
 
     chat.handle_server_notification(
         ServerNotification::ItemCompleted(ItemCompletedNotification::new(
@@ -1411,7 +1417,7 @@ async fn interrupted_turn_pending_steers_message_snapshot() {
     let info = cells
         .iter()
         .map(|cell| lines_to_single_string(cell))
-        .find(|line| line.contains("Model interrupted to submit steer instructions."))
+        .find(|line| line.contains("已中断模型以提交引导指令。"))
         .expect("expected steer interrupt info message to be inserted");
     assert_chatwidget_snapshot!("interrupted_turn_pending_steers_message", info);
 }
@@ -1431,7 +1437,7 @@ async fn review_custom_prompt_escape_navigates_back_then_dismisses() {
     // Verify child view is on top.
     let header = render_bottom_first_row(&chat, /*width*/ 60);
     assert!(
-        header.contains("Custom review instructions"),
+        compact_header(&header).contains("自定义审查说明"),
         "expected custom prompt view header: {header:?}"
     );
 
@@ -1439,7 +1445,7 @@ async fn review_custom_prompt_escape_navigates_back_then_dismisses() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     let header = render_bottom_first_row(&chat, /*width*/ 60);
     assert!(
-        header.contains("Select a review preset"),
+        compact_header(&header).contains("选择审查预设"),
         "expected to return to parent review popup: {header:?}"
     );
 
@@ -1467,7 +1473,7 @@ async fn review_branch_picker_escape_navigates_back_then_dismisses() {
     // Verify child view header.
     let header = render_bottom_first_row(&chat, /*width*/ 60);
     assert!(
-        header.contains("Select a base branch"),
+        compact_header(&header).contains("选择基线分支"),
         "expected branch picker header: {header:?}"
     );
 
@@ -1475,7 +1481,7 @@ async fn review_branch_picker_escape_navigates_back_then_dismisses() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     let header = render_bottom_first_row(&chat, /*width*/ 60);
     assert!(
-        header.contains("Select a review preset"),
+        compact_header(&header).contains("选择审查预设"),
         "expected to return to parent review popup: {header:?}"
     );
 

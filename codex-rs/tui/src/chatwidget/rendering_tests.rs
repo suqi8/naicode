@@ -407,9 +407,10 @@ async fn initial_session_header_starts_at_the_top_of_the_viewport() {
 
     let cwd = widget.config.cwd.as_path().display().to_string();
 
-    insta::assert_snapshot!(header.replace(&cwd, "/tmp/project"), @r"
-      >_ OpenAI Codex (v<VERSION>)
-         /tmp/project
+    insta::assert_snapshot!(header.replace(&cwd, "/tmp/project"), @"
+
+    ▰▰ NAICODE ▰▰  酸 奶 中 转 站  v<VERSION>
+       /tmp/project
     ");
 }
 

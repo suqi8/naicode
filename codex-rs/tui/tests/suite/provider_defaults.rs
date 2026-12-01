@@ -156,11 +156,11 @@ requires_openai_auth = true
         &["--profile", "work", "--no-daemon", "verify the gateway"],
     )?;
     terminal
-        .wait_for_screen("Sign in another way")
+        .wait_for_screen("其他登录方式")
         .with_context(|| terminal.screen_contents())?;
     // Startup drains input after its first draw. Retry the menu shortcut until it is accepted.
     let deadline = std::time::Instant::now() + Duration::from_secs(/*secs*/ 30);
-    while !terminal.screen_contains("Use a custom provider or gateway") {
+    while !terminal.screen_contains("使用自定义提供方或网关") {
         ensure!(
             std::time::Instant::now() < deadline,
             "gateway option missing: {}",
@@ -173,9 +173,9 @@ requires_openai_auth = true
     terminal.write_input(b"\x1b[B\r")?;
     terminal.wait_for_screen("Office gateway")?;
     terminal.write_input(b"\x1b[H\r")?;
-    terminal.wait_for_screen("Paste or type your API key")?;
+    terminal.wait_for_screen("粘贴或输入你的")?;
     let deadline = std::time::Instant::now() + Duration::from_secs(/*secs*/ 30);
-    while !auth.is_file() && terminal.screen_contains("Paste or type your API key") {
+    while !auth.is_file() && terminal.screen_contains("粘贴或输入你的") {
         ensure!(
             std::time::Instant::now() < deadline,
             "API key was not saved: {}",

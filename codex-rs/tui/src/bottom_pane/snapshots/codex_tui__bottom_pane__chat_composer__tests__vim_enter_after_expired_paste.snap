@@ -10,4 +10,4 @@ expression: terminal.backend()
 "                                                            "
 "                                                            "
 "                                                            "
-"  ? for shortcuts           Vim: Insert · 100% context left "
+"  ? 查看快捷键               Vim 插入模式 · 剩余上下文 100% " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (13, " "), (34, " "), (36, " "), (38, " "), (40, " "), (45, " "), (47, " "), (49, " "), (51, " "), (53, " ")]

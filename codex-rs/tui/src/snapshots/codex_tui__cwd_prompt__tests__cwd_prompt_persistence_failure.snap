@@ -2,4 +2,4 @@
 source: tui/src/cwd_prompt.rs
 expression: rendered
 ---
-Failed to save working directory preference.
+保存工作目录偏好失败。

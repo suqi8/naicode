@@ -326,7 +326,8 @@ fn parent_owned_unavailable_thread_retains_argument_recovery() {
 #[test]
 fn slash_tab_completion_moves_cursor_to_end() {
     let (mut composer, _rx) = super::super::tests::new_test_composer();
-    super::super::tests::type_chars_humanlike(&mut composer, &['/', 'c']);
+    // `/c` now matches `/config` first; type enough to select `/compact` uniquely.
+    super::super::tests::type_chars_humanlike(&mut composer, &['/', 'c', 'o', 'm']);
 
     composer.handle_key_event(KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE));
     assert_eq!(composer.draft.textarea.text(), "/compact ");

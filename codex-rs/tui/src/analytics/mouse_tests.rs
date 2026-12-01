@@ -42,7 +42,13 @@ async fn mouse_routing_keeps_clipped_tabs_and_refresh_targets_account_scoped() {
     .unwrap();
     assert_eq!(view.section, Section::Plugins);
     screen(&mut view, /*width*/ 20, /*height*/ 12);
-    let (_, tab) = view.tab_hits[0];
+    // The narrow strip is clipped, but the active tab stays visible and clickable.
+    assert!(view.tab_hits.len() < view.visible_sections().len());
+    let (_, tab) = *view
+        .tab_hits
+        .iter()
+        .find(|(section, _)| *section == Section::Plugins)
+        .unwrap();
     mouse_at(&mut view, MouseEventKind::Down(MouseButton::Left), tab);
     assert_eq!(view.section, Section::Plugins);
 

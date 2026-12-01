@@ -2,12 +2,11 @@
 source: tui/src/app/config_panel_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Effects
-  Configure visual effects
+  特效
+  配置视觉特效
 
 
-› 1. [ ] Animations                 Animate the welcome screen, working
-                                    indicator, and transitions
-     [-] Composer stars (disabled)  Turn on Animations to show Astra task stars
+› 1. [ ] 动画                 为欢迎界面、工作指示器和界面切换启用动画
+     [-] 输入框星星 (已禁用)  开启「动画」后才能显示 Astra 任务星星
 
-  enter toggle · esc back
+  enter 切换 · esc 返回

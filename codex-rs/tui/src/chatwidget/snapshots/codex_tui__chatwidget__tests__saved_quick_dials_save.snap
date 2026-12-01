@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/quick_dials_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Save preset to slot
+  将预设保存到槽位
   Review the current changes
 
 
   1. coding  /model gpt-5.5 --reasoning=high --speed=fast
-› 2. empty
-  3. empty
-  4. empty
-  5. empty
-  6. empty
-  7. empty
-  8. empty
-  9. empty
-  0. empty
+› 2. 空
+  3. 空
+  4. 空
+  5. 空
+  6. 空
+  7. 空
+  8. 空
+  9. 空
+  0. 空
 
-  enter select · esc back
+  enter 选择 · esc 返回

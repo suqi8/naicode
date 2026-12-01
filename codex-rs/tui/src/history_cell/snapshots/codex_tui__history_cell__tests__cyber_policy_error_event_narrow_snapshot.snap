@@ -1,17 +1,15 @@
 ---
 source: tui/src/history_cell/tests.rs
-assertion_line: 821
 expression: rendered
 ---
-ⓘ This content can’t be shown
-  We take extra care with some
-  cybersecurity requests. If
-  you’re doing authorized security
-  work, apply for Daybreak to get
-  broader access.
-  Learn more: https://
+ⓘ 无法显示此内容
+  对于部分网络安全请求，我们会格外
+  谨慎。如果你在从事经授权的安全工
+  作，可以申请 Daybreak 以获得更宽
+  泛的访问权限。
+  了解更多: https://
   help.openai.com/en/
   articles/20001326
-  Apply for Daybreak: https://
+  申请 Daybreak: https://
   chatgpt.com/admin/status-and-
   access

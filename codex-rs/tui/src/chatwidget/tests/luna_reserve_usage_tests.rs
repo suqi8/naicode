@@ -70,7 +70,7 @@ async fn luna_reserve_selector_supports_arrows_enter_shortcuts_and_escape_withou
             !rendered.contains("saved draft"),
             "selector owns input focus"
         );
-        assert!(rendered.contains("esc to continue working"));
+        assert!(rendered.contains("esc 继续工作"));
         while events.try_recv().is_ok() {}
         for key in keys {
             chat.handle_key_event(KeyEvent::from(key));
@@ -119,7 +119,7 @@ async fn luna_reserve_status_tracks_the_active_model() {
 
     chat.set_model("gpt-reserve");
     let rendered = normalize_snapshot_paths(render_bottom_popup(&chat, /*width*/ 80));
-    assert!(rendered.contains("Luna Reserve default"));
+    assert!(rendered.contains("Luna Reserve 默认"));
     insta::assert_snapshot!("luna_reserve_usage_wide", rendered);
     insta::assert_snapshot!(
         "luna_reserve_usage_narrow",

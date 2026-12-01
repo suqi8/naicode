@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: popup
 ---
-  Usage limit reached
-  Request a limit increase from your owner to continue using codex. Request increase?
+  已达到用量上限
+  请向所有者申请提高上限以继续使用 NaiCode。要申请提额吗？
 
 
-  1. Yes (y)
-› 2. No (default) (n)
+  1. 是 (y)
+› 2. 否（默认） (n)
 
-  enter select · esc back
+  enter 选择 · esc 返回

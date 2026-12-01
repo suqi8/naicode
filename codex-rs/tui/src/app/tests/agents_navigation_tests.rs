@@ -213,7 +213,7 @@ async fn pending_windows_sandbox_setup_blocks_thread_replacement() -> Result<()>
         other => panic!("expected setup navigation message, got {other:?}"),
     };
     let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 100));
-    insta::assert_snapshot!(rendered, @"• Finish Windows sandbox setup before switching threads.");
+    insta::assert_snapshot!(rendered, @"• 请先完成 Windows 沙箱设置，再切换会话。");
 
     app.chat_widget.initial_user_message = None;
     app.run_agents_overview_action(
@@ -462,11 +462,11 @@ fn thread_links_navigate_and_missing_threads_preserve_the_draft() -> Result<()> 
         if scenario.starts_with("archived") {
             assert!(app.chat_widget.is_archived_view());
             insta::allow_duplicates! {
-                insta::assert_snapshot!(render_bottom_popup(&app.chat_widget, /*width*/ 100), @r"
-                  This thread was archived                                                          u to unarchive
-                  Press U to unarchive this thread and continue here.
+                insta::assert_snapshot!(render_bottom_popup(&app.chat_widget, /*width*/ 100), @"
+                此会话已归档                                                                          u 取消归档
+                按 U 取消归档此会话并在此继续。
 
-                   u unarchive   ←/esc command center   ⌃c/q exit   ⌃t transcript
+                 u 取消归档   ←/esc 指挥中心   ⌃c/q 退出   ⌃t 转录记录
                 ");
             }
             // Opening a link must not restore the conversation.

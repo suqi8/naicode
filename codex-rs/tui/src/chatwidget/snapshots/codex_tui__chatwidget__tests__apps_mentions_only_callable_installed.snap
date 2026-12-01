@@ -4,22 +4,21 @@ expression: snapshot
 ---
 › Google Drive  [App] Connected files
 
-  enter insert · esc close
+  enter 插入 · esc 关闭
 
 › $
 
-  GPT-5.6-Sol default · /tmp/project
+  GPT-5.6-Sol 默认 · /tmp/project
 
 --- plugin authentication ---
-  Plugins
-  Plugin plugin installed.
-  App setup 1/1: % Arabica UAE
-  Already installed in this session.
+  插件
+  已安装插件 Plugin
+  应用设置 1/1：% Arabica UAE
+  本次会话中已安装。
 
 
-     ChatGPT apps link unavailable  This app did not provide an install/manage
-                                    URL
-› 1. Continue                       Advance to the next app
-  2. Skip remaining app setup       Stop this follow-up flow for this plugin
+     ChatGPT 应用链接不可用  此应用未提供安装/管理链接
+› 1. 继续                    前进到下一个应用
+  2. 跳过剩余的应用设置      停止此插件的后续流程
 
-  esc close
+  按 esc 关闭

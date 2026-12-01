@@ -270,9 +270,7 @@ async fn safety_recourse_handles_a_policy_block() -> Result<()> {
         }
         wait_for_turn_completed(&mut app, &mut server, source_id).await;
         let notice = next_history_message(&mut events);
-        assert!(
-            !render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("无 法 显 示 此 内 容")
-        );
+        assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("无法显示此内容"));
         if domain != error_domain {
             let generic =
                 history_cell::new_safety_access_block_event().display_lines(/*width*/ 80);
@@ -280,11 +278,8 @@ async fn safety_recourse_handles_a_policy_block() -> Result<()> {
             continue;
         }
         if domain == "bio" {
-            assert!(
-                loading
-                    .contains("I can’t help with this request. Preparing alternative suggestions…")
-            );
-            assert!(notice.contains("research and safety considerations."));
+            assert!(loading.contains("我无法协助处理此请求，正在准备替代建议…"));
+            assert!(notice.contains("生物研究和安全考量"));
             continue;
         }
         insta::assert_snapshot!("safety_recourse", format!("{loading}\n\n{notice}"));
@@ -421,7 +416,7 @@ async fn embedded_session_switch_routes_background_approval_and_restores_draft()
         boxed_future!(app.handle_event(&mut tui, &mut server, quit)).await?,
         AppRunControl::Continue
     ));
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 90).contains("Stop sessions and quit"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 90).contains("停止会话并退出"));
     app.chat_widget.handle_key_event(KeyCode::Esc.into());
     app.select_agents_overview_thread(&mut tui, &mut server, first)
         .await?;
@@ -1096,7 +1091,7 @@ goals = true
             .expect("unsupported Daybreak model should be added to history");
         insta::assert_snapshot!(
             lines_to_single_string(&error_cell.display_lines(/*width*/ 200)),
-            @"■ Daybreak support for model gpt-5.6-luna could not be confirmed by the connected server. Use /daybreak to turn it off, or choose a compatible model and server."
+            @"■ 所连接的服务器无法确认模型 gpt-5.6-luna 支持 Daybreak。请用 /daybreak 将其关闭，或选择兼容的模型和服务器。"
         );
         app.chat_widget.set_daybreak_enabled(/*enabled*/ false);
 
@@ -1195,7 +1190,7 @@ goals = true
             .expect("unsupported permissions should be added to history");
         insta::assert_snapshot!(
             lines_to_single_string(&error_cell.display_lines(/*width*/ 200)),
-            @"■ 使用更快的模型重试失败：the selected permission profile cannot be safely represented by the legacy app-server sandbox policy; select a named or legacy-compatible permission profile"
+            @"■ 使用更快的模型重试失败：所选权限配置无法用旧版 app-server 沙箱策略安全表示；请选择具名的或兼容旧版的权限配置"
         );
         if let Some(release_active_response) = release_active_response.take() {
             let _ = release_active_response.send(());
@@ -1327,7 +1322,7 @@ goals = true
         scenario == SafetyRetryScenario::InterruptedPrevious
     );
     let forked_history = replayed_history
-        .rsplit_once("Thread forked from")
+        .rsplit_once("线程分叉自")
         .expect("safety retry should render fork lineage")
         .1;
     assert_eq!(

@@ -221,7 +221,7 @@ pub(super) async fn start_app_server_for_session_command(
         explicit_remote_endpoint,
     } = options;
     if cli.no_daemon && explicit_remote_endpoint.is_some() {
-        return Err(eyre!("--no-daemon cannot be used with --remote."));
+        return Err(eyre!("--no-daemon 不能与 --remote 同时使用。"));
     }
     let loader_overrides = LoaderOverrides::default();
     let strict_config = cli.strict_config;
@@ -229,7 +229,7 @@ pub(super) async fn start_app_server_for_session_command(
     let overrides_cli = CliConfigOverrides { raw_overrides };
     let cli_kv_overrides = overrides_cli
         .parse_overrides()
-        .map_err(|err| eyre!("failed to parse -c overrides: {err}"))?;
+        .map_err(|err| eyre!("解析 -c 覆盖项失败：{err}"))?;
     let mut launch_loader_overrides = loader_overrides.clone();
     if let Some(profile_v2) = cli.config_profile_v2.as_ref() {
         launch_loader_overrides.user_config_path = Some(resolve_profile_v2_config_path(

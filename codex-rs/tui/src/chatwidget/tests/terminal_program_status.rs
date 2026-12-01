@@ -41,7 +41,7 @@ async fn session_status_follows_existing_lifecycle_state() {
 
     begin_unified_exec_startup(&mut chat, "background-call", "42", "sleep 5");
     handle_turn_completed(&mut chat, "session-status-turn", /*duration_ms*/ None);
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("1 background terminal running"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("1 个后台终端正在运行"));
     states.push(chat.desired_program_status());
     chat.acknowledge_program_status();
     states.push(chat.desired_program_status());

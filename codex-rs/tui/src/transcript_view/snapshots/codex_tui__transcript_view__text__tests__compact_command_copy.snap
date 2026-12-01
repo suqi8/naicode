@@ -1,12 +1,11 @@
 ---
 source: tui/src/transcript_view/text_tests.rs
-assertion_line: 306
 expression: "format!(\"{buffer:?}\")"
 ---
 Buffer {
     area: Rect { x: 0, y: 0, width: 24, height: 8 },
     content: [
-        "• Running printf 'alpha ",
+        "• 正在运行 printf 'alpha", // hidden by multi-width symbols: [(3, " "), (5, " "), (7, " "), (9, " ")]
         "  │ beta gamma delta'   ",
         "  └   output alpha beta ",
         "    gamma delta         ",
@@ -19,11 +18,17 @@ Buffer {
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 1, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 2, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 3, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 4, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 5, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 6, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 7, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 8, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 9, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-        x: 10, y: 0, fg: Rgb(137, 180, 250), bg: Reset, underline: Reset, modifier: NONE,
-        x: 16, y: 0, fg: Rgb(205, 214, 244), bg: Reset, underline: Reset, modifier: NONE,
-        x: 17, y: 0, fg: Rgb(166, 227, 161), bg: Reset, underline: Reset, modifier: NONE,
-        x: 23, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 11, y: 0, fg: Rgb(137, 180, 250), bg: Reset, underline: Reset, modifier: NONE,
+        x: 17, y: 0, fg: Rgb(205, 214, 244), bg: Reset, underline: Reset, modifier: NONE,
+        x: 18, y: 0, fg: Rgb(166, 227, 161), bg: Reset, underline: Reset, modifier: NONE,
+        x: 0, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 4, y: 1, fg: Rgb(166, 227, 161), bg: Reset, underline: Reset, modifier: NONE,
         x: 21, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 0, y: 2, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,

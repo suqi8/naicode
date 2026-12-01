@@ -39,8 +39,8 @@ pub(super) const TERMINAL_TITLE_SPINNER_INTERVAL: Duration = Duration::from_mill
 const TERMINAL_TITLE_ACTION_REQUIRED_INTERVAL: Duration = Duration::from_secs(1);
 
 /// Prefix shown in the terminal title when the agent is blocked on user input.
-const TERMINAL_TITLE_ACTION_REQUIRED_PREFIX: &str = "[ ! ] Action Required";
-const TERMINAL_TITLE_ACTION_REQUIRED_PREFIX_HIDDEN: &str = "[ . ] Action Required";
+const TERMINAL_TITLE_ACTION_REQUIRED_PREFIX: &str = "[ ! ] 需要操作";
+const TERMINAL_TITLE_ACTION_REQUIRED_PREFIX_HIDDEN: &str = "[ . ] 需要操作";
 
 #[derive(Debug)]
 /// Parsed status-surface configuration for one refresh pass.
@@ -731,10 +731,10 @@ impl ChatWidget {
             StatusLineItem::Reasoning => Some(self.reasoning_display_name()),
             StatusLineItem::Profile => self
                 .status_line_config_profile()
-                .map(|name| format!("profile: {name}")),
+                .map(|name| format!("配置档：{name}")),
             StatusLineItem::Provider => self
                 .thread_id
-                .map(|_| format!("provider: {}", self.config.model_provider_id)),
+                .map(|_| format!("提供方：{}", self.config.model_provider_id)),
             StatusLineItem::CurrentDir => Some(self.workspace_directory_display()),
             StatusLineItem::ProjectRoot => self.status_line_project_root_name(),
             StatusLineItem::Hostname => os_host_name(),
@@ -792,16 +792,16 @@ impl ChatWidget {
             StatusLineItem::CodexVersion => Some(CODEX_CLI_VERSION.to_string()),
             StatusLineItem::ContextWindowSize => self
                 .status_line_context_window_size()
-                .map(|cws| format!("{} window", format_tokens_compact(cws))),
+                .map(|cws| format!("{} 窗口", format_tokens_compact(cws))),
             StatusLineItem::TotalInputTokens => (!self.token_usage_pending).then(|| {
                 format!(
-                    "{} in",
+                    "输入 {}",
                     format_tokens_compact(self.status_line_total_usage().input_tokens)
                 )
             }),
             StatusLineItem::TotalOutputTokens => (!self.token_usage_pending).then(|| {
                 format!(
-                    "{} out",
+                    "输出 {}",
                     format_tokens_compact(self.status_line_total_usage().output_tokens)
                 )
             }),
@@ -824,7 +824,7 @@ impl ChatWidget {
                     "Daybreak 已关闭".to_string()
                 },
             ),
-            StatusLineItem::RawOutput => self.raw_output_mode().then(|| "raw output".to_string()),
+            StatusLineItem::RawOutput => self.raw_output_mode().then(|| "原始输出".to_string()),
             StatusLineItem::ThreadName => {
                 self.status_surface_thread_label(/*fallback*/ None, /*max_chars*/ None)
             }
@@ -1106,7 +1106,7 @@ impl ChatWidget {
         if total == 0 {
             return None;
         }
-        Some(format!("Tasks {completed}/{total}"))
+        Some(format!("任务 {completed}/{total}"))
     }
 
     fn status_surface_thread_label(
@@ -1262,21 +1262,21 @@ pub(super) fn permissions_display(config: &Config) -> String {
     if let Some(details) = summary.strip_prefix("workspace-write")
         && !details.contains("(network access enabled)")
     {
-        return "Workspace".to_string();
+        return "工作区".to_string();
     }
     if permission_profile == PermissionProfile::Disabled {
         return "Full Access".to_string();
     }
 
-    "Custom permissions".to_string()
+    "自定义权限".to_string()
 }
 
 fn approval_mode_display(config: &Config) -> String {
     let approval_policy = AskForApproval::from(config.permissions.approval_policy.value());
     if approval_policy == AskForApproval::OnRequest {
         return match config.approvals_reviewer {
-            ApprovalsReviewer::AutoReview => "Approve for me".to_string(),
-            ApprovalsReviewer::User => "Ask for approval".to_string(),
+            ApprovalsReviewer::AutoReview => "自动批准".to_string(),
+            ApprovalsReviewer::User => "请求批准".to_string(),
         };
     }
 

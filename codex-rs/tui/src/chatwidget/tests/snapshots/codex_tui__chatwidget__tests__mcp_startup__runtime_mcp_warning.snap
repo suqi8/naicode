@@ -4,4 +4,4 @@ expression: "warnings.iter().map(|lines| lines_to_single_string(lines)).collect:
 ---
 ⚠ MCP client for `alpha` failed to start: handshake failed
 
-⚠ MCP startup incomplete (failed: alpha)
+⚠ MCP 启动未完成（失败：alpha）

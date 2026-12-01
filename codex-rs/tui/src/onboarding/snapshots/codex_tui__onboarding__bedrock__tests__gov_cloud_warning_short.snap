@@ -2,9 +2,9 @@
 source: tui/src/onboarding/bedrock_tests.rs
 expression: initial
 ---
-Using Codex with AWS
-GovCloud
+在 AWS GovCloud 中使用
+NaiCode
 
-You are using Codex with
-> Acknowledge
-↑/↓ scroll · enter
+你正在 AWS GovCloud 中使
+> 我已知晓
+↑/↓ 滚动 · enter

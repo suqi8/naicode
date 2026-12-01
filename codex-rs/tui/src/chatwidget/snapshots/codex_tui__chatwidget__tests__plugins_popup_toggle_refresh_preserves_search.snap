@@ -2,15 +2,15 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Plugins
-  Browse plugins from available marketplaces.
-  Installed 2 of 2 available plugins.
+  插件
+  浏览可用应用市场中的插件。
+  已安装 2/2 个可用插件。
 
-   All Plugins   Installed (2)   OpenAI Curated   Workspace   Add Marketplace
+   全部插件   已安装（2）   OpenAI 精选   工作区   添加应用市场
 
   dr
 
-› [*] Drive      Installed   Tab to disable; Enter view details
+› [*] Drive     已安装   按 Tab 禁用；按 Enter 查看详情
 
 
 
@@ -19,4 +19,4 @@ expression: popup
 
 
 
-  ←/→ tabs · enter details · tab toggle · esc close
+  ←/→ 切换标签 · enter 详情 · tab 开关 · esc 关闭

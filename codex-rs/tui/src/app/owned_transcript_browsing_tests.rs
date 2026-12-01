@@ -244,7 +244,7 @@ async fn browsing_footer_adapts_to_width() -> Result<()> {
         buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
             &tui.terminal,
         ))
-        .contains("Retry history")
+        .contains("重新加载历史")
     );
     app.transcript_view.history = TranscriptHistoryState::Complete;
     app.cancel_transcript_browsing(&mut tui);
@@ -280,7 +280,7 @@ async fn browsing_footer_adapts_to_width() -> Result<()> {
     );
     let mut buffer = Buffer::empty(area);
     overlay.render(area, &mut buffer);
-    assert!(buffer_text(&buffer).contains("Retry history"));
+    assert!(buffer_text(&buffer).contains("重新加载历史"));
     app.close_transcript_overlay(&mut tui);
     Ok(())
 }

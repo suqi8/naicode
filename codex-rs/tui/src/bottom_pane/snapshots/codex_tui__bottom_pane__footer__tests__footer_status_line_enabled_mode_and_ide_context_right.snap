@@ -2,4 +2,4 @@
 source: tui/src/bottom_pane/footer.rs
 expression: terminal.backend()
 ---
-"                                                                               Plan mode (⇧tab to cycle) · IDE context  "
+"                                                                                     规划模式 (⇧tab 切换) · IDE 上下文  " Hidden by multi-width symbols: [(86, " "), (88, " "), (90, " "), (92, " "), (101, " "), (103, " "), (113, " "), (115, " "), (117, " ")]

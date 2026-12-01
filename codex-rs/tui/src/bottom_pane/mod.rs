@@ -2805,11 +2805,9 @@ mod tests {
     fn snapshot_buffer(buf: &Buffer) -> String {
         let mut lines = Vec::new();
         for y in 0..buf.area().height {
-            let mut row = String::new();
-            for x in 0..buf.area().width {
-                row.push(buf[(x, y)].symbol().chars().next().unwrap_or(' '));
-            }
-            lines.push(row);
+            lines.push(crate::test_cell_text::cells_text(
+                (0..buf.area().width).map(|x| &buf[(x, y)]),
+            ));
         }
         lines.join("\n")
     }
@@ -3268,12 +3266,9 @@ mod tests {
         let mut buf = Buffer::empty(area);
         pane.render(area, &mut buf);
 
-        let mut r0 = String::new();
-        for x in 0..area.width {
-            r0.push(buf[(x, 0)].symbol().chars().next().unwrap_or(' '));
-        }
+        let r0 = crate::test_cell_text::cells_text((0..area.width).map(|x| &buf[(x, 0)]));
         assert!(
-            !r0.contains("工 作 中"),
+            !r0.contains("工作中"),
             "overlay should not render above modal"
         );
     }
@@ -3628,12 +3623,9 @@ mod tests {
         let area = Rect::new(0, 0, 40, 6);
         let mut buf = Buffer::empty(area);
         pane.render(area, &mut buf);
-        let mut row0 = String::new();
-        for x in 0..area.width {
-            row0.push(buf[(x, 0)].symbol().chars().next().unwrap_or(' '));
-        }
+        let row0 = crate::test_cell_text::cells_text((0..area.width).map(|x| &buf[(x, 0)]));
         assert!(
-            row0.contains("工 作 中"),
+            row0.contains("工作中"),
             "expected 工作中 header after denial on row 0: {row0:?}"
         );
 
@@ -3680,7 +3672,7 @@ mod tests {
         pane.render(area, &mut buf);
 
         let bufs = snapshot_buffer(&buf);
-        assert!(bufs.contains("• 工 作 中"), "expected 工作中 header");
+        assert!(bufs.contains("• 工作中"), "expected 工作中 header");
 
         pane.reset_status_timer(Duration::from_secs(/*secs*/ 42));
         pane.hide_status_indicator();
@@ -3813,7 +3805,7 @@ mod tests {
 
         let area = Rect::new(0, 0, width, after);
         let rendered = render_snapshot(&pane, area);
-        assert!(rendered.contains("background terminal running · /ps to view"));
+        assert!(rendered.contains("1 个后台终端正在运行 · /ps 查看"));
     }
 
     #[test]

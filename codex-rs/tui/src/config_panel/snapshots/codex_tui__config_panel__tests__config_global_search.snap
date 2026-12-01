@@ -1,21 +1,20 @@
 ---
 source: tui/src/config_panel/config_panel_tests.rs
-assertion_line: 206
 expression: "render(&panel, 100)"
 ---
 
-  Configuration
-  Changes save automatically
+  配置
+  更改会自动保存
 
-   Appearance   Notifications   Input   Sessions   Text selection
+   外观   通知   输入   会话   文本选择
 
-  Search › notify when
+  搜索 › notify when
 
-› Notify when           Unfocused ›          Notifications · Notify only while you are away or whil…
-
-
+› 通知时机       未聚焦时 ›           通知 · 仅在你离开时通知，或在终端处于焦点时也通知
 
 
 
 
-  enter open · esc clear search
+
+
+  enter 打开 · esc 清除搜索

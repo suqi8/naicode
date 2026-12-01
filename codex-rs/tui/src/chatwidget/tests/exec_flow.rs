@@ -83,10 +83,10 @@ async fn replayed_background_terminals_belong_to_the_displayed_thread() {
         .iter()
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
-    insta::assert_snapshot!(history, @r"
+    insta::assert_snapshot!(history, @"
     /ps
 
-    Background terminals
+    后台终端
 
       • sleep 200
     ");
@@ -121,7 +121,7 @@ async fn replayed_command_completion_preserves_tracking_without_duplicate_starts
         .collect::<Vec<_>>();
     assert_eq!(
         history,
-        vec!["• Ran cat replay\n  └ (no output)\n".to_string()]
+        vec!["• 已运行 cat replay\n  └ （无输出）\n".to_string()]
     );
 }
 
@@ -159,9 +159,9 @@ async fn replayed_completion_preserves_unrelated_running_command() {
 
         assert_eq!(drain_insert_history(&mut rx).len(), 1);
         assert!(active_blob(&chat).contains(if active_mcp {
-            "Calling"
+            "正在调用"
         } else {
-            "Running sleep 5"
+            "正在运行 sleep 5"
         }));
     }
 }
@@ -191,17 +191,17 @@ async fn failed_exploration_keeps_overlapping_commands_active_until_all_finish()
 
     assert!(drain_insert_history(&mut rx).is_empty());
     insta::assert_snapshot!(active_blob(&chat), @r"
-• Explored
-  └ List missing (exit 1)
-    Read foo.txt, bar.txt
+• 已探索
+  └ 列出 missing（退出码 1）
+    读取 foo.txt, bar.txt
 ");
 
     let later = begin_exec(&mut chat, "call-after-failure", "cat later.txt");
     end_exec(&mut chat, later, "later\n", "", /*exit_code*/ 0);
     insta::assert_snapshot!(active_blob(&chat), @r"
-• Explored
-  └ List missing (exit 1)
-    Read foo.txt, bar.txt, later.txt
+• 已探索
+  └ 列出 missing（退出码 1）
+    读取 foo.txt, bar.txt, later.txt
 ");
 }
 
@@ -241,17 +241,17 @@ async fn exploration_nonzero_exits_remain_visible_beside_successful_reads() {
         .into_iter()
         .flat_map(|line| line.spans)
         .filter(|span| {
-            span.content.starts_with(" (exit") || span.content.starts_with(" (command exit")
+            span.content.starts_with("（退出码") || span.content.starts_with("（命令退出码")
         })
         .map(|span| (span.content.into_owned(), span.style.fg))
         .collect::<Vec<_>>();
     assert_eq!(
         statuses,
         vec![
-            (" (exit 1)".to_string(), Some(ratatui::style::Color::Red)),
-            (" (exit 1)".to_string(), None),
-            (" (exit 2)".to_string(), Some(ratatui::style::Color::Red)),
-            (" (command exit 1)".to_string(), None),
+            ("（退出码 1）".to_string(), Some(ratatui::style::Color::Red)),
+            ("（退出码 1）".to_string(), None),
+            ("（退出码 2）".to_string(), Some(ratatui::style::Color::Red)),
+            ("（命令退出码 1）".to_string(), None),
         ]
     );
 }
@@ -536,7 +536,7 @@ async fn exec_history_cell_shows_working_then_completed() {
     let blob = lines_to_single_string(lines);
     // New behavior: no glyph markers; ensure command is shown and no panic.
     assert!(
-        blob.contains("• Ran"),
+        blob.contains("• 已运行"),
         "expected summary header present: {blob:?}"
     );
     assert!(
@@ -563,7 +563,7 @@ async fn exec_history_cell_shows_working_then_failed() {
     let lines = &cells[0];
     let blob = lines_to_single_string(lines);
     assert!(
-        blob.contains("• Ran false"),
+        blob.contains("• 已运行 false"),
         "expected command and header text present: {blob:?}"
     );
     assert!(blob.to_lowercase().contains("bloop"), "expected error text");
@@ -606,7 +606,7 @@ async fn exec_end_without_begin_uses_event_command() {
     assert_eq!(cells.len(), 1, "expected finalized exec cell to flush");
     let blob = lines_to_single_string(&cells[0]);
     assert!(
-        blob.contains("• Ran echo orphaned"),
+        blob.contains("• 已运行 echo orphaned"),
         "expected command text to come from event: {blob:?}"
     );
     assert!(
@@ -622,7 +622,7 @@ async fn exec_end_without_begin_does_not_flush_unrelated_running_exploring_cell(
 
     begin_exec(&mut chat, "call-exploring", "cat /dev/null");
     assert!(drain_insert_history(&mut rx).is_empty());
-    assert!(active_blob(&chat).contains("Read null"));
+    assert!(active_blob(&chat).contains("读取 null"));
 
     let orphan =
         begin_unified_exec_startup(&mut chat, "call-orphan", "proc-1", "echo repro-marker");
@@ -640,16 +640,16 @@ async fn exec_end_without_begin_does_not_flush_unrelated_running_exploring_cell(
     assert_eq!(cells.len(), 1, "only the orphan end should be inserted");
     let orphan_blob = lines_to_single_string(&cells[0]);
     assert!(
-        orphan_blob.contains("• Ran echo repro-marker"),
+        orphan_blob.contains("• 已运行 echo repro-marker"),
         "expected orphan end to render a standalone entry: {orphan_blob:?}"
     );
     let active = active_blob(&chat);
     assert!(
-        active.contains("• Exploring"),
+        active.contains("• 正在探索"),
         "expected unrelated exploring call to remain active: {active:?}"
     );
     assert!(
-        active.contains("Read null"),
+        active.contains("读取 null"),
         "expected active exploring command to remain visible: {active:?}"
     );
     assert!(
@@ -680,15 +680,15 @@ async fn exec_end_without_begin_flushes_completed_unrelated_exploring_cell() {
     let first = lines_to_single_string(&cells[0]);
     let second = lines_to_single_string(&cells[1]);
     assert!(
-        first.contains("• Explored"),
+        first.contains("• 已探索"),
         "expected flushed exploring cell: {first:?}"
     );
     assert!(
-        first.contains("List ls -la"),
+        first.contains("列出 ls -la"),
         "expected flushed exploring cell: {first:?}"
     );
     assert!(
-        second.contains("• Ran echo after"),
+        second.contains("• 已运行 echo after"),
         "expected orphan end entry after flush: {second:?}"
     );
     assert!(
@@ -714,15 +714,15 @@ async fn overlapping_exploring_exec_end_is_not_misclassified_as_orphan() {
     );
     let active = active_blob(&chat);
     assert!(
-        active.contains("List ls -la"),
+        active.contains("列出 ls -la"),
         "expected first command still grouped: {active:?}"
     );
     assert!(
-        active.contains("Read foo.txt"),
+        active.contains("读取 foo.txt"),
         "expected second running command to stay in the same active cell: {active:?}"
     );
     assert!(
-        active.contains("• Exploring"),
+        active.contains("• 正在探索"),
         "expected grouped exploring header to remain active: {active:?}"
     );
 
@@ -757,7 +757,7 @@ async fn exec_history_shows_unified_exec_startup_commands() {
     assert_eq!(cells.len(), 1, "expected finalized exec cell to flush");
     let blob = lines_to_single_string(&cells[0]);
     assert!(
-        blob.contains("• Ran echo unified exec startup"),
+        blob.contains("• 已运行 echo unified exec startup"),
         "expected startup command to render: {blob:?}"
     );
 }
@@ -776,7 +776,7 @@ async fn exec_history_shows_unified_exec_tool_calls() {
     end_exec(&mut chat, begin, "", "", /*exit_code*/ 0);
 
     let blob = active_blob(&chat);
-    assert_eq!(blob, "• Explored\n  └ List ls\n");
+    assert_eq!(blob, "• 已探索\n  └ 列出 ls\n");
 }
 
 #[tokio::test]
@@ -924,7 +924,7 @@ async fn final_worked_for_uses_cumulative_turn_duration_snapshot() {
         let cells = drain_insert_history_with(&mut rx, |cell| {
             let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
             if cell.as_any().is::<history_cell::FinalMessageSeparator>() {
-                assert!(rendered.contains("Worked for 2m 5s"), "{rendered}");
+                assert!(rendered.contains("耗时 2m 5s"), "{rendered}");
             }
             normalize_completion_timestamps(cell, rendered)
                 .lines()
@@ -953,15 +953,12 @@ async fn unified_exec_wait_status_header_updates_on_late_command_display() {
     terminal_interaction(&mut chat, "call-1", "proc-1", "");
 
     assert!(chat.transcript.active_cell.is_none());
-    assert_eq!(
-        chat.status_state.current_status.header,
-        "Waiting for background terminal"
-    );
+    assert_eq!(chat.status_state.current_status.header, "正在等待后台终端");
     let status = chat
         .bottom_pane
         .status_widget()
         .expect("status indicator should be visible");
-    assert_eq!(status.header(), "Waiting for background terminal");
+    assert_eq!(status.header(), "正在等待后台终端");
     assert_eq!(status.details(), Some("sleep 5"));
 }
 
@@ -989,15 +986,12 @@ async fn unified_exec_waiting_multiple_empty_snapshots() {
 
     terminal_interaction(&mut chat, "call-wait-1a", "proc-1", "");
     terminal_interaction(&mut chat, "call-wait-1b", "proc-1", "");
-    assert_eq!(
-        chat.status_state.current_status.header,
-        "Waiting for background terminal"
-    );
+    assert_eq!(chat.status_state.current_status.header, "正在等待后台终端");
     let status = chat
         .bottom_pane
         .status_widget()
         .expect("status indicator should be visible");
-    assert_eq!(status.header(), "Waiting for background terminal");
+    assert_eq!(status.header(), "正在等待后台终端");
     assert_eq!(status.details(), Some("just fix"));
 
     handle_turn_completed(&mut chat, "turn-wait-3", /*duration_ms*/ None);
@@ -1075,15 +1069,12 @@ async fn unified_exec_non_empty_then_empty_snapshots() {
 
     terminal_interaction(&mut chat, "call-wait-3a", "proc-3", "pwd\n");
     terminal_interaction(&mut chat, "call-wait-3b", "proc-3", "");
-    assert_eq!(
-        chat.status_state.current_status.header,
-        "Waiting for background terminal"
-    );
+    assert_eq!(chat.status_state.current_status.header, "正在等待后台终端");
     let status = chat
         .bottom_pane
         .status_widget()
         .expect("status indicator should be visible");
-    assert_eq!(status.header(), "Waiting for background terminal");
+    assert_eq!(status.header(), "正在等待后台终端");
     assert_eq!(status.details(), Some("just fix"));
     let pre_cells = drain_insert_history_transcript(&mut rx);
     let active_combined = pre_cells
@@ -1120,7 +1111,7 @@ async fn view_image_tool_call_adds_history_cell() {
     let cells = drain_insert_history(&mut rx);
     assert_eq!(cells.len(), 1, "expected a single history cell");
     let combined = lines_to_single_string(&cells[0]);
-    assert_eq!(combined, "• Viewed image example.png\n");
+    assert_eq!(combined, "• 已查看图片 example.png\n");
 }
 
 #[tokio::test]
@@ -1135,7 +1126,7 @@ async fn view_image_tool_call_preserves_foreign_path() {
     let cells = drain_insert_history(&mut rx);
     assert_eq!(cells.len(), 1, "expected a single history cell");
     let combined = lines_to_single_string(&cells[0]);
-    assert_eq!(combined, "• Viewed image example.png\n");
+    assert_eq!(combined, "• 已查看图片 example.png\n");
 }
 
 #[tokio::test]
@@ -1611,7 +1602,7 @@ async fn interrupt_preserves_unified_exec_processes() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        combined.contains("Background terminals"),
+        combined.contains("后台终端"),
         "expected /ps to remain available after interrupt; got {combined:?}"
     );
     assert!(
@@ -1664,7 +1655,7 @@ async fn turn_complete_keeps_unified_exec_processes() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        combined.contains("Background terminals"),
+        combined.contains("后台终端"),
         "expected /ps to remain available after turn complete; got {combined:?}"
     );
     assert!(
@@ -1713,7 +1704,7 @@ async fn apply_patch_events_emit_history_cells() {
     assert!(!cells.is_empty(), "expected apply block cell to be sent");
     let blob = lines_to_single_string(cells.last().unwrap());
     insta::assert_snapshot!(blob, @"
-    • Added foo.txt (+16 -0)
+    • 已添加 foo.txt (+16 -0)
          1 +line 1
          2 +line 2
          3 +line 3
@@ -1791,7 +1782,7 @@ async fn apply_patch_manual_approval_adjusts_header() {
     assert!(!cells.is_empty(), "expected apply block cell to be sent");
     let blob = lines_to_single_string(cells.last().unwrap());
     assert!(
-        blob.contains("Added foo.txt") || blob.contains("Edited foo.txt"),
+        blob.contains("已添加 foo.txt") || blob.contains("已编辑 foo.txt"),
         "expected apply summary header for foo.txt: {blob:?}"
     );
 }
@@ -1989,18 +1980,15 @@ async fn apply_patch_untrusted_shows_approval_modal() -> anyhow::Result<()> {
 
     let mut contains_title = false;
     for y in 0..area.height {
-        let mut row = String::new();
-        for x in 0..area.width {
-            row.push(buf[(x, y)].symbol().chars().next().unwrap_or(' '));
-        }
-        if row.contains("Would you like to make the following edits?") {
+        let row = crate::test_cell_text::cells_text((0..area.width).map(|x| &buf[(x, y)]));
+        if row.contains("是否进行以下修改？") {
             contains_title = true;
             break;
         }
     }
     assert!(
         contains_title,
-        "expected approval modal to be visible with title 'Would you like to make the following edits?'"
+        "expected approval modal to be visible with title '是否进行以下修改？'"
     );
 
     Ok(())

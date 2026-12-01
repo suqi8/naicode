@@ -4,81 +4,81 @@ expression: "states.join(\"\\n\\n\")"
 ---
 Loading
 
- Open in sidebar
- ◌ Loading side chats…
- › + New side chat                    Start from this conversation
+ 在侧边栏中打开
+ ◌ 正在加载侧边对话…
+ › + 新建侧边对话                                   从当前对话开始
 
 Empty result
 
- Open in sidebar
+ 在侧边栏中打开
 
- › + New side chat                    Start from this conversation
+ › + 新建侧边对话                                   从当前对话开始
 
 Initial failure
 
- Open in sidebar
+ 在侧边栏中打开
  Permission denied by storage
-   + New side chat
-     Start from this conversation
+   + 新建侧边对话
+     从当前对话开始
 
 
- ›   Retry loading side chats
+ ›   重新加载侧边对话
 
 Retry in progress
 
- Open in sidebar
- ◌ Loading side chats…
-   + New side chat                    Start from this conversation
+ 在侧边栏中打开
+ ◌ 正在加载侧边对话…
+   + 新建侧边对话                                   从当前对话开始
 
 
- ›   Retrying…
+ ›   正在重试…
 
 Refreshing cached chats
 
- Open in sidebar
- ◌ Refreshing side chats…
-   + New side chat                    Start from this conversation
+ 在侧边栏中打开
+ ◌ 正在刷新侧边对话…
+   + 新建侧边对话                                   从当前对话开始
 
- Side chats  2
+ 侧边对话  2
 
- › ○ Side chat 1
+ › ○ 侧边对话 1
    ○ Child-only prompt
      Child-only prompt
 
 Cached chats after failure
 
- Open in sidebar
+ 在侧边栏中打开
  Refresh failed
-   + New side chat                    Start from this conversation
+   + 新建侧边对话                                   从当前对话开始
 
- Side chats  2
+ 侧边对话  2
 
- › ○ Side chat 1
+ › ○ 侧边对话 1
    ○ Child-only prompt
      Child-only prompt
-     Retry loading side chats
+     重新加载侧边对话
 
 Refreshed chats
 
- Open in sidebar
+ 在侧边栏中打开
 
-   + New side chat
-     Start from this conversation
+   + 新建侧边对话
+     从当前对话开始
 
- Side chats  2
+ 侧边对话  2
 
  › ○ Named sibling
-     Latest request with 界 界 界  …
+     Latest request with 界界界 …
    ○ Child-only prompt
 
 Readable reply
 
- Open in sidebar
+ 在侧边栏中打开
 
-   + New side chat
-     Start from this conversation
+   + 新建侧边对话
+     从当前对话开始
 
- Side chats  2
+ 侧边对话  2
 
  › ○ Named sibling
      > Which branch? Keep ## My …

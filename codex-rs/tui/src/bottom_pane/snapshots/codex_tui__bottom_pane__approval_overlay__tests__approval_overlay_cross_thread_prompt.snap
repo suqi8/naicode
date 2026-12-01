@@ -3,14 +3,14 @@ source: tui/src/bottom_pane/approval_overlay.rs
 expression: "render_overlay_lines(&view, 80)"
 ---
 
-  Would you like to run the following command?
+  是否运行以下命令？
 
-  Thread: Robie [explorer]
+  线程：Robie [explorer]
 
   $ echo hi
 
 
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do differently (esc)
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
 
-  Press enter to confirm or esc to cancel or o to open thread
+  按 enter 确认，或 esc 取消 或 o 打开线程

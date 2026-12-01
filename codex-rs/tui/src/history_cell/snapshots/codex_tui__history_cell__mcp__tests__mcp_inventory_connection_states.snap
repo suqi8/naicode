@@ -4,17 +4,17 @@ expression: rendered
 ---
 /mcp
 
-🔌  MCP Tools
+🔌  MCP 工具
 
-  • auth: authentication required (0 tools)
-  • cancelled: cancelled (0 tools)
-  • connected-empty: connected (0 tools)
-  • deferred: not started (0 tools)
-  • disabled: disabled (0 tools)
-  • failed: failed (0 tools)
-  • notes (environment env-a): unknown (0 tools)
-  • notes (environment env-b): unknown (0 tools)
-  • starting: starting (0 tools)
-  • unknown: unknown (0 tools)
+  • auth：需要鉴权（0 个工具）
+  • cancelled：已取消（0 个工具）
+  • connected-empty：已连接（0 个工具）
+  • deferred：未启动（0 个工具）
+  • disabled：已禁用（0 个工具）
+  • failed：失败（0 个工具）
+  • notes（环境 env-a）：未知（0 个工具）
+  • notes（环境 env-b）：未知（0 个工具）
+  • starting：启动中（0 个工具）
+  • unknown：未知（0 个工具）
 
-  Use /mcp verbose for tools and resources.
+  使用 /mcp verbose 查看工具和资源。

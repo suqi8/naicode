@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: strip_osc8_for_snapshot(&popup)
 ---
-  Plugins
-  Docs · Can be installed · Local
-  Data shared with this app is subject to the app's terms of service and privacy policy. Learn more.
+  插件
+  Docs · 可安装 · 本地
+  与此应用共享的数据受该应用的服务条款和隐私政策约束。了解更多。
   Workspace docs.
 
 
-› 1. Back to plugins  Return to the plugin list
-  2. Install plugin   Install this plugin now
-     Source           Local
-     Auth             Auth on install
-     Version          remote 7
-     Sharing          Private · creator Test User · https://chatgpt.com/codex/plugins/share/docs
-     Skills           No plugin skills
-     Hooks            No plugin hooks
+› 1. 返回插件列表  返回插件列表
+  2. 安装插件      立即安装此插件
+     来源          本地
+     认证          安装时认证
+     版本          远程 7
+     共享          私有 · 创建者 Test User · https://chatgpt.com/codex/plugins/share/docs
+     技能          无插件技能
+     钩子          无插件钩子
 ↓
-  esc close
+  按 esc 关闭

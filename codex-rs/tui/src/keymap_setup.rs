@@ -84,7 +84,7 @@ pub(crate) enum KeymapEditOutcome {
 }
 
 fn key_binding_span(binding: &str) -> ratatui::text::Span<'static> {
-    if binding == "unbound" {
+    if binding == "未绑定" {
         binding.to_string().dim()
     } else {
         binding.to_string().fg(accent_color())
@@ -144,7 +144,7 @@ pub(crate) fn build_keymap_action_menu_params(
     let current_bindings =
         active_binding_specs(runtime_keymap, &context, &action).unwrap_or_else(|_| Vec::new());
     let current_binding = if current_bindings.is_empty() {
-        "unbound".to_string()
+        "未绑定".to_string()
     } else {
         current_bindings.join(", ")
     };
@@ -191,7 +191,7 @@ pub(crate) fn build_keymap_action_menu_params(
     match active_binding_count {
         0 => {
             items.push(action_menu_item(
-                "Set key",
+                "设置按键",
                 "为这个未绑定的操作捕获一个按键".to_string(),
                 &context,
                 &action,
@@ -201,7 +201,7 @@ pub(crate) fn build_keymap_action_menu_params(
         }
         1 => {
             items.push(action_menu_item(
-                "Replace binding",
+                "替换绑定",
                 format!("捕获一个按键来替换 `{current_binding}`"),
                 &context,
                 &action,
@@ -209,7 +209,7 @@ pub(crate) fn build_keymap_action_menu_params(
                 KeymapCaptureMode::SingleKey,
             ));
             items.push(action_menu_item(
-                "Add alternate binding",
+                "添加备用绑定",
                 format!("保留 `{current_binding}` 并再添加一个按键"),
                 &context,
                 &action,
@@ -221,7 +221,7 @@ pub(crate) fn build_keymap_action_menu_params(
             let replace_one_context = context.clone();
             let replace_one_action = action.clone();
             items.push(SelectionItem {
-                name: "Replace one binding...".to_string(),
+                name: "替换其中一个绑定…".to_string(),
                 description: Some("选择要替换的现有绑定".to_string()),
                 actions: vec![Box::new(move |tx| {
                     tx.send(AppEvent::OpenKeymapReplaceBindingMenu {
@@ -232,7 +232,7 @@ pub(crate) fn build_keymap_action_menu_params(
                 ..Default::default()
             });
             items.push(action_menu_item(
-                "Replace all bindings",
+                "替换全部绑定",
                 format!("用一个按键替换 `{current_binding}`"),
                 &context,
                 &action,
@@ -240,7 +240,7 @@ pub(crate) fn build_keymap_action_menu_params(
                 KeymapCaptureMode::SingleKey,
             ));
             items.push(action_menu_item(
-                "Add alternate binding",
+                "添加备用绑定",
                 format!("保留 `{current_binding}` 并再添加一个按键"),
                 &context,
                 &action,
@@ -252,7 +252,7 @@ pub(crate) fn build_keymap_action_menu_params(
     if action != "leader" {
         let leader_available = !runtime_keymap.chords.leader.is_empty();
         items.push(SelectionItem {
-            name: "Use leader...".to_string(),
+            name: "使用 leader 键…".to_string(),
             description: Some("捕获紧跟在已配置 leader 键之后的按键".to_string()),
             disabled_reason: (!leader_available).then(|| "leader 键未绑定".to_string()),
             actions: vec![open_capture_action(
@@ -265,7 +265,7 @@ pub(crate) fn build_keymap_action_menu_params(
         });
         if !leader_available {
             items.push(SelectionItem {
-                name: "Configure leader...".to_string(),
+                name: "配置 leader 键…".to_string(),
                 description: Some("分配此快捷键前请先设置 leader 键".to_string()),
                 actions: vec![Box::new(|tx| {
                     tx.send(AppEvent::OpenKeymapActionMenu {
@@ -279,7 +279,7 @@ pub(crate) fn build_keymap_action_menu_params(
     }
     if action != "leader" && active_binding_count == 0 {
         items.push(action_menu_item(
-            "Set key chord",
+            "设置组合键",
             "为此操作捕获两个连续按键".to_string(),
             &context,
             &action,
@@ -288,7 +288,7 @@ pub(crate) fn build_keymap_action_menu_params(
         ));
     } else if action != "leader" {
         items.push(action_menu_item(
-            "Replace with key chord",
+            "替换为组合键",
             format!("用两段式组合键替换 `{current_binding}`"),
             &context,
             &action,
@@ -296,7 +296,7 @@ pub(crate) fn build_keymap_action_menu_params(
             KeymapCaptureMode::Chord,
         ));
         items.push(action_menu_item(
-            "Add alternate key chord",
+            "添加备用组合键",
             format!("保留 `{current_binding}` 并添加一个两段式组合键"),
             &context,
             &action,
@@ -305,7 +305,7 @@ pub(crate) fn build_keymap_action_menu_params(
         ));
     }
     items.push(SelectionItem {
-        name: "Remove custom binding".to_string(),
+        name: "移除自定义绑定".to_string(),
         description: custom_binding.then(|| "恢复默认键位映射绑定".to_string()),
         disabled_reason: remove_disabled_reason,
         disabled_gutter_marker: Some("–"),
@@ -318,7 +318,7 @@ pub(crate) fn build_keymap_action_menu_params(
         ..Default::default()
     });
     items.push(SelectionItem {
-        name: "Back to shortcuts".to_string(),
+        name: "返回快捷键".to_string(),
         description: Some("返回快捷键列表".to_string()),
         dismiss_on_select: true,
         ..Default::default()
@@ -375,7 +375,7 @@ pub(crate) fn build_keymap_replace_binding_menu_params(
                     ..Default::default()
                 },
                 SelectionItem {
-                    name: format!("{binding} (key chord)"),
+                    name: format!("{binding}（组合键）"),
                     description: Some(format!("用两段式组合键替换 `{binding}`")),
                     actions: vec![open_capture_action(
                         context.clone(),
@@ -828,15 +828,8 @@ mod tests {
         let area = buf.area();
         (0..area.height)
             .map(|row| {
-                let mut line = String::new();
-                for col in 0..area.width {
-                    let symbol = buf[(col, row)].symbol();
-                    if symbol.is_empty() {
-                        line.push(' ');
-                    } else {
-                        line.push_str(symbol);
-                    }
-                }
+                let line =
+                    crate::test_cell_text::cells_text((0..area.width).map(|col| &buf[(col, row)]));
                 line.trim_end().to_string()
             })
             .collect::<Vec<_>>()
@@ -1154,11 +1147,11 @@ mod tests {
                 ))
                 .collect::<Vec<_>>(),
             vec![
-                ("Open Agents", Some("unbound"), false),
-                ("Toggle Vim Mode", Some("unbound"), false),
-                ("Previous Permission Mode", Some("unbound"), false),
-                ("Next Permission Mode", Some("unbound"), false),
-                ("Kill Whole Line", Some("unbound"), false),
+                ("Open Agents", Some("未绑定"), false),
+                ("Toggle Vim Mode", Some("未绑定"), false),
+                ("Previous Permission Mode", Some("未绑定"), false),
+                ("Next Permission Mode", Some("未绑定"), false),
+                ("Kill Whole Line", Some("未绑定"), false),
             ]
         );
     }
@@ -1170,12 +1163,12 @@ mod tests {
         let debug_tab = params.tabs.last().expect("debug tab");
 
         assert_eq!(debug_tab.id, KEYMAP_DEBUG_TAB_ID);
-        assert_eq!(debug_tab.label, "Debug");
+        assert_eq!(debug_tab.label, "调试");
         assert_eq!(debug_tab.items.len(), 1);
-        assert_eq!(debug_tab.items[0].name, "Inspect keypresses");
+        assert_eq!(debug_tab.items[0].name, "检查按键");
         assert_eq!(
             debug_tab.items[0].description.as_deref(),
-            Some("Press Enter, then any key to inspect it (Ctrl+C exits)")
+            Some("按 Enter 开始，然后按任意键查看（Ctrl+C 退出）")
         );
         assert!(
             params
@@ -1386,7 +1379,7 @@ mod tests {
         let params = build_keymap_picker_params(&runtime, &TuiKeymap::default());
         let rendered = render_picker(params, /*width*/ 78);
 
-        assert!(rendered.contains("Keymap"));
+        assert!(rendered.contains("快捷键"));
         assert!(rendered.contains("Open Transcript"));
         assert!(rendered.contains("ctrl-t"));
         assert!(!rendered.contains("Selected Action"));
@@ -1505,10 +1498,10 @@ mod tests {
         );
 
         assert_eq!(params.view_id, Some(KEYMAP_ACTION_MENU_VIEW_ID));
-        let replace = selection_item(&params, "Replace binding");
-        let add_alternate = selection_item(&params, "Add alternate binding");
-        let remove = selection_item(&params, "Remove custom binding");
-        let back = selection_item(&params, "Back to shortcuts");
+        let replace = selection_item(&params, "替换绑定");
+        let add_alternate = selection_item(&params, "添加备用绑定");
+        let remove = selection_item(&params, "移除自定义绑定");
+        let back = selection_item(&params, "返回快捷键");
         assert_eq!(
             remove.disabled_reason.as_deref(),
             Some("没有可移除的自定义根级覆盖")
@@ -1589,7 +1582,7 @@ mod tests {
 
         let rendered = render_debug(&view, /*width*/ 100);
         assert!(rendered.contains("global.copy (Copy)"));
-        assert!(rendered.contains("[Custom]"));
+        assert!(rendered.contains("[自定义]"));
     }
 
     #[test]
@@ -1603,7 +1596,7 @@ mod tests {
 
         let rendered = render_debug(&view, /*width*/ 100);
         assert!(rendered.contains("composer.queue (Queue)"));
-        assert!(rendered.contains("[Custom global]"));
+        assert!(rendered.contains("[自定义（全局）]"));
     }
 
     #[test]
@@ -1705,7 +1698,7 @@ mod tests {
         let remove_idx = action_menu
             .items
             .iter()
-            .position(|item| item.name == "Remove custom binding")
+            .position(|item| item.name == "移除自定义绑定")
             .expect("remove custom binding menu item");
         pane.show_selection_view(action_menu);
 

@@ -3,45 +3,45 @@ source: tui/src/pager_overlay/transcript_tests.rs
 expression: snapshots
 ---
 --- loading ---
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会 话 记 录 / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 recent transcript
 
 
 
 
-↑ Loading earlier messages…
+↑ 正 在 加 载 更 早 的 消 息 …
 
 
 
 --- partial ---
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会 话 记 录 / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 recent transcript
 
 
 
 
-Earlier messages available.  ⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
- q close · f3 find · esc browse prompts
+有 更 早 的 消 息 可 查 看 。  ⌃space 选 择
+ ↑/↓ 滚 动  · pgup/pgdn 翻 页  · home/end 跳 转
+ q 关 闭  · f3 查 找  · esc 浏 览 提 示 词
 
 --- failed ---
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会 话 记 录 / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 recent transcript
 
 
 
 
-Retry history: ⌥</⌃home.
+重 新 加 载 历 史 ： ⌥</⌃home。
 
 
 
 --- complete ---
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会 话 记 录 / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 recent transcript
 
 
 
 
-⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
- q close · f3 find · esc browse prompts
+⌃space 选 择
+ ↑/↓ 滚 动  · pgup/pgdn 翻 页  · home/end 跳 转
+ q 关 闭  · f3 查 找  · esc 浏 览 提 示 词

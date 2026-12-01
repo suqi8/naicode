@@ -19,7 +19,7 @@ async fn status_command_renders_immediately_and_refreshes_rate_limits_for_chatgp
         other => panic!("expected status output before refresh request, got {other:?}"),
     };
     assert!(
-        !rendered.contains("refreshing limits"),
+        !rendered.contains("正在刷新"),
         "expected /status to avoid transient refresh text in terminal history, got: {rendered}"
     );
     let request_id = match rx.try_recv() {
@@ -57,7 +57,7 @@ async fn status_command_refresh_updates_cached_limits_for_future_status_outputs(
     assert_matches!(
         rx.try_recv(),
         Ok(AppEvent::CopySelection { text, label, .. })
-            if label == "Whole status" && text.contains("8% left")
+            if label == "完整状态" && text.contains("8% 剩余")
     );
     assert_matches!(rx.try_recv(), Ok(AppEvent::SettingsSelectionClosed));
 
@@ -69,7 +69,7 @@ async fn status_command_refresh_updates_cached_limits_for_future_status_outputs(
         other => panic!("expected refreshed status output, got {other:?}"),
     };
     assert!(
-        refreshed.contains("8% left"),
+        refreshed.contains("8% 剩余"),
         "expected a future /status output to use refreshed cached limits, got: {refreshed}"
     );
 }
@@ -102,7 +102,7 @@ async fn status_command_uses_catalog_default_reasoning_when_config_empty() {
         other => panic!("expected status output, got {other:?}"),
     };
     assert!(
-        rendered.contains("GPT-5.5 (reasoning medium, summaries auto)"),
+        rendered.contains("GPT-5.5 (推理 medium, 推理摘要 auto)"),
         "expected /status to render the catalog default reasoning effort, got: {rendered}"
     );
 }
@@ -177,7 +177,7 @@ async fn status_command_overlapping_refreshes_update_matching_cells_only() {
 
     assert_ne!(first_request_id, second_request_id);
     assert!(
-        !second_rendered.contains("refreshing limits"),
+        !second_rendered.contains("正在刷新"),
         "expected /status to avoid transient refresh text in terminal history, got: {second_rendered}"
     );
 
@@ -226,7 +226,7 @@ async fn status_command_renders_immediately_and_updates_first_card_without_statu
         event => panic!("expected immediate /status output, got {event:?}"),
     };
     let initial = lines_to_single_string(&first_cell.display_lines(/*width*/ 90));
-    assert!(!initial.contains("Thread usage"));
+    assert!(!initial.contains("线程用量"));
 
     let request_id = match rx.try_recv() {
         Ok(AppEvent::RefreshThreadUsage {
@@ -275,7 +275,7 @@ async fn status_command_renders_immediately_and_updates_first_card_without_statu
     ));
 
     let settled = lines_to_single_string(&first_cell.display_lines(/*width*/ 90));
-    assert!(settled.contains("50 credits · ~$1.82"));
+    assert!(settled.contains("50 积分 · ~$1.82"));
     assert!(settled.contains("GPT-5.4 80%, GPT-5 Mini 20%"));
     assert!(drain_insert_history(&mut rx).is_empty());
     chat.dispatch_command(SlashCommand::Status);
@@ -285,18 +285,18 @@ async fn status_command_renders_immediately_and_updates_first_card_without_statu
     };
     let rendered =
         normalize_snapshot_paths(lines_to_single_string(&cell.display_lines(/*width*/ 90)));
-    assert!(rendered.contains("50 credits · ~$1.82"));
+    assert!(rendered.contains("50 积分 · ~$1.82"));
     assert!(rendered.contains("GPT-5.4 80%, GPT-5 Mini 20%"));
-    assert!(rendered.contains("Medium 20%, High 80%"));
-    assert!(rendered.contains("Fast mode 80%, Standard 20%"));
-    assert!(rendered.contains("120 input (25 cached) + 50 output"));
+    assert!(rendered.contains("中 20%, 高 80%"));
+    assert!(rendered.contains("快速 80%, 标准 20%"));
+    assert!(rendered.contains("120 输入 (25 已缓存) + 50 输出"));
     assert!(
-        rendered.find("Limits:") < rendered.find("Thread usage:"),
+        rendered.find("用量限制:") < rendered.find("线程用量:"),
         "account limits should appear above the thread usage group: {rendered}"
     );
     let thread_usage = rendered
         .lines()
-        .skip_while(|line| !line.contains("Thread usage:"))
+        .skip_while(|line| !line.contains("线程用量:"))
         .collect::<Vec<_>>()
         .join("\n");
     assert_chatwidget_snapshot!("status_command_estimated_thread_usage", thread_usage);
@@ -325,7 +325,7 @@ async fn status_command_omits_thread_usage_for_unsupported_plans() {
             }
             event => panic!("expected immediate /status output, got {event:?}"),
         };
-        assert!(!rendered.contains("Thread usage"));
+        assert!(!rendered.contains("线程用量"));
         assert!(
             !std::iter::from_fn(|| rx.try_recv().ok())
                 .any(|event| matches!(event, AppEvent::RefreshThreadUsage { .. })),
@@ -347,7 +347,7 @@ async fn status_command_stays_visible_and_updates_after_thread_usage_retry() {
         Ok(AppEvent::InsertHistoryCell(cell)) => cell,
         event => panic!("expected immediate /status output, got {event:?}"),
     };
-    assert!(!lines_to_single_string(&cell.display_lines(/*width*/ 90)).contains("Thread usage"));
+    assert!(!lines_to_single_string(&cell.display_lines(/*width*/ 90)).contains("线程用量"));
     let request_id = match rx.try_recv() {
         Ok(AppEvent::RefreshThreadUsage { request_id, .. }) => request_id,
         event => panic!("expected thread usage request, got {event:?}"),
@@ -384,7 +384,7 @@ async fn status_command_stays_visible_and_updates_after_thread_usage_retry() {
     for status_cell in [&cell, &retry_cell] {
         assert!(
             lines_to_single_string(&status_cell.display_lines(/*width*/ 90))
-                .contains("50 credits · ~$1.82")
+                .contains("50 积分 · ~$1.82")
         );
     }
 }
@@ -430,7 +430,7 @@ async fn status_command_renders_credits_and_breakdowns_without_usd_estimate() {
     ));
 
     let first_rendered = lines_to_single_string(&first_cell.display_lines(/*width*/ 90));
-    assert!(first_rendered.contains("50 credits"));
+    assert!(first_rendered.contains("50 积分"));
     assert!(first_rendered.contains("GPT-5.4 100%"));
     assert!(!first_rendered.contains("~$"));
     drain_insert_history(&mut rx);
@@ -441,15 +441,15 @@ async fn status_command_renders_credits_and_breakdowns_without_usd_estimate() {
         }
         event => panic!("expected cached credits-only /status output, got {event:?}"),
     };
-    assert!(rendered.contains("50 credits"));
+    assert!(rendered.contains("50 积分"));
     assert!(rendered.contains("GPT-5.4 100%"));
-    assert!(rendered.contains("High 100%"));
-    assert!(rendered.contains("Fast mode 100%"));
-    assert!(rendered.contains("100 input (20 cached) + 40 output"));
+    assert!(rendered.contains("高 100%"));
+    assert!(rendered.contains("快速 100%"));
+    assert!(rendered.contains("100 输入 (20 已缓存) + 40 输出"));
     assert!(!rendered.contains("~$"));
     let thread_usage = rendered
         .lines()
-        .skip_while(|line| !line.contains("Thread usage:"))
+        .skip_while(|line| !line.contains("线程用量:"))
         .collect::<Vec<_>>()
         .join("\n");
     assert_chatwidget_snapshot!(
@@ -493,7 +493,7 @@ async fn status_command_drops_stale_usd_when_updated_usage_has_only_credits() {
         }
         event => panic!("expected cached /status output, got {event:?}"),
     };
-    assert!(cached.contains("40 credits · ~$1.82"));
+    assert!(cached.contains("40 积分 · ~$1.82"));
     let request_id = match rx.try_recv() {
         Ok(AppEvent::RefreshThreadUsage { request_id, .. }) => request_id,
         event => panic!("expected refreshed thread usage request, got {event:?}"),
@@ -519,7 +519,7 @@ async fn status_command_drops_stale_usd_when_updated_usage_has_only_credits() {
         }
         event => panic!("expected credits-only /status output, got {event:?}"),
     };
-    assert!(refreshed.contains("50 credits"));
+    assert!(refreshed.contains("50 积分"));
     assert!(!refreshed.contains("~$1.82"));
 }
 

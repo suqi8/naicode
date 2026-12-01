@@ -63,11 +63,11 @@ pub(super) fn render(
 pub(super) fn text(buffer: &Buffer) -> String {
     (buffer.area.top()..buffer.area.bottom())
         .map(|y| {
-            (buffer.area.left()..buffer.area.right())
-                .map(|x| buffer[(x, y)].symbol())
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
+            crate::test_cell_text::cells_text(
+                (buffer.area.left()..buffer.area.right()).map(|x| &buffer[(x, y)]),
+            )
+            .trim_end()
+            .to_owned()
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -301,8 +301,8 @@ fn terminal_output_disclosure_follows_live_history_and_keymap() {
         &mut view, &cells, /*width*/ 72, /*height*/ 6,
     ));
     assert_eq!(live, committed);
-    let hint = " (⌃t to expand)";
-    assert!(live.contains(&format!("+ 5 lines{hint}")));
+    let hint = "（按 ⌃t 展开）";
+    assert!(live.contains(&format!("+ 5 行{hint}")));
     // Check where the hint is visible, so the copy/search exclusion cannot pass vacuously.
     assert!(
         !view
@@ -313,8 +313,8 @@ fn terminal_output_disclosure_follows_live_history_and_keymap() {
     );
     // Warm layouts must follow config changes, including chords and disabling the action.
     for (configured, expected) in [
-        (serde_json::json!("f12"), " (f12 to expand)"),
-        (serde_json::json!("ctrl-x t"), " (⌃x t to expand)"),
+        (serde_json::json!("f12"), "（按 f12 展开）"),
+        (serde_json::json!("ctrl-x t"), "（按 ⌃x t 展开）"),
         (serde_json::json!([]), ""),
     ] {
         let config = serde_json::from_value(serde_json::json!({
@@ -1060,7 +1060,7 @@ fn selected_latest_content_keeps_new_activity_visible() {
     cells.push(cell("new output"));
     render(&mut view, &cells, /*width*/ 24, /*height*/ 3);
     assert!(!view.is_following());
-    insta::assert_snapshot!(view.status_line_with_navigation("Enter/Ctrl+C copy · Esc clear selection", crate::motion::MotionMode::Reduced).to_string(), @"New activity · Enter/Ctrl+C copy · Esc clear selection");
+    insta::assert_snapshot!(view.status_line_with_navigation("Enter/Ctrl+C copy · Esc clear selection", crate::motion::MotionMode::Reduced).to_string(), @"有新动态 · Enter/Ctrl+C copy · Esc clear selection");
 }
 
 #[test]
@@ -1101,7 +1101,7 @@ fn live_reader_survives_commit_new_tail_resize_and_selection_then_rejoins_latest
     assert!(
         view.status_line_with_navigation("", crate::motion::MotionMode::Reduced)
             .to_string()
-            .contains("New activity")
+            .contains("有新动态")
     );
     view.begin_selection(&cells, /*column*/ 0, /*row*/ 0, /*clicks*/ 3);
     assert_eq!(view.selected_text(&cells), Some("live two\n".to_string()));
@@ -1418,10 +1418,10 @@ fn tool_disclosure_hides_output() {
     view.handle_key(KeyCode::F(4).into(), cells);
     view.handle_key(KeyCode::Enter.into(), cells);
     let expanded = parked_screen(&mut view, cells, /*active*/ None);
-    insta::assert_snapshot!(format!("{collapsed}\n{expanded}"), @r"
-        ▸ Image generation failed
-        ▾ Image generation failed
-          Image generation failed
+    insta::assert_snapshot!(format!("{collapsed}\n{expanded}"), @"
+    ▸ 图片生成失败
+    ▾ 图片生成失败
+      图片生成失败
     ");
 }
 
@@ -1464,7 +1464,7 @@ fn collapsing_tool_group_refills_viewport() {
     // Read down to the expanded group's details, then close it in place.
     view.scroll(&cells, /*rows*/ 2);
     let expanded = screen(&mut view);
-    assert!(expanded.contains("▾ 6 tool calls"), "{expanded}");
+    assert!(expanded.contains("▾ 6 个工具调用"), "{expanded}");
     view.handle_key(KeyCode::Enter.into(), &cells);
     let collapsed = screen(&mut view);
     assert_eq!(collapsed, initial);
@@ -1516,12 +1516,12 @@ fn tool_groups_expand_independently_inside_a_completed_turn() {
         /*elapsed_seconds*/ None, /*runtime_metrics*/ None,
     )));
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
-    insta::assert_snapshot!(turn_screen(&mut view, &cells).trim(), @r"
+    insta::assert_snapshot!(turn_screen(&mut view, &cells).trim(), @"
     › Check why the service writes a diagnostic to
       stderr each time it starts.
 
 
-    ▸ 3 previous messages
+    ▸ 之前的 3 条消息
 
     • The path is valid.
 
@@ -1536,15 +1536,15 @@ fn tool_groups_expand_independently_inside_a_completed_turn() {
     view.handle_key(KeyCode::F(4).into(), &cells);
     narrow(&mut view);
     view.handle_key(KeyCode::Enter.into(), &cells);
-    assert!(narrow(&mut view).contains("▾ 3 previous messages"));
+    assert!(narrow(&mut view).contains("▾ 之前的 3 条消息"));
     let expanded = turn_screen(&mut view, &cells);
-    assert!(expanded.contains("Checking stderr.") && expanded.contains("▸ Ran 2 commands"));
-    assert!(!expanded.contains("Ran echo hello"));
+    assert!(expanded.contains("Checking stderr.") && expanded.contains("▸ 已运行 2 个命令"));
+    assert!(!expanded.contains("已运行 echo hello"));
     view.handle_key(KeyCode::Down.into(), &cells);
     view.handle_key(KeyCode::Enter.into(), &cells);
     let expanded = turn_screen(&mut view, &cells);
-    assert!(expanded.contains("▾ Ran 2 commands"));
-    assert!(expanded.contains("Ran echo hello") && expanded.contains("Ran echo world"));
+    assert!(expanded.contains("▾ 已运行 2 个命令"));
+    assert!(expanded.contains("已运行 echo hello") && expanded.contains("已运行 echo world"));
     assert!(!expanded.contains("output sentinel"));
     view.begin_search();
     view.paste_search("fixture is missing");
@@ -1565,9 +1565,9 @@ fn tool_groups_expand_independently_inside_a_completed_turn() {
         row("Checking stderr."),
         /*clicks*/ 2,
     );
-    assert!(view.toggle_disclosure_at(&cells, /*column*/ 0, row("previous messages")));
+    assert!(view.toggle_disclosure_at(&cells, /*column*/ 0, row("之前的")));
     let collapsed = turn_screen(&mut view, &cells);
-    assert!(!collapsed.contains("Checking stderr.") && !collapsed.contains("Ran 2 commands"));
+    assert!(!collapsed.contains("Checking stderr.") && !collapsed.contains("已运行 2 个命令"));
     assert!(collapsed.contains("The fixture is missing."));
     assert_eq!(view.search.match_anchor(), Some(matched));
     view.handle_key(KeyCode::Esc.into(), &cells);
@@ -1615,22 +1615,22 @@ fn legacy_progress_stays_visible_until_a_final_answer() {
     );
     view.jump_to_latest();
     let active = turn_screen(&mut view, &cells);
-    insta::assert_snapshot!(active.trim(), @r"
+    insta::assert_snapshot!(active.trim(), @"
     › Check the fixture
 
 
     • Intermediate progress
 
-    • Searched the web for fixture
+    • 已搜索网页：fixture
     ");
     cells.push(completed("search-2", "docs"));
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
-    assert!(turn_screen(&mut view, &cells).contains("⌕ 2 tool calls · Searched the web for docs"));
+    assert!(turn_screen(&mut view, &cells).contains("⌕ 2 个工具调用 · 已搜索网页：docs"));
     view.handle_key(KeyCode::F(4).into(), &cells);
     view.handle_key(KeyCode::Enter.into(), &cells);
     assert!(
         turn_screen(&mut view, &cells)
-            .contains("      Searched the web for fixture\n      Searched the web for docs")
+            .contains("      已搜索网页：fixture\n      已搜索网页：docs")
     );
     let last_row = view.area.y + view.visible.len() as u16 - 1;
     view.begin_selection(&cells, /*column*/ 15, last_row, /*clicks*/ 2);
@@ -1645,17 +1645,19 @@ fn legacy_progress_stays_visible_until_a_final_answer() {
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
     view.scroll(&cells, /*rows*/ -20);
     let held = turn_screen(&mut view, &cells);
-    assert!(held.contains("▸ Image generation failed"), "{held}");
+    assert!(held.contains("▸ 图片生成失败"), "{held}");
     assert_eq!(
-        held.matches("      Searched the web for fixture").count(),
+        held.matches("      已搜索网页：fixture").count(),
         1,
         "{held}"
     );
     view.end_selection(&cells);
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
     let joined = turn_screen(&mut view, &cells);
-    assert!(joined.contains("▾ 3 tool calls"));
-    assert!(joined.contains("      Image generation failed\n      Searched the web for fixture\n      Searched the web for docs"));
+    assert!(joined.contains("▾ 3 个工具调用"));
+    assert!(
+        joined.contains("      图片生成失败\n      已搜索网页：fixture\n      已搜索网页：docs")
+    );
     cells.extend([
         assistant_message("Fixture verified", /*phase*/ None),
         Arc::new(crate::history_cell::FinalMessageSeparator::new(
@@ -1670,7 +1672,7 @@ fn legacy_progress_stays_visible_until_a_final_answer() {
     ]);
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
     let screen = turn_screen(&mut view, &cells);
-    assert!(screen.contains("▸ Worked for 2s"), "{screen}");
+    assert!(screen.contains("▸ 耗时 2s"), "{screen}");
     assert!(screen.contains("Fixture verified") && screen.contains("Review complete"));
     assert!(!screen.contains("Intermediate progress"));
 }
@@ -1725,17 +1727,17 @@ fn live_search_group_keeps_its_summary_in_the_parked_pane() {
     assert!(view.toggle_disclosure_at(cells, /*column*/ 4, /*row*/ 0));
     assert_eq!(
         parked_screen(&mut view, cells, /*active*/ None).trim(),
-        "⌕ Explored files"
+        "⌕ 已探索文件"
     );
     view.jump_to_latest();
     view.handle_key(KeyCode::F(4).into(), cells);
     view.handle_key(KeyCode::Enter.into(), cells);
-    assert!(parked_screen(&mut view, cells, /*active*/ None).contains("Searched for FIXME in src"));
-    insta::assert_snapshot!(format!("{first}\n{grouped}\n{opened}"), @r"
-        ⌕ Searching for TODO in src
-        ⌕ 2 tool calls · Searching for FIXME
-        ▾ 2 tool calls · Searching for FIXME
-          Searching for TODO in src
-          Searching for FIXME in src
+    assert!(parked_screen(&mut view, cells, /*active*/ None).contains("已搜索 src 中的 FIXME"));
+    insta::assert_snapshot!(format!("{first}\n{grouped}\n{opened}"), @"
+    ⌕ 正在搜索 src 中的 TODO
+    ⌕ 2 个工具调用 · 正在搜索 src 中的 F
+    ▾ 2 个工具调用 · 正在搜索 src 中的 F
+      正在搜索 src 中的 TODO
+      正在搜索 src 中的 FIXME
     ");
 }

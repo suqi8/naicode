@@ -420,7 +420,7 @@ fn folding_a_reasoning_only_page_retains_its_find_and_copy_revision() {
                 view.search
                     .status_line(/*width*/ 80, view.history)
                     .to_string()
-                    .starts_with("enter accept")
+                    .starts_with("enter 确认")
             );
         }
         let before = render(&mut view, &cells, /*width*/ 30);
@@ -446,7 +446,7 @@ fn folding_a_reasoning_only_page_retains_its_find_and_copy_revision() {
                 view.search
                     .status_line(/*width*/ 80, view.history)
                     .to_string()
-                    .starts_with("enter accept")
+                    .starts_with("enter 确认")
             );
         }
     }

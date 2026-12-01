@@ -21,7 +21,7 @@ pub(crate) fn persist_pasted_image(
     if std::io::copy(&mut source.take(MAX_PASTED_IMAGE_BYTES + 1), &mut tmp)?
         > MAX_PASTED_IMAGE_BYTES
     {
-        return Err(std::io::Error::other("image exceeds the 1 GiB input limit"));
+        return Err(std::io::Error::other("图片超过 1 GiB 输入上限"));
     }
     let (_, path) = tmp.keep().map_err(|error| error.error)?;
     Ok(path)
@@ -45,11 +45,11 @@ impl PasteImageError {
 impl std::fmt::Display for PasteImageError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            PasteImageError::ClipboardUnavailable(msg) => write!(f, "clipboard unavailable: {msg}"),
-            PasteImageError::NoImage(msg) => write!(f, "no image on clipboard: {msg}"),
-            PasteImageError::ImageReadFailed(msg) => write!(f, "could not read image: {msg}"),
-            PasteImageError::EncodeFailed(msg) => write!(f, "could not encode image: {msg}"),
-            PasteImageError::IoError(msg) => write!(f, "io error: {msg}"),
+            PasteImageError::ClipboardUnavailable(msg) => write!(f, "剪贴板不可用：{msg}"),
+            PasteImageError::NoImage(msg) => write!(f, "剪贴板中没有图片：{msg}"),
+            PasteImageError::ImageReadFailed(msg) => write!(f, "无法读取图片：{msg}"),
+            PasteImageError::EncodeFailed(msg) => write!(f, "无法编码图片：{msg}"),
+            PasteImageError::IoError(msg) => write!(f, "IO 错误：{msg}"),
         }
     }
 }
@@ -148,7 +148,7 @@ fn read_clipboard_image(
     let height = bitmap.height as u32;
     tracing::debug!("clipboard image opened from image: {width}x{height}");
     let rgba = image::RgbaImage::from_raw(width, height, bitmap.bytes.into_owned())
-        .ok_or_else(|| PasteImageError::EncodeFailed("invalid RGBA buffer".into()))?;
+        .ok_or_else(|| PasteImageError::EncodeFailed("无效的 RGBA 缓冲区".into()))?;
     Ok(image::DynamicImage::ImageRgba8(rgba))
 }
 
@@ -156,7 +156,7 @@ fn read_clipboard_image(
 #[cfg(target_os = "android")]
 pub fn paste_image_as_png() -> Result<(Vec<u8>, PastedImageInfo), PasteImageError> {
     Err(PasteImageError::ClipboardUnavailable(
-        "clipboard image paste is unsupported on Android".into(),
+        "Android 上不支持粘贴剪贴板图片".into(),
     ))
 }
 
@@ -271,7 +271,7 @@ fn try_dump_windows_clipboard_image() -> Option<String> {
 pub fn paste_image_to_temp_png() -> Result<(PathBuf, PastedImageInfo), PasteImageError> {
     // Keep error consistent with paste_image_as_png.
     Err(PasteImageError::ClipboardUnavailable(
-        "clipboard image paste is unsupported on Android".into(),
+        "Android 上不支持粘贴剪贴板图片".into(),
     ))
 }
 

@@ -2,27 +2,27 @@
 source: tui/src/app/agents_overview_actions_tests.rs
 expression: "normalize_agent_center_snapshot(render_bottom_popup(&app.chat_widget, 80))"
 ---
-  Agent command center  Group: Project  g
-   All 1   Needs you 0   Working 0   Ready 1   Inactive 0
+  智能体指挥中心  分组：项目  g
+   全部 1   待你处理 0   运行中 0   就绪 1   未活动 0
   ────────────────────────────────────────────────────────────────────────────
-      Tasks                                            Status         Updated
+      任务                                             状态          更新时间
   /tmp/project  1
-  › ○ Current task                                     Ready           2m ago
-
-      Permanently delete “Current task”?
-      Tasks with saved side chats stay intact. Otherwise, deleting this
-      task stops its running work and permanently deletes its history and
-      its child agents’ history.
+  › ○ Current task                                     就绪          2 分钟前
 
 
-    › 1. Cancel
-      2. Permanently delete task and child agents
+      永久删除“Current task”？
+      包含已保存旁支对话的任务会保持不变。否则，删除此任务会停止其正在运行
+      的工作，并永久删除它及其子代理的历史记录。
 
-      enter select · esc back
 
+    › 1. 取消
+      2. 永久删除任务及子代理
 
+      enter 选择 · esc 返回
 
 
 
 
-  ? help  esc back  ↑/↓ move  enter open  n new
+
+
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

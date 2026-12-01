@@ -3,18 +3,18 @@ source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: "format!(\"Before account change:\\n{before}\\n\\nAfter account change:\\n{after}\")"
 ---
 Before account change:
-  Apps
-  Use $ to insert an installed app into your prompt.
-  Installed 1 of 1 available apps.
+  应用
+  使用 $ 将已安装的应用插入到你的提示词中。
+  已安装 1 个，共 1 个可用应用。
 
-  Type to search apps
+  输入以搜索应用
 
-› Previous Account App  Installed · App link unavailable
+› Previous Account App  已安装 · 应用链接不可用
 
-  enter select · esc back
+  enter 选择 · esc 返回
 
 After account change:
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts
+  GPT-5.6-Sol 默认 · /tmp/project
+  ? 查看快捷键

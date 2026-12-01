@@ -4,28 +4,28 @@ expression: "frames.join(\"\\n---\\n\")"
 ---
 fullscreen 120×2 empty
   Build ready
-  ← for agents · ? for shortcuts      Vim: Normal · Plan mode (⇧tab to cycle) · IDE context · ⚠ 2 warnings · f2 to view
+  ← 查看代理 · ? 查看快捷键                     Vim 普通模式 · 规划模式 (⇧tab 切换) · IDE 上下文 · ⚠ 2 条警告 · f2 查看
 ---
 fullscreen 60×2 empty
   Build ready
-  ← for agents     Vim: Normal · Plan mode · IDE · ⚠ 2 · f2
+  ← 查看代理       Vim 普通模式 · 规划模式 · IDE · ⚠ 2 · f2
 ---
 fullscreen 31×3 empty
   Build ready
-       Vim: Normal · Plan mode
+       Vim 普通模式 · 规划模式
 ---
 fullscreen 31×3 draft
   Build ready
-       Vim: Normal · Plan mode
-  tab to queue message     IDE
+       Vim 普通模式 · 规划模式
+  tab 加入消息队列  IDE 上下文
 ---
 fullscreen 31×2 draft
   Build ready
-  tab to queue     Vim: Normal
+  tab 加入队列    Vim 普通模式
 ---
 scrollback 31×4 draft
   Build ready
-  tab to queue     Vim: Normal
+  tab 加入队列    Vim 普通模式
 ---
 scrollback 31×1 draft
-  tab to queue     Vim: Normal
+  tab 加入队列    Vim 普通模式

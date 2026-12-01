@@ -261,7 +261,7 @@ async fn active_discovery_supersedes_restored_completion() -> color_eyre::Result
             .map(|row| (row.id, row.status))
             .collect::<Vec<_>>()
     };
-    assert!(rows(&app).iter().all(|(_, state)| *state == "Completed"));
+    assert!(rows(&app).iter().all(|(_, state)| *state == "已完成"));
     let request = app
         .agent_navigation
         .begin_picker_refresh(root)
@@ -287,11 +287,7 @@ async fn active_discovery_supersedes_restored_completion() -> color_eyre::Result
     );
     assert_eq!(
         rows(&app),
-        vec![
-            (child, "Running"),
-            (completed, "Completed"),
-            (failed, "Failed")
-        ]
+        vec![(child, "运行中"), (completed, "已完成"), (failed, "失败")]
     );
     server.shutdown().await?;
     Ok(())
@@ -458,7 +454,10 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
         .enumerate()
         .find_map(|(row, line)| {
             let offset = line.find("/root/reviewer")?;
-            Some((row as u16, line[..offset].chars().count() as u16))
+            Some((
+                row as u16,
+                unicode_width::UnicodeWidthStr::width(&line[..offset]) as u16,
+            ))
         })
         .expect("visible subagent link");
     for kind in [
@@ -486,7 +485,7 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
             screen.replace(&child.to_string(), "[agent id]")
         )
     );
-    assert!(!screen.contains("直 接 输 入 已 禁 用"), "{screen}");
+    assert!(!screen.contains("直接输入已禁用"), "{screen}");
 
     app.keymap.pager.jump_top = vec![crate::key_hint::plain(KeyCode::F(6))];
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::F(6).into())))
@@ -505,17 +504,17 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
         .find_map(|line| {
             line.split_once('│')
                 .map(|(_, sidebar)| sidebar.trim())
-                .filter(|row| row.starts_with("调 整 大 小"))
+                .filter(|row| row.starts_with("调整大小"))
         })
         .expect("agent resize footer");
-    insta::assert_snapshot!(footer, @"调 整 大 小  · ←/h →/l · Shift+←/→ 10 列  · Enter/Esc 完 成");
+    insta::assert_snapshot!(footer, @"调整大小 · ←/h →/l · Shift+←/→ 10 列 · Enter/Esc 完成");
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::Enter.into())))
         .await?;
 
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::F(3).into())))
         .await?;
     let screen = side_frame(&mut app, &mut tui, Size::new(140, 20))?;
-    assert!(screen.contains("Find:"), "{screen}");
+    assert!(screen.contains("查找："), "{screen}");
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::Esc.into())))
         .await?;
     assert_eq!(app.current_displayed_thread_id(), Some(child));
@@ -527,7 +526,7 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
     assert_eq!(app.current_displayed_thread_id(), Some(root));
     assert_eq!(app.docked_agent(), None);
     let screen = side_frame(&mut app, &mut tui, Size::new(140, 20))?;
-    assert!(screen.contains("Subagents  2"), "{screen}");
+    assert!(screen.contains("子代理  2"), "{screen}");
     let pane = app.sidebar().unwrap();
     assert!(
         !pane
@@ -568,7 +567,10 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
         .enumerate()
         .find_map(|(row, line)| {
             let offset = line.find("/root/reviewer/helper")?;
-            Some((row as u16, line[..offset].chars().count() as u16))
+            Some((
+                row as u16,
+                unicode_width::UnicodeWidthStr::width(&line[..offset]) as u16,
+            ))
         })
         .expect("visible link in passive child");
     let click = MouseEvent {

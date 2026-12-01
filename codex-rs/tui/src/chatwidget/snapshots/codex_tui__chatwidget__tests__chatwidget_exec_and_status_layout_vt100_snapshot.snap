@@ -31,14 +31,14 @@ expression: normalize_snapshot_paths(term.backend().vt100().screen().contents())
 • I’m going to search the repo for where “Change Approved” is rendered to update
   that view.
 
-• Explored
-  └ Search Change Approved
-    Read diff_render.rs
+• 已探索
+  └ 搜索 Change Approved
+    读取 diff_render.rs
 
-• Investigating rendering code (0s • esc to interrupt)
+• Investigating rendering code (0s • 按 esc 中断)
 
 
 › Summarize recent commits
 
-  GPT-5.6-Sol default · /tmp/project
-  tab to queue message
+  GPT-5.6-Sol 默认 · /tmp/project
+  tab 加入消息队列

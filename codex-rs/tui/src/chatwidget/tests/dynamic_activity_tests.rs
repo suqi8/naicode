@@ -73,11 +73,11 @@ async fn terminal_dynamic_activity_retains_calls_across_both_fallbacks() {
     insta::assert_snapshot!(
         lines_to_single_string(&outputs[0]),
         @"
-        • Failed test.lookup · 25ms
-          └ Result for call-1
-        • Called test.lookup · 25ms
-          └ Result for call-2
-        "
+    • 调用失败 test.lookup · 25ms
+      └ Result for call-1
+    • 已调用 test.lookup · 25ms
+      └ Result for call-2
+    "
     );
 }
 
@@ -98,7 +98,7 @@ async fn owned_dynamic_activity_updates_the_retained_row_after_config_refresh() 
     assert_eq!(retained.len(), 1);
     assert_eq!(
         lines_to_single_string(&retained[0].display_lines(/*width*/ 80)),
-        "• Calling test.lookup\n",
+        "• 正在调用 test.lookup\n",
     );
 
     chat.on_dynamic_tool_item(dynamic_item("call-1", DynamicToolCallStatus::Completed));
@@ -106,7 +106,7 @@ async fn owned_dynamic_activity_updates_the_retained_row_after_config_refresh() 
     assert!(chat.transcript.dynamic_calls.is_empty());
     assert_eq!(
         lines_to_single_string(&retained[0].display_lines(/*width*/ 80)),
-        "• Called test.lookup · 25ms\n  └ Result for call-1\n",
+        "• 已调用 test.lookup · 25ms\n  └ Result for call-1\n",
     );
 }
 
@@ -157,8 +157,8 @@ async fn turn_finalization_drains_lifecycle_queue_before_interrupting_remaining_
         .map(|cell| lines_to_single_string(&cell.raw_lines()))
         .collect::<Vec<_>>();
     assert!(raw[0].contains("Result for completed"));
-    assert!(!raw[0].contains("Interrupted"));
-    assert!(raw[1].contains("Interrupted before this tool returned a result."));
+    assert!(!raw[0].contains("已中断"));
+    assert!(raw[1].contains("工具返回结果前已中断。"));
     let lines = cells[1].display_lines(/*width*/ 64);
     let area = Rect::new(
         /*x*/ 0,

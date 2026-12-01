@@ -1,6 +1,5 @@
 ---
 source: tui/src/app/tests/realtime_start.rs
-assertion_line: 59
 expression: rendered
 ---
-■ No active thread is available.
+■ 没有可用的活动线程。

@@ -2,4 +2,4 @@
 source: tui/src/app/tests.rs
 expression: rendered
 ---
-■ Failed to determine working directory for resume: failed to determine the working directory recorded for the selected session
+■ 无法确定恢复会话所用的工作目录：无法确定所选会话记录的工作目录

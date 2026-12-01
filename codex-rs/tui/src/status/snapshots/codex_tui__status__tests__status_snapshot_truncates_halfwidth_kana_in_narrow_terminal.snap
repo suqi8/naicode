@@ -4,29 +4,22 @@ expression: sanitized
 ---
 /status
 
-  >_ OpenAI Codex (v0.0.0)
+  ▰▰ NAICODE ▰▰  酸奶中转站 v1.3.8102
 
-  Visit https://chatgpt.com/settings/usage
-  for up-to-date
-  information on rate limits and credits
+  访问 https://closedai.kylenqaq.com
+  查看酸奶中转站的
+  余额、用量与充值
 
-  Model:               ｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟｶﾞ
-                       ﾊﾟ-model (reasoning
-                       none, summaries
-                       auto)
-  Directory:           [[workspace]]
-  Permissions:         Custom (workspace
-                       with network
-                       access, Ask for
-                       approval)
-  Agents.md:           <none>
-  Account:             ｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟ
-                       @example.com (ｶﾞﾊﾟ
-                       plan)
-  Thread name:         ｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟ
-                       thread
-  Collaboration mode:  ｶﾞﾊﾟ collaboration
-                       mode
+  模型:       ｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟ-model (推理
+              none, 推理摘要 auto)
+  目录:       /workspace/tests
+  权限:       自定义（工作区，可联网，请求
+              批准）
+  Agents.md:  <none>
+  账户:       ｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟ@example.com (ｶﾞ
+              ﾊﾟ plan)
+  线程名称:   ｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟｶﾞﾊﾟ thread
+  协作模式:   ｶﾞﾊﾟ collaboration mode
 
-  Limits:              data not available
-                       yet
+  令牌用量:   0 总计  (0 输入 + 0 输出)
+  用量限制:   数据尚不可用

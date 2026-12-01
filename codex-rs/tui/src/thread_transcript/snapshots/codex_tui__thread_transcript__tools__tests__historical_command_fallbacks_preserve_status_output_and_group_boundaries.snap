@@ -4,49 +4,49 @@ expression: "snapshots.join(\"\\n\\n\")"
 ---
 declined
 $ cargo check
-Declined
+已拒绝
   first line
     indented output
   last line
 
 opaque command
 $ C:\Program Files\Git\bin\bash.exe -lc "echo hi"
-Completed · exit 0
+已完成 · 退出码 0
   first line
     indented output
   last line
 
 UNC command
 $ \\server\share\tool.exe -arg
-Completed · exit 0
+已完成 · 退出码 0
   first line
     indented output
   last line
 
 completed interaction
 $ cargo check
-Terminal interaction · Completed · exit 0
+终端交互 · 已完成 · 退出码 0
   first line
     indented output
   last line
 
 failed interaction
 $ cargo check
-Terminal interaction · Failed · exit 7
+终端交互 · 失败 · 退出码 7
   first line
     indented output
   last line
 
 failed interaction without exit code
 $ cargo check
-Terminal interaction · Failed
+终端交互 · 失败
   first line
     indented output
   last line
 
 pending interaction
 $ cargo check
-Terminal interaction · In progress at last update
+终端交互 · 上次更新时仍在进行
   first line
     indented output
   last line

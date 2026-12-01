@@ -1,11 +1,10 @@
 ---
 source: tui/src/chatwidget/tests/popups_and_settings.rs
-assertion_line: 3203
 expression: popup
 ---
-  Experimental features
-  Checked features are configured on. Some experimental features take effect
-  only in new tasks or after restarting the Codex server.
+  实验性功能
+  已勾选的功能在配置中处于开启状态。部分实验性功能仅在新任务中或重启 NaiCode
+  服务后生效。
 
 
 › [ ] Network proxy                Apply network proxy restrictions to sandboxed
@@ -14,4 +13,4 @@ expression: popup
                                    running a thread.
 
 
-  space toggle · enter save · esc cancel
+  space 切换 · enter 保存 · esc 取消

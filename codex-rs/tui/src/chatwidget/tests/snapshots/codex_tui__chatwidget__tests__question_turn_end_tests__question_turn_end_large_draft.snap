@@ -1,6 +1,5 @@
 ---
 source: tui/src/chatwidget/tests/question_turn_end_tests.rs
-assertion_line: 73
 expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
 ---
 › $tool existing draft
@@ -13,6 +12,6 @@ expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
 
   Under 250
 
-  [Pasted Content 2413 chars]
+  [已粘贴 2413 个字符]
 
-  GPT-5.6-Sol default · /tmp/project
+  GPT-5.6-Sol 默认 · /tmp/project

@@ -35,13 +35,13 @@ fn resume_prompt_snapshot() {
         crate::resume_permissions::ResumePermissions::default(),
     ));
     insta::assert_snapshot!(render(&screen), @"
-    This conversation is archived
+    此会话已归档
       019e72f4-e09a-70f2-b2c2-a153a57b8cc0
 
-    › 1. Unarchive and resume
-      2. Cancel
+    › 1. 取消归档并恢复
+      2. 取消
 
-      enter continue · esc cancel
+      enter 继续 · esc 取消
     ");
 }
 
@@ -55,13 +55,13 @@ fn fork_prompt_cancel_snapshot() {
         None
     );
     insta::assert_snapshot!(render(&screen), @"
-    This conversation is archived
+    此会话已归档
       019e72f4-e09a-70f2-b2c2-a153a57b8cc0
 
-      1. Unarchive and fork
-    › 2. Cancel
+      1. 取消归档并分叉
+    › 2. 取消
 
-      enter continue · esc cancel
+      enter 继续 · esc 取消
     ");
     assert_eq!(
         screen.handle_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)),

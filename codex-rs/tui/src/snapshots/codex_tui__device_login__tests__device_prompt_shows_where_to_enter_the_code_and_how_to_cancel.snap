@@ -2,17 +2,17 @@
 source: tui/src/device_login_tests.rs
 expression: terminal.backend().to_string()
 ---
-  Sign in to your gateway
+  登录你的网关
 
-  1. Open this link in a browser
+  1. 在浏览器中打开此链接
 
   https://login.example.com/device
 
-  2. Enter this one-time code when prompted
+  2. 出现提示时输入此一次性代码
 
   ABCD-EFGH
 
-  Continue only if you started this login in Codex. If a website or another
-person gave you this code, cancel.
+  仅当你是在 NaiCode
+中发起本次登录时才继续。如果这个代码是某个网站或他人提供给你的，请取消。
 
-  Press esc to cancel
+  按 esc 取消

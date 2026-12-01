@@ -2,13 +2,14 @@
 source: tui/src/oss_selection_tests.rs
 expression: terminal.backend()
 ---
-  Select an open-source
-  provider
 
-  1. LM Studio · ○ Not
-     running
-› 2. Ollama · ● Running     
+  选择开源提供方
+  选择本次会话要使用的本地
 
-  ↑/↓ choose · enter
-  select · esc LM Studio ·
-  ⌃c exit
+  1. LM Studio · ○ 未运行
+› 2. Ollama · ● 运行中      
+
+  本地 Ollama
+
+  ↑/↓ 切换 · enter 选择 ·
+  esc LM Studio · ⌃c 退出

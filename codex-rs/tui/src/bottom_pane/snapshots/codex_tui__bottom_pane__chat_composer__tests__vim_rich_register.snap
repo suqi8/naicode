@@ -3,11 +3,11 @@ source: tui/src/bottom_pane/chat_composer.rs
 expression: terminal.backend()
 ---
 "                                                                                                    "
-"› $skill$skill [Image #2][Pasted Content 1001 chars] #2 [Image #1][Pasted Content 1001 chars]       "
+"› $skill$skill [Image #2][已粘贴 1001 个字符] #2 [Image #1][已粘贴 1001 个字符]                     " Hidden by multi-width symbols: [(27, " "), (29, " "), (31, " "), (39, " "), (41, " "), (43, " "), (61, " "), (63, " "), (65, " "), (73, " "), (75, " "), (77, " ")]
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
-"                                                                    Vim: Normal · 100% context left "
+"                                                                     Vim 普通模式 · 剩余上下文 100% " Hidden by multi-width symbols: [(74, " "), (76, " "), (78, " "), (80, " "), (85, " "), (87, " "), (89, " "), (91, " "), (93, " ")]

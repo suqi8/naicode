@@ -1,7 +1,34 @@
 ---
 source: tui/tests/suite/focus_palette.rs
-assertion_line: 484
 expression: failure.trim()
 ---
 Error: daemon executable not found at [CODEX_HOME]/packages/app-server-daemon/current/bin/codex; repair the existing installation, or run `codex app-server daemon start` to install a missing daemon
-To work without the background server, rerun the same command with --no-daemon (including resume or fork and its arguments).
+如需不使用后台服务器，请加上 --no-daemon 重新运行同一条命令（resume、fork 及其参数保持不变）。
+
+Stack backtrace:
+   0: <unknown>
+   1: <unknown>
+   2: <unknown>
+   3: <unknown>
+   4: <unknown>
+   5: <unknown>
+   6: <unknown>
+   7: <unknown>
+   8: <unknown>
+   9: <unknown>
+  10: <unknown>
+  11: <unknown>
+  12: <unknown>
+  13: <unknown>
+  14: <unknown>
+  15: <unknown>
+  16: <unknown>
+  17: <unknown>
+  18: <unknown>
+  19: <unknown>
+  20: <unknown>
+  21: <unknown>
+  22: start_thread
+             at ./nptl/pthread_create.c:447:8
+  23: clone3
+             at ./misc/../sysdeps/unix/sysv/linux/x86_64/clone3.S:78:0

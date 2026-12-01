@@ -2,10 +2,10 @@
 source: tui/src/app/tests/backend_banner_fallback_tests.rs
 expression: normalize_snapshot_paths(rendered)
 ---
-  Usage limit reached
-  Your included usage is exhausted. Choose an option below to continue.
+  已达到用量上限
+  套餐内用量已用完，请选择下方选项继续。
 
 
 › 1. Add credits
 
-  enter select · esc back
+  enter 选择 · esc 返回

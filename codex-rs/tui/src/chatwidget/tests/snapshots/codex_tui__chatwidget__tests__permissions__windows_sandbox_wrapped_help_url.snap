@@ -3,18 +3,17 @@ source: tui/src/chatwidget/tests/permissions.rs
 expression: visible
 ---
                                         
-  Set up the Codex agent sandbox to     
-  protect your files and control        
-  network access. Learn more            
+  设 置  NaiCode                          
+  智 能 体 沙 箱 ， 以 保 护 你 的 文 件 并 控 制 网 络   
+  访 问 。 了 解 更 多                         
   <https://developers.openai.com/codex  
   /windows>                             
                                         
                                         
-› 1. Set up default sandbox (requires   
-     Administrator permissions)         
-  2. Use non-admin sandbox (higher risk 
-     if prompt injected)                
-  3. Quit                               
+› 1. 设 置 默 认 沙 箱 （ 需 要 管 理 员 权 限 ）      
+  2. 使 用 非 管 理 员 沙 箱 （ 遭 遇 提 示 词 注 入 时  
+     风 险 更 高 ）                          
+  3. 退 出                                
                                         
                                         
                                         
@@ -25,4 +24,5 @@ expression: visible
                                         
                                         
                                         
-  enter select · esc back
+                                        
+  enter 选 择  · esc 返 回

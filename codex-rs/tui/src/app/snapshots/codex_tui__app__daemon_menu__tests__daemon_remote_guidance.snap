@@ -2,14 +2,13 @@
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Daemon
-  Not connected to the local background server.
-  Manage this server on its host. Local daemon updates are unavailable for
-  remote connections.
+  后台服务
+  未连接到本地后台服务。
+  请在该服务所在的主机上管理它。远程连接无法使用本地后台服务更新。
 
 
-›    Install latest public stable
-     Use this CLI build
-     Restart background server
+›    安装最新公开稳定版
+     使用当前 CLI 构建
+     重启后台服务
 
-  enter select · esc back
+  enter 选择 · esc 返回

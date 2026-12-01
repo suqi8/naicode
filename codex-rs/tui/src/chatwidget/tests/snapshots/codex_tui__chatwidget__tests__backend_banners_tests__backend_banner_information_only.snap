@@ -1,13 +1,12 @@
 ---
 source: tui/src/chatwidget/tests/backend_banners_tests.rs
-assertion_line: 62
-expression: rendered
+expression: normalize_snapshot_paths(rendered)
 ---
   Selected model usage exhausted
   Ask your owner for credits or switch to another model.
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  test-model-a default · /tmp/project
-  ? for shortcuts
+  test-model-a 默认 · /tmp/project
+  ? 查看快捷键

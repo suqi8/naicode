@@ -2,4 +2,4 @@
 source: tui/src/app/tests.rs
 expression: rendered
 ---
-⚠ Cyber models default to "Approve for me" for safety reasons.
+⚠ 出于安全考虑，Cyber 模型默认使用「替我审批」。

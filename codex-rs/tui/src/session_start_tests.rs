@@ -159,7 +159,7 @@ async fn archived_session_requires_confirmation_before_resume_or_fork() -> Resul
         assert!(
             error
                 .to_string()
-                .starts_with(&format!("Failed to {} session", action.verb()))
+                .starts_with(&format!("{}会话失败", action.verb()))
         );
         app_server.shutdown().await?;
     }

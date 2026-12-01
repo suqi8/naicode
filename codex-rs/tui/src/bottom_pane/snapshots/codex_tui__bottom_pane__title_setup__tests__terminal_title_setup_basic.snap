@@ -3,19 +3,19 @@ source: tui/src/bottom_pane/title_setup.rs
 expression: "render_lines(&view, 84)"
 ---
                                                                                     
-  Configure Terminal Title                                                          
-  Select which items to display in the terminal title.                              
+  配 置 终 端 标 题                                                                       
+  选 择 要 在 终 端 标 题 中 显 示 的 项 目 。                                                     
                                                                                     
-  Type to search                                                                    
+  输 入 以 搜 索                                                                         
                                                                                     
-› [x] project-name  Project name (falls back to current directory name)             
-  [x] activity      Spinner while working, action-required message while blocked    
-  [x] run-state     Compact session run-state text (Ready, Working, Thinking)       
-  [x] thread-title  Current thread title, or thread identifier when unnamed         
-  [ ] app-name      Codex app name                                                  
-  [ ] current-dir   Current working directory                                       
-  [ ] thread-name   Current thread name (omitted when unnamed)                      
-  [ ] git-branch    Current Git branch (omitted when unavailable)                   
+› [x] project-name  项 目 名 称 （ 回 退 为 当 前 目 录 名 ）                                     
+  [x] activity      工 作 时 显 示 加 载 指 示 器 ， 阻 塞 时 显 示 需 操 作 消 息                       
+  [x] run-state     紧 凑 的 会 话 运 行 状 态 文 本 （ 就 绪 、 工 作 中 、 思 考 中 ）                   
+  [x] thread-title  当 前 线 程 标 题 ， 未 命 名 时 显 示 线 程 标 识 符                             
+  [ ] app-name      NaiCode 应 用 名 称                                                 
+  [ ] current-dir   当 前 工 作 目 录                                                     
+  [ ] thread-name   当 前 线 程 名 称 （ 未 命 名 时 省 略 ）                                     
+  [ ] git-branch    当 前  Git 分 支 （ 不 可 用 时 省 略 ）                                    
 ↓                                                                                   
-  [ ! ] Action Required | my-project | Working | thread title                       
-  space toggle · ←/→ reorder · enter save · esc cancel
+  [ ! ] 需 要 操 作  | my-project | 工 作 中  | 线 程 标 题                                    
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消

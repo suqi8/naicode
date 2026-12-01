@@ -2,4 +2,4 @@
 source: tui/src/app/tests.rs
 expression: rendered
 ---
-■ Failed to open editor: editor directory must not be writable
+■ 打开编辑器失败：编辑器目录不能是可写目录

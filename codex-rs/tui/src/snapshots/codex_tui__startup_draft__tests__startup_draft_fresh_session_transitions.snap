@@ -5,16 +5,16 @@ expression: "snapshots.join(\"\\n---\\n\")"
 resume lookup fallback:
 before:
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
-  Resuming session…
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
+  正在恢复会话…
 
 › draft while loading
 
 after:
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
 › draft while loading
@@ -23,16 +23,16 @@ after:
 fork lookup fallback:
 before:
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
-  Forking session…
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
+  正在分叉会话…
 
 › draft while loading
 
 after:
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
 › draft while loading
@@ -43,23 +43,23 @@ before:
 hidden while picker owns input
 after:
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  ? for shortcuts
+  ? 查看快捷键
 ---
 fork picker cancellation:
 before:
 hidden while picker owns input
 after:
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  ? for shortcuts
+  ? 查看快捷键

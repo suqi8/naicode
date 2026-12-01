@@ -2,10 +2,10 @@
 source: tui/src/app/tests/background_exit_tests.rs
 expression: output
 ---
-Archive of thread PENDING_ID was not confirmed.
-Failed to archive thread THREAD_ID: permission denied
-Disconnected from this task. Any running work continues.
-To reconnect, run:
-  codex resume THREAD_ID
-Stop the current turn: run codex agents, select this task, and press f10.
-Token usage so far: total=12 input=10 output=2
+会话 PENDING_ID 的归档未获确认。
+归档会话 THREAD_ID 失败：permission denied
+已断开与此任务的连接，正在运行的工作会继续。
+要重新连接，请运行：
+  naicode resume THREAD_ID
+要停止当前轮次：运行 naicode agents，选择此任务，然后按 f10。
+目前 Token 用量：总计=12 输入=10 输出=2

@@ -2,10 +2,10 @@
 source: tui/src/analytics_tests.rs
 expression: panels
 ---
-Loading…
+加载中…
 
-No history has been reported.
+暂无历史记录。
 
 Couldn't load credits. Press R to retry.
 
-No data reported for this range.
+此时间范围内没有数据。

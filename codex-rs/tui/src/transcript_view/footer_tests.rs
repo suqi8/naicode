@@ -102,14 +102,14 @@ fn selection_at_bottom_restores_footer_without_resuming_following() {
         ));
     }
     insta::assert_snapshot!(observations.join("\n"), @"
-    Partial, selected at bottom: ⌃c copy · enter copy & follow · esc clear
+    Partial, selected at bottom: ⌃c 复制 · enter 复制并跟随 · esc 清除
     Partial, clicked away: <composer hints>
     Partial, scrolled down at bottom: <composer hints>
-    Partial, selected above bottom: Earlier messages available.  ⌃c copy · enter copy & follow · esc clear
-    Complete, selected at bottom: ⌃c copy · enter copy & follow · esc clear
+    Partial, selected above bottom: 有更早的消息可查看。 ⌃c 复制 · enter 复制并跟随 · esc 清除
+    Complete, selected at bottom: ⌃c 复制 · enter 复制并跟随 · esc 清除
     Complete, clicked away: <composer hints>
     Complete, scrolled down at bottom: <composer hints>
-    Complete, selected above bottom: ⌃c copy · enter copy & follow · esc clear
+    Complete, selected above bottom: ⌃c 复制 · enter 复制并跟随 · esc 清除
     ");
 }
 
@@ -191,7 +191,7 @@ fn loading_preserves_selected_content_and_copy_action() {
             .expect("loading selection footer");
         assert_eq!((footer.cursor_column, footer.is_interactive), (None, true));
         insta::allow_duplicates! {
-            insta::assert_snapshot!(footer.text.to_string(), @"↑ Loading earlier messages… · ⌃c copy · enter copy & follow · esc clear");
+            insta::assert_snapshot!(footer.text.to_string(), @"↑ 正在加载更早的消息… · ⌃c 复制 · enter 复制并跟随 · esc 清除");
         }
         let Some(ViewAction::Copy(copied)) = view.handle_key(
             KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL),
@@ -209,7 +209,7 @@ fn loading_preserves_selected_content_and_copy_action() {
     let footer = view
         .footer(/*width*/ 80, MotionMode::Reduced)
         .expect("selection footer after loading");
-    insta::assert_snapshot!(footer.text.to_string(), @"⌃c copy · enter copy & follow · esc clear");
+    insta::assert_snapshot!(footer.text.to_string(), @"⌃c 复制 · enter 复制并跟随 · esc 清除");
     assert_eq!(
         view.selected_text(&cells),
         Some("selected words".to_string())
@@ -221,12 +221,12 @@ fn loading_preserves_selected_content_and_copy_action() {
             .text
             .to_string(),
         format!(
-            "⌃c copy · enter copy & follow · esc clear · Retry: {}",
+            "⌃c 复制 · enter 复制并跟随 · esc 清除 · 重试：{}",
             JumpTarget::Beginning.hint_label(),
         ),
     );
     insta::assert_snapshot!(view.footer(/*width*/ 38, MotionMode::Reduced).unwrap().text.to_string(),
-        @"enter copy & follow · esc clear");
+        @"⌃c 复制 · enter 复制并跟随 · esc 清除");
 }
 
 #[test]
@@ -303,9 +303,9 @@ fn reading_a_find_result_shows_history_loading_and_failure() {
         hints.push(footer.text.to_string());
     }
     insta::assert_snapshot!(hints.join("\n"), @"
-    ↑ Loading earlier messages… · esc latest
-    Retry history: ⌥</⌃home.  esc latest
-    Find · ctrl+p older · ctrl+n newer · esc latest
+    ↑ 正在加载更早的消息… · esc latest
+    重新加载历史：⌥</⌃home。 esc latest
+    查找 · ctrl+p 较早 · ctrl+n 较新 · esc 最新
     ");
 }
 
@@ -331,13 +331,13 @@ fn loading_completion_restores_unseen_activity_and_failure_stops_motion() {
         .footer(/*width*/ 80, MotionMode::Reduced)
         .expect("loading footer");
     assert_eq!(loading.text.lines[0].spans[0], "↑ ".fg(accent_color()));
-    insta::assert_snapshot!(loading.text.to_string(), @"↑ Loading earlier messages… · New activity · esc latest");
+    insta::assert_snapshot!(loading.text.to_string(), @"↑ 正在加载更早的消息… · 有新动态 · esc latest");
     view.history = TranscriptHistoryState::Failed;
     assert!(!view.is_loading_history());
     let failed = view
         .footer(/*width*/ 80, MotionMode::Reduced)
         .expect("failed history footer");
-    insta::assert_snapshot!(failed.text.to_string(), @"New activity · Retry history: ⌥</⌃home.  esc latest");
+    insta::assert_snapshot!(failed.text.to_string(), @"有新动态 · 重新加载历史：⌥</⌃home。 esc latest");
     view.history = TranscriptHistoryState::Complete;
     assert!(!view.is_loading_history());
     assert_eq!(
@@ -456,7 +456,13 @@ fn patch_disclosure_preserves_manual_scrolling() {
         let (column, row) = crate::transcript_view::tests::text(&buf)
             .lines()
             .enumerate()
-            .find_map(|(row, line)| line.find("+ Show details").map(|column| (column, row)))
+            // The shared `text` helper keeps the blank cell after each wide glyph, so match the
+            // disclosure by its ASCII marker plus first glyph and convert the byte offset to a
+            // cell column.
+            .find_map(|(row, line)| {
+                line.find("+ 显")
+                    .map(|byte| (line[..byte].chars().count(), row))
+            })
             .expect("activity disclosure");
         view.handle_selection_mouse(
             MouseEvent {

@@ -159,8 +159,8 @@ async fn discovery_batch_keeps_the_highlight() -> anyhow::Result<()> {
     let retired = advertised("work", "retired", "ui://work/retired");
     app.finish_statusline_discovery(Uuid::new_v4(), vec![update("work", vec![retired])], &owner);
     let initial = render_bottom_popup(&app.chat_widget, /*width*/ 67);
-    assert!(initial.contains("正 在 发 现  MCP"));
-    assert!(initial.contains("默 认 状 态 栏"));
+    assert!(initial.contains("正在发现 MCP"));
+    assert!(initial.contains("默认状态栏"));
     assert!(initial.contains("calendar"));
     assert!(!initial.contains("retired"));
     app.chat_widget.handle_key_event(KeyCode::Down.into());
@@ -298,6 +298,6 @@ async fn discovery_shows_a_bounded_warning_without_rpc_details() -> anyhow::Resu
     app.finish_statusline_discovery(successful_scan, Vec::new(), &owner);
     app.chat_widget.handle_key_event(KeyCode::Esc.into());
     app.chat_widget.open_warnings(&[]);
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("No warnings"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("没有警告"));
     Ok(())
 }

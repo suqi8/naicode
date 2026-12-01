@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Update Model Permissions
+  更新模型权限
   Failed to load permissions: disconnected
 
 
-› 1. Retry
+› 1. 重试
 
-  enter select · esc back
+  enter 选择 · esc 返回

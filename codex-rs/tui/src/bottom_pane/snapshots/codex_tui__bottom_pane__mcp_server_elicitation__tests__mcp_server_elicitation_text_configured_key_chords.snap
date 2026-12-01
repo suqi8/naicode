@@ -3,11 +3,11 @@ source: tui/src/bottom_pane/mcp_server_elicitation.rs
 expression: snapshot
 ---
 
-  Field 1/1 (1 required unanswered)
+  字 段  1/1（ 1 个 必 填 项 未 回 答 ）
   Enter a name
 
   Name
 
-  › Type your answer
+  › 输 入 你 的 回 答
 
-  ⌃x enter to submit | esc to cancel
+  ⌃x enter 提 交  | esc 取 消

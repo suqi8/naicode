@@ -1,11 +1,11 @@
 ---
-source: tui/src/chatwidget/tests.rs
+source: tui/src/chatwidget/tests/exec_flow.rs
 expression: snapshot
 ---
 History:
-• Ran echo repro-marker
+• 已运行 echo repro-marker
   └ repro-marker
 
 Active:
-• Exploring
-  └ Read null
+• 正在探索
+  └ 读取 null

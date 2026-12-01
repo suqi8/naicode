@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 100)"
 ---
-  Set up the Codex agent sandbox to protect your files and control network access. Learn more
+  设置 NaiCode 智能体沙箱，以保护你的文件并控制网络访问。了解更多
   <https://developers.openai.com/codex/windows>
 
 
-› 1. Use non-admin sandbox (higher risk if prompt injected)
-  2. Quit
+› 1. 使用非管理员沙箱（遭遇提示词注入时风险更高）
+  2. 退出
 
-  enter select · esc back
+  enter 选择 · esc 返回

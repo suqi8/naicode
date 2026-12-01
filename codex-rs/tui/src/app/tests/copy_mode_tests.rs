@@ -25,6 +25,6 @@ async fn empty_owned_copy_reports_feedback() -> Result<()> {
         .map(|line| line.to_string())
         .collect::<Vec<_>>()
         .join("\n");
-    insta::assert_snapshot!(lines, @"• Nothing to copy");
+    insta::assert_snapshot!(lines, @"• 没有可复制的内容");
     Ok(())
 }

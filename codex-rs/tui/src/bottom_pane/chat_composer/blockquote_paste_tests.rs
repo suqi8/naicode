@@ -59,7 +59,7 @@ fn blockquote_paste_large_expands_quoted_text_on_submit() {
     let first = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD);
     composer.handle_paste(format!("{first}\nsecond"));
     let quoted = format!("{first}\n> second");
-    let placeholder = format!("[Pasted Content {} chars]", quoted.chars().count());
+    let placeholder = format!("[已粘贴 {} 个字符]", quoted.chars().count());
     assert_eq!(
         composer.draft.textarea.text(),
         format!("> {placeholder}\n\n")

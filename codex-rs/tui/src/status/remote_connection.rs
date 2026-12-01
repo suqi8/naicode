@@ -33,7 +33,7 @@ pub(crate) fn remote_connection_status_value(
                 RemoteAppServerEndpoint::WebSocket { websocket_url, .. } => {
                     sanitized_websocket_url(websocket_url)
                         .map(|url| url.to_string())
-                        .unwrap_or_else(|| "<invalid websocket URL>".to_string())
+                        .unwrap_or_else(|| "<无效的 WebSocket URL>".to_string())
                 }
                 RemoteAppServerEndpoint::UnixSocket { socket_path } => {
                     format!("unix://{}", socket_path.display())
@@ -53,11 +53,11 @@ pub(crate) fn remote_connection_status_value(
 pub(crate) fn server_version_notice(client: &str, server: Option<&str>) -> Option<String> {
     let server = server?;
     let comparison = match crate::update_versions::server_version_notice_kind(client, server)? {
-        ServerVersionNoticeKind::Older => "older than",
-        ServerVersionNoticeKind::Different => "different from",
+        ServerVersionNoticeKind::Older => "版本低于",
+        ServerVersionNoticeKind::Different => "版本不同于",
     };
     Some(format!(
-        "A background Codex service is running v{server}, {comparison} your Codex CLI v{client}."
+        "后台 Codex 服务正在运行 v{server}，{comparison}你的 Codex CLI v{client}。"
     ))
 }
 
@@ -238,17 +238,17 @@ mod tests {
     fn server_version_notice_uses_client_release_policy() {
         assert_eq!(
             server_version_notice("0.153.0", Some("0.152.1")),
-            Some("A background Codex service is running v0.152.1, older than your Codex CLI v0.153.0.".to_string())
+            Some("后台 Codex 服务正在运行 v0.152.1，版本低于你的 Codex CLI v0.153.0。".to_string())
         );
         assert_eq!(server_version_notice("0.153.0", Some("0.153.0")), None);
         assert_eq!(
             server_version_notice("0.0.0", Some("0.152.1")),
-            Some("A background Codex service is running v0.152.1, different from your Codex CLI v0.0.0.".to_string())
+            Some("后台 Codex 服务正在运行 v0.152.1，版本不同于你的 Codex CLI v0.0.0。".to_string())
         );
         assert_eq!(server_version_notice("0.153.0", /*server*/ None), None);
         assert_eq!(
             server_version_notice("0.153.0-alpha.10", Some("0.153.0-alpha.9")),
-            Some("A background Codex service is running v0.153.0-alpha.9, older than your Codex CLI v0.153.0-alpha.10.".to_string())
+            Some("后台 Codex 服务正在运行 v0.153.0-alpha.9，版本低于你的 Codex CLI v0.153.0-alpha.10。".to_string())
         );
         for server in ["0.153.0-alpha.10", "0.153.0-alpha.11", "0.153.0"] {
             assert_eq!(
@@ -258,7 +258,10 @@ mod tests {
         }
         assert_eq!(
             server_version_notice("0.155.0-alpha.12", Some("0.156.0")),
-            Some("A background Codex service is running v0.156.0, different from your Codex CLI v0.155.0-alpha.12.".to_string())
+            Some(
+                "后台 Codex 服务正在运行 v0.156.0，版本不同于你的 Codex CLI v0.155.0-alpha.12。"
+                    .to_string()
+            )
         );
     }
 

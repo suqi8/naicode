@@ -84,14 +84,14 @@ fn notice_shows_only_valid_future_reset_times() {
         (Some(i64::MAX), ""),
         (
             Some((now + chrono::Duration::days(/*days*/ 1)).timestamp()),
-            " · resets at 12:00 on 21 Sep",
+            " · 重置于 9月21日 12:00",
         ),
     ] {
         state.primary.as_mut().unwrap().resets_at = reset;
         assert_eq!(
             state.line(/*width*/ 160, now, ClockFormat::TwentyFourHour),
             Some(
-                Line::from(format!("⚠ 5h limit: 8% left{expected} · /status"))
+                Line::from(format!("⚠ 5h 限额：剩余 8%{expected} · /status"))
                     .style(crate::style::warning_notice_style().bold())
             ),
         );
@@ -101,12 +101,12 @@ fn notice_shows_only_valid_future_reset_times() {
 #[test]
 fn notice_emphasis_tracks_utilization_without_claiming_a_hard_stop() {
     for (used, remaining, bold) in [
-        (89, "11%", false),
-        (90, "10%", true),
-        (94, "6%", true),
-        (95, "only 5%", true),
-        (100, "only <1%", true),
-        (101, "only <1%", true),
+        (89, "剩余 11%", false),
+        (90, "剩余 10%", true),
+        (94, "剩余 6%", true),
+        (95, "仅剩余 5%", true),
+        (100, "仅剩余 <1%", true),
+        (101, "仅剩余 <1%", true),
     ] {
         let state = UsageNoticeState {
             primary: snapshot(used).primary,
@@ -120,7 +120,7 @@ fn notice_emphasis_tracks_utilization_without_claiming_a_hard_stop() {
                 ClockFormat::TwentyFourHour
             ),
             Some(
-                Line::from(format!("⚠ 5h limit: {remaining} left · /status")).style(if bold {
+                Line::from(format!("⚠ 5h 限额：{remaining} · /status")).style(if bold {
                     style.bold()
                 } else {
                     style

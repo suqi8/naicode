@@ -1,12 +1,11 @@
 ---
 source: tui/src/chatwidget/tests/exec_flow.rs
-assertion_line: 1189
 expression: combined
 ---
 • Here is the square.
 
-• Generated Image:
+• 已生成图片：
   └ A tiny blue square
-  └ Saved to: file:///tmp/ig-1.png
+  └ 已保存至：file:///tmp/ig-1.png
 
 Worked for 2s

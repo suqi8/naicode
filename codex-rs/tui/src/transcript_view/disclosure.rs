@@ -464,16 +464,16 @@ impl TranscriptView {
     pub(super) fn disclosure_footer(&self, width: u16) -> Option<TranscriptFooter> {
         let (key, ids) = self.disclosure.focused.as_ref()?;
         let toggle = if self.disclosure.is_expanded(ids) || self.is_search_expanded(*key) {
-            "collapse"
+            "收起"
         } else {
-            "expand"
+            "展开"
         };
         let keymap = &self.disclosure.keymap;
         let hints: Vec<_> = [
-            (ListAction::MoveUp, "previous"),
-            (ListAction::MoveDown, "next"),
+            (ListAction::MoveUp, "上一个"),
+            (ListAction::MoveDown, "下一个"),
             (ListAction::Accept, toggle),
-            (ListAction::Cancel, "back"),
+            (ListAction::Cancel, "返回"),
         ]
         .into_iter()
         .filter_map(|(action, label)| {

@@ -65,7 +65,7 @@ fn render_agents_config_lines(config: &Config) -> Vec<Line<'static>> {
         )
         .into(),
         format!(
-            "  - max_depth = {} (V1 only; ignored by V2)",
+            "  - max_depth = {}（仅 V1；V2 会忽略）",
             config.agent_max_depth
         )
         .into(),
@@ -133,14 +133,14 @@ fn render_debug_config_lines(
         for (index, layer) in layers.enumerate() {
             let source = format_config_layer_source(&layer.name, CONFIG_TOML_FILE);
             let status = if layer.is_disabled() {
-                "disabled"
+                "已禁用"
             } else {
-                "enabled"
+                "已启用"
             };
-            lines.push(format!("  {}. {source} ({status})", index + 1).into());
+            lines.push(format!("  {}. {source}（{status}）", index + 1).into());
             lines.extend(render_non_file_layer_details(layer));
             if let Some(reason) = &layer.disabled_reason {
-                lines.push(format!("     reason: {reason}").dim().into());
+                lines.push(format!("     原因：{reason}").dim().into());
             }
         }
     }
@@ -149,7 +149,7 @@ fn render_debug_config_lines(
     let requirements_toml = stack.requirements_toml();
 
     lines.push("".into());
-    lines.push("Requirements:".bold().into());
+    lines.push("要求：".bold().into());
     let mut requirement_lines = Vec::new();
 
     if let Some(sqlite_home) = requirements.sqlite_home.as_ref() {
@@ -436,30 +436,30 @@ fn render_non_file_layer_value(layer: &ConfigLayerEntry) -> Vec<Line<'static>> {
         .map(ToString::to_string)
         .unwrap_or_else(|| format_toml_value(&layer.config));
     if value.is_empty() {
-        return vec![format!("     {label}: <empty>").dim().into()];
+        return vec![format!("     {label}：<empty>").dim().into()];
     }
 
     if value.contains('\n') {
-        let mut lines = vec![format!("     {label}:").into()];
+        let mut lines = vec![format!("     {label}：").into()];
         lines.extend(value.lines().map(|line| format!("       {line}").into()));
         lines
     } else {
-        vec![format!("     {label}: {value}").into()]
+        vec![format!("     {label}：{value}").into()]
     }
 }
 
 fn non_file_layer_value_label(source: &ConfigLayerSource) -> &'static str {
     match source {
         ConfigLayerSource::Mdm { .. } | ConfigLayerSource::LegacyManagedConfigTomlFromMdm => {
-            "MDM value"
+            "MDM 值"
         }
-        ConfigLayerSource::EnterpriseManaged { .. } => "Enterprise-managed config value",
+        ConfigLayerSource::EnterpriseManaged { .. } => "企业托管配置值",
         ConfigLayerSource::PackagedDefaults { .. }
         | ConfigLayerSource::SessionFlags
         | ConfigLayerSource::System { .. }
         | ConfigLayerSource::User { .. }
         | ConfigLayerSource::Project { .. }
-        | ConfigLayerSource::LegacyManagedConfigTomlFromFile { .. } => "Layer value",
+        | ConfigLayerSource::LegacyManagedConfigTomlFromFile { .. } => "配置层值",
     }
 }
 
@@ -500,7 +500,7 @@ fn requirement_line(
     let source = source
         .map(ToString::to_string)
         .unwrap_or_else(|| "<unspecified>".to_string());
-    format!("  - {name}: {value} (source: {source})").into()
+    format!("  - {name}: {value}（来源：{source}）").into()
 }
 
 fn join_or_empty(values: Vec<String>) -> String {
@@ -797,10 +797,10 @@ interrupt_message = false
         .expect("config layer stack");
 
         let rendered = render_stack_to_text(&stack);
-        assert!(rendered.contains("(enabled)"));
-        assert!(rendered.contains("(disabled)"));
-        assert!(rendered.contains("reason: project is untrusted"));
-        assert!(rendered.contains("Requirements:"));
+        assert!(rendered.contains("（已启用）"));
+        assert!(rendered.contains("（已禁用）"));
+        assert!(rendered.contains("原因：project is untrusted"));
+        assert!(rendered.contains("要求："));
         assert!(rendered.contains("  <none>"));
     }
 
@@ -1018,43 +1018,43 @@ interrupt_message = false
 
         let requirements_source = (RequirementSource::LegacyManagedConfigTomlFromMdm).to_string();
         assert!(rendered.contains(&format!(
-            "allowed_approval_policies: on-request (source: {requirements_source})"
+            "allowed_approval_policies: on-request（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(
-            "allowed_approvals_reviewers: auto_review (source: MDM managed_config.toml (legacy))"
+            "allowed_approvals_reviewers: auto_review（来源：MDM managed_config.toml (legacy)）"
         ));
         assert!(
             rendered.contains(
                 format!(
-                    "allowed_sandbox_modes: read-only (source: {})",
+                    "allowed_sandbox_modes: read-only（来源：{}）",
                     requirements_file.as_path().display()
                 )
                 .as_str(),
             )
         );
         assert!(rendered.contains(&format!(
-            "allowed_web_search_modes: cached, disabled (source: {requirements_source})"
+            "allowed_web_search_modes: cached, disabled（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(&format!(
-            "allow_managed_hooks_only: true (source: {requirements_source})"
+            "allow_managed_hooks_only: true（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(&format!(
-            "allow_appshots: false (source: {requirements_source})"
+            "allow_appshots: false（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(&format!(
-            "allow_remote_control: false (source: {requirements_source})"
+            "allow_remote_control: false（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(&format!(
-            "guardian_policy_config: configured (source: {requirements_source})"
+            "guardian_policy_config: configured（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(&format!(
-            "features: guardian_approval=true (source: {requirements_source})"
+            "features: guardian_approval=true（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(&format!(
-            "enforce_residency: us (source: {requirements_source})"
+            "enforce_residency: us（来源：{requirements_source}）"
         )));
         assert!(rendered.contains(&format!(
-            "network_proxy: enabled=true, transparent_tcp=true, domains={{example.com=allow}}, review_domains={{api.example.com}}, header_injections=1 hosts={{api.example.com}} (source: {requirements_source})"
+            "network_proxy: enabled=true, transparent_tcp=true, domains={{example.com=allow}}, review_domains={{api.example.com}}, header_injections=1 hosts={{api.example.com}}（来源：{requirements_source}）"
         )));
         assert!(!rendered.contains("secret-looking-value"));
         assert!(
@@ -1146,7 +1146,7 @@ interrupt_message = false
         assert!(
             rendered.contains(
                 format!(
-                    "allowed_sandbox_modes: read-only, workspace-write (source: {})",
+                    "allowed_sandbox_modes: read-only, workspace-write（来源：{}）",
                     requirements_file.as_path().display()
                 )
                 .as_str()
@@ -1174,9 +1174,9 @@ interrupt_message = false
 
         let rendered = render_stack_to_text(&stack);
         assert!(rendered.contains(
-            "allowed_approvals_reviewers: auto_review (source: MDM managed_config.toml (legacy))"
+            "allowed_approvals_reviewers: auto_review（来源：MDM managed_config.toml (legacy)）"
         ));
-        assert!(!rendered.contains("Requirements:\n  <none>"));
+        assert!(!rendered.contains("要求：\n  <none>"));
     }
 
     #[test]
@@ -1210,7 +1210,7 @@ interrupt_message = false
         let rendered = render_stack_to_text(&stack);
         let requirements_source = (RequirementSource::LegacyManagedConfigTomlFromMdm).to_string();
         assert!(rendered.contains(&format!(
-            "network_proxy: unix_sockets={{/tmp/blocked.sock=deny, /tmp/codex.sock=allow}} (source: {requirements_source})"
+            "network_proxy: unix_sockets={{/tmp/blocked.sock=deny, /tmp/codex.sock=allow}}（来源：{requirements_source}）"
         )));
     }
 
@@ -1265,7 +1265,7 @@ writable_roots = ["/tmp"]
         .expect("config layer stack");
 
         let rendered = render_stack_to_text(&stack);
-        assert!(rendered.contains("session-flags (enabled)"));
+        assert!(rendered.contains("session-flags（已启用）"));
         assert!(rendered.contains("     - model = \"gpt-5\""));
         assert!(rendered.contains("     - sandbox_workspace_write.network_access = true"));
         assert!(rendered.contains("sandbox_workspace_write.writable_roots"));
@@ -1299,8 +1299,8 @@ approval_policy = "never"
         .expect("config layer stack");
 
         let rendered = render_stack_to_text(&stack);
-        assert!(rendered.contains("legacy managed_config.toml (MDM) (enabled)"));
-        assert!(rendered.contains("MDM value:"));
+        assert!(rendered.contains("legacy managed_config.toml (MDM)（已启用）"));
+        assert!(rendered.contains("MDM 值："));
         assert!(rendered.contains("# managed by MDM"));
         assert!(rendered.contains("model = \"managed_model\""));
         assert!(rendered.contains("approval_policy = \"never\""));
@@ -1336,9 +1336,9 @@ approval_policy = "never"
         .expect("config layer stack");
 
         let rendered = render_stack_to_text(&stack);
-        assert!(rendered.contains("enterprise-managed (Base policy, cfg_123) (enabled)"));
-        assert!(rendered.contains("Enterprise-managed config value:"));
-        assert!(!rendered.contains("MDM value:"));
+        assert!(rendered.contains("enterprise-managed (Base policy, cfg_123)（已启用）"));
+        assert!(rendered.contains("企业托管配置值："));
+        assert!(!rendered.contains("MDM 值："));
         assert!(rendered.contains("# managed by cloud"));
         assert!(rendered.contains("model = \"enterprise_model\""));
         assert!(rendered.contains("approval_policy = \"never\""));
@@ -1389,7 +1389,7 @@ approval_policy = "never"
         let rendered = render_stack_to_text(&stack);
         let requirements_source = (RequirementSource::LegacyManagedConfigTomlFromMdm).to_string();
         assert!(rendered.contains(&format!(
-            "allowed_web_search_modes: disabled (source: {requirements_source})"
+            "allowed_web_search_modes: disabled（来源：{requirements_source}）"
         )));
     }
 
@@ -1438,7 +1438,7 @@ approval_policy = "never"
         let requirements_source = (RequirementSource::LegacyManagedConfigTomlFromMdm).to_string();
         assert!(rendered.contains("hooks:"));
         assert!(rendered.contains("handlers=1"));
-        assert!(rendered.contains(&format!("(source: {requirements_source})")));
+        assert!(rendered.contains(&format!("（来源：{requirements_source}）")));
     }
 
     #[test]

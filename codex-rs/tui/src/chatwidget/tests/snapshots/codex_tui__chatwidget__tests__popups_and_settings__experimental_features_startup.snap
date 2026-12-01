@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: lines_to_single_string(&cell.display_lines(80))
 ---
-• Experimental features are unavailable until startup completes.
+• 实验性功能在启动完成前不可用。

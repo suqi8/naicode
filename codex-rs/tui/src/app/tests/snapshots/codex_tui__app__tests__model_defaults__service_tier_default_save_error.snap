@@ -2,5 +2,5 @@
 source: tui/src/app/tests/model_defaults_tests.rs
 expression: "service_tier_error.expect(\"expected a service-tier save error\")"
 ---
-■ Failed to save default service tier: config/batchWrite failed in TUI: config/batchWrite failed: failed to load configuration: <config-path>:1:8: unclosed table, expected `]` (code -32603)
-You can continue this task. To save the default, resolve the error above, then switch to a different tier and back to the desired tier.
+■ 保存默认服务层级失败：config/batchWrite failed in TUI: config/batchWrite failed: failed to load configuration: <config-path>:1:8: unclosed table, expected `]` (code -32603)
+你可以继续当前任务。如需保存默认值，请先解决上面的错误，然后切换到其他层级再切回目标层级。

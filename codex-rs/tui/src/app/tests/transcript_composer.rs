@@ -16,9 +16,7 @@ pub(super) fn buffer_text(buffer: &ratatui::buffer::Buffer) -> String {
         .content()
         .chunks(usize::from(buffer.area.width))
         .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
+            crate::test_cell_text::cells_text(row)
                 .trim_end()
                 .to_string()
         })
@@ -140,13 +138,13 @@ async fn analytics_menu_reopen_preserves_navigation_and_explicit_view_selects_su
                 let text = buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
                     &tui.terminal,
                 ));
-                if screens.is_empty() && text.contains("累 计  token") {
+                if screens.is_empty() && text.contains("累计 token") {
                     press_key(&mut app, &mut tui, &mut app_server, KeyCode::Char('4')).await?;
                     continue;
                 }
-                if text.contains("累 计  token")
-                    || text.contains("没 有 活 动")
-                    || text.contains("此 时 间 范 围 内 没 有 数 据")
+                if text.contains("累计 token")
+                    || text.contains("没有活动")
+                    || text.contains("此时间范围内没有数据")
                 {
                     return Ok::<(), color_eyre::Report>(());
                 }
@@ -156,16 +154,11 @@ async fn analytics_menu_reopen_preserves_navigation_and_explicit_view_selects_su
         .await??;
         let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
         if explicit.is_none() {
+            // "插件" spans three cells: two wide graphemes and the blank continuation between them.
             let plugins = buffer
                 .content()
-                .windows("Plugins".len())
-                .find(|cells| {
-                    cells
-                        .iter()
-                        .map(ratatui::buffer::Cell::symbol)
-                        .collect::<String>()
-                        == "Plugins"
-                })
+                .windows(/*size*/ 3)
+                .find(|cells| crate::test_cell_text::cells_text(cells.iter()) == "插件")
                 .expect("Plugins tab is visible");
             let active = crate::bottom_pane::active_tab_style();
             assert_eq!(
@@ -178,8 +171,8 @@ async fn analytics_menu_reopen_preserves_navigation_and_explicit_view_selects_su
         press_key(&mut app, &mut tui, &mut app_server, KeyCode::Char('q')).await?;
     }
     assert_eq!(screens[0], screens[1]);
-    assert!(screens[2].contains("累 计  token"));
-    assert!(screens[2].contains("每 周"));
+    assert!(screens[2].contains("累计 token"));
+    assert!(screens[2].contains("每周"));
     Ok(())
 }
 

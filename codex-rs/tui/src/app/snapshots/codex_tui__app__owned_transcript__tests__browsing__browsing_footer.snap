@@ -3,21 +3,21 @@ source: tui/src/app/owned_transcript_browsing_tests.rs
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 80 columns
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会话记录/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 
 › first prompt
 
 › second prompt
 
 
-Browsing · ↑↓/jk scroll · ←→/hl prompts · ⌃t details · ↵ rewind · esc back
+浏览转录记录 · ↑↓/jk 滚动 · ←→/hl 切换提示 · ⌃t 详情 · ↵ 回退 · esc 返回
 
 32 columns
-/ T R A N S C R I P T / / / / /
+/ 会话记录/ / / / / / / / / / /
 
 › first prompt
 
 › second prompt
 
 
-Browsing · ↵ rewind · esc back
+浏览中 · ↵ 回退 · esc 返回

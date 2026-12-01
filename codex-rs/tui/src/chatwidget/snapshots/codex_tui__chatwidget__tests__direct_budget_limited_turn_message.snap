@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/review_mode.rs
 expression: last
 ---
-■ Goal budget reached - the turn was stopped.
+■ 已达到目标预算，本轮次已停止。

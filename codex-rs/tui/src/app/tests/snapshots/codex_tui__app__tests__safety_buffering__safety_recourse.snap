@@ -1,14 +1,12 @@
 ---
 source: tui/src/app/tests/safety_buffering.rs
-assertion_line: 279
 expression: "format!(\"{loading}\\n\\n{notice}\")"
 ---
-• I can’t help with this request. Preparing alternative suggestions…
+• 我无法协助处理此请求，正在准备替代建议…
 
-ⓘ This content can’t be shown
-  We take extra caution with requests that could enable access to accounts or
-  systems beyond permitted scope. You can ask Codex for an overview of account
-  security and recovery. If you’re doing authorized security work, apply for
-  Daybreak to get broader access.
-  Learn more: https://help.openai.com/en/articles/20001326
-  Apply for Daybreak: https://chatgpt.com/admin/status-and-access
+ⓘ 无法显示此内容
+  对于可能助长以下行为的请求，我们会格外谨慎：超出授权范围访问账户或系统。你可
+  以让 Codex 概述账户安全与恢复。如果你在从事经授权的安全工作，可以申请
+  Daybreak 以获得更宽泛的访问权限。
+  了解更多: https://help.openai.com/en/articles/20001326
+  申请 Daybreak: https://chatgpt.com/admin/status-and-access

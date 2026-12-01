@@ -374,14 +374,14 @@ pub(super) fn format_action_binding_summary(
                 .map(|prefix| format!("{prefix} {completion}"))
                 .collect::<Vec<_>>();
             if resolved.is_empty() {
-                format!("{spec} (inactive)")
+                format!("{spec}（未生效）")
             } else {
                 format!("{spec} ({})", resolved.join(", "))
             }
         })
         .collect::<Vec<_>>();
     if specs.is_empty() {
-        "unbound".to_string()
+        "未绑定".to_string()
     } else {
         specs.join(", ")
     }
@@ -397,9 +397,9 @@ pub(super) enum KeymapDebugBindingSource {
 impl KeymapDebugBindingSource {
     pub(super) const fn label(&self) -> &'static str {
         match self {
-            Self::Custom => "Custom",
-            Self::CustomGlobal => "Custom global",
-            Self::Default => "Default",
+            Self::Custom => "自定义",
+            Self::CustomGlobal => "自定义（全局）",
+            Self::Default => "默认",
         }
     }
 }

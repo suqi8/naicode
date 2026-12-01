@@ -2,6 +2,6 @@
 source: tui/src/bottom_pane/mentions_v2/render_tests.rs
 expression: text(&buffer)
 ---
-› 界.rs           src/            File
-  界.rs           tests/          File
-  a_very_long_f…  deep/           File
+› 界.rs            src/             文件
+  界.rs            tests/           文件
+  a_very_long_fi…  deep/            文件

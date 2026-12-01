@@ -10,4 +10,4 @@ expression: terminal.backend()
 "                                        "
 "                                        "
 "                                        "
-"  tab to queue message 98% context left "
+"  tab 加入消息队列      剩余上下文 98%  " Hidden by multi-width symbols: [(7, " "), (9, " "), (11, " "), (13, " "), (15, " "), (17, " "), (25, " "), (27, " "), (29, " "), (31, " "), (33, " ")]

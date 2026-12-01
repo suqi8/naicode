@@ -74,11 +74,7 @@ async fn remote_project_trust_guards_thread_start_and_preserves_repository_decis
         let error = read_trust(&non_utf8, ProjectTrustHost::Local)
             .await
             .expect_err("trust checks must not inspect a lossy replacement path");
-        assert!(
-            error
-                .to_string()
-                .contains("directory path is not valid UTF-8")
-        );
+        assert!(error.to_string().contains("目录路径不是有效的 UTF-8"));
     }
     let relative_cwd = pathdiff::diff_paths(&project_cwd, std::env::current_dir()?)
         .ok_or_else(|| color_eyre::eyre::eyre!("failed to calculate relative project path"))?;
@@ -206,7 +202,7 @@ async fn remote_project_trust_guards_thread_start_and_preserves_repository_decis
     let error = read_trust(&canonical_project_cwd, ProjectTrustHost::Remote)
         .await
         .expect_err("an untrusted repository must not be overridden by its subdirectory");
-    assert!(error.to_string().contains("explicitly untrusted project"));
+    assert!(error.to_string().contains("被明确标记为不受信任的项目"));
 
     assert_eq!(
         read_trust(&canonical_project_cwd, ProjectTrustHost::Local).await?,

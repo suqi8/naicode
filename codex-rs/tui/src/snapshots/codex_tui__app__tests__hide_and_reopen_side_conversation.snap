@@ -15,15 +15,15 @@ parent-28
 
 parent-29
 
-                               New activity · ↓ Back to bottom · esc
+                                    有新动态 · ↓ 回到底部 · esc
 
 › parent draft
 
-  GPT-6.2-Sol default · Main [default]
-  New activity · esc latest
+  GPT-6.2-Sol 默认 · Main [default]
+  有新动态 · esc 最新
 
 100 columns, reopened
-parent-24                                                      │ Side chat ×                     +
+parent-24                                                      │ 侧边对话  ×                     +
                                                                │
 parent-25                                                      │child-25
                                                                │
@@ -39,11 +39,11 @@ parent-29                                                      │child-29
                                                                │
 › parent draft-                                                │› child draft!
                                                                │
-  GPT-6.2-Sol default                                          │  GPT-6.2-Sol default · Agent
+  GPT-6.2-Sol 默认                                             │  GPT-6.2-Sol 默认 · Agent
                                                                │
 
 99 columns, reopened
- Side chat           ×                                                                          +
+ 侧边对话            ×                                                                          +
 
 child-25
 
@@ -59,5 +59,5 @@ child-29
 
 › child draft!
 
-  GPT-6.2-Sol default · Agent
-  Side from main thread · ⌃/ to switch · ⌃c to close
+  GPT-6.2-Sol 默认 · Agent
+  侧边对话 来自主会话 · ⌃/ 切换 · ⌃c 关闭

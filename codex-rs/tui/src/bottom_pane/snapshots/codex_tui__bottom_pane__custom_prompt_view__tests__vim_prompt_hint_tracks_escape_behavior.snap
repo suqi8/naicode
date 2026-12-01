@@ -1,11 +1,10 @@
 ---
 source: tui/src/bottom_pane/custom_prompt_view_tests.rs
-assertion_line: 164
 expression: "hints.join(\"\\n\")"
 ---
-  enter submit · esc back
-  enter submit · esc normal mode                                 Vim: Insert
-  enter submit · esc normal mode             Vim: Insert
+  enter submit · esc 返 回
+  enter submit · esc 普 通 模 式                                    Vim 插 入 模 式
+  enter submit · esc 普 通 模 式                Vim 插 入 模 式
   enter subm
-  enter submit · esc back                                        Vim: Normal
-  enter submit · esc normal mode                                Vim: Replace
+  enter submit · esc 返 回                                        Vim 普 通 模 式
+  enter submit · esc 普 通 模 式                                    Vim 替 换 模 式

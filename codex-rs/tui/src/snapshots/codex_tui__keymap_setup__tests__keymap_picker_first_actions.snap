@@ -2,28 +2,28 @@
 source: tui/src/keymap_setup.rs
 expression: snapshot
 ---
-tab: All (158 selectable)
-tab: Common (20 selectable)
-tab: Customized (0) (0 selectable)
-tab: Unbound (5) (5 selectable)
-tab: App (22 selectable)
-tab: Composer (7 selectable)
-tab: Editor (17 selectable)
+tab: 全部 (158 selectable)
+tab: 常用 (20 selectable)
+tab: 已自定义 (0) (0 selectable)
+tab: 未绑定 (5) (5 selectable)
+tab: 应用 (22 selectable)
+tab: 输入框 (7 selectable)
+tab: 编辑器 (17 selectable)
 tab: Vim (69 selectable)
-tab: Navigation (22 selectable)
-tab: Agents (13 selectable)
-tab: Approval (8 selectable)
-tab: Debug (1 selectable)
-Open Agents | unbound | Global open_agents Open Agents Open and focus Command Center. A matching Agents binding takes priority there. unbound Default
-Open Transcript | ctrl-t | Global open_transcript Open Transcript Open the transcript overlay. ctrl-t Default
-Find Transcript | f3 | Global find_transcript Find Transcript Find text in the full transcript. f3 Default
-Focus Activity | f4 | Global focus_activity Focus Activity Focus transcript activity groups to expand or collapse their details. f4 Default
-Open External Editor | ctrl-g | Global open_external_editor Open External Editor Open the current draft in an external editor. ctrl-g Default
-Copy | ctrl-o | Global copy Copy Copy the last agent response to the clipboard. ctrl-o Default
-Clear Terminal | ctrl-l | Global clear_terminal Clear Terminal Clear the terminal UI. ctrl-l Default
-Toggle Vim Mode | unbound | Global toggle_vim_mode Toggle Vim Mode Turn Vim composer mode on or off. unbound Default
-Toggle Raw Output | alt-r | Global toggle_raw_output Toggle Raw Output Toggle raw scrollback mode. alt-r Default
-Toggle Side Conversation | ctrl-/ | Global toggle_side_conversation Toggle Side Conversation Switch between a side conversation and its parent. ctrl-/ Default
-Leader | ctrl-x | Global leader Leader Set the prefix used by shared leader shortcuts. ctrl-x Default
-Interrupt Turn | esc | Chat interrupt_turn Interrupt Turn Interrupt the active turn. esc Default
-Decrease Reasoning Effort | alt-,, shift-down | Chat decrease_reasoning_effort Decrease Reasoning Effort Decrease reasoning effort. alt-,, shift-down Default
+tab: 导航 (22 selectable)
+tab: 智能体 (13 selectable)
+tab: 审批 (8 selectable)
+tab: 调试 (1 selectable)
+Open Agents | 未绑定 | Global open_agents Open Agents 打开并聚焦指挥中心。在指挥中心里，匹配的 Agents 绑定优先生效。 未绑定 Default
+Open Transcript | ctrl-t | Global open_transcript Open Transcript 打开转录记录浮层。 ctrl-t Default
+Find Transcript | f3 | Global find_transcript Find Transcript 在完整转录记录中查找文本。 f3 Default
+Focus Activity | f4 | Global focus_activity Focus Activity 聚焦转录记录中的活动分组，以展开或折叠其详情。 f4 Default
+Open External Editor | ctrl-g | Global open_external_editor Open External Editor 在外部编辑器中打开当前草稿。 ctrl-g Default
+Copy | ctrl-o | Global copy Copy 将最近一条智能体回复复制到剪贴板。 ctrl-o Default
+Clear Terminal | ctrl-l | Global clear_terminal Clear Terminal 清空终端界面。 ctrl-l Default
+Toggle Vim Mode | 未绑定 | Global toggle_vim_mode Toggle Vim Mode 开启或关闭 Vim 输入模式。 未绑定 Default
+Toggle Raw Output | alt-r | Global toggle_raw_output Toggle Raw Output 切换原始回滚输出模式。 alt-r Default
+Toggle Side Conversation | ctrl-/ | Global toggle_side_conversation Toggle Side Conversation 在侧边对话与其父对话之间切换。 ctrl-/ Default
+Leader | ctrl-x | Global leader Leader 设置共享 leader 快捷键所用的前缀键。 ctrl-x Default
+Interrupt Turn | esc | Chat interrupt_turn Interrupt Turn 中断当前回合。 esc Default
+Decrease Reasoning Effort | alt-,, shift-down | Chat decrease_reasoning_effort Decrease Reasoning Effort 降低推理强度。 alt-,, shift-down Default

@@ -163,10 +163,10 @@ async fn resume_places_interruption_before_searches_split_across_pages() {
     assert_eq!(
         rows,
         [
-            "• Searched the web for canceled",
-            "■ Conversation interrupted - use /feedback if something went wrong",
-            "• Searched the web for older",
-            "• Searched the web for newer",
+            "• 已搜索网页：canceled",
+            "■ 对话已中断 - 出问题了？用 /feedback 反馈",
+            "• 已搜索网页：older",
+            "• 已搜索网页：newer",
         ]
     );
 }
@@ -240,11 +240,11 @@ async fn generated_image_from_an_older_page_follows_its_answer() {
             rows,
             [
                 "• Here is the drawing.",
-                "  Generated image",
+                "  已生成图片",
                 if completed {
-                    "  Worked for 2s"
+                    "  耗时 2s"
                 } else {
-                    "■ Conversation interrupted - use /feedback if something went wrong"
+                    "■ 对话已中断 - 出问题了？用 /feedback 反馈"
                 }
             ]
         );

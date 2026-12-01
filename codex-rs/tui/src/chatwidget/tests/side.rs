@@ -17,8 +17,7 @@ async fn suppressed_interrupted_turn_notice_skips_history_warning() {
     assert!(
         inserted.iter().all(|cell| {
             let rendered = lines_to_single_string(cell);
-            !rendered.contains("Conversation interrupted")
-                && !rendered.contains("Model interrupted to submit steer instructions.")
+            !rendered.contains("对话已中断") && !rendered.contains("已中断模型以提交引导指令。")
         }),
         "unexpected interrupted-turn notice in side conversation: {inserted:?}"
     );
@@ -81,9 +80,7 @@ async fn slash_commands_without_side_flag_are_rejected_for_side_threads() {
         AppEvent::InsertHistoryCell(cell) => {
             let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
             assert!(
-                rendered.contains(
-                    "'/review' is unavailable in side conversations. Press Ctrl+C to return to the main thread first."
-                ),
+                rendered.contains("“/review” 在侧边对话中不可用。请先按 Ctrl+C 返回主线程。"),
                 "expected side conversation slash command error, got {rendered:?}"
             );
         }
@@ -116,9 +113,7 @@ async fn slash_side_is_rejected_for_side_threads() {
         AppEvent::InsertHistoryCell(cell) => {
             let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
             assert!(
-                rendered.contains(
-                    "'/side' is unavailable in side conversations. Press Ctrl+C to return to the main thread first."
-                ),
+                rendered.contains("“/side” 在侧边对话中不可用。请先按 Ctrl+C 返回主线程。"),
                 "expected side conversation slash command error, got {rendered:?}"
             );
         }
@@ -146,9 +141,7 @@ async fn side_aliases_are_rejected_during_review_mode() {
             AppEvent::InsertHistoryCell(cell) => {
                 let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
                 assert!(
-                    rendered.contains(&format!(
-                        "'/{name}' is unavailable while code review is running."
-                    )),
+                    rendered.contains(&format!("“/{name}” 在代码审查运行期间不可用。")),
                     "expected review-mode side conversation error, got {rendered:?}"
                 );
             }
@@ -175,7 +168,7 @@ async fn slash_btw_is_rejected_before_the_session_starts() {
         AppEvent::InsertHistoryCell(cell) => {
             let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
             assert!(
-                rendered.contains("'/btw' is unavailable before the session starts."),
+                rendered.contains("“/btw” 在会话开始前不可用。"),
                 "expected pre-session btw conversation error, got {rendered:?}"
             );
         }
@@ -341,7 +334,7 @@ async fn side_context_label_shows_hidden_side_snapshot() {
     chat.show_welcome_banner = false;
     chat.local_settings.tui.status_line = Some(vec!["model-name".to_string()]);
     chat.refresh_status_line();
-    let label = "ctrl+/ for side";
+    let label = "ctrl+/ 侧边对话";
     chat.set_side_conversation_context_label(Some(label.to_string()));
 
     let width = 80;
@@ -354,14 +347,8 @@ async fn side_context_label_shows_hidden_side_snapshot() {
         .backend()
         .buffer()
         .content()
-        .windows(label.len())
-        .find(|cells| {
-            cells
-                .iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-                == label
-        })
+        .windows(unicode_width::UnicodeWidthStr::width(label))
+        .find(|cells| crate::test_cell_text::cells_text(cells.iter()) == label)
         .expect("side shortcut");
     let key_style = crate::key_hint::ctrl(KeyCode::Char('/')).spans()[0].style;
     let secondary_style = crate::style::secondary_text_style();

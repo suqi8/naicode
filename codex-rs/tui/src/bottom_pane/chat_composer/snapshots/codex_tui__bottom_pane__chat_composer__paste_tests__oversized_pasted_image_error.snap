@@ -2,4 +2,4 @@
 source: tui/src/bottom_pane/chat_composer/paste_tests.rs
 expression: message
 ---
-■ Failed to paste image: image exceeds the 1 GiB input limit
+■ 粘贴图片失败：图片超过 1 GiB 输入上限

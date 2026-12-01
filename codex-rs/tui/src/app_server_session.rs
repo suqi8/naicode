@@ -619,9 +619,7 @@ pub(crate) enum TurnPermissionsOverride {
 }
 
 #[derive(Debug, thiserror::Error)]
-#[error(
-    "the selected permission profile cannot be safely represented by the legacy app-server sandbox policy; select a named or legacy-compatible permission profile"
-)]
+#[error("所选权限配置无法用旧版 app-server 沙箱策略安全表示；请选择具名的或兼容旧版的权限配置")]
 pub(crate) struct UnsupportedLegacyPermissionProfile;
 
 /// The environment choice for a new Cloud thread.
@@ -1079,9 +1077,7 @@ impl AppServerSession {
                     .and_then(|defaults| defaults.model.clone()),
             });
         if default_model.is_none() && self.thread_params_mode != ThreadParamsMode::Cloud {
-            color_eyre::eyre::bail!(
-                "No models are available. Set `model` explicitly or check your model catalog configuration."
-            );
+            color_eyre::eyre::bail!("没有可用的模型。请显式设置 `model`，或检查模型目录配置。");
         }
         self.default_model.clone_from(&default_model);
         self.available_models = available_models.clone();
@@ -1188,9 +1184,7 @@ impl AppServerSession {
         if self.thread_params_mode.settings_owner() == ThreadSettingsOwner::Server
             && selected_profile.is_some()
         {
-            color_eyre::eyre::bail!(
-                "Cloud conversations currently use server-selected permissions."
-            );
+            color_eyre::eyre::bail!("云端对话目前使用服务器选定的权限。");
         }
         let request_id = self.next_request_id();
         let session_config = self.session_config_with_effective_service_tier(config);
@@ -1518,7 +1512,7 @@ impl AppServerSession {
         config_source: ForkConfigSource<'_>,
     ) -> Result<AppServerStartedThread> {
         if self.thread_params_mode == ThreadParamsMode::Cloud {
-            color_eyre::eyre::bail!("Cloud conversations cannot be forked in the TUI yet.");
+            color_eyre::eyre::bail!("暂不支持在 TUI 中派生云端对话。");
         }
         self.thread_tool_transport()
             .check_namespace(&self.request_handle, &config.cwd)
@@ -2082,11 +2076,10 @@ impl AppServerSession {
         let gate = self.automatic_name_writes.get(&thread_id).cloned();
         let _permit = match &gate {
             // The UI awaits manual renames. Never hold it up behind a native Cloud RPC.
-            Some(gate) if matches!(&self.request_handle, AppServerRequestHandle::Cloud(_)) => {
-                Some(gate.try_acquire().wrap_err(
-                    "An automatic title is still being saved. Try renaming the thread again.",
-                )?)
-            }
+            Some(gate) if matches!(&self.request_handle, AppServerRequestHandle::Cloud(_)) => Some(
+                gate.try_acquire()
+                    .wrap_err("自动标题仍在保存中，请重新尝试重命名会话。")?,
+            ),
             Some(gate) => Some(gate.acquire().await?),
             None => None,
         };
@@ -3684,7 +3677,7 @@ mod tests {
             .await
             .err()
             .expect("bootstrap requires a model");
-        insta::assert_snapshot!(error.to_string(), @"No models are available. Set `model` explicitly or check your model catalog configuration.");
+        insta::assert_snapshot!(error.to_string(), @"没有可用的模型。请显式设置 `model`，或检查模型目录配置。");
 
         app_server.shutdown().await?;
         Ok(())
@@ -4311,7 +4304,7 @@ mod tests {
 
         assert_eq!(
             error.to_string(),
-            "the selected permission profile cannot be safely represented by the legacy app-server sandbox policy; select a named or legacy-compatible permission profile"
+            "所选权限配置无法用旧版 app-server 沙箱策略安全表示；请选择具名的或兼容旧版的权限配置"
         );
     }
 
@@ -5124,10 +5117,7 @@ mod tests {
             .await
             .expect_err("cloud fork should be unavailable");
 
-        assert_eq!(
-            error.to_string(),
-            "Cloud conversations cannot be forked in the TUI yet."
-        );
+        assert_eq!(error.to_string(), "暂不支持在 TUI 中派生云端对话。");
         assert!(commands.try_recv().is_err());
     }
 

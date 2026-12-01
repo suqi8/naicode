@@ -3,12 +3,12 @@ source: tui/src/oss_selection_tests.rs
 expression: terminal.backend()
 ---
 
-  Select an open-source provider
-  Choose a local AI server for this session.
+  选择开源提供方
+  选择本次会话要使用的本地 AI 服务器。
 
-  1. LM Studio · ● Running
-› 2. Ollama · ● Running                                                         
+  1. LM Studio · ● 运行中
+› 2. Ollama · ● 运行中                                                          
 
-  Local Ollama server (Responses API, default port 11434)
+  本地 Ollama 服务器（Responses API，默认端口 11434）
 
-  ↑/↓ choose · enter select · esc LM Studio · ⌃c exit
+  ↑/↓ 切换 · enter 选择 · esc LM Studio · ⌃c 退出

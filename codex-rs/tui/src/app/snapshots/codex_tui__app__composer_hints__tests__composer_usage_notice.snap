@@ -5,90 +5,90 @@ expression: "crate::chatwidget::tests::helpers::normalize_snapshot_paths(snapsho
 80 columns, 10 rows, running=false, queued=false
 Conversation
 
-⚠ Heads up, you have less than 10% of your 5h limit left. Run /status for a
-  breakdown.
-                                                  ⚠ 5h limit: 8% left · /status
+⚠ 提 醒 ： 你 的  5h 限 额 剩 余 不 足  10%。 运 行  /status 查 看 明 细 。
 
-› Ask Codex to do anything
+                                                   ⚠ 5h 限 额 ： 剩 余  8% · /status
 
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts                                      ⚠ 1 warning · f2 to view
+› 让  NaiCode 帮 你 做 任 何 事
+
+  GPT-5.6-Sol 默 认  · /tmp/project
+  ? 查 看 快 捷 键                                              ⚠ 1 条 警 告  · f2 查 看
 
 80 columns, 12 rows, running=true, queued=false
+Conversation row 19
 
-⚠ Heads up, you have less than 5% of your 5h limit left. Run /status for a
-  breakdown.
+⚠ 提 醒 ： 你 的  5h 限 额 剩 余 不 足  5%。 运 行  /status 查 看 明 细 。
 
-• Working (0s • esc to interrupt)
+• 工 作 中  (0s • 按  esc 中 断 )
 
-                                             ⚠ 5h limit: only 2% left · /status
+                                                 ⚠ 5h 限 额 ： 仅 剩 余  2% · /status
 
 › draft stays
 
-  GPT-5.6-Sol default · /tmp/project
-  tab to queue message
+  GPT-5.6-Sol 默 认  · /tmp/project
+  tab 加 入 消 息 队 列
 
 32 columns, 10 rows, running=true, queued=false
-  Run /status for a breakdown.
+  5%。 运 行  /status 查 看 明 细 。
 
-• Working (0s • esc to interrup…
+• 工 作 中  (0s • 按  esc 中 断 )
 
-                  ⚠ 5h <1% left
+                  ⚠ 5h 剩 余  <1%
 
 › draft stays
 
-  GPT-5.6-Sol default · /tmp/pr…
-  tab to queue message
+  GPT-5.6-Sol 默 认  · /tmp/proje…
+  tab 加 入 消 息 队 列
 
 18 columns, 10 rows, running=true, queued=false
-  a breakdown.
+  看 明 细 。
 
-• Working (0s • e…
+• 工 作 中  (0s • 按 …
 
-     ⚠ 5h 5% left
+     ⚠ 5h 剩 余  5%
 
 › draft stays
 
-  GPT-5.6-Sol def…
-  tab to queue
+  GPT-5.6-Sol 默 …
+  tab 加 入 队 列
 
 80 columns, 18 rows, running=true, queued=true
+Conversation row 17
 Conversation row 18
 Conversation row 19
 
-⚠ Heads up, you have less than 5% of your 5h limit left. Run /status for a
-  breakdown.
+⚠ 提 醒 ： 你 的  5h 限 额 剩 余 不 足  5%。 运 行  /status 查 看 明 细 。
 
-• Working (0s • esc to interrupt)
+• 工 作 中  (0s • 按  esc 中 断 )
 
-• Queued follow-up inputs
+• 排 队 的 后 续 输 入
   ↳ queued follow-up
-    ⇧← edit last queued message
-                                             ⚠ 5h limit: only 2% left · /status
+    ⇧← 编 辑 最 后 一 条 排 队 消 息
+                                                 ⚠ 5h 限 额 ： 仅 剩 余  2% · /status
 
 › draft stays
   second line
 
-  GPT-5.6-Sol default · /tmp/project
-  tab to queue message
+  GPT-5.6-Sol 默 认  · /tmp/project
+  tab 加 入 消 息 队 列
 
 80 columns, 11 rows, running=true, queued=true
-• Working (0s • esc to interrupt)
+• 工 作 中  (0s • 按  esc 中 断 )
 
-• Queued follow-up inputs
+• 排 队 的 后 续 输 入
   ↳ queued follow-up
-    ⇧← edit last queued message
+    ⇧← 编 辑 最 后 一 条 排 队 消 息
 
 › draft stays
   second line
 
-  GPT-5.6-Sol default · /tmp/project
-  tab to queue message
+  GPT-5.6-Sol 默 认  · /tmp/project
+  tab 加 入 消 息 队 列
 
 80 columns, 6 rows, running=true, queued=false
-• Working (0s • esc to interrupt)
+• 工 作 中  (0s • 按  esc 中 断 )
 
 › draft stays
 
-  GPT-5.6-Sol default · /tmp/project
-  tab to queue message
+  GPT-5.6-Sol 默 认  · /tmp/project
+  tab 加 入 消 息 队 列

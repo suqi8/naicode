@@ -2,7 +2,7 @@
 source: tui/src/app/tests/transcript_composer.rs
 expression: buffer_text(&buffer)
 ---
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会话记录/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 
 › first
 
@@ -10,6 +10,6 @@ expression: buffer_text(&buffer)
 
 
 
-⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
- q close · f3 find · esc browse prompts
+⌃space 选择
+ ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳转
+ q 关闭 · f3 查找 · esc 浏览提示词

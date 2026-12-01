@@ -3,14 +3,14 @@ source: tui/src/external_agent_config_migration/mod.rs
 expression: rendered
 ---
 
-  > Choose what to import
-  Choose items to import.
-  Codex may add files to your current project folder.
-  Your existing setup will not be changed.
-  Home
-  › [x] Settings
+  > 选择要导入的内容
+  选择要导入的项目。
+  NaiCode 可能会在当前项目目录中添加文件。
+  你现有的配置不会被修改。
+  主目录
+  › [x] 设置
         Import /Users/alex/.cursor/cli-config.json into /Users/alex/.codex/co…
 
-  Selected 1 of 1 item.
-    1. Review selection
-  Use ↑/↓ to move, space to toggle, b to go back
+  已选择 1 项，共 1 项。
+    1. 查看所选项
+  使用 ↑/↓ 移动，space 切换，b 返回

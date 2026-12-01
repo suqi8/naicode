@@ -2,40 +2,40 @@
 source: tui/src/external_agent_config_migration/flow_tests.rs
 expression: messages
 ---
-• Import started. You can keep working while it finishes.
-  Imported setup will apply to new chats.
-  Importing:
-    Settings: 1
-    Memory: 2 — project-a, project-b
-    Skills: 4 — triage, release-notes, risk-check, +1 more
-    MCP servers: 2 — docs, issues
-    Chat sessions: 3 — Alpha rollout, Beta review, Gamma notes
-    Plugins: 2 — formatter, reviewer
-• Import started. You can keep working while it finishes.
-  Imported setup will apply to new chats.
-  Importing:
-    Settings: 1
-    Memory: 2 — project-a, project-b
-    Skills: 4 — triage, release-notes, risk-check, +1 more
-    MCP servers: 2 — docs, issues
-    Chat sessions: 3 — Alpha rollout, Beta review, Gamma notes
-    Plugins: 2 — formatter, reviewer
-  1 additional item remains. After it finishes, run /import again to review it.
-• Import started. You can keep working while it finishes.
-  Imported setup will apply to new chats.
-  Importing:
-    Settings: 1
-    Memory: 2 — project-a, project-b
-    Skills: 4 — triage, release-notes, risk-check, +1 more
-    MCP servers: 2 — docs, issues
-    Chat sessions: 3 — Alpha rollout, Beta review, Gamma notes
-    Plugins: 2 — formatter, reviewer
-  2 additional items remain. After it finishes, run /import again to review them.
-• Import finished: 4 imported, 1 failed.
-  Results by type:
-    Settings: 1 imported, 0 failed
-    Memory: 2 imported, 0 failed
-    Plugins: 1 imported, 1 failed
-  Run /import again to check for additional items.
-No compatible setup was found to import.
-A previous external agent import is still running. Wait for it to finish before importing again.
+• 导入已开始。 导入过程中你可以继续操作。
+  导入的配置将应用于新的对话。
+  正在导入：
+    设置: 1
+    记忆: 2 — project-a, project-b
+    技能: 4 — triage, release-notes, risk-check，另有 1 项
+    MCP 服务器: 2 — docs, issues
+    对话会话: 3 — Alpha rollout, Beta review, Gamma notes
+    插件: 2 — formatter, reviewer
+• 导入已开始。 导入过程中你可以继续操作。
+  导入的配置将应用于新的对话。
+  正在导入：
+    设置: 1
+    记忆: 2 — project-a, project-b
+    技能: 4 — triage, release-notes, risk-check，另有 1 项
+    MCP 服务器: 2 — docs, issues
+    对话会话: 3 — Alpha rollout, Beta review, Gamma notes
+    插件: 2 — formatter, reviewer
+  还剩 1 个项目。完成后请再次运行 /import 进行查看。
+• 导入已开始。 导入过程中你可以继续操作。
+  导入的配置将应用于新的对话。
+  正在导入：
+    设置: 1
+    记忆: 2 — project-a, project-b
+    技能: 4 — triage, release-notes, risk-check，另有 1 项
+    MCP 服务器: 2 — docs, issues
+    对话会话: 3 — Alpha rollout, Beta review, Gamma notes
+    插件: 2 — formatter, reviewer
+  还剩 2 个项目。完成后请再次运行 /import 进行查看。
+• 导入完成：4 项已导入，1 项失败。
+  按类型统计的结果：
+    设置：1 项已导入，0 项失败
+    记忆：2 项已导入，0 项失败
+    插件：1 项已导入，1 项失败
+  再次运行 /import 可检查是否还有其他项目。
+未找到可导入的兼容配置。
+上一次外部代理配置导入仍在进行中。请等待其完成后再重新导入。

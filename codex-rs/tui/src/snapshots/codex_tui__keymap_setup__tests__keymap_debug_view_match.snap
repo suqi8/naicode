@@ -2,13 +2,13 @@
 source: tui/src/keymap_setup.rs
 expression: rendered
 ---
-Keypress Inspector
-Press any key to see what Codex receives. Esc is inspected; Ctrl+C closes.
-Tip: Codex can only inspect keys your terminal sends.
+按键检查器
+按任意键查看 NaiCode 收到的内容；Esc 也会检测，Ctrl+C 关闭。
+提示：NaiCode 只能检测终端实际发送的按键。
 
-Detected: f8
-Config key: f8
-Raw event: code=F(8), modifiers=none, kind=Press
+检测到：f8
+配置键名：f8
+原始事件：code=F(8), modifiers=none, kind=Press
 
-Assigned actions:
-  - chat.toggle_voice (Toggle Voice) - Start or stop a voice conversation. [Default]
+已分配的操作：
+  - chat.toggle_voice (Toggle Voice) - 开始或停止语音对话。 [默认]

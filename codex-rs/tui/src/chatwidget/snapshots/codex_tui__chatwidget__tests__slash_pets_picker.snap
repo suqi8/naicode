@@ -1,20 +1,20 @@
 ---
 source: tui/src/chatwidget/tests/slash_commands.rs
-assertion_line: 2890
 expression: popup
 ---
-  Select Pet
-  Choose a pet to wake in the terminal.
+  选择宠物
+  选择一只在终端里陪伴你的宠物。
 
-  Type to filter pets...
+  输入以筛选宠物...
 
-  Disable terminal pets
-  BSOD                                                Loading preview...
-› Codex
-  Dewey
-  Fireball
-  Null Signal
-  Rocky
-  Seedy
+  关闭终端宠物
+  BSOD          一只蓝屏小捣蛋
+› Codex         元祖 Codex 小伙伴                       正在加载预览...
+  Dewey         一只爱整洁的鸭子，陪你度过平静
+                的工作日
+  Fireball      热路径能量，助你快速迭代
+  Null Signal   来自虚空的静默信号
+  Rocky         diff 变大时的一块定心石
+  Seedy         为新点子萌发的嫩芽
 ↓
-  enter select · esc back
+  enter 选择 · esc 返回

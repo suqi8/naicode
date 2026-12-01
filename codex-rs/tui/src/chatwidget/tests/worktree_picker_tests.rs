@@ -32,8 +32,8 @@ async fn slash_new_and_fork_offer_checkout_choices_inside_local_git_repository()
     chat.dispatch_command(SlashCommand::New);
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert_chatwidget_snapshot!("worktrees_new_choices", popup);
-    assert!(popup.contains("Use current Git worktree"), "popup: {popup}");
-    assert!(popup.contains("Create new Git worktree"), "popup: {popup}");
+    assert!(popup.contains("使用当前 Git 工作树"), "popup: {popup}");
+    assert!(popup.contains("新建 Git 工作树"), "popup: {popup}");
     assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
     chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     chat.set_feature_enabled(Feature::TuiMultiBackend, /*enabled*/ true);
@@ -95,11 +95,8 @@ async fn slash_worktree_offers_current_or_new_conversation() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert_chatwidget_snapshot!("worktrees_conversation_choices", popup);
-    assert!(
-        popup.contains("Continue current conversation"),
-        "popup: {popup}"
-    );
-    assert!(popup.contains("Start new conversation"), "popup: {popup}");
+    assert!(popup.contains("继续当前会话"), "popup: {popup}");
+    assert!(popup.contains("开始新会话"), "popup: {popup}");
     assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
 }
 
@@ -173,7 +170,7 @@ async fn worktree_browser_actions_and_stale_results() {
             ..entry
         },
     );
-    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("Resume owner"));
+    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("恢复所属会话"));
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
     let AppEvent::ManagedWorktreeAction { request, action } = rx.try_recv().unwrap() else {
         panic!("copy action");
@@ -265,8 +262,8 @@ async fn worktree_browser_names_archived_and_missing_owners() {
         },
     );
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(popup.contains("Worktree: Fix settings"), "popup: {popup}");
-    assert!(!popup.contains("Resume owner"));
+    assert!(popup.contains("工作树：Fix settings"), "popup: {popup}");
+    assert!(!popup.contains("恢复所属会话"));
 }
 
 #[tokio::test]
@@ -298,7 +295,7 @@ async fn worktree_picker_custom_keys_preserve_draft_and_protect_current_checkout
         popup.replace(' ', "").contains("/repo/日本語/src"),
         "{popup}"
     );
-    assert!(popup.contains("f3 select · f2 back"), "{popup}");
+    assert!(popup.contains("f3 选择 · f2 返回"), "{popup}");
     chat.handle_key_event(KeyEvent::from(KeyCode::F(/*n*/ 3)));
     let AppEvent::ShowManagedWorktreeActions {
         request,
@@ -323,7 +320,9 @@ async fn worktree_picker_custom_keys_preserve_draft_and_protect_current_checkout
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     let unwrapped = popup.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(
-        unwrapped.contains("Switch to another checkout before deleting this one"),
+        unwrapped
+            .replace(' ', "")
+            .contains("请先切换到其他检出目录，再删除此目录"),
         "{popup}"
     );
     chat.handle_key_event(KeyEvent::from(KeyCode::Char('2')));

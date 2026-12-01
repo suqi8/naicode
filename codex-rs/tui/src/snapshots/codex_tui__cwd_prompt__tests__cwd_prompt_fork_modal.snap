@@ -3,13 +3,13 @@ source: tui/src/cwd_prompt.rs
 expression: terminal.backend()
 ---
 
-  Working directory · fork
-  Session = latest cwd recorded in the forked session                         
-  Current = your current working directory                                    
+  工作目录 · 派生
+  Session = 被派生会话中记录的最新工作目录                                    
+  Current = 你当前的工作目录                                                  
 
-› 1. Use session directory (/Users/example/session)                             
-  2. Use current directory (/Users/example/current)
-  3. Always use session directory
-  4. Always use current directory
+› 1. 使用会话目录（/Users/example/session）                                     
+  2. 使用当前目录（/Users/example/current）
+  3. 始终使用会话目录
+  4. 始终使用当前目录
 
-  enter continue · esc use session · ⌃c quit
+  enter 继续 · esc 使用会话目录 · ⌃c 退出

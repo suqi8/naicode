@@ -1,8 +1,9 @@
 ---
 source: tui/src/history_cell/tests.rs
+expression: "format!(\"Scrollback\\n{scrollback}\\n\\nRedrawable transcript\\n{transcript}\")"
 ---
 Scrollback
-• Sent by Codex from task other
+• 由 Codex 从任务 other 发送
   • One
   • This item has enough words
     to wrap
@@ -10,7 +11,7 @@ Scrollback
   • Three
 
 Redrawable transcript
-• Sent by Codex from task other
+• 由 Codex 从任务 other 发送
   • One
 
   • This item has enough words

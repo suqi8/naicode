@@ -1,6 +1,5 @@
 ---
 source: tui/src/streaming/mermaid_tests.rs
-assertion_line: 78
 expression: "stages.join(\"\\n\\n---\\n\\n\")"
 ---
 Before.
@@ -47,14 +46,11 @@ After.
 
 Before.
 
-This
+此
 Mermaid
-diagram
-doesn't
-fit the
-current
-terminal
-width.
+图超出了
+当前终端
+宽度。
 flowchart LR
 A["Codex reply<br/>completed"] --> B["Rendered in Ghostty"]
 

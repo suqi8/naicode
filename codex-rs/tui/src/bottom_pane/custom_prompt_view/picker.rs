@@ -94,9 +94,9 @@ impl CustomPromptView {
         }
 
         let cancel_label = if self.prefer_esc_to_handle_key_event() {
-            " normal mode"
+            " 普通模式"
         } else {
-            " back"
+            " 返回"
         };
         let hint = Line::from(vec![
             key_hint::plain(KeyCode::Enter).into(),

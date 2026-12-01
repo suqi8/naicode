@@ -2,10 +2,10 @@
 source: tui/src/history_cell/tests.rs
 expression: rendered
 ---
-╭─────────────────────────────────────────────────╮
-│ ✨ Update available! 0.0.0 -> 9.9.9             │
-│ Run pnpm add -g @openai/codex to update.        │
-│                                                 │
-│ See full release notes:                         │
-│ https://github.com/openai/codex/releases/latest │
-╰─────────────────────────────────────────────────╯
+╭──────────────────────────────────────────────────╮
+│ ✨ 有可用更新！ 1.3.8102 -> 9.9.9                │
+│ 运行 pnpm add -g naicode 进行更新。              │
+│                                                  │
+│ 查看完整发行说明：                               │
+│ https://github.com/suqi8/naicode/releases/latest │
+╰──────────────────────────────────────────────────╯

@@ -1,9 +1,8 @@
 ---
 source: tui/src/bottom_pane/chat_composer/reconnect_tests.rs
-assertion_line: 217
 expression: terminal.backend()
 ---
-"› /subagents  switch between this session's subagents                           "
+"› /subagents  在此会话的子智能体之间切换                                        " Hidden by multi-width symbols: [(15, " "), (17, " "), (19, " "), (21, " "), (23, " "), (25, " "), (27, " "), (29, " "), (31, " "), (33, " "), (35, " "), (37, " "), (39, " ")]
 "                                                                                "
 "› /sub                                                                          "
 "                                                                                "
@@ -12,4 +11,4 @@ expression: terminal.backend()
 "                                                                                "
 "                                                                                "
 "                                                                                "
-"                                                             100% context left  "
+"                                                               剩余上下文 100%  " Hidden by multi-width symbols: [(64, " "), (66, " "), (68, " "), (70, " "), (72, " ")]

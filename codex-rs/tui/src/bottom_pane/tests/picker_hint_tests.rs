@@ -32,7 +32,7 @@ fn popup_hints_follow_configured_bindings() {
         );
         let rendered = render_snapshot(&pane, area);
         assert_snapshot!(format!("popup_hint_{name}"), rendered);
-        assert!(rendered.contains("f3 select · f2 back"), "{rendered}");
+        assert!(rendered.contains("f3 选择 · f2 返回"), "{rendered}");
         pane.handle_key_event(KeyEvent::from(KeyCode::F(/*n*/ 2)));
         assert!(pane.view_stack.is_empty());
     }

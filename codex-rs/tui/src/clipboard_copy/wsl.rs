@@ -89,7 +89,7 @@ async fn copy_with_writers(
     }
     .await;
     fallback.map_err(|error| match clip_error {
-        Some(clip_error) => format!("{clip_error}; {error}"),
+        Some(clip_error) => format!("{clip_error}；{error}"),
         None => error,
     })
 }

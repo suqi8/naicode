@@ -3,20 +3,20 @@ source: tui/src/history_cell/mcp_tests.rs
 expression: "format!(\"compact:\\n{}\\n\\nhistory:\\n{}\\n\\ntranscript:\\n{}\",\nvisible_lines(cell.compact_hyperlink_lines(80)).iter().map(ToString::to_string).collect::<Vec<_>>().join(\"\\n\"),\ndisplay.iter().map(ToString::to_string).collect::<Vec<_>>().join(\"\\n\"),\ntranscript.iter().map(ToString::to_string).collect::<Vec<_>>().join(\"\\n\"),)"
 ---
 compact:
-• Called search.lookup
+• 已调用 search.lookup
   └ third
     fourth
     fifth
 
 history:
-• Called search.lookup({"title":"Search query"})
+• 已调用 search.lookup({"title":"Search query"})
   └ first
     second
     third
-    +2 lines (⌃t to view transcript)
+    +2 行（按 ⌃t 查看会话记录）
 
 transcript:
-• Called search.lookup({"title":"Search query"})
+• 已调用 search.lookup({"title":"Search query"})
   └ first
     second
     third

@@ -3,8 +3,8 @@ source: tui/src/app/tests.rs
 expression: dialog.trim_end()
 ---
 
- This will discard unsent input and lose this temporary chat’s history. Close “Fix cache”?
+ 此操作会丢弃未发送的输入，并丢失此临时对话的历史记录。确定要关闭“Fix cache”吗？
 
-  Cancel    Close
+  取消      关闭
 
- ←/→ choose · Enter confirm · Esc cancel
+ ←/→ 选择 · Enter 确认 · Esc 取消

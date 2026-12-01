@@ -18,7 +18,7 @@ impl App {
                 let result = tui
                     .clipboard
                     .copy(text, CopyFormat::Markdown, tui.frame_requester());
-                self.chat_widget.show_copy_result("last message", result);
+                self.chat_widget.show_copy_result("最后一条消息", result);
             }
             KeyEventAction::PasteImage {
                 text_fallback,

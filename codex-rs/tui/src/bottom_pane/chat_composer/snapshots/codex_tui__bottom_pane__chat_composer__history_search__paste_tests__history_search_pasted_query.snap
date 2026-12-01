@@ -1,10 +1,9 @@
 ---
 source: tui/src/bottom_pane/chat_composer/history_search_paste_tests.rs
-assertion_line: 51
 expression: terminal.backend()
 ---
 "                                                                      "
 "› git status                                                          "
 "                                                                      "
 "                                                                      "
-"  reverse-i-search: git status  enter accept · esc cancel             "
+"  reverse-i-search: git status  enter 接受 · esc 取消                 " Hidden by multi-width symbols: [(39, " "), (41, " "), (50, " "), (52, " ")]

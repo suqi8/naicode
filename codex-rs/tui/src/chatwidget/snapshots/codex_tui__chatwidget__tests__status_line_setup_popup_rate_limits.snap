@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/status_surface_previews.rs
 expression: status_line_popup_snapshot(&mut chat)
 ---
-  Configure Status Line
-  Select which items to display in the status line.
+  配置状态栏
+  选择要在状态栏中显示的项目。
 
-  Type to search
+  输入以搜索
 
-› [x] Use theme colors      Apply colors from the active /theme
+› [x] 使用主题颜色          应用当前 /theme 的颜色
   ───────────────────────
-  [x] monthly-limit         Remaining usage on the monthly usage limit (omitted when unavailable)
-  [x] weekly-limit          Remaining usage on the weekly usage limit (omitted when unavailable)
-  [ ] model                 Current model name
-  [ ] model-with-reasoning  Current model name with reasoning level
-  [ ] reasoning             Current reasoning level
-  [ ] current-dir           Current working directory
+  [x] monthly-limit         每月用量限额的剩余用量（不可用时省略）
+  [x] weekly-limit          每周用量限额的剩余用量（不可用时省略）
+  [ ] model                 当前模型名称
+  [ ] model-with-reasoning  带推理级别的当前模型名称
+  [ ] reasoning             当前推理级别
+  [ ] current-dir           当前工作目录
 ↓
-  monthly 65% left · weekly 50% left
-  space toggle · ←/→ reorder · enter save · esc cancel
+  monthly 剩余 65% · weekly 剩余 50%
+  space 切换 · ←/→ 排序 · enter 保存 · esc 取消

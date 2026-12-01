@@ -38,7 +38,7 @@ fn promoted_banner_uses_picker_hints_and_preserves_the_draft() {
         );
         let rendered = render_snapshot(&pane, area);
         assert!(rendered.contains("View usage"), "{rendered}");
-        assert!(rendered.contains("f3 select · f2 back"), "{rendered}");
+        assert!(rendered.contains("f3 选择 · f2 返回"), "{rendered}");
         if confirm {
             assert_snapshot!(format!("promoted_action_banner_{width}"), rendered);
         }
@@ -238,10 +238,10 @@ fn information_banner_preserves_input_and_honors_dismissal() {
             pane.desired_height(/*width*/ 70),
         );
         let rendered = render_snapshot(&pane, area);
-        assert!(!rendered.contains("no matches"));
-        assert!(!rendered.contains("Press a number"));
+        assert!(!rendered.contains("无匹配"));
+        assert!(!rendered.contains("按数字键选择"));
         assert_eq!(
-            rendered.contains("esc to dismiss"),
+            rendered.contains("esc 关闭"),
             dismissal == BannerDismissal::Dismissible
         );
         if dismissal == BannerDismissal::Persistent {

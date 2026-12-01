@@ -455,19 +455,19 @@ impl HistoryCell for SessionHeaderHistoryCell {
         let mut lines = vec![
             Line::from(format!("NaiCode (v{})", self.version)),
             Line::from(format!(
-                "model: {}{}",
+                "模型：{}{}",
                 self.model,
                 self.reasoning_label()
                     .map(|reasoning| format!(" {reasoning}"))
                     .unwrap_or_default()
             )),
             Line::from(format!(
-                "directory: {}",
+                "目录：{}",
                 self.format_directory(/*max_width*/ None)
             )),
         ];
         if self.yolo_mode {
-            lines.push(Line::from("permissions: YOLO 模式"));
+            lines.push(Line::from("权限：YOLO 模式"));
         }
         lines
     }

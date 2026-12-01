@@ -3,14 +3,12 @@ source: tui/src/startup_hooks_review.rs
 expression: "render_lines(&view, 40)"
 ---
 
-  Hooks need review
-  2 hooks are new or changed.
-  Hooks can run outside the sandbox
-  after you trust them.
-  Trusting hooks...
+  钩 子 需 要 审 查
+  有  2 个 钩 子 是 新 增 或 已 变 更 的 。
+  信 任 钩 子 后 ， 它 们 可 以 在 沙 箱 之 外 运 行 。
+  正 在 信 任 钩 子 ...
 
 
-›    Review hooks
-     Trust all and continue
-     Continue without trusting (hooks
-     won't run)
+›    审 查 钩 子
+     全 部 信 任 并 继 续
+     不 信 任 直 接 继 续 （ 钩 子 将 不 会 运 行 ）

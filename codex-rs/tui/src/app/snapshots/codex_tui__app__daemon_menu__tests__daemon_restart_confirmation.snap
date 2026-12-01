@@ -2,27 +2,27 @@
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Agent command center  Group: Project  g
-   All 0   Needs you 0   Working 0   Ready 0   Inactive 0
+  智能体指挥中心  分组：项目  g
+   全部 0   待你处理 0   运行中 0   就绪 0   未活动 0
   ────────────────────────────────────────────────────────────────────────────
-  No tasks yet
+  暂无任务
 
 
 
 
-      Restart background server?
-      Active or queued work in other chats may be interrupted.
-      Codex will reconnect automatically.
+      重启后台服务？
+      其他对话中正在进行或排队的工作可能会被中断。
+      NaiCode 会自动重新连接。
 
 
-    › 1. Cancel
-      2. Restart
+    › 1. 取消
+      2. 重启
 
-      enter select · esc back
-
-
-
+      enter 选择 · esc 返回
 
 
 
-  Service v0.153.0 < Codex CLI v0.154.0 · /daemon
+
+
+
+  服务 v0.153.0 < NaiCode CLI v0.154.0 · /daemon

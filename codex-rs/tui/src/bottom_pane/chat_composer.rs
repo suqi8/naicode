@@ -249,7 +249,7 @@
 //! Large pastes insert an element placeholder in the buffer and store the full text in
 //! `pending_pastes`. The placeholder label is derived from the pasted character count:
 //!
-//! - First paste of a given size uses `[Pasted Content N chars]`.
+//! - First paste of a given size uses `[已粘贴 N 个字符]`.
 //! - Additional pending pastes of the same size add a numeric suffix (`#2`, `#3`, ...), where the
 //!   next suffix is computed from the placeholders that still exist in `pending_pastes`.
 //! - When all placeholders for a size are cleared or deleted, the next paste of that size reuses
@@ -2010,7 +2010,7 @@ impl ChatComposer {
     }
 
     fn next_large_paste_placeholder(&self, char_count: usize) -> String {
-        let base = format!("[Pasted Content {char_count} chars]");
+        let base = format!("[已粘贴 {char_count} 个字符]");
         let prefix = format!("{base} #");
         let mut max_suffix = 0usize;
 
@@ -3181,7 +3181,7 @@ impl ChatComposer {
                 .slash_input()
                 .validate_submission(&text, input_starts_with_space)
         {
-            let message = format!(r#"无法识别的命令 '/{name}'。输入 "/" 查看支持的命令列表。"#);
+            let message = format!(r#"无法识别的命令 "/{name}"。输入 "/" 查看支持的命令列表。"#);
             self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
                 history_cell::new_info_event(message, /*hint*/ None),
             )));
@@ -6124,7 +6124,7 @@ mod tests {
         assert!(composer.is_empty());
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
 
         let (result, needs_redraw) =
@@ -6135,7 +6135,7 @@ mod tests {
         assert!(composer.is_empty());
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Normal".magenta())
+            Some("Vim 普通模式".magenta())
         );
         assert_eq!(composer.footer.mode, FooterMode::ComposerEmpty);
         assert!(!composer.footer.esc_backtrack_hint);
@@ -6143,7 +6143,7 @@ mod tests {
         composer.handle_key_event(KeyEvent::new(KeyCode::Char('R'), KeyModifiers::NONE));
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Replace".cyan())
+            Some("Vim 替换模式".cyan())
         );
         snapshot_composer_state(
             "vim_replace_mode",
@@ -6162,7 +6162,7 @@ mod tests {
         composer.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Normal".magenta())
+            Some("Vim 普通模式".magenta())
         );
     }
 
@@ -6194,7 +6194,7 @@ mod tests {
         assert!(matches!(composer.popups.active, ActivePopup::Command(_)));
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
     }
 
@@ -6228,7 +6228,7 @@ mod tests {
         assert!(composer.is_empty());
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
         assert!(matches!(result, InputResult::Command(SlashCommand::Diff)));
     }
@@ -6260,7 +6260,7 @@ mod tests {
         assert!(needs_redraw);
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
         match result {
             InputResult::CommandWithArgs(cmd, args, text_elements) => {
@@ -6306,7 +6306,7 @@ mod tests {
         assert_eq!(composer.draft.textarea.text(), "");
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
     }
 
@@ -6404,7 +6404,7 @@ mod tests {
         let large = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 5);
         composer.handle_paste(large.clone());
         let char_count = large.chars().count();
-        let placeholder = format!("[Pasted Content {char_count} chars]");
+        let placeholder = format!("[已粘贴 {char_count} 个字符]");
         assert_eq!(composer.draft.textarea.text(), placeholder);
         assert_eq!(
             composer.draft.pending_pastes,
@@ -6470,7 +6470,7 @@ mod tests {
         );
 
         let paste = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 4);
-        let base = format!("[Pasted Content {} chars]", paste.chars().count());
+        let base = format!("[已粘贴 {} 个字符]", paste.chars().count());
 
         composer.handle_paste(paste.clone());
         assert_eq!(composer.draft.textarea.text(), base);
@@ -6507,7 +6507,7 @@ mod tests {
         assert!(composer.draft.textarea.is_vim_enabled());
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Normal".magenta())
+            Some("Vim 普通模式".magenta())
         );
 
         composer.handle_key_event(KeyEvent::new(KeyCode::Char('i'), KeyModifiers::NONE));
@@ -6518,7 +6518,7 @@ mod tests {
         assert!(composer.draft.textarea.is_vim_enabled());
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
         assert!(composer.is_empty());
         match result {
@@ -6552,7 +6552,7 @@ mod tests {
 
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
         assert!(composer.is_empty());
         match result {
@@ -6588,7 +6588,7 @@ mod tests {
         assert_eq!(composer.draft.textarea.text(), "/not-a-command");
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
     }
 
@@ -6617,14 +6617,14 @@ mod tests {
             .set_cursor(composer.draft.textarea.text().len());
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Insert".green())
+            Some("Vim 插入模式".green())
         );
         assert_eq!(composer.draft.textarea.cursor(), "hey".len());
 
         composer.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Normal".magenta())
+            Some("Vim 普通模式".magenta())
         );
         assert_eq!(composer.draft.textarea.cursor(), "he".len());
     }
@@ -9220,7 +9220,7 @@ mod tests {
         let large = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 10);
         let needs_redraw = composer.handle_paste(large.clone());
         assert!(needs_redraw);
-        let placeholder = format!("[Pasted Content {} chars]", large.chars().count());
+        let placeholder = format!("[已粘贴 {} 个字符]", large.chars().count());
         assert_eq!(composer.draft.textarea.text(), placeholder);
         assert_eq!(composer.draft.pending_pastes.len(), 1);
         assert_eq!(composer.draft.pending_pastes[0].0, placeholder);
@@ -10447,7 +10447,7 @@ mod tests {
         );
 
         let large = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 5);
-        let placeholder = format!("[Pasted Content {} chars]", large.chars().count());
+        let placeholder = format!("[已粘贴 {} 个字符]", large.chars().count());
 
         composer.handle_paste(large.clone());
         composer.insert_str(" @ma");
@@ -10734,7 +10734,7 @@ mod tests {
             .map(|(content, is_large)| {
                 composer.handle_paste(content.clone());
                 if *is_large {
-                    let placeholder = format!("[Pasted Content {} chars]", content.chars().count());
+                    let placeholder = format!("[已粘贴 {} 个字符]", content.chars().count());
                     expected_text.push_str(&placeholder);
                     expected_pending_count += 1;
                 } else {
@@ -10749,19 +10749,16 @@ mod tests {
             states,
             vec![
                 (
-                    format!("[Pasted Content {} chars]", test_cases[0].0.chars().count()),
+                    format!("[已粘贴 {} 个字符]", test_cases[0].0.chars().count()),
+                    1
+                ),
+                (
+                    format!("[已粘贴 {} 个字符] and ", test_cases[0].0.chars().count()),
                     1
                 ),
                 (
                     format!(
-                        "[Pasted Content {} chars] and ",
-                        test_cases[0].0.chars().count()
-                    ),
-                    1
-                ),
-                (
-                    format!(
-                        "[Pasted Content {} chars] and [Pasted Content {} chars]",
+                        "[已粘贴 {} 个字符] and [已粘贴 {} 个字符]",
                         test_cases[0].0.chars().count(),
                         test_cases[2].0.chars().count()
                     ),
@@ -10810,7 +10807,7 @@ mod tests {
             .map(|(content, is_large)| {
                 composer.handle_paste(content.clone());
                 if *is_large {
-                    let placeholder = format!("[Pasted Content {} chars]", content.chars().count());
+                    let placeholder = format!("[已粘贴 {} 个字符]", content.chars().count());
                     current_pos += placeholder.len();
                 } else {
                     current_pos += content.len();
@@ -10849,7 +10846,7 @@ mod tests {
         assert_eq!(
             deletion_states,
             vec![
-                (" and [Pasted Content 1006 chars]".to_string(), 1),
+                (" and [已粘贴 1006 个字符]".to_string(), 1),
                 (" and ".to_string(), 0),
             ]
         );
@@ -10874,7 +10871,7 @@ mod tests {
         );
 
         let paste = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 4);
-        let placeholder_base = format!("[Pasted Content {} chars]", paste.chars().count());
+        let placeholder_base = format!("[已粘贴 {} 个字符]", paste.chars().count());
         let placeholder_second = format!("{placeholder_base} #2");
 
         composer.handle_paste(paste.clone());
@@ -10916,7 +10913,7 @@ mod tests {
         );
 
         let paste = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 4);
-        let base = format!("[Pasted Content {} chars]", paste.chars().count());
+        let base = format!("[已粘贴 {} 个字符]", paste.chars().count());
         let second = format!("{base} #2");
         let third = format!("{base} #3");
 
@@ -10961,7 +10958,7 @@ mod tests {
         );
 
         let paste = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 4);
-        let base = format!("[Pasted Content {} chars]", paste.chars().count());
+        let base = format!("[已粘贴 {} 个字符]", paste.chars().count());
 
         composer.handle_paste(paste.clone());
         assert_eq!(composer.draft.textarea.text(), base);
@@ -11004,7 +11001,7 @@ mod tests {
         ];
 
         let paste = "x".repeat(LARGE_PASTE_CHAR_THRESHOLD + 4);
-        let placeholder = format!("[Pasted Content {} chars]", paste.chars().count());
+        let placeholder = format!("[已粘贴 {} 个字符]", paste.chars().count());
 
         let states: Vec<_> = test_cases
             .into_iter()
@@ -11251,7 +11248,7 @@ mod tests {
         assert_eq!(composer.draft.textarea.text(), "hello");
         assert_eq!(
             composer.vim_mode_indicator_span(),
-            Some("Vim: Normal".magenta())
+            Some("Vim 普通模式".magenta())
         );
         assert!(!composer.draft.textarea.is_vim_operator_pending());
     }
@@ -12186,7 +12183,7 @@ mod tests {
         let flushed = composer.handle_paste_burst_flush(flush_time);
         assert!(flushed, "expected flush after stopping fast input");
 
-        let expected_placeholder = format!("[Pasted Content {count} chars]");
+        let expected_placeholder = format!("[已粘贴 {count} 个字符]");
         assert_eq!(composer.draft.textarea.text(), expected_placeholder);
         assert_eq!(composer.draft.pending_pastes.len(), 1);
         assert_eq!(composer.draft.pending_pastes[0].0, expected_placeholder);
@@ -12564,7 +12561,7 @@ mod tests {
             /*disable_paste_burst*/ false,
         );
 
-        let placeholder = "[Pasted Content 5 chars]".to_string();
+        let placeholder = "[已粘贴 5 个字符]".to_string();
         composer.draft.textarea.insert_element(&placeholder);
         composer
             .draft
@@ -12592,7 +12589,7 @@ mod tests {
 
         let first_paste = "a".repeat(LARGE_PASTE_CHAR_THRESHOLD + 4);
         let second_paste = "b".repeat(LARGE_PASTE_CHAR_THRESHOLD + 4);
-        let base = format!("[Pasted Content {} chars]", first_paste.chars().count());
+        let base = format!("[已粘贴 {} 个字符]", first_paste.chars().count());
         let second = format!("{base} #2");
 
         composer.handle_paste(first_paste.clone());

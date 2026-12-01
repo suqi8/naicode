@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/status_surface_previews.rs
 expression: status_line_popup_snapshot(&mut chat)
 ---
-  Configure Status Line
-  Select which items to display in the status line.
+  配置状态栏
+  选择要在状态栏中显示的项目。
 
-  Type to search
+  输入以搜索
 
-› [x] Use theme colors      Apply colors from the active /theme
+› [x] 使用主题颜色          应用当前 /theme 的颜色
   ───────────────────────
-  [x] project-name          Project name (omitted when unavailable)
-  [x] git-branch            Current Git branch (omitted when unavailable)
-  [x] thread-title          Current thread title, or thread identifier when unnamed
-  [x] daybreak              Whether Daybreak is enabled for this thread
-  [ ] model                 Current model name
-  [ ] model-with-reasoning  Current model name with reasoning level
+  [x] project-name          项目名称（不可用时省略）
+  [x] git-branch            当前 Git 分支（不可用时省略）
+  [x] thread-title          当前线程标题，未命名时显示线程标识符
+  [x] daybreak              当前线程是否启用 Daybreak
+  [ ] model                 当前模型名称
+  [ ] model-with-reasoning  带推理级别的当前模型名称
 ↓
-  my-project · feature/mixed-preview · Mixed preview thread · Daybreak on
-  space toggle · ←/→ reorder · enter save · esc cancel
+  my-project · feature/mixed-preview · Mixed preview thread · Daybreak 已开启
+  space 切换 · ←/→ 排序 · enter 保存 · esc 取消

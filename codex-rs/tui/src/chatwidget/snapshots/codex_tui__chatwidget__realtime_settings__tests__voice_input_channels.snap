@@ -2,14 +2,14 @@
 source: tui/src/chatwidget/realtime_settings_tests.rs
 expression: "render_bottom_popup(&chat, 90)"
 ---
-  Microphone: Zen Go Synergy Core Playback
-  Select the input channels to mix. Select at least one.
+  麦克风：Zen Go Synergy Core Playback
+  选择要混合的输入声道，至少选择一个。
 
-  Type to search
+  输入以搜索
 
-› [x] Input 1
-  [ ] Input 2
-  [ ] Input 3
-  [ ] Input 4
+› [x] 输入 1
+  [ ] 输入 2
+  [ ] 输入 3
+  [ ] 输入 4
 
-  space toggle · enter save · esc cancel
+  space 切换 · enter 保存 · esc 取消

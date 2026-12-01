@@ -5,7 +5,7 @@ use pretty_assertions::assert_eq;
 
 const PREFIX: &str = "The top is PR #42.\n\n";
 const SUFFIX: &str = "Branch: feature/rollout.";
-const ACTIVITY: &str = "• Completed `/root/stack_tip`\n";
+const ACTIVITY: &str = "• 已完成 `/root/stack_tip`\n";
 
 #[derive(Debug, PartialEq, Eq)]
 enum FinalizedEvent {
@@ -126,7 +126,7 @@ async fn subagent_completion_preserves_stream_and_authoritative_answer() {
 
               Branch: feature/rollout.
 
-            • Completed `/root/stack_tip`
+            • 已完成 `/root/stack_tip`
             ");
         }
     }
@@ -155,7 +155,7 @@ async fn interrupted_answer_flushes_queued_subagent_activity() {
     let FinalizedEvent::History(interrupted) = &events[2] else {
         panic!("expected interruption notice after the answer and subagent activity");
     };
-    assert!(interrupted.starts_with("■ Conversation interrupted"));
+    assert!(interrupted.starts_with("■ 对话已中断"));
     assert!(chat.interrupts.is_empty());
     assert!(chat.stream_controller.is_none());
 }

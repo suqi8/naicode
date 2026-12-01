@@ -1,12 +1,12 @@
 ---
 source: tui/src/app/agents_overview_tests.rs
-expression: "crate::chatwidget::tests::helpers::render_bottom_popup(&app.chat_widget, 96)"
+expression: rendered
 ---
-  Unable to complete action
+  无法完成操作
   Failed to carry forward approvals reviewer: invalid value for `approvals_reviewer`: `User`
   is not in the allowed set [AutoReview] (set by <requirements>)
 
 
-› 1. Return to command center
+› 1. 返回指挥中心
 
-  enter select · esc back
+  enter 选择 · esc 返回

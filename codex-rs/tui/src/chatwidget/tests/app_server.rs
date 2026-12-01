@@ -135,7 +135,7 @@ async fn session_and_settings_sync_server_provider_id() {
             .handle
             .copy_text()
     };
-    assert!(!status(&mut chat).contains("Model provider:"));
+    assert!(!status(&mut chat).contains("模型提供方:"));
 
     let first_id = ThreadId::new();
     let mut first = configured_thread_session(first_id);
@@ -157,12 +157,12 @@ async fn session_and_settings_sync_server_provider_id() {
     chat.handle_thread_session(first.clone());
     assert!(chat.daybreak_account_eligible());
     let displayed = status(&mut chat);
-    assert!(displayed.contains("Model provider:") && displayed.contains("server-ollama"));
+    assert!(displayed.contains("模型提供方:") && displayed.contains("server-ollama"));
     assert!(!displayed.contains("local-provider.example"));
-    assert!(!displayed.contains("ChatGPT workspace:"));
+    assert!(!displayed.contains("工作区:"));
     assert_eq!(
         status_line_text(&chat).as_deref(),
-        Some("provider: server-ollama")
+        Some("提供方：server-ollama")
     );
 
     let mut other = configured_thread_session(ThreadId::new());
@@ -178,7 +178,7 @@ async fn session_and_settings_sync_server_provider_id() {
     assert!(chat.daybreak_account_eligible());
     chat.bottom_pane
         .set_composer_text("/daybreak".to_string(), Vec::new(), Vec::new());
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("broader access"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("网络安全工作的扩展访问权限"));
 
     chat.config.config_layer_stack = chat
         .config
@@ -199,10 +199,10 @@ async fn session_and_settings_sync_server_provider_id() {
     assert!(!chat.daybreak_account_eligible());
     insta::assert_snapshot!(
         status_line_text(&chat).unwrap(),
-        @"profile: work · provider: server-updated"
+        @"配置档：work · 提供方：server-updated"
     );
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(!popup.contains("broader access"));
+    assert!(!popup.contains("网络安全工作的扩展访问权限"));
     assert_chatwidget_snapshot!("daybreak_hidden_after_provider_settings_change", popup);
 
     let mut restored = thread_settings_for_test("gpt-5.4", first_id);
@@ -212,7 +212,7 @@ async fn session_and_settings_sync_server_provider_id() {
         /*replay_kind*/ None,
     );
     assert!(chat.daybreak_account_eligible());
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("broader access"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("网络安全工作的扩展访问权限"));
 }
 
 fn start_safety_buffering_test_turn(
@@ -945,7 +945,7 @@ async fn collab_spawn_end_shows_requested_model_and_effort() {
         .join("\n");
 
     assert!(
-        rendered.contains("Spawned Robie [explorer] (gpt-5 high)"),
+        rendered.contains("已启动 Robie [explorer] (gpt-5 high)"),
         "expected spawn line to include agent metadata and requested model, got {rendered:?}"
     );
 }
@@ -1107,7 +1107,7 @@ async fn live_app_server_turn_completed_clears_working_status_after_answer_item(
         .collect::<Vec<_>>();
     assert_eq!(
         completion_cells,
-        vec!["Worked for [duration] • [completion time]"]
+        vec!["耗时 [duration] • [completion time]"]
     );
     assert!(!chat.bottom_pane.is_task_running());
     assert!(chat.bottom_pane.status_widget().is_none());
@@ -1427,7 +1427,7 @@ async fn live_app_server_file_change_item_started_preserves_changes() {
     assert_eq!(replayed.len(), 1);
     assert_eq!(lines_to_single_string(&replayed[0]), transcript);
     insta::assert_snapshot!(transcript, @"
-    • Added foo.txt (+1 -0)
+    • 已添加 foo.txt (+1 -0)
         1 +hello
     ");
 }
@@ -2172,8 +2172,8 @@ async fn live_app_server_cyber_policy_error_renders_dedicated_notice() {
     let cells = drain_insert_history(&mut rx);
     assert_eq!(cells.len(), 1);
     let rendered = lines_to_single_string(&cells[0]);
-    assert!(rendered.contains("This content can’t be shown"));
-    assert!(rendered.contains("We take extra care with some cybersecurity requests"));
+    assert!(rendered.contains("无法显示此内容"));
+    assert!(rendered.contains("对于部分网络安全请求，我们会格外谨慎。"));
     assert!(!rendered.contains("server fallback message"));
     assert!(!chat.bottom_pane.is_task_running());
 }
@@ -2206,8 +2206,8 @@ async fn app_server_safety_access_errors_render_dedicated_notice() {
         let cells = drain_insert_history(&mut rx);
         assert_eq!(cells.len(), 1);
         let rendered = lines_to_single_string(&cells[0]);
-        assert!(rendered.contains("This content can't be shown"));
-        assert!(rendered.contains("biological research"));
+        assert!(rendered.contains("无法显示此内容"));
+        assert!(rendered.contains("生物研究"));
         rendered_cases.push((case, rendered));
     }
 
@@ -2237,8 +2237,8 @@ async fn live_app_server_model_verification_renders_warning() {
     let cells = drain_insert_history_transcript(&mut rx);
     assert_eq!(cells.len(), 1);
     let rendered = lines_to_single_string(&cells[0]);
-    assert!(rendered.contains("multiple flags for possible cybersecurity risk"));
-    assert!(rendered.contains("extra safety checks are on"));
+    assert!(rendered.contains("被多次标记为可能存在网络安全风险"));
+    assert!(rendered.contains("开启了额外的安全检查"));
     assert!(rendered.contains("Trusted Access for Cyber"));
     assert!(rendered.contains("https://chatgpt.com/cyber"));
 }

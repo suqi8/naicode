@@ -3,15 +3,14 @@ source: tui/src/onboarding/trust_directory.rs
 expression: terminal.backend()
 ---
 
-  Folder access
+  文件夹访问权限
   /workspace/project                                                
 
-  Config, hooks, and exec policies from untrusted folders stay
-  disabled. Trusted project folders can still contribute settings.
-  Skills still load, and tools follow your permission settings.
-  Opening will not change saved trust.
+  来自未受信任文件夹的配置、钩子和执行策略将保持禁用。受信任的项目文
+  件夹仍可提供设置。技能仍会加载，工具遵循你的权限设置。以受限模式打
+  开不会更改已保存的信任设置。
 
-› 1. Open restricted                                                  
-  2. Back to Agent Command Center
+› 1. 以受限模式打开                                                   
+  2. 返回智能体指挥中心
 
-  enter continue · esc back
+  enter 继续 · esc 返回

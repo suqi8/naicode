@@ -32,7 +32,7 @@ impl TranscriptView {
             return Some(TranscriptFooter {
                 text: vec![
                     Line::from(format!("复制{target}")).bold(),
-                    navigation_line("↑/↓/j/k select · g/G ends · enter copy · esc close"),
+                    navigation_line("↑/↓/j/k 选择 · g/G 跳到首尾 · enter 复制 · esc 关闭"),
                 ]
                 .into(),
                 cursor_column: None,
@@ -67,21 +67,21 @@ impl TranscriptView {
                 let (full, short, minimal) =
                     if mark.kind == super::select_mode::table::TableMarkKind::Text {
                         (
-                            "arrows/hjkl move in cell · o swap · y copy · v/esc clear",
-                            "arrows move · y copy · esc clear",
-                            "y copy · esc clear",
+                            "方向键/hjkl 单元格内移动 · o 交换 · y 复制 · v/esc 清除",
+                            "方向键 移动 · y 复制 · esc 清除",
+                            "y 复制 · esc 清除",
                         )
                     } else {
                         (
                             concat!(
-                                "arrows/hjkl extend cells · tab expand to table",
-                                " · v mark text · o swap · y copy · esc clear"
+                                "方向键/hjkl 扩展单元格 · tab 展开到表格",
+                                " · v 标记文本 · o 交换 · y 复制 · esc 清除"
                             ),
-                            "arrows extend · v mark text · y copy",
-                            "v mark text · y copy",
+                            "方向键 扩展 · v 标记文本 · y 复制",
+                            "v 标记文本 · y 复制",
                         )
                     };
-                [full, short, minimal, "esc clear"].map(str::to_owned)
+                [full, short, minimal, "esc 清除"].map(str::to_owned)
             } else if !has_selected_text
                 && let Some(label) = self.block_hint()
                 && let Some(mark) = self
@@ -92,32 +92,32 @@ impl TranscriptView {
                 let mark = mark.display_label();
                 [
                     format!(
-                        "arrows/hjkl move · v mark text · V mark lines · {mark} mark {label} · / find · q close"
+                        "方向键/hjkl 移动 · v 标记文本 · V 标记行 · {mark} 标记 {label} · / 查找 · q 关闭"
                     ),
-                    format!("arrows move · {mark} mark {label} · v mark text"),
-                    format!("{mark} mark {label} · q close"),
-                    format!("{mark} mark {label}"),
+                    format!("方向键 移动 · {mark} 标记 {label} · v 标记文本"),
+                    format!("{mark} 标记 {label} · q 关闭"),
+                    format!("{mark} 标记 {label}"),
                 ]
             } else if has_selected_text {
                 let copy = crate::key_hint::ctrl(KeyCode::Char('c')).display_label();
                 [
                     format!(
-                        "arrows/hjkl/w/b/e/shift+arrows move · home/end/0/$/g/G/⌃home/⌃end ends · pgup/pgdn/⌃b/⌃f/⌃u/⌃d page · v/space/V mark · o swap · / find · y/{copy} copy · enter copy & latest · esc clear · q close"
+                        "方向键/hjkl/w/b/e/shift+方向键 移动 · home/end/0/$/g/G/⌃home/⌃end 跳到首尾 · pgup/pgdn/⌃b/⌃f/⌃u/⌃d 翻页 · v/space/V 标记 · o 交换 · / 查找 · y/{copy} 复制 · enter 复制并回到最新 · esc 清除 · q 关闭"
                     ),
                     format!(
-                        "arrows/hjkl move · o swap · y/{copy} copy · enter copy & latest · esc clear · q close"
+                        "方向键/hjkl 移动 · o 交换 · y/{copy} 复制 · enter 复制并回到最新 · esc 清除 · q 关闭"
                     ),
-                    format!("y/{copy} copy · enter copy & latest · esc clear · q close"),
-                    "enter copy · q close".to_owned(),
+                    format!("y/{copy} 复制 · enter 复制并回到最新 · esc 清除 · q 关闭"),
+                    "enter 复制 · q 关闭".to_owned(),
                 ]
             } else {
                 [
-                    "arrows/hjkl/w/b/e move · home/end/0/$/g/G/⌃home/⌃end ends · pgup/pgdn/⌃b/⌃f/⌃u/⌃d page · v/space/V/shift+arrows mark · / find · n/N next · enter/q/esc close"
+                    "方向键/hjkl/w/b/e 移动 · home/end/0/$/g/G/⌃home/⌃end 跳到首尾 · pgup/pgdn/⌃b/⌃f/⌃u/⌃d 翻页 · v/space/V/shift+方向键 标记 · / 查找 · n/N 下一个 · enter/q/esc 关闭"
                         .to_owned(),
-                    "arrows/hjkl/w/b/e move · 0/$/g/G ends · v/space/V mark · / find · enter/q/esc close"
+                    "方向键/hjkl/w/b/e 移动 · 0/$/g/G 跳到首尾 · v/space/V 标记 · / 查找 · enter/q/esc 关闭"
                         .to_owned(),
-                    "arrows/hjkl move · v/space/V mark · / find · enter/q/esc close".to_owned(),
-                    "v mark · enter/q close".to_owned(),
+                    "方向键/hjkl 移动 · v/space/V 标记 · / 查找 · enter/q/esc 关闭".to_owned(),
+                    "v 标记 · enter/q 关闭".to_owned(),
                 ]
             };
             return Some(TranscriptFooter {
@@ -140,7 +140,7 @@ impl TranscriptView {
                         [
                             self.status_line_with_navigation(
                                 &format!(
-                                    "{} copy · enter copy & follow · esc clear",
+                                    "{} 复制 · enter 复制并跟随 · esc 清除",
                                     crate::key_hint::ctrl(KeyCode::Char('c')).display_label()
                                 ),
                                 motion,
@@ -211,7 +211,7 @@ impl TranscriptView {
             }
             let retry = if self.history == TranscriptHistoryState::Failed {
                 format!(
-                    "{} retry",
+                    "{} 重试",
                     crate::key_hint::ctrl(KeyCode::Home).display_label()
                 )
             } else {
@@ -292,12 +292,12 @@ fn selection_hint(width: u16) -> Line<'static> {
     first_fitting_line(
         [
             &format!(
-                "{} copy · enter copy & follow · esc clear",
+                "{} 复制 · enter 复制并跟随 · esc 清除",
                 crate::key_hint::ctrl(KeyCode::Char('c')).display_label()
             ),
-            "enter copy & follow · esc clear",
-            "enter copy+↓ · esc",
-            "esc clear",
+            "enter 复制并跟随 · esc 清除",
+            "enter 复制+↓ · esc",
+            "esc 清除",
         ]
         .map(navigation_line),
         width,
@@ -342,7 +342,34 @@ pub(super) fn navigation_line(navigation: &str) -> Line<'static> {
             " clear",
             " next",
             " close",
-            // Localized hints supplied by surface owners (e.g. the sidebar's "Esc 关闭").
+            // Localized hints (this module's own hints and surface owners such as the
+            // sidebar's "Esc 关闭"). Longer suffixes come first.
+            " 复制并跟随",
+            " 复制并回到最新",
+            " 复制+↓",
+            " 扩展单元格",
+            " 扩展",
+            " 展开",
+            " 收缩",
+            " 单元格内移动",
+            " 移动",
+            " 跳到首尾",
+            " 翻页",
+            " 标记文本",
+            " 标记行",
+            " 标记",
+            " 查找",
+            " 交换",
+            " 确认",
+            " 取消",
+            " 较早",
+            " 较新",
+            " 最新",
+            " 重试",
+            " 选择",
+            " 复制",
+            " 清除",
+            " 下一个",
             " 关闭",
         ]
         .into_iter()
@@ -350,7 +377,7 @@ pub(super) fn navigation_line(navigation: &str) -> Line<'static> {
         if let Some(action) = action {
             spans.extend(key_label_spans(&hint[..hint.len() - action.len()]));
             spans.push(action.dim());
-        } else if let Some(at) = hint.rfind(" mark ").or_else(|| hint.rfind(" expand to ")) {
+        } else if let Some(at) = hint.rfind(" 标记").or_else(|| hint.rfind(" 展开到")) {
             // The Markdown target can be several words (e.g. "list item").
             let (key, action) = hint.split_at(at);
             spans.extend(key_label_spans(key));

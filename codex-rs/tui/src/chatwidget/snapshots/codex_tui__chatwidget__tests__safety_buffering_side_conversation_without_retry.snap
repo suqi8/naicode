@@ -2,11 +2,10 @@
 source: tui/src/chatwidget/tests/app_server.rs
 expression: popup
 ---
-  Giving this request a little extra thought
+  正在对这个请求多做一些考量
 
 
-› 1. Dismiss and keep waiting
-  2. Learn more
+› 1. 关闭并继续等待
+  2. 了解更多
 
-  No action is required. Codex will keep waiting, and this menu will close when
-  the response is ready.
+  无需任何操作。NaiCode 会继续等待，响应就绪后此菜单会自动关闭。

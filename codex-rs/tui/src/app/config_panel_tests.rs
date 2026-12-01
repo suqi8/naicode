@@ -396,7 +396,7 @@ async fn notification_test_delay_rejects_cancelled_and_rescheduled_timers() -> R
     assert!(
         cell.display_lines(/*width*/ 120)
             .iter()
-            .any(|line| line.to_string().starts_with("• Test sent · "))
+            .any(|line| line.to_string().starts_with("• 测试已发送 · "))
     );
 
     app.schedule_config_notification_test();

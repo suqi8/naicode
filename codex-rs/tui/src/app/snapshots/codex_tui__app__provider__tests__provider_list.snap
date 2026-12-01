@@ -1,13 +1,13 @@
 ---
 source: tui/src/app/provider_tests.rs
-expression: "render_bottom_popup(&chat, 80)"
+expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Model providers
-  Current chat: ollama · Default for new chats: lmstudio
+  模型提供方
+  当前会话：ollama · 新会话默认：lmstudio
 
 
-› 1. ○ OpenAI                             openai
-  2. Create a custom provider or gateway
+› 1. ○ OpenAI                openai
+  2. 创建自定义提供方或网关
 
-  Use /new to start a chat with the selected provider.
-  enter details · space set default · esc back
+  使用 /new 以所选提供方开始新会话。
+  enter 详情 · space 设为默认 · esc 返回

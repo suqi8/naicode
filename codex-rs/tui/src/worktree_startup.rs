@@ -46,7 +46,7 @@ impl ManagedTuiWorktree {
             .map_err(std::io::Error::other)?;
         if source.active_project.is_untrusted() {
             return Err(std::io::Error::other(
-                "`--worktree` cannot create a checkout from an explicitly untrusted source",
+                "`--worktree` 无法从被明确标记为不受信任的来源创建检出",
             ));
         }
         Ok(())
@@ -180,7 +180,7 @@ pub(super) async fn prepare(
                 id_or_name,
             )
             .await?
-            .ok_or_else(|| color_eyre::eyre::eyre!("Session not found: {id_or_name}"))?;
+            .ok_or_else(|| color_eyre::eyre::eyre!("未找到会话：{id_or_name}"))?;
             lookup
                 .thread_read(target.thread_id, /*include_turns*/ false)
                 .await
@@ -221,9 +221,7 @@ pub(super) async fn prepare(
         }
     }
     if source.active_project.is_untrusted() {
-        color_eyre::eyre::bail!(
-            "`--worktree` cannot create a checkout from an explicitly untrusted source"
-        );
+        color_eyre::eyre::bail!("`--worktree` 无法从被明确标记为不受信任的来源创建检出");
     }
     let invocation_cwd = std::env::current_dir()?;
     for path in &mut overrides.additional_writable_roots {

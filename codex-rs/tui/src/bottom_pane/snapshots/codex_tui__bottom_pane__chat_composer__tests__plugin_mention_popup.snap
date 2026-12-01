@@ -5,9 +5,9 @@ expression: terminal.backend()
 "                                                                                                    "
 "› Sample Plugin  [Plugin] Plugin that includes the Figma MCP server and Skills for common workflows "
 "                                                                                                    "
-"  enter insert · esc close                                                                          "
+"  enter 插入 · esc 关闭                                                                             " Hidden by multi-width symbols: [(9, " "), (11, " "), (20, " "), (22, " ")]
 "                                                                                                    "
 "› $sa                                                                                               "
 "                                                                                                    "
 "                                                                                                    "
-"                                                                                 100% context left  "
+"                                                                                   剩余上下文 100%  " Hidden by multi-width symbols: [(84, " "), (86, " "), (88, " "), (90, " "), (92, " ")]

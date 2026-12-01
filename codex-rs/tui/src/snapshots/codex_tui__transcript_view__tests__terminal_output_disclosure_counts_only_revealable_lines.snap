@@ -3,31 +3,31 @@ source: tui/src/transcript_view_tests.rs
 expression: "frames.join(\"\\n\\n\")"
 ---
 three visible
-• Ran echo
+• 已运行 echo
   └ a
     b
     c
 
 one hidden
-• Ran echo
+• 已运行 echo
   └ b
     c
     d
-    + 1 line (⌃t to expand)
+    + 1 行（按 ⌃t 展开）
 
 clipped line
-• Ran echo
+• 已运行 echo
   └ abcdefghijklmno…
-    + 1 line
+    + 1 行
 
 command only
-• Ran echo a …
-  └ (no output)
-    + Show details
+• 已运行 echo a …
+  └ （无输出）
+    + 显示详情
 
 storage truncated
-• Running echo
+• 正在运行 echo
   └ x
     x
     x
-    + 97 lines (⌃t to expand)
+    + 97 行（按 ⌃t 展开）

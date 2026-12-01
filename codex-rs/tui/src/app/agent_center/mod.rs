@@ -11,11 +11,11 @@ pub(super) use navigation::SectionDirection;
 
 // Counts and filtering use the same status groups.
 pub(super) const TASK_FILTERS: &[(&str, Option<AgentsOverviewGroup>)] = &[
-    ("All", None),
-    ("Needs you", Some(AgentsOverviewGroup::NeedsYou)),
-    ("Working", Some(AgentsOverviewGroup::Working)),
-    ("Ready", Some(AgentsOverviewGroup::Ready)),
-    ("Inactive", Some(AgentsOverviewGroup::Finished)),
+    ("全部", None),
+    ("待你处理", Some(AgentsOverviewGroup::NeedsYou)),
+    ("运行中", Some(AgentsOverviewGroup::Working)),
+    ("就绪", Some(AgentsOverviewGroup::Ready)),
+    ("未活动", Some(AgentsOverviewGroup::Finished)),
 ];
 
 impl AgentsOverviewView {

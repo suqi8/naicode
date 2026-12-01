@@ -869,7 +869,7 @@ async fn single_question_spacing_with_working_status() {
         .iter()
         .position(|line| line.trim() == "Only question?")
         .unwrap();
-    assert!(rows[question - 2].contains("Queued follow-up inputs"));
+    assert!(rows[question - 2].contains("排队的后续输入"));
     assert!(rows[question - 1].is_empty());
     assert_eq!(rows[question + 2].trim(), "A typed answer");
     assert!(rows[question + 3].is_empty());
@@ -911,12 +911,10 @@ async fn questions_and_queued_messages_share_the_resolved_shortcut() {
     let backward_hint = key_hint::shift(KeyCode::Right).display_label();
     assert!(
         render_bottom_popup(&chat, /*width*/ 100)
-            .contains(&format!("{forward_hint} edit last queued message"))
+            .contains(&format!("{forward_hint} 编辑最后一条排队消息"))
     );
     chat.add_async_questions("message", &questions());
-    assert!(
-        render_bottom_popup(&chat, /*width*/ 100).contains(&format!("{forward_hint} to answer"))
-    );
+    assert!(render_bottom_popup(&chat, /*width*/ 100).contains(&format!("{forward_hint} 回答")));
 
     for (forward, backward) in [
         (
@@ -960,9 +958,7 @@ prompt_stack_back = ["alt-down", "shift-right"]
     chat.apply_keymap_update(config, &keymap);
     chat.add_async_questions("remapped", &questions());
     let forward_hint = key_hint::alt(KeyCode::Up).display_label();
-    assert!(
-        render_bottom_popup(&chat, /*width*/ 100).contains(&format!("{forward_hint} to answer"))
-    );
+    assert!(render_bottom_popup(&chat, /*width*/ 100).contains(&format!("{forward_hint} 回答")));
     chat.handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::ALT));
     insta::assert_snapshot!(
         "question_queue_hint_Up",
@@ -987,12 +983,11 @@ prompt_stack_back = ["ctrl-x down", "shift-right"]
         .display_label()
     };
     let rendered = render_bottom_popup(&chat, /*width*/ 100);
-    assert!(rendered.contains(&format!("{} main prompt", hint(KeyCode::Down))));
-    assert!(rendered.contains(&format!("{} next question", hint(KeyCode::Up))));
+    assert!(rendered.contains(&format!("{} 返回主输入框", hint(KeyCode::Down))));
+    assert!(rendered.contains(&format!("{} 下一题", hint(KeyCode::Up))));
     chat.handle_key_event(KeyEvent::new(KeyCode::Right, KeyModifiers::SHIFT));
     assert!(
-        render_bottom_popup(&chat, /*width*/ 100)
-            .contains(&format!("{} to answer", hint(KeyCode::Up)))
+        render_bottom_popup(&chat, /*width*/ 100).contains(&format!("{} 回答", hint(KeyCode::Up)))
     );
 }
 

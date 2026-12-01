@@ -1,9 +1,8 @@
 ---
 source: tui/src/app/tests.rs
-assertion_line: 2769
-expression: "render_bottom_popup(&app.chat_widget, 80)"
+expression: "normalize_snapshot_paths(render_bottom_popup(&app.chat_widget, 80))"
 ---
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-6.2-Sol default · /tmp/project · child-0 [worker]
-  ← for agents · ? for shortcuts
+  GPT-6.2-Sol 默认 · /tmp/project · child-0 [worker]
+  ← 查看代理 · ? 查看快捷键

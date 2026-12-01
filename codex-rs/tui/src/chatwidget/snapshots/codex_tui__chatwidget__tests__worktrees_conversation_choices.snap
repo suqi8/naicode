@@ -2,14 +2,11 @@
 source: tui/src/chatwidget/tests/worktree_picker_tests.rs
 expression: popup
 ---
-  Worktrees
+  工作树
 
 
-› 1. Continue current conversation  Preserve this conversation in the new
-                                    checkout
-  2. Start new conversation         Open a fresh conversation in the new
-                                    checkout
-  3. Browse worktrees               Resume an owner thread or copy a working
-                                    directory
+› 1. 继续当前会话  在新的检出目录中保留此会话
+  2. 开始新会话    在新的检出目录中打开一个全新会话
+  3. 浏览工作树    恢复所属会话或复制工作目录
 
-  enter select · esc back
+  enter 选择 · esc 返回

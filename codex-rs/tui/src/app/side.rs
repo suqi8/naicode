@@ -33,18 +33,18 @@ pub(super) enum SideParentStatus {
 impl SideParentStatus {
     fn label(self, parent_is_main: bool) -> &'static str {
         match (self, parent_is_main) {
-            (SideParentStatus::NeedsInput, true) => "main needs input",
-            (SideParentStatus::NeedsInput, false) => "parent needs input",
-            (SideParentStatus::NeedsApproval, true) => "main needs approval",
-            (SideParentStatus::NeedsApproval, false) => "parent needs approval",
-            (SideParentStatus::Failed, true) => "main failed",
-            (SideParentStatus::Failed, false) => "parent failed",
-            (SideParentStatus::Interrupted, true) => "main interrupted",
-            (SideParentStatus::Interrupted, false) => "parent interrupted",
-            (SideParentStatus::Closed, true) => "main closed",
-            (SideParentStatus::Closed, false) => "parent closed",
-            (SideParentStatus::Finished, true) => "main finished",
-            (SideParentStatus::Finished, false) => "parent finished",
+            (SideParentStatus::NeedsInput, true) => "主会话需要输入",
+            (SideParentStatus::NeedsInput, false) => "父会话需要输入",
+            (SideParentStatus::NeedsApproval, true) => "主会话需要批准",
+            (SideParentStatus::NeedsApproval, false) => "父会话需要批准",
+            (SideParentStatus::Failed, true) => "主会话失败",
+            (SideParentStatus::Failed, false) => "父会话失败",
+            (SideParentStatus::Interrupted, true) => "主会话已中断",
+            (SideParentStatus::Interrupted, false) => "父会话已中断",
+            (SideParentStatus::Closed, true) => "主会话已关闭",
+            (SideParentStatus::Closed, false) => "父会话已关闭",
+            (SideParentStatus::Finished, true) => "主会话已完成",
+            (SideParentStatus::Finished, false) => "父会话已完成",
         }
     }
 
@@ -237,7 +237,7 @@ impl App {
             {
                 self.chat_widget
                     .set_side_conversation_context_label(Some(format!(
-                        "{} for side",
+                        "{} 侧边对话",
                         binding.display_label()
                     )));
             }
@@ -257,10 +257,10 @@ impl App {
         let mut label_parts = Vec::new();
         let parent_is_main = self.primary_thread_id == Some(parent_thread_id);
         if parent_is_main {
-            label_parts.push("from main thread".to_string());
+            label_parts.push("来自主会话".to_string());
         } else {
             let parent_label = self.thread_label(parent_thread_id);
-            label_parts.push(format!("from parent thread ({parent_label})"));
+            label_parts.push(format!("来自父会话（{parent_label}）"));
         }
         if let Some(parent_status) = parent_status {
             label_parts.push(parent_status.label(parent_is_main).to_string());
@@ -269,21 +269,24 @@ impl App {
             crate::keymap::KeymapContext::Global,
             "toggle_side_conversation",
         ) {
-            label_parts.push(format!("{} to switch", binding.display_label()));
+            label_parts.push(format!("{} 切换", binding.display_label()));
         }
         let action = if storage == SideChatStorage::Attached
             && self.local_settings.workspace_enabled(&self.config)
         {
-            "archive"
+            "归档"
         } else {
-            "close"
+            "关闭"
         };
         label_parts.push(format!(
-            "{} to {action}",
+            "{} {action}",
             crate::key_hint::ctrl(KeyCode::Char('c')).display_label()
         ));
         self.chat_widget
-            .set_side_conversation_context_label(Some(format!("Side {}", label_parts.join(" · "))));
+            .set_side_conversation_context_label(Some(format!(
+                "侧边对话 {}",
+                label_parts.join(" · ")
+            )));
     }
 
     pub(super) fn active_side_parent_thread_id(&self) -> Option<ThreadId> {
@@ -799,7 +802,7 @@ impl App {
             self.restore_side_user_message(user_message.take());
             self.sync_side_thread_ui();
             self.chat_widget
-                .add_error_message("Wait for permissions to update before forking.".into());
+                .add_error_message("请等待权限更新完成后再分叉。".into());
             return Ok(AppRunControl::Continue);
         }
 

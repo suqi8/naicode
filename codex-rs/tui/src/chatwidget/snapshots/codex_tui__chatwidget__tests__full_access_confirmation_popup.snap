@@ -2,14 +2,14 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: popup
 ---
-      Enable full access?
-› As  When Codex runs with full access, it can edit any file on your
-      computer and run commands with network, without your approval.
-  GP  Exercise caution when enabling full access. This significantly
-      increases the risk of data loss, leaks, or unexpected behavior.
+      启用完全访问权限？
+› 让  当 NaiCode
+      以完全访问权限运行时，它无需你批准即可编辑你电脑上的任何文件，并运行
+  GP  联网命令。启用完全访问权限时请谨慎，这会大幅增加数据丢失、泄露或意外
+      行为的风险。
 
 
-    › 1. Yes, continue anyway  Apply full access for this session
-      2. Cancel                Go back without enabling full access
+    › 1. 是，仍然继续  为本次会话应用完全访问权限
+      2. 取消          返回且不启用完全访问权限
 
-      enter select · esc back
+      enter 选择 · esc 返回

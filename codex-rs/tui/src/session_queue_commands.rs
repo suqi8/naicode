@@ -38,7 +38,7 @@ pub async fn run_session_queue_command(
 ) -> Result<String> {
     if options.cli.no_daemon && options.explicit_remote_endpoint.is_none() {
         return Err(eyre!(
-            "--no-daemon cannot be used with codex queue. Queuing must discover the shared server to avoid writing through a separate server."
+            "--no-daemon 不能与 codex queue 一起使用。排队消息必须找到共享服务器，以免通过另一个独立服务器写入。"
         ));
     }
     let codex_home = find_codex_home().wrap_err("failed to find Codex home")?;
@@ -52,7 +52,7 @@ pub async fn run_session_queue_command(
             .is_some()
     {
         return Err(eyre!(
-            "cannot queue through an embedded app server while a local app-server daemon is running; remove configuration overrides or use --remote"
+            "本地后台服务正在运行，无法通过内嵌 app server 排队消息；请移除配置覆盖项或使用 --remote"
         ));
     }
     let implicit_local_daemon = !explicit_remote && !app_server.uses_embedded_app_server();
@@ -71,12 +71,12 @@ pub async fn run_session_queue_command(
             if (implicit_local_daemon || explicit_remote) && is_unsupported_queue_error(&error) =>
         {
             let server = if explicit_remote {
-                "remote app server"
+                "远程服务器"
             } else {
-                "local app-server daemon"
+                "本地后台服务"
             };
             return Err(error.wrap_err(format!(
-                "the {server} does not support thread/queue/add; update or restart the {server}"
+                "{server}不支持 thread/queue/add；请更新或重启{server}"
             )));
         }
         result => result?,
@@ -84,12 +84,12 @@ pub async fn run_session_queue_command(
     if resume && let Err(err) = resume_if_unloaded(&mut app_server, thread_id).await {
         let _ = writeln!(
             std::io::stderr().lock(),
-            "Warning: message was queued, but could not resume thread {thread_id}: {err:#}"
+            "警告：消息已加入队列，但无法恢复线程 {thread_id}：{err:#}"
         );
     }
 
     Ok(format!(
-        "Queued message {} for thread {}.",
+        "已将消息 {} 加入线程 {} 的队列。",
         response.queued_submission.id, thread_id
     ))
 }
@@ -117,7 +117,7 @@ pub(super) async fn run_session_queue_action_with_app_server(
             /*model_providers*/ None,
         )
         .await?
-        .ok_or_else(|| eyre!("No active session found matching '{target}'."))?;
+        .ok_or_else(|| eyre!("未找到与 '{target}' 匹配的活动会话。"))?;
         ThreadId::from_string(&thread.id)
             .wrap_err_with(|| format!("app server returned invalid session id `{}`", thread.id))?
     };
@@ -143,9 +143,7 @@ pub(super) async fn run_session_queue_action_with_app_server(
 
 async fn resume_if_unloaded(app_server: &mut AppServerSession, thread_id: ThreadId) -> Result<()> {
     if app_server.uses_embedded_app_server() {
-        return Err(eyre!(
-            "start a local daemon or specify a server with --remote"
-        ));
+        return Err(eyre!("请启动本地后台服务，或用 --remote 指定服务器"));
     }
     // Only decode the status: remote thread metadata can contain paths from another OS.
     #[derive(Deserialize)]

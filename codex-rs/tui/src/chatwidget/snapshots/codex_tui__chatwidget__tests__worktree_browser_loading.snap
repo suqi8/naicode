@@ -2,9 +2,9 @@
 source: tui/src/chatwidget/tests/worktree_picker_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Managed worktrees
+  托管工作树
 
 
-›    Loading worktrees…
+›    正在加载工作树…
 
-  enter select · esc back
+  enter 选择 · esc 返回

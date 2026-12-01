@@ -2,11 +2,10 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 100)"
 ---
-  Update Model Permissions
-  No permission profiles returned by the server.
+  更新模型权限
+  服务器未返回任何权限档案。
 
 
-›    current-profile (current) (disabled)  Current permission profile (disabled: Not available on
-                                           this server)
+›    current-profile（当前） (已禁用)  当前权限档案 (已禁用：此服务器上不可用)
 
-  enter select · esc back
+  enter 选择 · esc 返回

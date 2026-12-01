@@ -2,7 +2,7 @@
 source: tui/src/history_cell/tests.rs
 expression: rendered
 ---
-• Called
+• 已调用
   └ metrics.get_nearby_metric({"query":"
         very_long_query_that_needs_wrapp
         ing_to_display_properly_in_the_h
@@ -10,4 +10,4 @@ expression: rendered
     Line one of the response, which is
     quite long and needs wrapping.
     Line two continues the response with
-    +1 line (⌃t to view transcript)
+    +1 行（按 ⌃t 查看会话记录）

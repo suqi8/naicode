@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/bedrock_catalog_tests.rs
 expression: "render_bottom_popup(&chat, 100)"
 ---
-  Advanced Reasoning
-  ⚠ Consumes usage limits faster
+  高级推理
+  ⚠ 会更快消耗用量额度
 
 
-› 1. Max    For difficult problems when quality matters more than speed · higher usage
-  2. Ultra  For demanding work using multiple agents · highest usage
+› 1. 最高  适合质量比速度更重要的难题 · 用量更高
+  2. 极限  适合需要多个智能体协作的繁重任务 · 用量最高
 
-  enter default · s session · esc back
+  enter 设为默认 · s 仅本会话 · esc 返回

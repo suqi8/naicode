@@ -2,19 +2,19 @@
 source: tui/src/chatwidget/tests/status_surface_previews.rs
 expression: status_line_popup_snapshot(&mut chat)
 ---
-  Configure Status Line
-  Select which items to display in the status line.
+  配置状态栏
+  选择要在状态栏中显示的项目。
 
-  Type to search
+  输入以搜索
 
-› [x] Use theme colors      Apply colors from the active /theme
+› [x] 使用主题颜色          应用当前 /theme 的颜色
   ───────────────────────
-  [x] workspace-headline    Workspace notification headline (Enterprise workspaces only; omitted wh…
-  [ ] model                 Current model name
-  [ ] model-with-reasoning  Current model name with reasoning level
-  [ ] reasoning             Current reasoning level
-  [ ] current-dir           Current working directory
-  [ ] project-name          Project name (omitted when unavailable)
+  [x] workspace-headline    工作区通知标题（仅限企业工作区；不可用时省略）
+  [ ] model                 当前模型名称
+  [ ] model-with-reasoning  带推理级别的当前模型名称
+  [ ] reasoning             当前推理级别
+  [ ] current-dir           当前工作目录
+  [ ] project-name          项目名称（不可用时省略）
 ↓
   Workspace maintenance starts at 5pm
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切换 · ←/→ 排序 · enter 保存 · esc 取消

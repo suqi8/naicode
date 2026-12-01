@@ -50,7 +50,7 @@ struct KeymapActionRow {
 
 impl KeymapActionRow {
     fn is_unbound(&self) -> bool {
-        self.binding_summary == "unbound"
+        self.binding_summary == "未绑定"
     }
 }
 
@@ -308,13 +308,13 @@ fn build_keymap_picker_params_for_action(
 fn keymap_debug_tab() -> SelectionTab {
     SelectionTab {
         id: KEYMAP_DEBUG_TAB_ID.to_string(),
-        label: "Debug".to_string(),
+        label: "调试".to_string(),
         header: keymap_header(
             "检查来自终端的按键。".to_string(),
             "查看 NaiCode 检测到的按键以及绑定到它的快捷键。".to_string(),
         ),
         items: vec![SelectionItem {
-            name: "Inspect keypresses".to_string(),
+            name: "检查按键".to_string(),
             description: Some("按 Enter 开始，然后按任意键查看（Ctrl+C 退出）".to_string()),
             selected_description: Some(
                 "打开实时检查器，显示检测到的按键、配置键名以及匹配的操作".to_string(),
@@ -440,7 +440,7 @@ fn keymap_row_prefix(row: &KeymapActionRow) -> Vec<Span<'static>> {
 
 fn keymap_header(description: String, summary: String) -> Box<dyn Renderable> {
     let mut header = ColumnRenderable::new();
-    header.push(Line::from("Keymap".bold()));
+    header.push(Line::from("快捷键".bold()));
     header.push(Line::from(description.dim()));
     header.push(Line::from(summary.dim()));
     Box::new(header)

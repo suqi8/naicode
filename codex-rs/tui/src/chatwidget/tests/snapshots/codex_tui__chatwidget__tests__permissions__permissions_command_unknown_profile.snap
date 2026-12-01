@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: lines_to_single_string(&cell.display_lines(80))
 ---
-■ Unknown permission profile `unknown-profile`. Run `/permissions` to see available profiles.
+■ 未知的权限档案 `unknown-profile`。运行 `/permissions` 查看可用的权限档案。

@@ -198,7 +198,7 @@ impl LocalSettings {
         }
         self.audio = audio
             .try_into()
-            .map_err(|error: toml::de::Error| format!("Invalid machine audio settings: {error}"));
+            .map_err(|error: toml::de::Error| format!("本机音频设置无效：{error}"));
     }
 }
 

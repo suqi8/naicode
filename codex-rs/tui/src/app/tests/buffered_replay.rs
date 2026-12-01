@@ -934,7 +934,9 @@ async fn misalignment_replay_blocks_when_turn_start_was_evicted() {
             assert_eq!(store.buffer.len(), 1);
             app.replay_thread_snapshot(store.snapshot(), /*resume_restored_queue*/ false);
             assert!(app.chat_widget.has_misalignment_policy_violation());
-            assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Chat stopped"));
+            assert!(
+                render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("出于预防已停止会话")
+            );
         }
     }
 }

@@ -1,12 +1,11 @@
 ---
 source: tui/src/app/agents_overview_tests.rs
-assertion_line: 2740
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Unable to complete action
-  Close the side conversation before forking another task.
+  无法完成操作
+  请先关闭侧边对话，再分叉其他任务。
 
 
-› 1. Return to command center
+› 1. 返回指挥中心
 
-  enter select · esc back
+  enter 选择 · esc 返回

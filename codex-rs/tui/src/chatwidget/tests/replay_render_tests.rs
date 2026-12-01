@@ -98,7 +98,7 @@ async fn hidden_cloud_reply_preserves_only_this_turns_committed_notification() {
     deliver(&mut chat, "old", "reply", "Partial", true);
     handle_turn_started(&mut chat, "new");
     deliver(&mut chat, "old", "reply", "Final", false);
-    insta::assert_snapshot!(chat.bottom_pane.status_widget().unwrap().header(), @"Working");
+    insta::assert_snapshot!(chat.bottom_pane.status_widget().unwrap().header(), @"工作中");
 
     let (mut ordered, _, mut ordered_events, _) = make_chatwidget_manual_with_sender().await;
     ordered.transcript.replayed_cloud_text = Some(Default::default());

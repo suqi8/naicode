@@ -758,10 +758,10 @@ async fn replacement_uses_server_defaults_and_preserves_explicit_launch_settings
             let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 140)
                 .replace(&server_config.cwd.display().to_string(), "<PROJECT>");
             insta::assert_snapshot!(rendered, @"
-            › Ask Codex to do anything
+            › 让 NaiCode 帮你做任何事
 
               server-model high · <PROJECT>
-              ← for agents · ? for shortcuts
+              ← 查看代理 · ? 查看快捷键
             ");
         }
         if explicit.starts_with("profile_summary") {
@@ -1110,10 +1110,10 @@ async fn replacement_failure_keeps_current_task_and_restores_input() -> Result<(
             .collect::<Vec<_>>()
             .join("\n");
         if fail_read {
-            insta::assert_snapshot!(errors, @"■ Failed to read new session defaults: config/read failed in TUI");
+            insta::assert_snapshot!(errors, @"■ 读取新会话默认设置失败：config/read failed in TUI");
             server.shutdown().await?;
         } else {
-            insta::assert_snapshot!(errors, @"■ Failed to start a fresh session through the app server: thread/start failed during TUI bootstrap: thread/start failed: replacement unavailable (code -32603)");
+            insta::assert_snapshot!(errors, @"■ 无法通过 app server 启动新会话：thread/start failed during TUI bootstrap: thread/start failed: replacement unavailable (code -32603)");
 
             let source = crate::start_embedded_app_server_for_picker(&app.config).await?;
             let source_id = source.backend_id();
@@ -2146,7 +2146,7 @@ async fn backend_cycling_waits_for_foreground_and_parked_voice_calls() -> Result
             .await
             .unwrap_err();
         insta::allow_duplicates! {
-            insta::assert_snapshot!(error, @"End the voice call before switching.");
+            insta::assert_snapshot!(error, @"请先结束语音通话再切换。");
         }
         assert_eq!(backends.displayed_owner(), source_id);
         assert_eq!(app.voice_owner_thread_id(), Some(thread_id));
@@ -2231,10 +2231,10 @@ async fn cloud_switch_wait_keeps_draft_editable_without_submitting_to_local() ->
     insta::assert_snapshot!(
         rendered
             .lines()
-            .find(|line| line.contains("Cloud 对 话 未 能 打 开"))
+            .find(|line| line.contains("Cloud 对话未能打开"))
             .unwrap_or_default()
             .trim(),
-        @"Cloud conversation did not open draft kept"
+        @"Cloud 对话未能打开 草稿已保留"
     );
     let draft = app.chat_widget.composer_draft_snapshot();
     assert_eq!(draft.text, "/review first draft more\naa\nbb\tcc?");
@@ -2453,10 +2453,10 @@ async fn cloud_switch_wait_displays_pending_submission_hint() -> Result<()> {
     insta::assert_snapshot!(
         rendered
             .lines()
-            .find(|line| line.contains("正 在 连 接  Cloud"))
+            .find(|line| line.contains("正在连接 Cloud"))
             .expect("Cloud connection hint")
             .trim(),
-        @"正 在 连 接  Cloud…"
+        @"正在连接 Cloud…"
     );
     Ok(())
 }

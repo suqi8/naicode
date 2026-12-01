@@ -2,21 +2,21 @@
 source: tui/src/app/agents_overview_tests.rs
 expression: "render_bottom_popup(&app.chat_widget,\n100).replace(&test_path_display(\"/tmp/project\"),\n\"/tmp/project\").replace(\"fwd del\", \"del\")"
 ---
-  Agent command center  Group: Model  g
-   All 4   Needs you 0   Working 0   Ready 4   Inactive 0                          tab/⇧tab filter
+  智能体指挥中心  分组：模型  g
+   全部 4   待你处理 0   运行中 0   就绪 4   未活动 0                                tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                               │ Task details
-  Unknown  1                                              │
-  › ○ Legacy task                                         │ Legacy task
-                                                          │ ○ Ready
+      任务                                                │ 任务详情
   model-a  2                                              │
-    ○ Recent task                                         │ Model: Unknown
-    ○ Older task                                          │ Reasoning: Unknown
+    ○ Recent task                                         │ Legacy task
+    ○ Older task                                          │ ○ 就绪
                                                           │
-  model-b  1                                              │ Project
-    ○ Other model                                         │ /tmp/project
+  model-b  1                                              │ 模型：未知
+    ○ Other model                                         │ 推理：未知
                                                           │
-                                                          │ Prompt
+  未知  1                                                 │ 项目
+  › ○ Legacy task                                         │ /tmp/project
+                                                          │
+                                                          │ 提示词
                                                           │ Legacy task
                                                           │
                                                           │
@@ -25,4 +25,4 @@ expression: "render_bottom_popup(&app.chat_widget,\n100).replace(&test_path_disp
                                                           │
                                                           │
                                                           │
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

@@ -297,8 +297,8 @@ fn linewise_rich_paste_preserves_the_cursor_on_the_leading_element() {
         states.push(marked);
     }
     insta::assert_snapshot!(states.join("\n\n"), @r###"
-    [Pasted Content 1001 chars]
-    |[Pasted Content 1001 chars] #2
+    [已粘贴 1001 个字符]
+    |[已粘贴 1001 个字符] #2
 
     [Image #1]
     |[Image #2]

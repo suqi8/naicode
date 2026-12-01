@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/tests/composer_submission.rs
 expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80)).replace('◦', \"•\")"
 ---
-• Reconnect failed — check the endpoint, then relaunch (0s)
+• 重新连接失败 — 请检查端点后重新启动 (0s)
 
-• Queued follow-up inputs
+• 排队的后续输入
   ↳ x
-    ⇧← edit last queued message
+    ⇧← 编辑最后一条排队消息
 
 › describe
 
-  GPT-5.6-Sol default · /tmp/project
-  ⌃c quit
+  GPT-5.6-Sol 默认 · /tmp/project
+  ⌃c 退出

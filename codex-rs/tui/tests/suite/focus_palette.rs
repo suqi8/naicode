@@ -210,17 +210,16 @@ fn default_owned_screen_entry_paints_before_sync_ends_and_exit_clears_inline_dra
     first_frame.process(&terminal.output[..end]);
     let first_contents = first_frame.screen().contents();
     ensure!(
-        first_contents.contains("OpenAI Codex")
-            && first_contents.contains("Ask Codex to do anything"),
+        first_contents.contains("NAICODE") && first_contents.contains("让 NaiCode 帮你做任何事"),
         "owned-screen synchronization ended before its first complete loading frame:\n{first_contents}"
     );
     let composer_row = first_contents
         .lines()
-        .position(|line| line.contains("Ask Codex to do anything"))
+        .position(|line| line.contains("让 NaiCode 帮你做任何事"))
         .context("missing composer in first owned-screen frame")?;
     assert_eq!(
         (
-            first_contents.matches("Ask Codex to do anything").count(),
+            first_contents.matches("让 NaiCode 帮你做任何事").count(),
             first_frame.screen().cursor_position(),
             first_frame.screen().hide_cursor(),
         ),
@@ -266,7 +265,7 @@ fn default_owned_screen_entry_paints_before_sync_ends_and_exit_clears_inline_dra
     ensure!(
         !terminal
             .screen_contents()
-            .contains("Ask Codex to do anything"),
+            .contains("让 NaiCode 帮你做任何事"),
         "owned-screen exit left the inline composer visible"
     );
     Ok(())
@@ -417,7 +416,7 @@ impl PtyCodex {
             self.read_output(Duration::from_millis(/*millis*/ 50))?;
             self.answer_startup_queries()?;
 
-            if self.palette_answered && self.screen_contains("OpenAI Codex") {
+            if self.palette_answered && self.screen_contains("NAICODE") {
                 return Ok(());
             }
 
@@ -628,10 +627,10 @@ fn no_daemon_skips_startup_and_discovery() -> Result<()> {
         let mut terminal = PtyCodex::start(workspace.path(), home, &["--no-daemon"])?;
         terminal.wait_for_startup()?;
         terminal.write_input(b"/status")?;
-        terminal.wait_for_screen("show current session configuration")?;
+        terminal.wait_for_screen("显示当前会话配置")?;
         terminal.read_output(Duration::from_millis(/*millis*/ 200))?;
         terminal.write_input(b"\r")?;
-        terminal.wait_for_screen("Model:")?;
+        terminal.wait_for_screen("模型:")?;
         ensure!(
             !terminal
                 ._codex_home
@@ -645,10 +644,7 @@ fn no_daemon_skips_startup_and_discovery() -> Result<()> {
                 std::io::ErrorKind::WouldBlock
             );
         }
-        ensure!(
-            !String::from_utf8_lossy(&terminal.output)
-                .contains("Running without the shared background server")
-        );
+        ensure!(!String::from_utf8_lossy(&terminal.output).contains("未使用共享后台服务器运行"));
     }
     Ok(())
 }

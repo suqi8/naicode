@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/tests/worktree_picker_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Managed worktrees
-  Select a worktree to resume, copy its path, or delete it
+  托管工作树
+  选择一个工作树以恢复、复制其路径或删除
 
 
 
-› Fix settings   Archived · updated 1d ago · /repo/archived
-  /repo/missing  Owner thread unavailable · /repo/missing
-  /repo/empty    No attached thread · /repo/empty
+› Fix settings   已归档 · 1 天前更新 · /repo/archived
+  /repo/missing  所属会话不可用 · /repo/missing
+  /repo/empty    未关联会话 · /repo/empty
 
-  enter select · esc back
+  enter 选择 · esc 返回

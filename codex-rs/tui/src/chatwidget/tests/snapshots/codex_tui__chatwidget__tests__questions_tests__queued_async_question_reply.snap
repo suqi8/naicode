@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/tests/questions_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-• Queued follow-up inputs
+• 排队的后续输入
   ↳ > Which way?
 
     !literal answer
 
   Any details?
 
-  Type your answer
+  输入你的回答
 
-  enter submit   ⌃] skip   ⇧→ main prompt   ⇧← queued messages
+  enter 提交   ⌃] 跳过   ⇧→ 返回主输入框   ⇧← 排队消息

@@ -1,18 +1,17 @@
 ---
 source: tui/src/chatwidget/tests/guardian.rs
-assertion_line: 210
 expression: popup
 ---
-  Auto-review Denials
-  Select a denied action to approve.
+  自动审阅拒绝记录
+  选择一个被拒绝的操作以批准。
 
 
 
-  Action                    Rationale
+  操作                      理由
 › curl -sS --data-binary @… Would send a
                             local source
                             file to an
                             external
                             endpoint.
 
-  enter select · esc back
+  enter 选择 · esc 返回

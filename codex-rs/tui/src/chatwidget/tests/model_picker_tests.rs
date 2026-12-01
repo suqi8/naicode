@@ -12,7 +12,7 @@ async fn model_picker_compact_hint_and_actions_follow_configured_bindings() {
     chat.bottom_pane.set_keymap_bindings(&keymap);
     chat.open_all_models_popup();
     let popup = render_bottom_popup(&chat, /*width*/ 40);
-    assert_eq!(popup.lines().last().unwrap().trim(), "f3 select · f2 back");
+    assert_eq!(popup.lines().last().unwrap().trim(), "f3 选择 · f2 返回");
     chat.handle_key_event(KeyEvent::from(KeyCode::F(3)));
     assert_matches!(rx.try_recv(), Ok(AppEvent::OpenReasoningPopup { .. }));
     chat.handle_key_event(KeyEvent::from(KeyCode::F(2)));
@@ -26,8 +26,8 @@ async fn model_picker_opens_after_discovery_populates_an_empty_catalog() {
     let presets = std::mem::take(&mut Arc::make_mut(&mut chat.model_catalog).models);
     chat.open_model_popup();
     let loading = render_bottom_popup(&chat, /*width*/ 80);
-    let loading_title = loading.lines().find(|line| line.contains("Loading models"));
-    insta::assert_snapshot!(loading_title.unwrap().trim(), @"Loading models…");
+    let loading_title = loading.lines().find(|line| line.contains("正在加载模型"));
+    insta::assert_snapshot!(loading_title.unwrap().trim(), @"正在加载模型…");
     let obsolete = chat.model_popup_request_id.unwrap();
     chat.handle_key_event(KeyCode::Esc.into());
     assert!(chat.no_modal_or_popup_active());

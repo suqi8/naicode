@@ -1,6 +1,5 @@
 ---
 source: tui/src/bottom_pane/shortcut_overlay_tests.rs
-assertion_line: 67
 expression: terminal.backend()
 ---
-"  /keymap customize         "
+"  /keymap 自定义            " Hidden by multi-width symbols: [(11, " "), (13, " "), (15, " ")]

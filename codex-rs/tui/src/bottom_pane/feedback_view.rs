@@ -53,17 +53,17 @@ pub(crate) fn feedback_success_cell(
     feedback_audience: FeedbackAudience,
 ) -> history_cell::WebHyperlinkHistoryCell {
     let prefix = if include_logs {
-        "• Feedback uploaded."
+        "• 反馈已上传。"
     } else {
-        "• Feedback recorded (no logs)."
+        "• 反馈已记录（未附日志）。"
     };
     let issue_url = issue_url_for_category(category, thread_id, feedback_audience);
     let mut lines = vec![Line::from(match issue_url.as_ref() {
         Some(_) if feedback_audience == FeedbackAudience::OpenAiEmployee => {
-            format!("{prefix} You can share this in #codex-feedback:")
+            format!("{prefix} 你可以在 #codex-feedback 中分享：")
         }
-        Some(_) => format!("{prefix} Please open an issue using the following URL:"),
-        None => format!("{prefix} Thanks for the feedback!"),
+        Some(_) => format!("{prefix} 请通过以下链接提交 issue："),
+        None => format!("{prefix} 感谢你的反馈！"),
     })];
     match issue_url {
         Some(url) if feedback_audience == FeedbackAudience::OpenAiEmployee => {
@@ -75,11 +75,11 @@ pub(crate) fn feedback_success_cell(
                 ]),
                 "".into(),
                 Line::from(vec![
-                    "  Sentry Feedback ID: ".into(),
+                    "  Sentry 反馈 ID：".into(),
                     thread_id.to_string().bold(),
                 ]),
                 Line::from(vec![
-                    "  Sentry URL: ".into(),
+                    "  Sentry 链接：".into(),
                     format!("https://go/codex-feedback/{thread_id}")
                         .fg(crate::style::accent_color())
                         .underlined(),
@@ -95,16 +95,16 @@ pub(crate) fn feedback_success_cell(
                 ]),
                 "".into(),
                 Line::from(vec![
-                    "  Or mention your thread ID ".into(),
+                    "  或在已有 issue 中附上你的会话 ID ".into(),
                     thread_id.to_string().bold(),
-                    " in an existing issue.".into(),
+                    "。".into(),
                 ]),
             ]);
         }
         None => {
             lines.extend([
                 "".into(),
-                Line::from(vec!["  Thread ID: ".into(), thread_id.to_string().bold()]),
+                Line::from(vec!["  会话 ID：".into(), thread_id.to_string().bold()]),
             ]);
         }
     }
@@ -510,7 +510,7 @@ mod tests {
         );
         assert_eq!(
             rendered,
-            "• Feedback uploaded. Please open an issue using the following URL:\n\n  https://github.com/suqi8/naicode/issues/new?labels=bug&steps=Uploaded%20thread:%20thread-1\n\n  Or mention your thread ID thread-1 in an existing issue."
+            "• 反馈已上传。 请通过以下链接提交 issue：\n\n  https://github.com/suqi8/naicode/issues/new?labels=bug&steps=Uploaded%20thread:%20thread-1\n\n  或在已有 issue 中附上你的会话 ID thread-1。"
         );
     }
 
@@ -541,7 +541,7 @@ mod tests {
         );
         assert_eq!(
             rendered,
-            "• Feedback recorded (no logs). Thanks for the feedback!\n\n  Thread ID: thread-3"
+            "• 反馈已记录（未附日志）。 感谢你的反馈！\n\n  会话 ID：thread-3"
         );
     }
 
@@ -561,7 +561,7 @@ mod tests {
                 ),
                 /*width*/ 120,
             );
-            assert!(rendered.contains("Please open an issue using the following URL:"));
+            assert!(rendered.contains("请通过以下链接提交 issue："));
             assert!(rendered.contains("thread-4"));
         }
     }

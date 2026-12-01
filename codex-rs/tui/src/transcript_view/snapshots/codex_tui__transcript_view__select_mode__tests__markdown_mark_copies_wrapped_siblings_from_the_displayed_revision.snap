@@ -1,6 +1,5 @@
 ---
 source: tui/src/transcript_view/select_mode_tests.rs
-assertion_line: 1165
 expression: "format!(\"{}\\n{}\", selected.trim_end(), hints.join(\"\\n\"))"
 ---
 • ## Release notes
@@ -10,5 +9,5 @@ expression: "format!(\"{}\\n{}\", selected.trim_end(), hints.join(\"\\n\"))"
 
   Read the 界  changes
   before updating.
-Markdown section · ←→/hl move · ↑↓/jk extend · ⇧tab shrink · v mark text · y copy · esc clear
-section · ←→ move · ↑↓ extend · y copy
+Markdown 章节 · ←→/hl 移动 · ↑↓/jk 扩展 · ⇧tab 收缩 · v 标记文本 · y 复制 · esc 清除
+章节 · ←→ 移动 · ↑↓ 扩展 · y 复制

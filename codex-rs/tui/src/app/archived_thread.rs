@@ -44,7 +44,7 @@ pub(super) async fn resume_displayed_thread(
         }
         if let Err(error) = app.select_agent_thread(tui, app_server, thread_id).await {
             app.chat_widget
-                .add_error_message(format!("Failed to reopen agent: {error}"));
+                .add_error_message(format!("重新打开代理失败：{error}"));
         }
         return;
     }

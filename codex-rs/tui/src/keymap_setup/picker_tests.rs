@@ -26,7 +26,7 @@ fn tabs_and_search_keep_production_picker_geometry_stable() {
             for (tab_id, tab_text, hint) in [
                 (KEYMAP_ALL_TAB_ID, "常用", "left/right"),
                 (KEYMAP_CUSTOM_TAB_ID, "已自定义 (0)", "left/right"),
-                (KEYMAP_DEBUG_TAB_ID, "Debug", "enter"),
+                (KEYMAP_DEBUG_TAB_ID, "调试", "enter"),
             ] {
                 for _ in 0..tab_count {
                     if BottomPaneView::active_tab_id(&view) == Some(tab_id) {
@@ -64,7 +64,7 @@ fn tabs_and_search_keep_production_picker_geometry_stable() {
                     };
                     let header_y = lines
                         .iter()
-                        .position(|line| line.trim() == "Keymap")
+                        .position(|line| line.trim() == "快捷键")
                         .expect("picker title remains visible");
                     let tabs_y = lines
                         .iter()

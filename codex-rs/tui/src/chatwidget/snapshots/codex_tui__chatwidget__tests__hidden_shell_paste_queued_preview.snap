@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/tests/composer_submission.rs
 expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
 ---
-• Working (0s • esc to interrupt)
+• 工作中 (0s • 按 esc 中断)
 
-• Queued follow-up inputs
-  ↳ [Pasted Content 1006 chars]
-    ⇧← edit last queued message
+• 排队的后续输入
+  ↳ [已粘贴 1006 个字符]
+    ⇧← 编辑最后一条排队消息
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts
+  GPT-5.6-Sol 默认 · /tmp/project
+  ? 查看快捷键

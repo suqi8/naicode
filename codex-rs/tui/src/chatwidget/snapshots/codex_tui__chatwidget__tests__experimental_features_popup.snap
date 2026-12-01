@@ -2,9 +2,9 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Experimental features
-  Checked features are configured on. Some experimental features take effect
-  only in new tasks or after restarting the Codex server.
+  实验性功能
+  已勾选的功能在配置中处于开启状态。部分实验性功能仅在新任务中或重启 NaiCode
+  服务后生效。
 
 
 › [ ] JavaScript REPL      Enable a persistent Node-backed JavaScript REPL for
@@ -14,4 +14,4 @@ expression: popup
   [ ] Voice conversations  Talk with Codex using /voice.
 
 
-  space toggle · enter save · esc cancel
+  space 切换 · enter 保存 · esc 取消

@@ -3,19 +3,19 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: "render_lines(&view, 112)"
 ---
                                                                                                                 
-  Hooks                                                                                                         
-  Lifecycle hooks from config and enabled plugins.                                                              
+  钩子                                                                                                            
+  来自配置和已启用插件的生命周期钩子。                                                                                            
                                                                                                                 
-  Event                 Installed   Active      Description                                                     
+  事件                  已安装      已启用      描述                                                                      
                                                                                                                 
-› PreToolUse            2           1           Before a tool executes                                          
-  PermissionRequest     1           1           When permission is requested                                    
-  PostToolUse           0           0           After a tool executes                                           
-  PreCompact            0           0           Before context compaction                                       
-  PostCompact           0           0           After context compaction                                        
-  SessionStart          0           0           When a new session starts                                       
-  SessionEnd            0           0           Right before a session ends                                     
-  UserPromptSubmit      0           0           When the user submits a prompt                                  
+› PreToolUse            2           1           工具执行前                                                           
+  PermissionRequest     1           1           请求权限时                                                           
+  PostToolUse           0           0           工具执行后                                                           
+  PreCompact            0           0           上下文压缩前                                                          
+  PostCompact           0           0           上下文压缩后                                                          
+  SessionStart          0           0           新会话开始时                                                          
+  SessionEnd            0           0           会话结束前                                                           
+  UserPromptSubmit      0           0           用户提交提示词时                                                        
 ↓                                                                                                               
                                                                                                                 
-  enter details · esc close
+  enter 详情 · esc 关闭

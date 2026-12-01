@@ -2,13 +2,12 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-      Enable memories?
-› As  Memories are disabled in this TUI session.
+      启用记忆？
+› 让  当前 TUI 会话中记忆已禁用。
 
   GP
-    › 1. Yes, enable  Save on the server for new threads without changing
-                      this thread
-      2. Not now      Keep memories disabled
+    › 1. 是，启用  保存到服务端，供新会话线程使用，不影响当前线程
+      2. 暂不      保持记忆禁用
 
-      Learn more: https://developers.openai.com/codex/memories
-      enter select · esc back
+      了解更多：https://developers.openai.com/codex/memories
+      enter 选择 · esc 返回

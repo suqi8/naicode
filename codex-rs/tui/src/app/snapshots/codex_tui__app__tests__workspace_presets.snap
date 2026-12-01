@@ -1,9 +1,9 @@
 ---
 source: tui/src/app/tests.rs
-expression: "panel_text(&app, &tui)"
+expression: panel_text(&tui)
 ---
-─ Presets ──────────────────────────────────────────────────────────────────────────────────────────
+─ 预设 ─────────────────────────────────────────────────────────────────────────────────────────────
 
-  No presets saved. Press n to create one.
+  尚未保存预设。按 n 新建一个。
 
-  n · new   s · from settings   e · edit   d · delete   esc · close
+  n · 新建   s · 从当前设置   e · 编辑   d · 删除   esc · 关闭

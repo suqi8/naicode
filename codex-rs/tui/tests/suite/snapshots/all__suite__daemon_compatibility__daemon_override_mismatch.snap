@@ -2,4 +2,4 @@
 source: tui/tests/suite/daemon_compatibility.rs
 expression: warning
 ---
-⚠ Running without the shared background server: This session requires api_key_model_discovery to be disabled.
+⚠ 未使用共享后台服务器运行：本会话要求禁用 api_key_model_discovery。

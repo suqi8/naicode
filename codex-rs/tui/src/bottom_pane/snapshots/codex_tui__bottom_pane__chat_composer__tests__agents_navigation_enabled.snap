@@ -10,4 +10,4 @@ expression: terminal.backend()
 "                                                                                "
 "                                                                                "
 "                                                                                "
-"  ← for agents · ? for shortcuts                             100% context left  "
+"  ← 查看代理 · ? 查看快捷键                                    剩余上下文 100%  " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (18, " "), (20, " "), (22, " "), (24, " "), (26, " "), (64, " "), (66, " "), (68, " "), (70, " "), (72, " ")]

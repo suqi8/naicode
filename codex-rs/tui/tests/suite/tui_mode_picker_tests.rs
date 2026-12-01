@@ -45,13 +45,13 @@ fn tui_mode_picker_applies_only_after_restart() -> Result<()> {
         terminal.write_input(b"/tui")?;
         terminal.wait_for_screen("/tui")?;
         terminal.write_input(b"\r")?;
-        terminal.wait_for_screen("TUI mode for next launch")?;
+        terminal.wait_for_screen("下次启动时的 TUI 模式")?;
         terminal.write_input(if current { b"\x1b[A" } else { b"\x1b[B" })?;
         terminal.write_input(b"\r")?;
         terminal.wait_for_screen(if current {
-            "Saved TUI mode: Scrollback"
+            "已保存 TUI 模式：终端滚动"
         } else {
-            "Saved TUI mode: Fullscreen"
+            "已保存 TUI 模式：全屏"
         })?;
         assert_eq!(terminal.parser.screen().alternate_screen(), current);
         let saved: toml::Value = toml::from_str(&std::fs::read_to_string(&path)?)?;

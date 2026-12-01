@@ -2,7 +2,7 @@
 source: tui/src/app/tests/math_interruption_tests.rs
 expression: rendered
 ---
-• Proposed Plan
+• 拟定计划
  
  
   Intro.
@@ -12,4 +12,4 @@ expression: rendered
   f}{g+h}
  
 
-■ Conversation interrupted - use /feedback if something went wrong
+■ 对话已中断 - 出问题了？用 /feedback 反馈

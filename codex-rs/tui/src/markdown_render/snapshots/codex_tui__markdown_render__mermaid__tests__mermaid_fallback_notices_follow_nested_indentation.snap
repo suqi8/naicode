@@ -2,14 +2,14 @@
 source: tui/src/markdown_render/mermaid_tests.rs
 expression: "markdown_text(source, 40)"
 ---
-> This Mermaid diagram uses features the
-> terminal renderer doesn't support.
+> 此 Mermaid 图使用了终端渲染器不支持的
+> 功能。
 > pie
 > "Cats": 2
 
 • Diagram:
 
-  This Mermaid diagram uses features the
-  terminal renderer doesn't support.
+  此 Mermaid 图使用了终端渲染器不支持的
+  功能。
   pie
   "Cats": 2

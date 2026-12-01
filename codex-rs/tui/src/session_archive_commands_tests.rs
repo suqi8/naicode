@@ -294,7 +294,7 @@ async fn delete_refuses_same_label_in_active_and_archived_sessions() -> color_ey
         (error.to_string(), paths.iter().all(|path| path.exists())),
         (
             format!(
-                "Multiple sessions match 'preview text' (including {} and {}); use a session UUID to disambiguate.",
+                "有多个会话匹配“preview text”（包括 {} 和 {}）；请改用会话 UUID 指定。",
                 thread_ids[0], thread_ids[1]
             ),
             true,
@@ -531,7 +531,7 @@ async fn queues_non_interactive_and_custom_sessions_by_server_label() -> color_e
     assert_eq!(
         duplicate_error.to_string(),
         format!(
-            "Multiple sessions match 'saved-session' (including {thread_id} and {custom_thread_id}); use a session UUID to disambiguate."
+            "有多个会话匹配“saved-session”（包括 {thread_id} 和 {custom_thread_id}）；请改用会话 UUID 指定。"
         )
     );
     Ok(())

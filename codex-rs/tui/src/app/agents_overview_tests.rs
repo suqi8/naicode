@@ -114,7 +114,7 @@ async fn server_version_overview_notice_updates_and_clears() {
     let view = app.agents_overview_view(Vec::new(), /*selected_thread_id*/ None);
     app.chat_widget.show_bottom_pane_view(Box::new(view));
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-    insta::assert_snapshot!(rendered.lines().last().unwrap(), @"  Service v0.151.0 < Codex CLI v0.153.0");
+    insta::assert_snapshot!(rendered.lines().last().unwrap(), @"  服务 v0.151.0 < NaiCode CLI v0.153.0");
 
     app.update_server_version_overview_notice("0.153.0", /*server_version*/ None);
     let view = app.agents_overview_view(Vec::new(), /*selected_thread_id*/ None);
@@ -614,7 +614,6 @@ async fn overview_keeps_rows_and_routes_actions_to_the_owner() -> Result<()> {
     .join("\n");
     insta::assert_snapshot!(feedback, @"
     无法完成操作
-    Open this task before using that action.
     返回指挥中心
     ");
 
@@ -2827,7 +2826,7 @@ async fn overview_cold_resume_honors_working_directory_selection() -> Result<()>
             .collect::<Vec<_>>()
             .join("\n");
         insta::allow_duplicates! {
-            insta::assert_snapshot!(loading_text.trim_end(), @"Loading task…");
+            insta::assert_snapshot!(loading_text.trim_end(), @"正 在 加 载 任 务 …");
         }
         Box::pin(app.handle_tui_event(&mut tui, &mut app_server, TuiEvent::Draw)).await?;
         assert_ne!(
@@ -2996,7 +2995,7 @@ async fn command_center_cursor_tracks_fixed_footer() {
         )],
         /*selected_thread_id*/ None,
     );
-    for (key, label) in [('/', "Search ›"), ('r', "Rename ›")] {
+    for (key, label) in [('/', "搜索 ›"), ('r', "重命名 ›")] {
         view.handle_key_event(KeyCode::Esc.into());
         view.handle_key_event(KeyEvent::new(KeyCode::Char(key), KeyModifiers::NONE));
         for width in [48, 96, 120] {
@@ -3007,12 +3006,7 @@ async fn command_center_cursor_tracks_fixed_footer() {
             let prompt_row = buffer
                 .content()
                 .chunks(usize::from(width))
-                .position(|row| {
-                    row.iter()
-                        .map(ratatui::buffer::Cell::symbol)
-                        .collect::<String>()
-                        .contains(label)
-                })
+                .position(|row| crate::test_cell_text::cells_text(row).contains(label))
                 .expect("rendered prompt");
             assert_eq!(
                 view.cursor_pos(area).map(|(_, y)| usize::from(y)),
@@ -4093,8 +4087,7 @@ async fn overview_grouping_persists_across_config_reloads() -> Result<()> {
         PersistedAgentsOverviewGrouping::Status
     );
     assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 100)
-            .contains("Failed to save Command Center grouping")
+        render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("保存指挥中心分组设置失败")
     );
     server.shutdown().await?;
     Ok(())

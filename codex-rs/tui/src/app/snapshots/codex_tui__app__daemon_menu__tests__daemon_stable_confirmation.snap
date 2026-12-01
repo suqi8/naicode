@@ -2,27 +2,27 @@
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget,\nwidth).replace(r\"C:\\cli-build\\bin\\codex\", \"/x/cli-build/bin/codex\")"
 ---
-  Agent command center  Group: Project  g
-   All 0   Needs you 0   Working 0   Ready 0   Inactive 0
+  智能体指挥中心  分组：项目  g
+   全部 0   待你处理 0   运行中 0   就绪 0   未活动 0
   ────────────────────────────────────────────────────────────────────────────
-  No tasks yet
+  暂无任务
 
 
 
-      Update daemon and exit Codex?
-      Install the latest public stable release. Restore production
-      updates; keep your automatic-update setting.
-      This may restart the daemon and interrupt active or queued work.
-      Codex exits to update in this terminal. Relaunch it afterward.
+      更新后台服务并退出 NaiCode？
+      安装最新的公开稳定版。恢复正式版更新，并保留你的自动更新设置。
+      这可能会重启后台服务，并中断正在进行或排队的工作。
+      NaiCode 将退出并在此终端中执行更新，完成后请重新启动。
 
 
-    › 1. Cancel
-      2. Update and exit
+    › 1. 取消
+      2. 更新并退出
 
-      enter select · esc back
-
-
+      enter 选择 · esc 返回
 
 
 
-  Service v0.153.0 < Codex CLI v0.154.0 · /daemon
+
+
+
+  服务 v0.153.0 < NaiCode CLI v0.154.0 · /daemon

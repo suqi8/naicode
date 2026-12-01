@@ -691,7 +691,7 @@ async fn out_of_range_legacy_rows_do_not_disable_attribution() {
             total: 12.0,
             values: vec![super::super::models::AccountAnalyticsValue {
                 key: "user".into(),
-                label: "Tasks".into(),
+                label: "任务".into(),
                 value: 12.0,
             }],
         }]

@@ -2,13 +2,11 @@
 source: tui/src/bottom_pane/feedback_note_view_tests.rs
 expression: rendered
 ---
-▌ Tell us more (safety check)
+▌ 告诉我们更多（安全检查）
 ▌
-▌ Feedback sent to OpenAI can be used to improve ChatGPT.
-▌ Learn more.
-▌ You can also save feedback to a ZIP file, which is not
-▌ sent to OpenAI.
+▌ 发送给 OpenAI 的反馈可用于改进 ChatGPT。了解详情。
+▌ 你也可以将反馈保存为 ZIP 文件，该文件不会发送给 OpenAI。
 ▌
-▌ (optional) Share what was refused and why it should have b
+▌ （可选）说明什么被拒绝了，以及为何本应允许
 
-⌃s save ZIP · enter send to OpenAI · esc cancel
+⌃s 保存 ZIP · enter 发送给 OpenAI · esc 取消

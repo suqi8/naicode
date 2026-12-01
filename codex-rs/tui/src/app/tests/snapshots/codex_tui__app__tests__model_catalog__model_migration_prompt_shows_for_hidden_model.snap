@@ -2,10 +2,10 @@
 source: tui/src/app/tests/model_catalog.rs
 expression: model_migration_copy_to_plain_text(&copy)
 ---
-Codex just got an upgrade. Introducing GPT-5.5.
+NaiCode 刚刚完成升级。为你介绍 GPT-5.5。
 
-We recommend switching from gpt-5.2 to gpt-5.5.
+建议从 gpt-5.2 切换到 gpt-5.5。
 
 Legacy coding model.
 
-You can continue using gpt-5.2 if you prefer.
+如果你愿意，也可以继续使用 gpt-5.2。

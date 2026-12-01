@@ -3,11 +3,11 @@ source: tui/src/bottom_pane/chat_composer.rs
 expression: terminal.backend()
 ---
 "                                                                                                    "
-"› [Pasted Content 1001 chars]                                                                       "
+"› [已粘贴 1001 个字符]                                                                              " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (16, " "), (18, " "), (20, " ")]
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
-"                                                                   Vim: Replace · 100% context left "
+"                                                                     Vim 替换模式 · 剩余上下文 100% " Hidden by multi-width symbols: [(74, " "), (76, " "), (78, " "), (80, " "), (85, " "), (87, " "), (89, " "), (91, " "), (93, " ")]

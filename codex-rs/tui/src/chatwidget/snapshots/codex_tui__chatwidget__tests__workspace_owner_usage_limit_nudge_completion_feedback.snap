@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: "rendered_cases.join(\"\\n---\\n\")"
 ---
-• Limit increase requested.
+• 已申请提高上限。
 
 ---
-• A limit increase was already requested recently.
+• 最近已申请过提高上限。
 
 ---
-• Could not request a limit increase. Please try again.
+• 无法申请提高上限，请重试。

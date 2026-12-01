@@ -25,10 +25,7 @@ fn tmux_clipboard_copy_ready_rejects_disabled_forwarding() {
         |_| panic!("tmux info should not be queried when forwarding is disabled"),
     );
 
-    assert_eq!(
-        result,
-        Err("tmux clipboard forwarding is disabled".to_string())
-    );
+    assert_eq!(result, Err("tmux 剪贴板转发已禁用".to_string()));
 }
 
 #[test]
@@ -45,7 +42,7 @@ fn tmux_clipboard_target_requires_nonempty_ms_capability() {
 
         assert_eq!(
             result,
-            Err("tmux clipboard forwarding is unavailable: missing Ms capability".to_string())
+            Err("tmux 剪贴板转发不可用：缺少 Ms 能力".to_string())
         );
     }
 }
