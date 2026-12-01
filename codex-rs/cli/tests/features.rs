@@ -72,7 +72,7 @@ fn mcp_list_reports_invalid_keybinding_reason() -> Result<()> {
 #[test]
 fn interactive_validates_config_before_requiring_terminal() -> Result<()> {
     let cases: &[(&[&str], &str, &str, &str)] = &[
-        (&[], "config.toml", "model = [", "Error loading config.toml"),
+        (&[], "config.toml", "model = [", "加载 config.toml 出错"),
         (
             &["--strict-config"],
             "config.toml",
@@ -382,7 +382,7 @@ fn remote_start_rejects_writable_root_overrides_before_connecting() -> Result<()
             .clone();
         let output = String::from_utf8(output)?;
         insta::allow_duplicates! {
-            insta::assert_snapshot!(output, @"Error: sandbox_workspace_write.writable_roots overrides are not supported with --remote. Configure additional workspace roots on the server.");
+            insta::assert_snapshot!(output, @"Error: --remote 模式下不支持覆盖 sandbox_workspace_write.writable_roots。请在服务器上配置额外的工作区根目录。");
         }
     }
     Ok(())

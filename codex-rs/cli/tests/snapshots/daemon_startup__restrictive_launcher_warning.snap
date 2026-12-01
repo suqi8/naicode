@@ -3,4 +3,4 @@ source: cli/tests/daemon_startup.rs
 assertion_line: 325
 expression: warning.trim()
 ---
-⚠ 未使用共享后台服务器运行：当前 Windows 启动器 需要嵌入模式。
+⚠ 未使用共享后台服务器运行：当前 Windows 启动器需要嵌入模式。

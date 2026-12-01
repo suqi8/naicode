@@ -2,4 +2,4 @@
 source: cli/tests/features.rs
 expression: "String::from_utf8(output)?"
 ---
-Error: --add-dir is not supported with --remote. Configure additional workspace roots on the server.
+Error: --add-dir 不能与 --remote 同时使用。请在服务器上配置额外的工作区根目录。
