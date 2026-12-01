@@ -2549,9 +2549,7 @@ async fn run_interactive_tui(
     arg0_paths: Arg0DispatchPaths,
 ) -> std::io::Result<AppExitInfo> {
     if interactive.no_daemon && remote.is_some() {
-        return Ok(AppExitInfo::fatal(
-            "--no-daemon cannot be used with --remote.",
-        ));
+        return Ok(AppExitInfo::fatal("--no-daemon 不能与 --remote 同时使用。"));
     }
     if let Some(prompt) = interactive.prompt.take() {
         // Normalize CRLF/CR to LF so CLI-provided text can't leak `\r` into TUI state.

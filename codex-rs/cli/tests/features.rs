@@ -421,9 +421,9 @@ fn no_daemon_rejects_queue_and_explicit_remote_targets() -> Result<()> {
         let args = args.split_whitespace().collect::<Vec<_>>();
         let home = TempDir::new()?;
         let expected = if args.contains(&"queue") && !args.contains(&"--remote") {
-            "--no-daemon cannot be used with codex queue."
+            "--no-daemon 不能与 codex queue 一起使用。"
         } else {
-            "--no-daemon cannot be used with --remote."
+            "--no-daemon 不能与 --remote 同时使用。"
         };
         codex_command(home.path())?
             .args(args)

@@ -139,7 +139,7 @@ async fn queue_submits_message_to_remote_app_server() -> Result<()> {
     assert_eq!(request["params"]["input"][0]["text"], "do the thing");
     assert_eq!(
         String::from_utf8(output.stdout)?,
-        format!("Queued message queued-submission-id for thread {THREAD_ID}.\n")
+        format!("已将消息 queued-submission-id 加入线程 {THREAD_ID} 的队列。\n")
     );
     Ok(())
 }
@@ -154,7 +154,7 @@ async fn queue_succeeds_when_another_server_owns_the_thread() -> Result<()> {
     );
     assert_eq!(
         String::from_utf8(output.stdout)?,
-        format!("Queued message queued-submission-id for thread {THREAD_ID}.\n")
+        format!("已将消息 queued-submission-id 加入线程 {THREAD_ID} 的队列。\n")
     );
     assert!(String::from_utf8(output.stderr)?.contains("thread already has an active writer"));
     Ok(())
@@ -165,10 +165,7 @@ async fn queue_does_not_fallback_from_unsupported_explicit_remote() -> Result<()
     let (output, _) = run_remote_queue_command(QueueResponse::MethodNotFound).await?;
 
     assert!(!output.status.success());
-    assert!(
-        String::from_utf8(output.stderr)?
-            .contains("remote app server does not support thread/queue/add")
-    );
+    assert!(String::from_utf8(output.stderr)?.contains("远程服务器不支持 thread/queue/add"));
     Ok(())
 }
 
@@ -758,10 +755,7 @@ async fn queue_rejects_local_daemon_that_does_not_support_queueing() -> Result<(
     server.await??;
 
     assert!(!output.status.success());
-    assert!(
-        String::from_utf8(output.stderr)?
-            .contains("local app-server daemon does not support thread/queue/add")
-    );
+    assert!(String::from_utf8(output.stderr)?.contains("本地后台服务不支持 thread/queue/add"));
     assert!(!codex_home.path().join("queue_1.sqlite").exists());
     Ok(())
 }
@@ -802,7 +796,7 @@ async fn queue_rejects_overrides_that_bypass_local_daemon() -> Result<()> {
     assert!(!output.status.success());
     assert!(
         String::from_utf8(output.stderr)?
-            .contains("embedded app server while a local app-server daemon is running")
+            .contains("本地后台服务正在运行，无法通过内嵌 app server 排队消息")
     );
     server.await??;
     Ok(())

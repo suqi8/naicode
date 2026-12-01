@@ -35,6 +35,39 @@ fn git(cwd: &Path, args: &[&str]) -> anyhow::Result<String> {
     Ok(String::from_utf8(output.stdout)?.trim().to_owned())
 }
 
+/// Terminal text without escape sequences or whitespace. Ratatui positions the cursor
+/// before every wide (CJK) character, so translated UI text is never contiguous in raw output.
+fn screen_text(output: &str) -> String {
+    let mut text = String::new();
+    let mut chars = output.chars().peekable();
+    while let Some(character) = chars.next() {
+        if character != '\x1b' {
+            if !character.is_whitespace() {
+                text.push(character);
+            }
+            continue;
+        }
+        match chars.next() {
+            Some('[') => {
+                for next in chars.by_ref() {
+                    if ('@'..='~').contains(&next) {
+                        break;
+                    }
+                }
+            }
+            Some(']') => {
+                while let Some(next) = chars.next() {
+                    if next == '\x07' || (next == '\x1b' && chars.next_if_eq(&'\\').is_some()) {
+                        break;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    text
+}
+
 // Retain only the unfinished terminal query, never the full output stream.
 #[derive(Default)]
 struct TerminalQueries(Vec<u8>);
@@ -437,7 +470,7 @@ trust_level = "trusted"
                 &untrusted_args,
                 &launcher,
                 &env,
-                "cannot create a checkout from an explicitly untrusted source",
+                "无法从被明确标记为不受信任的来源创建检出",
             )
             .await?;
             assert!(!home.join("worktrees").exists());
@@ -539,7 +572,7 @@ trust_level = "trusted"
         if backend == "daemon" && !analytics && matches!(observed, Ok(Ok(_))) {
             session.writer_sender().send(b"/status\r".to_vec()).await?;
             tokio::time::timeout(Duration::from_secs(/*secs*/ 10), async {
-                while !output.contains("Local background server") {
+                while !screen_text(&output).contains("本地后台服务") {
                     let bytes = stdout
                         .recv()
                         .await
@@ -611,16 +644,16 @@ trust_level = "trusted"
         if matches!(startup_result, Ok(Ok(()))) && renamed.is_ok() {
             if !fork && backend == "embedded" {
                 for (input, expected) in [
-                    ("/daemon\r", "Install latest public stable"),
-                    ("\r", "Update and exit"),
-                    ("\x1b[B\r", "Updating the local background server..."),
+                    ("/daemon\r", "安装最新公开稳定版"),
+                    ("\r", "更新并退出"),
+                    ("\x1b[B\r", "Updatingthelocalbackgroundserver..."),
                 ] {
                     session
                         .writer_sender()
                         .send(input.as_bytes().to_vec())
                         .await?;
                     tokio::time::timeout(Duration::from_secs(/*secs*/ 10), async {
-                        while !output.contains(expected) {
+                        while !screen_text(&output).contains(expected) {
                             let bytes = stdout.recv().await.context("TUI exited before handoff")?;
                             output.push_str(&String::from_utf8_lossy(&bytes));
                         }
@@ -863,7 +896,7 @@ trust_level = "trusted"
                 ],
                 &launcher,
                 &env,
-                "cannot create a checkout from an explicitly untrusted source",
+                "无法从被明确标记为不受信任的来源创建检出",
             )
             .await?;
             assert!(
@@ -898,7 +931,7 @@ trust_level = "trusted"
                 ],
                 &launcher,
                 &env,
-                "cannot create a checkout from an explicitly untrusted source",
+                "无法从被明确标记为不受信任的来源创建检出",
             )
             .await?;
             let requests = server.received_requests().await.context("requests")?;

@@ -570,7 +570,7 @@ async fn interactive_tmux_startup_does_not_execute_workspace_helpers() -> Result
                 .chars()
                 .filter(|character| !character.is_whitespace())
                 .collect();
-            if text.contains("Trustthisfolder?") {
+            if text.contains("信任此文件夹吗？") {
                 return Ok::<_, anyhow::Error>(());
             }
         }
