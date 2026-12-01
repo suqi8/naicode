@@ -58,13 +58,20 @@ fn authorize_runtime_client_process(process: &AuthorizedClientProcess) -> Result
     let service = std::env::current_exe()?.canonicalize()?;
     let directory = service.parent().context("service image has no directory")?;
     anyhow::ensure!(
-        ["codex.exe", "codex-code-mode-host.exe"]
-            .iter()
-            .any(|name| {
-                image
-                    .as_os_str()
-                    .eq_ignore_ascii_case(directory.join(name).as_os_str())
-            }),
+        // NaiCode 发布包里主程序叫 naicode.exe（Cargo bin 仍叫 codex，发布时改名），
+        // helper 带 naicode- 前缀；本地开发构建仍是 codex.exe，所以新旧名都认。
+        [
+            "naicode.exe",
+            "naicode-code-mode-host.exe",
+            "codex.exe",
+            "codex-code-mode-host.exe",
+        ]
+        .iter()
+        .any(|name| {
+            image
+                .as_os_str()
+                .eq_ignore_ascii_case(directory.join(name).as_os_str())
+        }),
         "registered Core caller is not from this installed service version"
     );
     Ok(())
