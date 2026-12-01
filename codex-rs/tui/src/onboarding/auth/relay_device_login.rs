@@ -324,7 +324,9 @@ fn render_waiting(
         lines.push(format!("  代码 {minutes} 分钟内有效。").dim().into());
     }
     lines.extend([
-        "  仅当你是在 NaiCode 中发起本次登录时才继续。如果这个代码是某个网站或他人提供给你的，请取消。"
+        // 分两行：整句超过 80 列时，按词换行会把中文长句甩到下一行行首。
+        "  仅当你是在 NaiCode 中发起本次登录时才继续。".dim().into(),
+        "  如果这个代码是某个网站或他人提供给你的，请取消。"
             .dim()
             .into(),
         "".into(),

@@ -1,0 +1,9 @@
+---
+source: tui/src/onboarding/auth/relay_device_login_tests.rs
+expression: "render(&widget, 80, 6)"
+---
+  正在向酸奶中转站申请设备码
+
+  正在请求一次性代码……
+
+  按 esc 取消

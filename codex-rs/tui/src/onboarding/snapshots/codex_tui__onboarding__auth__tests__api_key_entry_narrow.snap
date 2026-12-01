@@ -2,14 +2,14 @@
 source: tui/src/onboarding/auth.rs
 expression: terminal.backend().to_string()
 ---
-> Use your own OpenAI API key for
-usage-based billing
+> 填入酸奶中转站的 API 密钥（sk-）
 
-  Paste or type your API key below.
+  在下方粘贴或输入你的中转站 API 密钥。
 
 
-╭API key───────────────────────────────╮
-│Paste or type your API key            │
+
+╭API 密钥──────────────────────────────╮
+│粘贴或输入你的 API 密钥               │
 ╰──────────────────────────────────────╯
-  Press enter to save
-  Press esc to go back
+  按 enter 保存
+  按 esc 返回

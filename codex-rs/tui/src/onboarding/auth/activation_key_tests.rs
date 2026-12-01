@@ -10,20 +10,9 @@ async fn held_enter_requires_a_fresh_confirmation_to_save_a_prefilled_api_key() 
     let (mut widget, _home) = tests::widget_forced_chatgpt().await;
     widget.auth_config.forced_login_method = None;
     let enter = |kind| KeyEvent::new_with_kind(KeyCode::Enter, KeyModifiers::NONE, kind);
-
+    // naicode：没有其他提供方时「其他方式」不弹子菜单，按 Enter 直接进入 API 密钥输入。
     widget.handle_key_event(KeyCode::Up.into());
-    widget.handle_key_event(enter(KeyEventKind::Press));
-    widget.handle_key_event(enter(KeyEventKind::Repeat));
-    widget.handle_key_event(enter(KeyEventKind::Press));
-    widget.handle_key_event(KeyCode::Down.into());
-    widget.handle_key_event(enter(KeyEventKind::Repeat));
-    assert_eq!(widget.highlighted_mode, SignInOption::ApiKey);
-    assert!(matches!(
-        *widget.sign_in_state.read().unwrap(),
-        SignInState::PickMode
-    ));
-
-    widget.handle_key_event(enter(KeyEventKind::Release));
+    assert_eq!(widget.highlighted_mode, SignInOption::OtherMethods);
     widget.handle_key_event(enter(KeyEventKind::Press));
     {
         let mut state = widget.sign_in_state.write().unwrap();

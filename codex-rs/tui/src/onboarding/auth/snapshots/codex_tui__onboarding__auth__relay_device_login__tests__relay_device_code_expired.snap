@@ -1,0 +1,7 @@
+---
+source: tui/src/onboarding/auth/relay_device_login_tests.rs
+expression: "render(&widget, 80, 4)"
+---
+  设备码已过期，请重新获取。
+
+  按 enter 重新获取设备码，按 esc 返回

@@ -1,0 +1,21 @@
+---
+source: tui/src/status/relay_account_tests.rs
+expression: render(&composite)
+---
+/status
+
+  ▰▰ NAICODE ▰▰  酸奶中转站 v1.3.8102
+
+  访问 https://closedai.kylenqaq.com 查看酸奶中转站的
+  余额、用量与充值
+
+  模型:         gpt-5.1-codex-max (推理 none, 推理摘要 auto)
+  Directory:    [[workspace]]
+  Permissions:  Custom (workspace with network access, Ask for approval)
+  Agents.md:    <none>
+  账户:         已登录酸奶中转站
+  余额:         ¥12.50
+  分组:         vip
+
+  令牌用量:     0 总计  (0 输入 + 0 输出)
+  用量限制:     数据尚不可用

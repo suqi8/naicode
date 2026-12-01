@@ -1,0 +1,23 @@
+---
+source: tui/src/onboarding/auth/relay_device_login_tests.rs
+expression: "render(&widget, 44, 28)"
+---
+  正在等待你在浏览器中授权
+
+  1.
+在任意设备（手机也可以）的浏览器中打开此链接
+
+  https://closedai.kylenqaq.com/cli-auth?mod
+e=device&user_code=BCDF-GHJK
+
+  2.
+核对页面上的代码与下方一致，然后点「同意」
+
+     BCDF-GHJK
+
+  代码 15 分钟内有效。
+  仅当你是在 NaiCode 中发起本次登录时才继续
+  如果这个代码是某个网站或他人提供给你的，请
+取消。
+
+  按 c 复制链接，按 esc 取消
