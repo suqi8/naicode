@@ -144,28 +144,32 @@ pub(crate) async fn request_relay_token(
     grant: RelayTokenGrant<'_>,
 ) -> Result<RelayTokenResponse, RelayTokenError> {
     let client_id = relay_oauth_client_id();
-    let mut form = url::form_urlencoded::Serializer::new(String::new());
-    match grant {
-        RelayTokenGrant::AuthorizationCode {
-            code,
-            redirect_uri,
-            code_verifier,
-        } => form
-            .append_pair("grant_type", "authorization_code")
-            .append_pair("client_id", &client_id)
-            .append_pair("code", code)
-            .append_pair("redirect_uri", redirect_uri)
-            .append_pair("code_verifier", code_verifier),
-        RelayTokenGrant::RefreshToken(refresh_token) => form
-            .append_pair("grant_type", "refresh_token")
-            .append_pair("client_id", &client_id)
-            .append_pair("refresh_token", refresh_token),
-        RelayTokenGrant::DeviceCode(device_code) => form
-            .append_pair("grant_type", DEVICE_CODE_GRANT_TYPE)
-            .append_pair("client_id", &client_id)
-            .append_pair("device_code", device_code),
+    // Serializer 里有非 Sync 的字段，必须在 await 之前用完丢掉，否则整个刷新 future 不是 Send。
+    let body = {
+        let mut form = url::form_urlencoded::Serializer::new(String::new());
+        match grant {
+            RelayTokenGrant::AuthorizationCode {
+                code,
+                redirect_uri,
+                code_verifier,
+            } => form
+                .append_pair("grant_type", "authorization_code")
+                .append_pair("client_id", &client_id)
+                .append_pair("code", code)
+                .append_pair("redirect_uri", redirect_uri)
+                .append_pair("code_verifier", code_verifier),
+            RelayTokenGrant::RefreshToken(refresh_token) => form
+                .append_pair("grant_type", "refresh_token")
+                .append_pair("client_id", &client_id)
+                .append_pair("refresh_token", refresh_token),
+            RelayTokenGrant::DeviceCode(device_code) => form
+                .append_pair("grant_type", DEVICE_CODE_GRANT_TYPE)
+                .append_pair("client_id", &client_id)
+                .append_pair("device_code", device_code),
+        };
+        form.finish()
     };
-    let response = post_form(client, token_url, form.finish()).await?;
+    let response = post_form(client, token_url, body).await?;
     let token = response
         .json::<RelayTokenResponse>()
         .await

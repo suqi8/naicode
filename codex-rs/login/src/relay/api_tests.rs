@@ -220,3 +220,20 @@ fn api_errors_map_both_error_body_shapes() {
         ]
     );
 }
+
+/// 刷新 future 会被 `tokio::spawn` 和模型请求链路持有，必须是 Send；
+/// 曾因表单序列化器活过 await 而失效，导致 codex-model-provider 编译不过。
+#[test]
+fn token_and_revoke_futures_are_send() {
+    fn assert_send<T: Send>(_: &T) {}
+    let client = create_client();
+    let token = request_relay_token(
+        &client,
+        "http://127.0.0.1:9/api/cli/oauth/token",
+        RelayTokenGrant::RefreshToken("nai_rt_old"),
+    );
+    assert_send(&token);
+    let revoke =
+        revoke_relay_refresh_token(&client, "http://127.0.0.1:9/api/cli/oauth/revoke", "nai_rt");
+    assert_send(&revoke);
+}

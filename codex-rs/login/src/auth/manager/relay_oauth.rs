@@ -47,7 +47,7 @@ use codex_protocol::auth::RefreshTokenFailedError;
 use codex_protocol::auth::RefreshTokenFailedReason;
 
 const REFRESH_LOCK_FILE: &str = "relay-refresh.lock";
-/// 等其他进程刷新的上限；token 请求本身 30 秒超时，留出余量。
+/// 等其他进程刷新的上限：对方单次 token 请求 10 秒超时、重发总共不超过 25 秒，留出余量。
 const REFRESH_LOCK_TIMEOUT: Duration = Duration::from_secs(45);
 const REFRESH_LOCK_POLL: Duration = Duration::from_millis(50);
 /// 可能已送达的刷新失败后，最多再用同一个旧 refresh token 重发几次。
