@@ -9,9 +9,7 @@ fn missing_session_fails_before_delete_confirmation() -> anyhow::Result<()> {
 
     cmd.assert()
         .failure()
-        .stderr(predicate::str::contains(
-            "匹配的活动或已归档会话",
-        ))
+        .stderr(predicate::str::contains("匹配的活动或已归档会话"))
         .stderr(predicate::str::contains("无法确认删除会话").not());
     Ok(())
 }

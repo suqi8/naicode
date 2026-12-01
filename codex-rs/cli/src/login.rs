@@ -69,10 +69,7 @@ pub(crate) fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
     };
 
     if let Err(err) = std::fs::create_dir_all(&log_dir) {
-        eprintln!(
-            "警告：无法创建登录日志目录 {}：{err}",
-            log_dir.display()
-        );
+        eprintln!("警告：无法创建登录日志目录 {}：{err}", log_dir.display());
         return None;
     }
 
@@ -89,10 +86,7 @@ pub(crate) fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
     let log_file = match log_file_opts.open(&log_path) {
         Ok(log_file) => log_file,
         Err(err) => {
-            eprintln!(
-                "警告：无法打开登录日志文件 {}：{err}",
-                log_path.display()
-            );
+            eprintln!("警告：无法打开登录日志文件 {}：{err}", log_path.display());
             return None;
         }
     };
@@ -110,10 +104,7 @@ pub(crate) fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
     // Persist the same login targets to a file so support can inspect auth failures
     // without reproducing them through TUI or app-server.
     if let Err(err) = tracing_subscriber::registry().with(file_layer).try_init() {
-        eprintln!(
-            "警告：无法初始化登录日志文件 {}：{err}",
-            log_path.display()
-        );
+        eprintln!("警告：无法初始化登录日志文件 {}：{err}", log_path.display());
         return None;
     }
 

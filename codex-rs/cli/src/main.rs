@@ -813,8 +813,8 @@ fn run_update_action(
     cli_executable: Option<&std::path::Path>,
 ) -> anyhow::Result<()> {
     if let UpdateAction::Daemon(source) = action {
-        let executable = cli_executable
-            .ok_or_else(|| anyhow::anyhow!("无法定位当前启动的 NaiCode CLI"))?;
+        let executable =
+            cli_executable.ok_or_else(|| anyhow::anyhow!("无法定位当前启动的 NaiCode CLI"))?;
         println!("Updating the local background server...");
         let status = std::process::Command::new(executable)
             .args(source.command_args())
@@ -1737,7 +1737,9 @@ async fn dispatch_cli(
                 }
                 None => {
                     if login_cli.with_api_key && login_cli.with_access_token {
-                        eprintln!("只能选择一种登录凭据来源：--with-api-key 或 --with-access-token。");
+                        eprintln!(
+                            "只能选择一种登录凭据来源：--with-api-key 或 --with-access-token。"
+                        );
                         std::process::exit(1);
                     } else if login_cli.use_device_code {
                         // naicode: 设备码登录走酸奶中转站（不是 ChatGPT 设备码）。
@@ -2868,9 +2870,7 @@ mod tests {
 
         assert_eq!(
             err.to_string(),
-            format!(
-                "在 PATH 中找不到绝对路径的更新命令 `{command}`，请手动更新 naicode npm 包。"
-            )
+            format!("在 PATH 中找不到绝对路径的更新命令 `{command}`，请手动更新 naicode npm 包。")
         );
     }
 
