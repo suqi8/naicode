@@ -1,7 +1,7 @@
 //! naicode：`naicode login sessions` 与 `naicode login revoke <ID>`，
 //! 查看、撤销本账户在各客户端上的酸奶中转站登录会话。
 //!
-//! 撤销的若是本机当前会话，服务端已经作废了这份凭据，随即删除本地凭据，
+//! 撤销的若是本机当前会话，`codex_login::revoke_relay_session` 会走完整登出并删除本地凭据，
 //! 免得等到下次请求才报出容易误解的「登录已失效」。
 
 use std::fmt::Display;
@@ -12,6 +12,7 @@ use chrono::TimeZone;
 use codex_login::AuthManager;
 use codex_login::RelayApiError;
 use codex_login::RelaySession;
+use codex_login::RelaySessionRevocation;
 use codex_login::list_relay_sessions;
 use codex_login::relay_auth_manager;
 use codex_login::revoke_relay_session;
@@ -35,7 +36,8 @@ pub async fn run_login_sessions(cli_config_overrides: CliConfigOverrides) -> ! {
     }
 }
 
-/// 撤销指定会话；撤销的是本机当前会话时同时退出本地登录。
+/// 撤销指定会话；撤销的是本机当前会话时，`revoke_relay_session` 会改走完整登出
+/// （服务端 revoke + 清除本地凭据），这里只按结果提示。
 pub async fn run_login_revoke(cli_config_overrides: CliConfigOverrides, session_id: String) -> ! {
     let session_id = session_id.trim();
     if session_id.is_empty() {
@@ -44,37 +46,26 @@ pub async fn run_login_revoke(cli_config_overrides: CliConfigOverrides, session_
     }
     let auth_manager = relay_auth_manager_or_exit(cli_config_overrides).await;
 
-    // 先确认要撤销的是不是本机会话：撤销后本机凭据立即失效，需要随即清理。
-    let is_current = match list_relay_sessions(&auth_manager).await {
-        Ok(sessions) => sessions
-            .iter()
-            .any(|session| session.current && session.id == session_id),
-        Err(err) => {
-            eprintln!("获取登录会话失败：{err}");
-            std::process::exit(1);
+    match revoke_relay_session(&auth_manager, session_id).await {
+        Ok(RelaySessionRevocation::OtherSession) => {
+            eprintln!("已撤销会话 {session_id}。");
+            std::process::exit(0);
         }
-    };
-    if let Err(err) = revoke_relay_session(&auth_manager, session_id).await {
-        // 不存在或不属于本账户的 ID 由服务端以 400 拒绝，直接显示它给的说明。
-        let reason = match err {
-            RelayApiError::Rejected { message, .. } => message,
-            err => err.to_string(),
-        };
-        eprintln!("撤销会话失败：{reason}");
-        std::process::exit(1);
-    }
-    if !is_current {
-        eprintln!("已撤销会话 {session_id}。");
-        std::process::exit(0);
-    }
-
-    match auth_manager.logout().await {
-        Ok(_) => {
+        Ok(RelaySessionRevocation::LoggedOut) => {
             eprintln!("已撤销当前会话并退出登录，请重新运行 `naicode login`。");
             std::process::exit(0);
         }
+        Err(RelayApiError::LocalCredentials(reason)) => {
+            eprintln!("已撤销当前会话，但删除本地凭据失败：{reason}。请运行 `naicode logout`。");
+            std::process::exit(1);
+        }
         Err(err) => {
-            eprintln!("已撤销当前会话，但删除本地凭据失败：{err}。请运行 `naicode logout`。");
+            // 不存在或不属于本账户的 ID 由服务端以 400 拒绝，直接显示它给的说明。
+            let reason = match err {
+                RelayApiError::Rejected { message, .. } => message,
+                err => err.to_string(),
+            };
+            eprintln!("撤销会话失败：{reason}");
             std::process::exit(1);
         }
     }

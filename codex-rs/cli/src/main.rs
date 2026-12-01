@@ -813,8 +813,8 @@ fn run_update_action(
     cli_executable: Option<&std::path::Path>,
 ) -> anyhow::Result<()> {
     if let UpdateAction::Daemon(source) = action {
-        let executable = cli_executable
-            .ok_or_else(|| anyhow::anyhow!("无法定位当前启动的 NaiCode CLI"))?;
+        let executable =
+            cli_executable.ok_or_else(|| anyhow::anyhow!("无法定位当前启动的 NaiCode CLI"))?;
         println!("Updating the local background server...");
         let status = std::process::Command::new(executable)
             .args(source.command_args())
@@ -1737,7 +1737,9 @@ async fn dispatch_cli(
                 }
                 None => {
                     if login_cli.with_api_key && login_cli.with_access_token {
-                        eprintln!("只能选择一种登录凭据来源：--with-api-key 或 --with-access-token。");
+                        eprintln!(
+                            "只能选择一种登录凭据来源：--with-api-key 或 --with-access-token。"
+                        );
                         std::process::exit(1);
                     } else if login_cli.use_device_code {
                         // naicode: 设备码登录走酸奶中转站（不是 ChatGPT 设备码）。
@@ -2547,9 +2549,7 @@ async fn run_interactive_tui(
     arg0_paths: Arg0DispatchPaths,
 ) -> std::io::Result<AppExitInfo> {
     if interactive.no_daemon && remote.is_some() {
-        return Ok(AppExitInfo::fatal(
-            "--no-daemon cannot be used with --remote.",
-        ));
+        return Ok(AppExitInfo::fatal("--no-daemon 不能与 --remote 同时使用。"));
     }
     if let Some(prompt) = interactive.prompt.take() {
         // Normalize CRLF/CR to LF so CLI-provided text can't leak `\r` into TUI state.
@@ -2868,9 +2868,7 @@ mod tests {
 
         assert_eq!(
             err.to_string(),
-            format!(
-                "在 PATH 中找不到绝对路径的更新命令 `{command}`，请手动更新 naicode npm 包。"
-            )
+            format!("在 PATH 中找不到绝对路径的更新命令 `{command}`，请手动更新 naicode npm 包。")
         );
     }
 
@@ -3527,15 +3525,15 @@ enabled = true
     fn plugin_marketplace_help_uses_plugin_namespace() {
         let help = help_from_args(&["codex", "plugin", "marketplace", "--help"]);
         assert!(
-            help.contains("Usage: codex plugin marketplace [OPTIONS] <COMMAND>"),
+            help.contains("Usage: naicode plugin marketplace [OPTIONS] <COMMAND>"),
             "{help}"
         );
 
         for (subcommand, usage) in [
-            ("add", "Usage: codex plugin marketplace add"),
-            ("list", "Usage: codex plugin marketplace list"),
-            ("upgrade", "Usage: codex plugin marketplace upgrade"),
-            ("remove", "Usage: codex plugin marketplace remove"),
+            ("add", "Usage: naicode plugin marketplace add"),
+            ("list", "Usage: naicode plugin marketplace list"),
+            ("upgrade", "Usage: naicode plugin marketplace upgrade"),
+            ("remove", "Usage: naicode plugin marketplace remove"),
         ] {
             let help = help_from_args(&["codex", "plugin", "marketplace", subcommand, "--help"]);
             assert!(help.contains(usage), "{help}");

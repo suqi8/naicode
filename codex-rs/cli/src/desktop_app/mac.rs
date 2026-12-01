@@ -408,8 +408,7 @@ mod tests {
             .expect_err("unsigned app should not satisfy the OpenAI signing requirement");
 
         assert!(
-            err.to_string()
-                .contains("未通过 OpenAI 签名校验"),
+            err.to_string().contains("未通过 OpenAI 签名校验"),
             "unexpected verification error: {err}"
         );
     }
@@ -449,8 +448,7 @@ mod tests {
             .expect_err("valid signature without the OpenAI team should not be trusted");
 
         assert!(
-            err.to_string()
-                .contains("未通过 OpenAI 签名校验"),
+            err.to_string().contains("未通过 OpenAI 签名校验"),
             "unexpected verification error: {err}"
         );
     }
@@ -466,8 +464,7 @@ mod tests {
             .expect_err("unsigned existing app should not be launched");
 
         assert!(
-            err.to_string()
-                .contains("未通过 OpenAI 签名校验"),
+            err.to_string().contains("未通过 OpenAI 签名校验"),
             "unexpected launch error: {err}"
         );
     }

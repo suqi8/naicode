@@ -220,6 +220,7 @@ async fn network_only_human_output() -> Result<()> {
         .output()?;
     let stdout = String::from_utf8(output.stdout)?;
     assert!(output.status.success(), "{stdout}");
+    let stdout = normalize_doctor_version(&stdout);
     insta::assert_snapshot!("network_only_human_output", stdout);
     Ok(())
 }
@@ -243,6 +244,7 @@ async fn network_only_config_failure_human_output() -> Result<()> {
     let file_row = Regex::new(r"(?m)^(      file +).+[\\/]config\.toml$")?;
     assert!(file_row.is_match(&stdout), "{stdout}");
     let stdout = file_row.replace_all(&stdout, "${1}<CODEX_HOME>/config.toml");
+    let stdout = normalize_doctor_version(&stdout);
     insta::assert_snapshot!("network_only_config_failure_human_output", stdout);
     Ok(())
 }
@@ -282,9 +284,9 @@ trust_level = "trusted"
             ),
         )?;
         // Cloud authentication must use the project selected by --cd.
-        std::fs::create_dir(workspace.path().join(".codex"))?;
+        std::fs::create_dir(workspace.path().join(".naicode"))?;
         std::fs::write(
-            workspace.path().join(".codex/config.toml"),
+            workspace.path().join(".naicode/config.toml"),
             "cli_auth_credentials_store = \"file\"\n",
         )?;
         write_chatgpt_auth(
@@ -460,4 +462,10 @@ fn doctor_report(codex_home: &Path) -> Result<Value> {
         .context("failed to run the doctor")?;
 
     serde_json::from_slice(&output.stdout).context("doctor did not emit a valid json report")
+}
+
+/// naicode 的工作区版本号随发版变化，快照里统一写成 `v<VERSION>`。
+fn normalize_doctor_version(stdout: &str) -> String {
+    let version = env!("CARGO_PKG_VERSION");
+    stdout.replace(&format!("Doctor v{version}"), "Doctor v<VERSION>")
 }

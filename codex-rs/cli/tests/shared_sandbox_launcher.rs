@@ -150,7 +150,7 @@ async fn helper_cwd_symlinks_do_not_skip_project_config() -> Result<()> {
     let home = TempDir::new()?;
     let project = std::fs::canonicalize(home.path())?.join("project");
     std::fs::create_dir_all(project.join("nested"))?;
-    std::fs::create_dir(project.join(".codex"))?;
+    std::fs::create_dir(project.join(".naicode"))?;
     anyhow::ensure!(
         std::process::Command::new("git")
             .args(["init", "--quiet"])
@@ -159,7 +159,7 @@ async fn helper_cwd_symlinks_do_not_skip_project_config() -> Result<()> {
             .success(),
         "git init failed"
     );
-    std::fs::write(project.join(".codex/config.toml"), "invalid = [toml")?;
+    std::fs::write(project.join(".naicode/config.toml"), "invalid = [toml")?;
     let alias = home.path().join("alias");
     std::os::unix::fs::symlink(project.join("nested"), &alias)?;
     let (mut child, mut input, mut output) = start_launcher(&home).await?;

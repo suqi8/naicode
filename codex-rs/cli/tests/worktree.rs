@@ -35,6 +35,39 @@ fn git(cwd: &Path, args: &[&str]) -> anyhow::Result<String> {
     Ok(String::from_utf8(output.stdout)?.trim().to_owned())
 }
 
+/// Terminal text without escape sequences or whitespace. Ratatui positions the cursor
+/// before every wide (CJK) character, so translated UI text is never contiguous in raw output.
+fn screen_text(output: &str) -> String {
+    let mut text = String::new();
+    let mut chars = output.chars().peekable();
+    while let Some(character) = chars.next() {
+        if character != '\x1b' {
+            if !character.is_whitespace() {
+                text.push(character);
+            }
+            continue;
+        }
+        match chars.next() {
+            Some('[') => {
+                for next in chars.by_ref() {
+                    if ('@'..='~').contains(&next) {
+                        break;
+                    }
+                }
+            }
+            Some(']') => {
+                while let Some(next) = chars.next() {
+                    if next == '\x07' || (next == '\x1b' && chars.next_if_eq(&'\\').is_some()) {
+                        break;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    text
+}
+
 // Retain only the unfinished terminal query, never the full output stream.
 #[derive(Default)]
 struct TerminalQueries(Vec<u8>);
@@ -163,9 +196,9 @@ async fn worktree_start_and_fork(backend: &str) -> anyhow::Result<()> {
         fs::create_dir(path)?;
     }
     // Forking without --cd must select the daemon using the resolved project, not this launcher.
-    fs::create_dir(launcher.join(".codex"))?;
+    fs::create_dir(launcher.join(".naicode"))?;
     fs::write(
-        launcher.join(".codex/config.toml"),
+        launcher.join(".naicode/config.toml"),
         "features.auth_elicitation = false\n",
     )?;
     fs::write(
@@ -173,9 +206,9 @@ async fn worktree_start_and_fork(backend: &str) -> anyhow::Result<()> {
         "committed destination instructions",
     )?;
     let server = MockServer::start().await;
-    fs::create_dir(source.join(".codex"))?;
+    fs::create_dir(source.join(".naicode"))?;
     fs::write(
-        source.join(".codex/config.toml"),
+        source.join(".naicode/config.toml"),
         "model = \"destination-model\"\nanalytics.enabled = false\ncli_auth_credentials_store = \"file\"\n",
     )?;
     git(&source, &["init", "--quiet"])?;
@@ -222,7 +255,7 @@ trust_level = "trusted"
         "uncommitted launcher instructions",
     )?;
     fs::write(
-        source.join(".codex/config.toml"),
+        source.join(".naicode/config.toml"),
         "model = \"source-model\"\nanalytics.enabled = true\n",
     )?;
     app_test_support::write_chatgpt_auth(
@@ -322,7 +355,7 @@ trust_level = "trusted"
     ] {
         if auth_failure {
             fs::write(
-                source.join(".codex/config.toml"),
+                source.join(".naicode/config.toml"),
                 "forced_login_method = \"api\"\n",
             )?;
             git(
@@ -335,7 +368,7 @@ trust_level = "trusted"
                     "require API login",
                 ],
             )?;
-            fs::write(source.join(".codex/config.toml"), "")?;
+            fs::write(source.join(".naicode/config.toml"), "")?;
         }
         let (metric_tx, mut metric_rx) = tokio::sync::mpsc::unbounded_channel();
         Mock::given(wiremock::matchers::path("/metrics"))
@@ -408,7 +441,7 @@ trust_level = "trusted"
             args.extend(["--cd".into(), source.display().to_string()]);
         }
         if explicit_cd {
-            args.extend(["--cd".into(), source.join(".codex").display().to_string()]);
+            args.extend(["--cd".into(), source.join(".naicode").display().to_string()]);
         }
         if analytics {
             args.extend([
@@ -437,7 +470,7 @@ trust_level = "trusted"
                 &untrusted_args,
                 &launcher,
                 &env,
-                "cannot create a checkout from an explicitly untrusted source",
+                "无法从被明确标记为不受信任的来源创建检出",
             )
             .await?;
             assert!(!home.join("worktrees").exists());
@@ -539,7 +572,7 @@ trust_level = "trusted"
         if backend == "daemon" && !analytics && matches!(observed, Ok(Ok(_))) {
             session.writer_sender().send(b"/status\r".to_vec()).await?;
             tokio::time::timeout(Duration::from_secs(/*secs*/ 10), async {
-                while !output.contains("Local background server") {
+                while !screen_text(&output).contains("本地后台服务") {
                     let bytes = stdout
                         .recv()
                         .await
@@ -611,16 +644,16 @@ trust_level = "trusted"
         if matches!(startup_result, Ok(Ok(()))) && renamed.is_ok() {
             if !fork && backend == "embedded" {
                 for (input, expected) in [
-                    ("/daemon\r", "Install latest public stable"),
-                    ("\r", "Update and exit"),
-                    ("\x1b[B\r", "Updating the local background server..."),
+                    ("/daemon\r", "安装最新公开稳定版"),
+                    ("\r", "更新并退出"),
+                    ("\x1b[B\r", "Updatingthelocalbackgroundserver..."),
                 ] {
                     session
                         .writer_sender()
                         .send(input.as_bytes().to_vec())
                         .await?;
                     tokio::time::timeout(Duration::from_secs(/*secs*/ 10), async {
-                        while !output.contains(expected) {
+                        while !screen_text(&output).contains(expected) {
                             let bytes = stdout.recv().await.context("TUI exited before handoff")?;
                             output.push_str(&String::from_utf8_lossy(&bytes));
                         }
@@ -799,7 +832,7 @@ trust_level = "trusted"
             .collect::<Vec<_>>()
             .join("\n");
         if explicit_cd {
-            let expected = format!("{checkout}/.codex").replace('\\', "/");
+            let expected = format!("{checkout}/.naicode").replace('\\', "/");
             assert!(context.replace('\\', "/").contains(&expected), "{context}");
         }
         assert!(
@@ -863,7 +896,7 @@ trust_level = "trusted"
                 ],
                 &launcher,
                 &env,
-                "cannot create a checkout from an explicitly untrusted source",
+                "无法从被明确标记为不受信任的来源创建检出",
             )
             .await?;
             assert!(
@@ -884,7 +917,7 @@ trust_level = "trusted"
             Mock::given(wiremock::matchers::path("/source/backend-api/wham/config/bundle"))
                 .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
                     "config_toml": {"enterprise_managed": [{"id":"distrust-source", "name":"distrust-source",
-                        "contents": format!("[projects.{}]\ntrust_level = \"untrusted\"\n", serde_json::to_string(&codex_config::loader::project_trust_key(&source.join(".codex")))?)}]}
+                        "contents": format!("[projects.{}]\ntrust_level = \"untrusted\"\n", serde_json::to_string(&codex_config::loader::project_trust_key(&source.join(".naicode")))?)}]}
                 }))).mount(&server).await;
             let output = rejected_start(
                 &program,
@@ -894,11 +927,11 @@ trust_level = "trusted"
                     "worktrees".into(),
                     "--no-alt-screen".into(),
                     "--cd".into(),
-                    source.join(".codex").display().to_string(),
+                    source.join(".naicode").display().to_string(),
                 ],
                 &launcher,
                 &env,
-                "cannot create a checkout from an explicitly untrusted source",
+                "无法从被明确标记为不受信任的来源创建检出",
             )
             .await?;
             let requests = server.received_requests().await.context("requests")?;
@@ -936,7 +969,7 @@ trust_level = "trusted"
         server.reset().await;
     }
     // Source loads its healthy uncommitted config, but the new checkout loads malformed HEAD.
-    fs::write(source.join(".codex/config.toml"), "not = [valid toml")?;
+    fs::write(source.join(".naicode/config.toml"), "not = [valid toml")?;
     git(
         &source,
         &[
@@ -947,7 +980,7 @@ trust_level = "trusted"
             "invalid destination",
         ],
     )?;
-    fs::write(source.join(".codex/config.toml"), "")?;
+    fs::write(source.join(".naicode/config.toml"), "")?;
     let before = git(&source, &["worktree", "list", "--porcelain"])?;
     let output = rejected_start(
         &program,

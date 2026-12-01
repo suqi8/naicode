@@ -3,4 +3,4 @@ source: cli/tests/daemon_startup.rs
 assertion_line: 325
 expression: warning.trim()
 ---
-⚠ Running without the shared background server: this Windows launcher requires embedded mode.
+⚠ 未使用共享后台服务器运行：当前 Windows 启动器需要嵌入模式。

@@ -18,7 +18,7 @@ async fn update_does_not_start_interactive_prompt() -> Result<()> {
         .arg("update")
         .assert()
         .failure()
-        .stderr(contains("`codex update` is not available in debug builds"));
+        .stderr(contains("调试版本不支持 `naicode update`"));
 
     Ok(())
 }

@@ -79,6 +79,7 @@ async fn daemon_exclusion_survives_fork_picker() -> Result<()> {
 }
 
 #[tokio::test]
+#[ignore = "naicode 的登录引导只有酸奶中转站登录，不再提供 Amazon Bedrock 入口"]
 async fn daemon_auto_start_preserves_bedrock_onboarding() -> Result<()> {
     daemon_startup("bedrock").await
 }
@@ -148,6 +149,7 @@ async fn restrictive_launcher_uses_embedded_if_daemon_cannot_start() -> Result<(
 
 #[tokio::test]
 #[cfg(unix)]
+#[ignore = "naicode 的登录引导只有酸奶中转站登录，不再提供 Amazon Bedrock 入口"]
 async fn bedrock_onboarding_discovers_credentials_on_the_running_daemon() -> Result<()> {
     daemon_startup("bedrock-running").await
 }
@@ -302,45 +304,45 @@ async fn daemon_startup(command: &str) -> Result<()> {
         let expected = if command == "start" {
             // The draft header is visible before the session's command composer is ready.
             steps.push_back(("GPT-5.6-Terra", b"/status\r"));
-            "Server:Localbackgroundserver"
+            "服务器:本地后台服务"
         } else if command == "agents-no-daemon" {
             args.extend(["agents".into(), "--no-daemon".into()]);
-            steps.push_back(("Notasksyet", b"n"));
+            steps.push_back(("暂无任务", b"n"));
             steps.push_back(("GPT-5.6-Terra", b"/daemon\r"));
-            "Notconnectedtothelocalbackgroundserver"
+            "未连接到本地后台服务。"
         } else if command == "agents" {
             args.push("agents".into());
-            steps.push_back(("Notasksyet", b"n"));
+            steps.push_back(("暂无任务", b"n"));
             steps.push_back(("GPT-5.6-Terra", b"/daemon\r"));
-            steps.push_back(("Restartbackgroundserver", b"\x1b[F\r"));
-            "Restartbackgroundserver?"
+            steps.push_back(("重启后台服务", b"\x1b[F\r"));
+            "重启后台服务？"
         } else if command == "agents-untrusted" {
             args.push("agents".into());
-            steps.push_back(("Notasksyet", b"n"));
-            "entercontinue·escback"
+            steps.push_back(("暂无任务", b"n"));
+            "enter继续·esc返回"
         } else if command == "discovered" {
             args.extend(["--disable".into(), "daemon_auto_start".into()]);
             // Empty drafts need not survive a daemon restart. Renaming materializes the
             // thread; wait for the confirmed footer name, not the echoed command.
             steps.push_back(("GPT-5.6-Terra", b"/rename daemon-restart-test\r"));
             steps.push_back(("·daemon-restart-test", b"/daemon\r"));
-            steps.push_back(("Restartbackgroundserver", b"2"));
-            steps.push_back(("Restartbackgroundserver?", b"2\r"));
+            steps.push_back(("重启后台服务", b"2"));
+            steps.push_back(("重启后台服务？", b"2\r"));
             // Offline editing preserves text but suppresses Enter. Observe the command
             // popup in a complete connected frame before submitting the retained draft.
             steps.push_back(("GPT-5.6-Terra", b"/status"));
-            steps.push_back(("/statusshowcurrentsessionconfigurationandtokenusage", b"\r"));
-            "Server:Localbackgroundserver"
+            steps.push_back(("/status显示当前会话配置和token用量", b"\r"));
+            "服务器:本地后台服务"
         } else if elevated_launch || command == "restrictive-job" && elevated {
             if let Some(action) = command.strip_prefix("elevated-") {
                 args.push(action.into());
-                steps.push_back(("Nosessionsyet", b"\x1b"));
+                steps.push_back(("还没有会话", b"\x1b"));
             }
             steps.push_back(("GPT-5.6-Terra", b"\x14"));
-            "Runningasadministrator:sharedbackgroundserverdisabled."
+            "正以管理员身份运行：已停用共享后台服务器。"
         } else if command == "restrictive-job" {
             steps.push_back(("GPT-5.6-Terra", b"\x14"));
-            "Runningwithoutthesharedbackgroundserver:thisWindowslauncher"
+            "未使用共享后台服务器运行：当前Windows启动器"
         } else if mismatch {
             args.extend(if disabling && !persisted {
                 ["--disable".into(), "auth_elicitation".into()]
@@ -353,12 +355,12 @@ async fn daemon_startup(command: &str) -> Result<()> {
                 "mismatch-restart" | "mismatch-disable" | "mismatch-disable-persisted" => b"2\r",
                 _ => unreachable!(),
             };
-            steps.push_back(("Backgroundserverhasincompatiblefeaturesettings", input));
+            steps.push_back(("后台服务器的功能设置不兼容", input));
             if command == "mismatch-cancel" {
                 "--no-daemon"
             } else {
                 steps.push_back(("GPT-5.6-Terra", b"/status\r"));
-                if restart { "Server:Localbackgroundserver" } else { "Model:" }
+                if restart { "服务器:本地后台服务" } else { "模型:" }
             }
         } else if command == "bedrock-running" {
             env.remove("AWS_BEARER_TOKEN_BEDROCK");
@@ -395,13 +397,13 @@ async fn daemon_startup(command: &str) -> Result<()> {
                 )?;
                 steps.push_back(("Savedresumesession", b"\r"));
             } else {
-                steps.push_back(("Nosessionsyet", b"\x1b"));
+                steps.push_back(("还没有会话", b"\x1b"));
             }
             steps.push_back(("GPT-5.6-Terra", b"\x14"));
             if elevated {
-                "Runningasadministrator:sharedbackgroundserverdisabled."
+                "正以管理员身份运行：已停用共享后台服务器。"
             } else {
-                "Runningwithoutthesharedbackgroundserver:--strict-config"
+                "未使用共享后台服务器运行：--strict-config"
             }
         };
         let program = if cfg!(windows) && command == "restrictive-job" {
@@ -485,14 +487,14 @@ async fn daemon_startup(command: &str) -> Result<()> {
                 if let Some((ready, input)) = steps.front()
                     && text.contains(ready)
                 {
-                    if command == "agents-untrusted" && *ready == "Notasksyet" {
-                        if !text.contains("enteropennnew") {
+                    if command == "agents-untrusted" && *ready == "暂无任务" {
+                        if !text.contains("enter打开n新建") {
                             continue;
                         }
                         initial_agents_screen = screen.screen().contents();
                     }
                     if command == "discovered" {
-                        if *ready == "Restartbackgroundserver?" {
+                        if *ready == "重启后台服务？" {
                             existing_daemon = Some(fs::read(&pid_file)?);
                         } else if *ready == "GPT-5.6-Terra" {
                             // The header renders before thread/start completes. Wait for the
@@ -513,12 +515,12 @@ async fn daemon_startup(command: &str) -> Result<()> {
                         // the draft and its Enter against the replacement process and UI.
                         if (*input == b"/status" || *input == b"\r")
                             && (!fs::read(&pid_file).is_ok_and(|pid| Some(pid) != existing_daemon)
-                                || text.contains("Reconnecting"))
+                                || text.contains("正在重新连接"))
                         {
                             continue;
                         }
                     }
-                    if disabling && *ready == "Backgroundserverhasincompatiblefeaturesettings" {
+                    if disabling && *ready == "后台服务器的功能设置不兼容" {
                         existing_daemon = Some(fs::read(&pid_file)?);
                         let settings: serde_json::Value = serde_json::from_slice(&fs::read(home.path().join("app-server-daemon/settings.json"))?)?;
                         if persisted {
@@ -538,7 +540,7 @@ async fn daemon_startup(command: &str) -> Result<()> {
                         )
                         .replace(&*workspace_path.to_string_lossy(), "[WORKSPACE]")
                         .replace(&*home.path().to_string_lossy(), "[CODEX_HOME]")
-                        .replace("     tab/⇧tab filter", "tab/shift+tab filter");
+                        .replace("     tab/⇧tab 筛选", "tab/shift+tab 筛选");
                         let transition = transition.lines().map(str::trim_end).collect::<Vec<_>>().join("\n");
                         let snapshot = codex_utils_cargo_bin::find_resource!(
                             "tests/snapshots/daemon_startup__agents_overview_before_folder_consent.snap"
@@ -551,9 +553,9 @@ async fn daemon_startup(command: &str) -> Result<()> {
                         let previous_pid = existing_daemon.as_ref().context("missing original daemon PID")?;
                         ensure!((fs::read(&pid_file)? != *previous_pid) == restart);
                         if command == "mismatch-cancel" {
-                            ensure!(text.contains("Cannotusethesharedbackgroundserver:Thissessionrequiresapi_key_model_discoverytobedisabled."));
+                            ensure!(text.contains("无法使用共享后台服务器：本会话要求禁用api_key_model_discovery。"));
                         } else {
-                            ensure!(text.contains("Server:Localbackgroundserver") == restart);
+                            ensure!(text.contains("服务器:本地后台服务") == restart);
                             if restart {
                                 let settings: serde_json::Value = serde_json::from_slice(
                                     &fs::read(home.path().join("app-server-daemon/settings.json"))?
@@ -567,7 +569,7 @@ async fn daemon_startup(command: &str) -> Result<()> {
                             }
                         }
                     } else if command == "start" {
-                        ensure!(text.contains("Server:Localbackgroundserver"));
+                        ensure!(text.contains("服务器:本地后台服务"));
                         ensure!(home.path().join("app-server-daemon/daemon.pid").exists());
                     } else if command == "discovered" {
                         let previous_pid = existing_daemon.as_ref().context("missing original daemon PID")?;
@@ -584,7 +586,7 @@ async fn daemon_startup(command: &str) -> Result<()> {
                         if !elevated {
                             let contents = screen.screen().contents();
                             let warning = contents.lines()
-                                .find(|line| line.contains("Running without the shared background server:"))
+                                .find(|line| line.contains("未使用共享后台服务器运行："))
                                 .context("missing rendered fallback warning")?;
                             insta::assert_snapshot!("restrictive_launcher_warning", warning.trim());
                         }
