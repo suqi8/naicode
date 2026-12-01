@@ -141,9 +141,7 @@ impl StatuslinePicker {
         let subtitle = if self.offline {
             Some("断开连接时无法使用插件提供方。")
         } else {
-            self.worker
-                .as_ref()
-                .map(|_| "正在发现 MCP 状态栏提供方…")
+            self.worker.as_ref().map(|_| "正在发现 MCP 状态栏提供方…")
         };
         let scan = self.id;
         SelectionViewParams {

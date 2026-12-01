@@ -106,8 +106,7 @@ impl App {
             && matches!(resume_cwd_mode, Some(ResumeCwdMode::Current))
         {
             self.add_session_picker_error(
-                "使用远程工作区时，`tui.resume_cwd = \"current\"` 需要同时指定 `--cd`"
-                    .to_string(),
+                "使用远程工作区时，`tui.resume_cwd = \"current\"` 需要同时指定 `--cd`".to_string(),
             );
             return Err(AppRunControl::Continue);
         }
@@ -137,9 +136,7 @@ impl App {
             .await;
             match outcome {
                 Err(err) => {
-                    self.add_session_picker_error(format!(
-                        "无法确定恢复会话所用的工作目录：{err}"
-                    ));
+                    self.add_session_picker_error(format!("无法确定恢复会话所用的工作目录：{err}"));
                     return Err(AppRunControl::Continue);
                 }
                 Ok(crate::session_resume::ResolveCwdOutcome::Continue(Some(cwd)))
@@ -169,9 +166,7 @@ impl App {
         {
             Ok(cfg) => cfg,
             Err(err) => {
-                self.add_session_picker_error(format!(
-                    "无法为恢复会话重建配置：{err}"
-                ));
+                self.add_session_picker_error(format!("无法为恢复会话重建配置：{err}"));
                 return Err(AppRunControl::Continue);
             }
         };
@@ -184,9 +179,7 @@ impl App {
                     .thread_read(target_session.thread_id, /*include_turns*/ false)
                     .await
                     .map_err(|error| {
-                        self.add_session_picker_error(format!(
-                            "无法检查恢复会话的文件夹：{error}"
-                        ));
+                        self.add_session_picker_error(format!("无法检查恢复会话的文件夹：{error}"));
                         AppRunControl::Continue
                     })?,
             )
@@ -303,9 +296,7 @@ impl App {
             )
             .await
             .map_err(|error| {
-                self.add_session_picker_error(format!(
-                    "无法重新加载受信任文件夹的设置：{error}"
-                ));
+                self.add_session_picker_error(format!("无法重新加载受信任文件夹的设置：{error}"));
                 AppRunControl::Continue
             })?;
             #[cfg(target_os = "windows")]
@@ -333,9 +324,7 @@ impl App {
                     }
                     .await
                     .map_err(|error| {
-                        self.add_session_picker_error(format!(
-                            "无法加载文件夹钩子：{error}"
-                        ));
+                        self.add_session_picker_error(format!("无法加载文件夹钩子：{error}"));
                         AppRunControl::Continue
                     })?
                 } else {
@@ -350,9 +339,7 @@ impl App {
                 )
                 .await
                 .map_err(|error| {
-                    self.add_session_picker_error(format!(
-                        "无法审查文件夹钩子：{error}"
-                    ));
+                    self.add_session_picker_error(format!("无法审查文件夹钩子：{error}"));
                     AppRunControl::Continue
                 })? {
                     StartupHooksReviewOutcome::Continue => {}

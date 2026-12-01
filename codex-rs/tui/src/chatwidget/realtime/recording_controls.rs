@@ -9,9 +9,7 @@ impl ChatWidget {
         if let Some(handle) = self.realtime_conversation.handle.as_ref() {
             if let Err(error) = handle.set_microphone_muted(muted) {
                 let (message, cause) = match handle.take_error() {
-                    Some((cause, error)) => {
-                        (format!("语音对话失败：{error}"), cause.into())
-                    }
+                    Some((cause, error)) => (format!("语音对话失败：{error}"), cause.into()),
                     None => (
                         format!("更新麦克风失败：{error}"),
                         RealtimeFailureCause::AudioControls,

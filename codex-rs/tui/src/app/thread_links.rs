@@ -28,9 +28,7 @@ pub(super) async fn open_thread_link(
         let thread = match app_server.thread_read(root, /*include_turns*/ false).await {
             Ok(thread) => thread,
             Err(error) => {
-                app.add_agents_overview_error(format!(
-                    "链接的对话不可用：{error}"
-                ));
+                app.add_agents_overview_error(format!("链接的对话不可用：{error}"));
                 return Ok(AppRunControl::Continue);
             }
         };

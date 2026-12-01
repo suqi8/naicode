@@ -616,9 +616,8 @@ impl App {
                     .record_realtime_failure(crate::chatwidget::RealtimeFailureCause::LocalRequest);
                 self.chat_widget.reset_realtime_conversation();
             }
-            self.chat_widget.add_error_message(
-                "此会话为只读或不可用，未发送任何操作。".into(),
-            );
+            self.chat_widget
+                .add_error_message("此会话为只读或不可用，未发送任何操作。".into());
             return Ok(());
         }
         if self.chat_widget.rejects_misalignment_policy_op(&op) {

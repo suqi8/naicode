@@ -129,10 +129,7 @@ async fn mcp_login_retry_suppresses_old_completion_and_late_browser_open() {
     assert_eq!(snapshot.events.len(), 2);
     for event in snapshot.events {
         app.handle_thread_event_replay(event);
-        assert_eq!(
-            next_history_message(&mut events),
-            "• 已登录 enterprise。"
-        );
+        assert_eq!(next_history_message(&mut events), "• 已登录 enterprise。");
     }
     assert!(events.try_recv().is_err());
     // A cancellation delivered after the replacement response is stale as well.

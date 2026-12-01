@@ -2,7 +2,7 @@
 source: tui/src/onboarding/gateway_tests.rs
 expression: "screen(&widget, 4)"
 ---
-› Save
-Enter an environment variable name such as TEAM_API_KEY.
+› 保存
+请填写环境变量名，例如 TEAM_API_KEY。
 
-* Required
+* 必填

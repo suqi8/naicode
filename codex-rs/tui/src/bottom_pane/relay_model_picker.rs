@@ -443,7 +443,9 @@ impl RelayModelPicker {
             }
         }
 
-        if fields.is_empty() {
+        // 没有额外计价字段时直接把单位列进详情，此时行尾不再重复「· 单位」。
+        let unit_in_fields = fields.is_empty();
+        if unit_in_fields {
             fields.push(("单位", token_unit.to_string()));
         }
 
@@ -456,7 +458,7 @@ impl RelayModelPicker {
             spans.push(Span::styled(format!("{label} "), muted));
             spans.push(Span::styled(amount, value));
         }
-        if width >= 72 && !token_unit.is_empty() {
+        if width >= 72 && !unit_in_fields && !token_unit.is_empty() {
             spans.push(Span::styled(format!("  · {token_unit}"), muted));
         }
         Line::from(spans)

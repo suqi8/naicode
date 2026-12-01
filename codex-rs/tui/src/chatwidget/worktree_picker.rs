@@ -78,10 +78,7 @@ impl ChatWidget {
                 },
                 SelectionItem {
                     name: "新建 Git 工作树".to_string(),
-                    description: Some(
-                        "在另一个目录中为此仓库创建独立的检出目录"
-                            .to_string(),
-                    ),
+                    description: Some("在另一个目录中为此仓库创建独立的检出目录".to_string()),
                     actions: vec![Box::new(move |tx| {
                         tx.send(AppEvent::StartManagedWorktree {
                             mode,
@@ -132,9 +129,7 @@ impl ChatWidget {
                 },
                 SelectionItem {
                     name: "浏览工作树".to_string(),
-                    description: Some(
-                        "恢复所属会话或复制工作目录".to_string(),
-                    ),
+                    description: Some("恢复所属会话或复制工作目录".to_string()),
                     actions: vec![Box::new(|tx| tx.send(AppEvent::BrowseManagedWorktrees))],
                     dismiss_on_select: true,
                     ..Default::default()
@@ -373,9 +368,7 @@ impl ChatWidget {
                 },
                 SelectionItem {
                     name: "删除工作树".to_string(),
-                    description: Some(
-                        "会保留会话历史；可能影响其他会话".to_string(),
-                    ),
+                    description: Some("会保留会话历史；可能影响其他会话".to_string()),
                     actions: vec![Box::new(move |tx| {
                         tx.send(AppEvent::ManagedWorktreeAction {
                             request: request.clone(),

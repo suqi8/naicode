@@ -69,23 +69,20 @@ impl App {
         name: Option<String>,
     ) {
         if self.config.active_project.is_untrusted() {
-            self.chat_widget.add_error_message(
-                "无法从明确标记为不受信任的来源创建工作树。".to_string(),
-            );
+            self.chat_widget
+                .add_error_message("无法从明确标记为不受信任的来源创建工作树。".to_string());
         } else if crate::uses_remote_workspace_or_environment(
             &self.app_server_target,
             self.environment_manager.as_ref(),
         ) {
-            self.chat_widget.add_error_message(
-                "托管工作树仅支持本地会话。".to_string(),
-            );
+            self.chat_widget
+                .add_error_message("托管工作树仅支持本地会话。".to_string());
         } else if self
             .primary_thread_id
             .is_none_or(|thread_id| !self.chat_widget.can_change_working_directory(thread_id))
         {
             self.chat_widget.add_error_message(
-                "创建工作树需要主会话处于空闲状态且没有排队的输入。"
-                    .to_string(),
+                "创建工作树需要主会话处于空闲状态且没有排队的输入。".to_string(),
             );
         } else if self.pending_managed_worktree_creation {
             self.chat_widget
@@ -101,9 +98,8 @@ impl App {
                 return self.working_directory_error("MCP 清单仍在加载中。");
             }
             let Some(thread_id) = self.primary_thread_id else {
-                return self.working_directory_error(
-                    "创建工作树需要主会话处于空闲状态且没有排队的输入。",
-                );
+                return self
+                    .working_directory_error("创建工作树需要主会话处于空闲状态且没有排队的输入。");
             };
             let agents = self.agent_navigation.ordered_threads();
             let closed_agents: HashSet<_> = agents
@@ -208,9 +204,7 @@ impl App {
                                 .map_err(|error| error.to_string())
                         })
                         .await
-                        .unwrap_or_else(|error| {
-                            Err(format!("工作树创建任务失败：{error}"))
-                        });
+                        .unwrap_or_else(|error| Err(format!("工作树创建任务失败：{error}")));
                         sender.send(AppEvent::ManagedWorktreeCreated(Box::new(
                             ManagedWorktreeCreated {
                                 source_thread_id: thread_id,
@@ -259,10 +253,8 @@ impl App {
         {
             Ok(config) if !config.active_project.is_untrusted() => {}
             Ok(_) | Err(_) => {
-                return self.retained_worktree_error(
-                    &checkout,
-                    "源配置已变化，无法进入新工作树继续。",
-                );
+                return self
+                    .retained_worktree_error(&checkout, "源配置已变化，无法进入新工作树继续。");
             }
         }
         let config = match self.rebuild_config_for_cwd(checkout.cwd.clone()).await {

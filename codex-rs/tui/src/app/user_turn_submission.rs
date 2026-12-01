@@ -165,11 +165,7 @@ pub(super) async fn try_submit_user_turn(
             app.chat_widget
                 .hold_unconfirmed_user_message(client_user_message_id);
             if !reconnect || !app.recover_transport_error(&error) {
-                let label = if reconnect {
-                    "提交"
-                } else {
-                    "云端提交"
-                };
+                let label = if reconnect { "提交" } else { "云端提交" };
                 app.chat_widget
                     .add_error_message(format!("无法确认{label}结果：{error}"));
             }

@@ -43,27 +43,15 @@ fn parses_positional_values_switches_and_quoted_arguments() {
 #[test]
 fn rejects_invalid_named_arguments() {
     for (args, expected) in [
-        (
-            "--reviewer",
-            "命令设置 `--reviewer` 需要一个值。",
-        ),
-        (
-            "--clear=yes",
-            "命令设置 `--clear` 不接受值。",
-        ),
-        (
-            "--clear --clear",
-            "命令设置 `--clear` 被重复指定。",
-        ),
+        ("--reviewer", "命令设置 `--reviewer` 需要一个值。"),
+        ("--clear=yes", "命令设置 `--clear` 不接受值。"),
+        ("--clear --clear", "命令设置 `--clear` 被重复指定。"),
         (
             "--colors --no-colors",
             "--colors 与 --no-colors 只能指定其一。",
         ),
         ("--unknown", "未知的命令设置 `--unknown`。"),
-        (
-            "'unfinished",
-            "命令参数无效，请检查引号。",
-        ),
+        ("'unfinished", "命令参数无效，请检查引号。"),
     ] {
         assert_eq!(
             parse(args, &["--reviewer"], &["--clear"], &["colors"]),

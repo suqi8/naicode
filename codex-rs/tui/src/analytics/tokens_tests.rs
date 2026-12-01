@@ -28,11 +28,7 @@ fn tokens_use_text_components_and_keep_daily_totals_across_groupings() {
             .iter()
             .map(|v| (v.label.as_str(), v.value))
             .collect::<Vec<_>>(),
-        vec![
-            ("未缓存输入", 10.0),
-            ("缓存输入", 80.0),
-            ("输出", 10.0)
-        ]
+        vec![("未缓存输入", 10.0), ("缓存输入", 80.0), ("输出", 10.0)]
     );
 }
 

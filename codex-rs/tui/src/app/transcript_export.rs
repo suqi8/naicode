@@ -141,8 +141,7 @@ fn export_activity_cell(item: &ThreadItemPayload) -> Option<PlainHistoryCell> {
         ThreadItemPayload::FileChange {
             changes, status, ..
         } => {
-            let mut lines =
-                vec![format!("文件更改：{status:?} · {} 处更改", changes.len()).into()];
+            let mut lines = vec![format!("文件更改：{status:?} · {} 处更改", changes.len()).into()];
             for change in changes {
                 lines.push(format!("{:?}: {}", change.kind, change.path).into());
                 lines.extend(change.diff.lines().map(|line| line.to_string().into()));

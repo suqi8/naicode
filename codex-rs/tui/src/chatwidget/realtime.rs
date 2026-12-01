@@ -264,10 +264,7 @@ impl ChatWidget {
     pub(crate) fn toggle_realtime_conversation(&mut self) {
         if self.realtime_conversation.phase == RealtimeConversationPhase::Stopping {
             self.realtime_conversation.startup_retry = StartupRetry::Used;
-            self.add_info_message(
-                "语音对话仍在停止中。".to_string(),
-                /*hint*/ None,
-            );
+            self.add_info_message("语音对话仍在停止中。".to_string(), /*hint*/ None);
             return;
         }
 
@@ -282,10 +279,7 @@ impl ChatWidget {
         }
 
         if self.side_conversation_active() {
-            self.add_error_message(
-                "侧边会话中无法使用语音模式，请先返回主会话。"
-                    .to_string(),
-            );
+            self.add_error_message("侧边会话中无法使用语音模式，请先返回主会话。".to_string());
             return;
         }
 
@@ -433,9 +427,7 @@ impl ChatWidget {
             let failure = offer.handle.take_error();
             offer.handle.close();
             let (message, cause) = match failure {
-                Some((cause, error)) => {
-                    (format!("语音对话失败：{error}"), cause.into())
-                }
+                Some((cause, error)) => (format!("语音对话失败：{error}"), cause.into()),
                 None => (
                     format!("恢复麦克风静音失败：{error}"),
                     RealtimeFailureCause::AudioControls,
@@ -549,14 +541,8 @@ impl ChatWidget {
                 .as_ref()
                 .and_then(RealtimeWebrtcSessionHandle::take_error);
             let (message, cause) = match stored_error {
-                Some((cause, message)) => (
-                    format!("语音对话失败：{message}"),
-                    cause.into(),
-                ),
-                None => (
-                    format!("连接语音模式失败：{error}"),
-                    error.into(),
-                ),
+                Some((cause, message)) => (format!("语音对话失败：{message}"), cause.into()),
+                None => (format!("连接语音模式失败：{error}"), error.into()),
             };
             self.on_realtime_error(message, cause);
             return;

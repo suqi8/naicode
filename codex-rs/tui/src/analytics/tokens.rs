@@ -89,9 +89,7 @@ pub(super) fn filtered_history(
             if missing_components {
                 return Err("未上报 token 数。".into());
             }
-            for (label, count) in ["未缓存输入", "缓存输入", "输出"]
-                .into_iter()
-                .zip(counts)
+            for (label, count) in ["未缓存输入", "缓存输入", "输出"].into_iter().zip(counts)
             {
                 let count = count.unwrap_or(/*default*/ 0.0);
                 if !count.is_finite() || count < 0.0 || count.fract() != 0.0 {

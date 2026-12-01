@@ -670,13 +670,10 @@ pub(crate) fn new_mcp_tools_output_from_statuses(
                 ("已连接", status_style(StatusTone::Success))
             }
             Some(McpServerConnectionStatus::Starting) => ("启动中", accent_style()),
-            Some(McpServerConnectionStatus::AuthenticationRequired) => (
-                "需要鉴权",
-                status_style(StatusTone::Attention),
-            ),
-            Some(McpServerConnectionStatus::Failed) => {
-                ("失败", status_style(StatusTone::Failure))
+            Some(McpServerConnectionStatus::AuthenticationRequired) => {
+                ("需要鉴权", status_style(StatusTone::Attention))
             }
+            Some(McpServerConnectionStatus::Failed) => ("失败", status_style(StatusTone::Failure)),
             Some(McpServerConnectionStatus::NotStarted) => ("未启动", Style::default().dim()),
             Some(McpServerConnectionStatus::Disabled) => ("已禁用", Style::default().dim()),
             Some(McpServerConnectionStatus::Cancelled) => ("已取消", Style::default().dim()),

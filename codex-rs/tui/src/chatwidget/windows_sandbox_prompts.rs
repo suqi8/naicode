@@ -151,9 +151,7 @@ impl ChatWidget {
         let setup_choice_is_required =
             !allow_unelevated || self.elevated_windows_sandbox_setup_required();
         let mut lines = Vec::new();
-        lines.push(line![
-            "无法以管理员权限设置沙箱".bold()
-        ]);
+        lines.push(line!["无法以管理员权限设置沙箱".bold()]);
         lines.push(line![""]);
         if allow_unelevated {
             lines.push(line![

@@ -565,10 +565,7 @@ impl App {
                 .is_some_and(|id| !self.agents_overview.visible_thread_ids.contains(&id))
         {
             self.chat_widget.add_info_message(
-                format!(
-                    "重命名目标已不存在。未提交的标题：{}",
-                    state.input.text()
-                ),
+                format!("重命名目标已不存在。未提交的标题：{}", state.input.text()),
                 /*hint*/ None,
             );
             state.rename_target = None;
@@ -927,9 +924,7 @@ impl App {
                 {
                     Ok(config) => config,
                     Err(error) => {
-                        self.add_agents_overview_error(format!(
-                            "加载任务设置失败：{error}"
-                        ));
+                        self.add_agents_overview_error(format!("加载任务设置失败：{error}"));
                         return Ok(AppRunControl::Continue);
                     }
                 }
@@ -984,8 +979,7 @@ impl App {
                             })
                     {
                         self.add_agents_overview_error(
-                            "无法恢复任务：恢复后无法保留所选权限。"
-                                .to_string(),
+                            "无法恢复任务：恢复后无法保留所选权限。".to_string(),
                         );
                         return Ok(AppRunControl::Continue);
                     }
@@ -1058,17 +1052,14 @@ impl App {
                             Err(_) => {
                                 tracing::warn!("Failed to load read-only conversation history");
                                 self.add_agents_overview_error(
-                                    "无法加载此对话，请重试。"
-                                        .to_string(),
+                                    "无法加载此对话，请重试。".to_string(),
                                 );
                                 return Ok(AppRunControl::Continue);
                             }
                         }
                     }
                     Err(error) => {
-                        self.add_agents_overview_error(format!(
-                            "连接任务失败：{error}"
-                        ));
+                        self.add_agents_overview_error(format!("连接任务失败：{error}"));
                         return Ok(AppRunControl::Continue);
                     }
                 }
@@ -1336,9 +1327,7 @@ impl App {
             .thread_id()
             .is_some_and(|thread_id| self.pending_server_profiles.contains_key(&thread_id))
         {
-            self.add_agents_overview_error(
-                "请等待权限更新完成后再开始会话。".into(),
-            );
+            self.add_agents_overview_error("请等待权限更新完成后再开始会话。".into());
             return None;
         }
         let (local_cwd, remote_cwd) = if app_server.uses_remote_workspace() {
@@ -1396,9 +1385,7 @@ impl App {
                 || config.permissions.profile_workspace_roots()
                     != self.config.permissions.profile_workspace_roots())
         {
-            self.add_agents_overview_error(
-                "当前权限配置与新会话的设置不一致。".to_string(),
-            );
+            self.add_agents_overview_error("当前权限配置与新会话的设置不一致。".to_string());
             return None;
         }
         let defaults_cwd = match app_server.thread_params_mode() {
@@ -1467,9 +1454,7 @@ impl App {
             }
             Ok(None) => {}
             Err(error) => {
-                self.add_agents_overview_error(format!(
-                    "加载新会话设置失败：{error}"
-                ));
+                self.add_agents_overview_error(format!("加载新会话设置失败：{error}"));
                 return None;
             }
         }
@@ -1544,9 +1529,7 @@ impl App {
             {
                 Ok(turn_id) => turn_id,
                 Err(error) => {
-                    self.add_agents_overview_error(format!(
-                        "停止后台任务失败：{error}"
-                    ));
+                    self.add_agents_overview_error(format!("停止后台任务失败：{error}"));
                     self.refresh_agents_overview_threads(app_server);
                     return;
                 }

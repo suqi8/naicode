@@ -131,9 +131,7 @@ impl MemoriesSettingsView {
 
     fn reset_confirmation_header(&self) -> ColumnRenderable<'_> {
         let mut header = ColumnRenderable::new();
-        header.push(
-            Paragraph::new(Line::from("重置所有记忆？".bold())).wrap(Wrap { trim: false }),
-        );
+        header.push(Paragraph::new(Line::from("重置所有记忆？".bold())).wrap(Wrap { trim: false }));
         header.push(
             Paragraph::new(Line::from(
                 "这将清除当前 NaiCode 数据目录下的本地记忆文件和 rollout 摘要。".dim(),

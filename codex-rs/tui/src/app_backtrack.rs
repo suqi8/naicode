@@ -590,9 +590,7 @@ pub(crate) fn backtrack_revert_before_turn_id(
                     .position(|item| item.id() == item_id)
                     .map(|item| (index, item))
             })
-            .ok_or_else(|| {
-                color_eyre::eyre::eyre!("已加载的历史边界不再存在")
-            })?,
+            .ok_or_else(|| color_eyre::eyre::eyre!("已加载的历史边界不再存在"))?,
         None => (0, 0),
     };
     let mut visible_user_messages_seen = 0_usize;
@@ -932,10 +930,7 @@ mod tests {
         )
         .expect_err("a steer cannot be edited independently");
 
-        assert_eq!(
-            error.to_string(),
-            "所选提示是一条追加指令，无法单独编辑"
-        );
+        assert_eq!(error.to_string(), "所选提示是一条追加指令，无法单独编辑");
     }
 
     #[test]
@@ -953,10 +948,7 @@ mod tests {
             &mut prompt("turn-1-prompt-1"),
         )
         .expect_err("the loaded page starts mid-turn");
-        assert_eq!(
-            error.to_string(),
-            "所选提示是一条追加指令，无法单独编辑"
-        );
+        assert_eq!(error.to_string(), "所选提示是一条追加指令，无法单独编辑");
     }
 
     #[test]

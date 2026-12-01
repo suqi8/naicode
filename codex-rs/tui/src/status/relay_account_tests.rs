@@ -9,6 +9,7 @@ use codex_app_server_protocol::ThreadUsage;
 use codex_login::PricingDisplay;
 use codex_login::RelayAccount;
 use codex_protocol::account::PlanType;
+use pretty_assertions::assert_eq;
 
 async fn status_card(
     temp_home: &TempDir,

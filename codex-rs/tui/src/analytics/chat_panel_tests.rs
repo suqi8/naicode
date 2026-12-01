@@ -202,11 +202,9 @@ fn chat_help_and_zero_credit_action_follow_account_and_detail_state() {
         press(&mut view, KeyCode::Char('a'));
         assert_eq!(view.show_zero_credit_groups, business);
         view.sections[Section::Chats].detail = None;
-        assert!(
-            !view
-                .help_lines(/*width*/ 100)
-                .iter()
-                .any(|line| line.to_string().contains("a · 在展开的详情中显示零积分分组"))
-        );
+        assert!(!view.help_lines(/*width*/ 100).iter().any(|line| {
+            line.to_string()
+                .contains("a · 在展开的详情中显示零积分分组")
+        }));
     }
 }

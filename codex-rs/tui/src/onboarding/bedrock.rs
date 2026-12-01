@@ -360,7 +360,8 @@ impl BedrockState {
             BedrockView::GovCloudWarning(_) => {
                 lines = vec!["在 AWS GovCloud 中使用 NaiCode".bold().into(), "".into()];
                 lines.push(Line::from(vec![
-                    "你正在 AWS GovCloud 中使用 NaiCode。继续之前，请确保你或你的管理员已阅读".into(),
+                    "你正在 AWS GovCloud 中使用 NaiCode。继续之前，请确保你或你的管理员已阅读"
+                        .into(),
                     "应用配置与安全指南".cyan().underlined(),
                     "。".into(),
                 ]));
@@ -446,7 +447,9 @@ impl BedrockState {
                 }
             }
             BedrockView::EnvironmentInstructions => {
-                lines.push("  导出 AWS 凭据后，在同一个 shell 中运行 `naicode --no-daemon`。".into());
+                lines.push(
+                    "  导出 AWS 凭据后，在同一个 shell 中运行 `naicode --no-daemon`。".into(),
+                );
                 lines.push("".into());
                 lines.push(Line::from(vec![
                     "  设置指南：".into(),
@@ -582,10 +585,7 @@ impl BedrockState {
                     } else {
                         "使用服务器环境中的 AWS 访问密钥"
                     };
-                    (
-                        "使用检测到的凭据继续".to_string(),
-                        description.to_string(),
-                    )
+                    ("使用检测到的凭据继续".to_string(), description.to_string())
                 }
                 BedrockMethod::OtherMethods => (
                     if matches!(self.view, BedrockView::EnvironmentInstructions) {

@@ -3218,8 +3218,7 @@ impl ChatComposer {
             if self.footer.hint_override.is_some() {
                 self.show_footer_flash(
                     Line::from(
-                        format!("消息过长，上限为 {MAX_USER_INPUT_TEXT_CHARS} 个字符")
-                            .red(),
+                        format!("消息过长，上限为 {MAX_USER_INPUT_TEXT_CHARS} 个字符").red(),
                     ),
                     Duration::from_secs(5),
                 );

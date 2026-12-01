@@ -93,18 +93,14 @@ pub(crate) async fn write(
         "tui-experimental-save-readback",
         tx,
     );
-    let features = rx
-        .await
-        .map_err(|_| "获取功能列表被中断")??;
+    let features = rx.await.map_err(|_| "获取功能列表被中断")??;
     let edits = updates
         .iter()
         .map(|(name, enabled)| {
             let feature = features
                 .iter()
                 .find(|feature| feature.name == *name)
-                .ok_or_else(|| {
-                    format!("服务器未提供实验功能 `{name}`")
-                })?;
+                .ok_or_else(|| format!("服务器未提供实验功能 `{name}`"))?;
             // Quote the server's key as a single TOML path segment.
             let key = format!("features.{}", serde_json::json!(name));
             Ok(crate::config_update::replace_config_value(
@@ -118,8 +114,9 @@ pub(crate) async fn write(
             ))
         })
         .collect::<Result<Vec<_>, String>>()?;
-    let response = tokio::time::timeout(Duration::from_secs(/*secs*/ 15), request_handle
-        .request_typed::<ConfigWriteResponse>(ClientRequest::ConfigBatchWrite {
+    let response = tokio::time::timeout(
+        Duration::from_secs(/*secs*/ 15),
+        request_handle.request_typed::<ConfigWriteResponse>(ClientRequest::ConfigBatchWrite {
             // A timed-out write may still finish. Bound unanswered retries too.
             request_id: RequestId::String("tui-experimental-feature-write".to_string()),
             params: ConfigBatchWriteParams {
@@ -128,9 +125,11 @@ pub(crate) async fn write(
                 expected_version: None,
                 reload_user_config: true,
             },
-        })).await
-        .map_err(|_| "保存实验功能超时，写入可能仍会完成。请重新打开 /experimental 查看。")?
-        .map_err(|_| "保存实验功能失败。请重新打开 /experimental 确认当前配置后再重试。")?;
+        }),
+    )
+    .await
+    .map_err(|_| "保存实验功能超时，写入可能仍会完成。请重新打开 /experimental 查看。")?
+    .map_err(|_| "保存实验功能失败。请重新打开 /experimental 确认当前配置后再重试。")?;
     let (tx, rx) = oneshot::channel();
     fetch(
         request_handle,
@@ -141,9 +140,7 @@ pub(crate) async fn write(
     let features = rx
         .await
         .map_err(|_| "功能已保存，但读回配置时被中断")?
-        .map_err(|error| {
-            format!("功能已保存，但无法刷新当前配置值：{error}")
-        })?;
+        .map_err(|error| format!("功能已保存，但无法刷新当前配置值：{error}"))?;
     let overridden = response.status == WriteStatus::OkOverridden
         || updates.iter().any(|(name, enabled)| {
             !features
@@ -152,7 +149,9 @@ pub(crate) async fn write(
         });
     Ok(FeatureWriteResult {
         features,
-        warning: overridden.then(|| "更改已保存，但当前配置值与你的选择不一致，可能被更高优先级的设置覆盖。".to_string()),
+        warning: overridden.then(|| {
+            "更改已保存，但当前配置值与你的选择不一致，可能被更高优先级的设置覆盖。".to_string()
+        }),
     })
 }
 

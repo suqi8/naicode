@@ -449,9 +449,7 @@ impl App {
 }
 
 fn desktop_thread_open_error_message(err: &str) -> String {
-    format!(
-        "无法在桌面应用中打开此会话：{err}。请安装或启动桌面应用后重试。"
-    )
+    format!("无法在桌面应用中打开此会话：{err}。请安装或启动桌面应用后重试。")
 }
 
 #[cfg(target_os = "macos")]

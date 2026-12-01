@@ -87,8 +87,7 @@ impl App {
         response_tx: oneshot::Sender<Result<FeatureWriteResult, String>>,
     ) {
         let Ok(guard) = self.feature_write_lock.clone().try_lock_owned() else {
-            let error =
-                "实验性功能设置仍在保存中，请在完成后重试。";
+            let error = "实验性功能设置仍在保存中，请在完成后重试。";
             self.chat_widget.add_warning_message(error.to_string());
             let _ = response_tx.send(Err(error.to_string()));
             return;

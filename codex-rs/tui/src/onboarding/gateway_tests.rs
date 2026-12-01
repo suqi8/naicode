@@ -65,6 +65,8 @@ wire_api = "responses"
     widget.handle_key_event(KeyCode::Char('4').into());
     widget.advance_gateway_request().await;
     insta::assert_snapshot!("gateway_saved_picker", screen(&widget, /*height*/ 8));
+    // The built-in relay is listed first, so move to the saved gateway before choosing it.
+    widget.handle_key_event(KeyCode::Down.into());
     widget.handle_key_event(KeyCode::Enter.into());
     widget.advance_gateway_request().await;
     assert!(matches!(widget.get_step_state(), StepState::Complete));
@@ -97,6 +99,8 @@ async fn create_highlights_the_saved_gateway_until_explicitly_selected() -> colo
     widget.handle_key_event(KeyCode::Char('3').into());
     widget.handle_key_event(KeyCode::Char('4').into());
     widget.advance_gateway_request().await;
+    // NaiCode lists its built-in relay first, then the saved gateway, then the create row.
+    widget.handle_key_event(KeyCode::Down.into());
     widget.handle_key_event(KeyCode::Down.into());
     widget.handle_key_event(KeyCode::Enter.into());
     insta::assert_snapshot!(screen(&widget, /*height*/ 12), @r"
@@ -146,7 +150,7 @@ async fn create_highlights_the_saved_gateway_until_explicitly_selected() -> colo
     let page = list_providers(&widget.app_server_request_handle)
         .await
         .map_err(color_eyre::Report::msg)?;
-    assert_eq!(page.default_provider_id, "openai");
+    assert_eq!(page.default_provider_id, "newapi");
 
     widget.handle_key_event(KeyEvent::new_with_kind(
         KeyCode::Enter,

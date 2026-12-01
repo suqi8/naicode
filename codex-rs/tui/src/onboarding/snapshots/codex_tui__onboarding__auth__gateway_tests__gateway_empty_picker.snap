@@ -1,12 +1,12 @@
 ---
 source: tui/src/onboarding/gateway_tests.rs
-expression: screen(&widget)
+expression: "screen(&widget, 8)"
 ---
-  Use a custom provider or gateway
+  使用自定义提供方或网关
 
 
-› Create a custom provider or gateway
+› ● Naicode Relay         newapi
+  创建自定义提供方或网关
 
 
-
-  Press enter to create or esc to go back
+  按 enter 设为默认，或 esc 返回

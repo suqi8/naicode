@@ -2,10 +2,10 @@
 source: tui/src/onboarding/gcp_tests.rs
 expression: terminal.backend().to_string()
 ---
-  Sign in another way
+  其他登录方式
 
-  1. Use an OpenAI API key
-  2. Use Amazon Bedrock
-> 3. Use Google Cloud Vertex AI
-  Press enter to continue
-  Press esc to go back
+  1. 填入中转站 API 密钥
+  2. 使用 Amazon Bedrock
+> 3. 使用 Google Cloud Vertex AI
+  按 enter 继续
+  按 esc 返回

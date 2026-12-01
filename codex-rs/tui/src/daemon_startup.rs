@@ -60,6 +60,17 @@ impl DaemonExclusion {
     }
 }
 
+/// 启动时「未使用共享后台服务器」的警告文案。命令行参数等以 ASCII 结尾的说明与「需要」之间
+/// 留一个空格，中文说明直接相连，避免出现「当前 Windows 启动器 需要嵌入模式」。
+pub(super) fn exclusion_warning(label: &str) -> String {
+    let separator = if label.chars().last().is_some_and(|c| c.is_ascii()) {
+        " "
+    } else {
+        ""
+    };
+    format!("未使用共享后台服务器运行：{label}{separator}需要嵌入模式。")
+}
+
 /// Returns whether `codex_home` is on a Windows-mounted WSL filesystem.
 pub fn uses_wsl_drvfs(codex_home: &std::path::Path) -> bool {
     // The managed daemon writes an executable and Unix-style state beneath CODEX_HOME.
@@ -275,9 +286,9 @@ pub(super) async fn compatibility_warning(
     .await;
     match check {
         Ok(()) => Ok(None),
-        Err(reason) if *allow_embedded_fallback && restart_features.is_none() => Ok(Some(format!(
-            "未使用共享后台服务器运行：{reason}。"
-        ))),
+        Err(reason) if *allow_embedded_fallback && restart_features.is_none() => {
+            Ok(Some(format!("未使用共享后台服务器运行：{reason}。")))
+        }
         Err(reason) => Err(CompatibilityError {
             reason,
             restart_features,

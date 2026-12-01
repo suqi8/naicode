@@ -310,9 +310,7 @@ async fn review_and_fork_during_mcp_startup_preserve_drafts_when_foreground_work
                 .collect::<Vec<_>>();
             assert_eq!(
                 errors,
-                vec![format!(
-                    "■ 任务进行中时，“{command}” 已被禁用。\n"
-                )]
+                vec![format!("■ 任务进行中时，“{command}” 已被禁用。\n")]
             );
             assert!(
                 !std::iter::from_fn(|| op_rx.try_recv().ok())
@@ -709,10 +707,7 @@ async fn mcp_startup_complete_preserves_review_status() {
 
     assert!(chat.bottom_pane.is_task_running());
     assert!(chat.bottom_pane.status_indicator_visible());
-    assert_eq!(
-        chat.status_state.current_status.header,
-        "正在审核审批请求"
-    );
+    assert_eq!(chat.status_state.current_status.header, "正在审核审批请求");
     assert_eq!(
         chat.status_state.current_status.details,
         Some("rm -rf '/tmp/guardian target'".to_string())

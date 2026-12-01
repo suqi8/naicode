@@ -8487,9 +8487,7 @@ async fn primary_thread_ignores_child_mcp_startup_notifications() {
     assert_eq!(app.chat_widget.thread_id(), Some(child_thread_id));
     assert_eq!(rendered.matches("sentry is not logged in").count(), 1);
     assert_eq!(
-        rendered
-            .matches("MCP 启动未完成（失败：sentry）")
-            .count(),
+        rendered.matches("MCP 启动未完成（失败：sentry）").count(),
         1
     );
 }
@@ -8630,9 +8628,7 @@ async fn active_side_thread_renders_live_mcp_startup_notifications() {
     assert!(app.chat_widget.side_conversation_active());
     assert_eq!(rendered.matches("sentry is not logged in").count(), 1);
     assert_eq!(
-        rendered
-            .matches("MCP 启动未完成（失败：sentry）")
-            .count(),
+        rendered.matches("MCP 启动未完成（失败：sentry）").count(),
         1
     );
 }
@@ -10725,9 +10721,7 @@ async fn local_feedback_saves_a_zip_with_only_consented_logs_and_never_uploads()
         .await
         .unwrap_err();
     let message = format!("{error:#}");
-    assert!(
-        message.starts_with("保存反馈 ZIP 失败: 无法在 ") && message.contains("创建反馈目录")
-    );
+    assert!(message.starts_with("保存反馈 ZIP 失败: 无法在 ") && message.contains("创建反馈目录"));
     assert!(message.contains("fs/createDirectory"));
     let recorded = std::mem::take(&mut *requests.lock().unwrap());
     assert!(!recorded.iter().any(|r| r.method == "feedback/upload"));
@@ -12108,16 +12102,10 @@ async fn prompt_edit_reverts_earlier_and_first_visible_prompts_in_place_scenario
         .expect("revert should keep the earlier prompt");
     let notice_index = history
         .iter()
-        .position(|line| {
-            line == "• 对话已回退到此处。文件改动保持不变。"
-        })
+        .position(|line| line == "• 对话已回退到此处。文件改动保持不变。")
         .expect("prompt edit should emit the revert notice");
     assert!(retained_index < notice_index);
-    assert!(
-        !history
-            .iter()
-            .any(|line| line.contains("线程分叉自"))
-    );
+    assert!(!history.iter().any(|line| line.contains("线程分叉自")));
     // Editing the first visible prompt also discards search state from the removed window.
     app.transcript_view.begin_search();
     assert!(app.transcript_view.is_search_editing());

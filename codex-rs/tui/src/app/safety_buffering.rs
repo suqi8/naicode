@@ -69,9 +69,8 @@ impl App {
             ..
         } = &mut turn
         else {
-            self.chat_widget.add_error_message(
-                "使用更快的模型重试失败：原轮次不可用。".to_string(),
-            );
+            self.chat_widget
+                .add_error_message("使用更快的模型重试失败：原轮次不可用。".to_string());
             return;
         };
         *cloud_submission = crate::app_command::CloudSubmissionIntent::UseKnownTurn;
@@ -146,9 +145,7 @@ impl App {
                         )
                         .await?;
                     if page.next_cursor.is_some() {
-                        color_eyre::eyre::bail!(
-                            "该轮次的输入超出历史分页上限，无法安全重试。"
-                        );
+                        color_eyre::eyre::bail!("该轮次的输入超出历史分页上限，无法安全重试。");
                     }
                     let turn = &mut thread.turns[turn_index];
                     turn.items = page
@@ -290,9 +287,7 @@ fn safety_retry_fork_point(turns: &[Turn], turn_id: &str) -> Result<()> {
         ));
     }
     if turns[turn_index].status == TurnStatus::InProgress {
-        return Err(color_eyre::eyre::eyre!(
-            "被中断的轮次 {turn_id} 仍在进行中"
-        ));
+        return Err(color_eyre::eyre::eyre!("被中断的轮次 {turn_id} 仍在进行中"));
     }
 
     let Some(previous_turn) = turns[..turn_index].last() else {

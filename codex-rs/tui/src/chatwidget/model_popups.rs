@@ -15,6 +15,8 @@ pub(super) const ALL_MODELS_SELECTION_VIEW_ID: &str = "all-models-selection";
 impl ChatWidget {
     /// Open a popup to choose a quick auto model. Selecting "All models"
     /// opens the full picker with every available preset.
+    // NaiCode routes /model to the relay group popup; keep this picker for upstream parity and tests.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn open_model_popup(&mut self) {
         if !self.is_session_configured() {
             self.add_info_message("启动完成前无法选择模型。".to_string(), /*hint*/ None);
@@ -99,10 +101,10 @@ impl ChatWidget {
             header.push(Line::from(subtitle.dim()));
         }
         if let Some(selection) = &self.cloud_picker_selection {
-            let effort = selection
-                .effort
-                .as_ref()
-                .map_or_else(|| "服务端默认强度".to_string(), Self::reasoning_effort_label);
+            let effort = selection.effort.as_ref().map_or_else(
+                || "服务端默认强度".to_string(),
+                Self::reasoning_effort_label,
+            );
             header.push(
                 format!("后续轮次将使用：{} · {effort}", selection.model)
                     .dim()
@@ -455,9 +457,8 @@ impl ChatWidget {
         } else {
             "内置 Plan 默认值".to_string()
         };
-        let all_modes_description = format!(
-            "设置全局默认推理级别和 Plan 模式覆盖值，替换当前的{plan_reasoning_source}"
-        );
+        let all_modes_description =
+            format!("设置全局默认推理级别和 Plan 模式覆盖值，替换当前的{plan_reasoning_source}");
         let subtitle = format!("选择在何处应用{reasoning_phrase}。");
         let warning = effort
             .as_ref()
@@ -613,7 +614,6 @@ impl ChatWidget {
         });
         self.request_redraw();
     }
-
 
     /// Open a popup to choose the standard reasoning effort for the given model.
     ///

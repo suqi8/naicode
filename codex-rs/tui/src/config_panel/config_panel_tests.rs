@@ -85,10 +85,7 @@ fn config_panel_renders_each_group_at_a_stable_height() {
         panel
             .picker
             .handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::NONE));
-        insta::assert_snapshot!(
-            format!("config_{section:?}"),
-            render(&panel, /*width*/ 140)
-        );
+        insta::assert_snapshot!(format!("config_{section:?}"), render(&panel, /*width*/ 140));
         panel
             .picker
             .handle_key_event(KeyEvent::new(KeyCode::Right, KeyModifiers::NONE));
@@ -442,12 +439,7 @@ fn unavailable_right_click_paste_remains_editable() {
             ..STATUS
         },
     );
-    assert!(
-        !panel
-            .settings
-            .iter()
-            .any(|row| row.label == "折叠轮次详情")
-    );
+    assert!(!panel.settings.iter().any(|row| row.label == "折叠轮次详情"));
     for _ in 0..4 {
         panel.handle_key_event(KeyCode::Right.into());
     }

@@ -202,9 +202,7 @@ impl StatusLineItem {
             StatusLineItem::UsedTokens => "本次会话已用 token 总数（为零时省略）",
             StatusLineItem::TotalInputTokens => "本次会话已用输入 token 总数",
             StatusLineItem::TotalOutputTokens => "本次会话已用输出 token 总数",
-            StatusLineItem::ThreadCredits => {
-                "当前线程预估消耗额度（仅限企业工作区；不可用时省略）"
-            }
+            StatusLineItem::ThreadCredits => "当前线程预估消耗额度（仅限企业工作区；不可用时省略）",
             StatusLineItem::EstimatedThreadCost => {
                 "当前线程预估费用（仅限企业工作区；不可用时省略）"
             }

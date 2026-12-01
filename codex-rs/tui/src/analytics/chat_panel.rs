@@ -238,9 +238,7 @@ impl AnalyticsView {
                         }
                     }
                     if usage.groups.is_empty() {
-                        row.push(
-                            "  明细不可用".set_style(secondary_style()).into(),
-                        );
+                        row.push("  明细不可用".set_style(secondary_style()).into());
                     }
                     if zeros > 0 {
                         row.push(

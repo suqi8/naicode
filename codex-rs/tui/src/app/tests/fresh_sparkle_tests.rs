@@ -225,10 +225,7 @@ async fn commands_can_precede_the_sparkle_but_inserted_or_typed_drafts_cannot() 
             "shortcut_help" => {
                 app.chat_widget
                     .handle_key_event(KeyEvent::new(KeyCode::Char('?'), KeyModifiers::SHIFT));
-                assert!(
-                    render_bottom_popup(&app.chat_widget, /*width*/ 80)
-                        .contains("键盘快捷键")
-                );
+                assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("键盘快捷键"));
             }
             "commands" => {
                 for command in ["/status", "/pwd"] {

@@ -330,8 +330,7 @@ async fn reconnect_daemon_command_center_after_socket_replacement_without_a_conv
                 .view_state
                 .lock()
                 .unwrap()
-                .connection_notice =
-                Some("重新连接失败，智能体列表可能已过期；请重新启动以重试");
+                .connection_notice = Some("重新连接失败，智能体列表可能已过期；请重新启动以重试");
             assert_snapshot!(
                 "daemon_command_center_failed",
                 render_bottom_popup(&app.chat_widget, /*width*/ 100)

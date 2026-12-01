@@ -12,8 +12,7 @@ pub(crate) async fn create_attachment_dir(
     app_server: &mut AppServerSession,
     codex_home: Option<&AppServerPath>,
 ) -> Result<AppServerPath> {
-    let codex_home =
-        codex_home.context("App server 未报告 $CODEX_HOME；无法创建附件")?;
+    let codex_home = codex_home.context("App server 未报告 $CODEX_HOME；无法创建附件")?;
     let path = codex_home
         .join(ATTACHMENT_DIR)
         .join(Uuid::new_v4().to_string());

@@ -190,7 +190,8 @@ use uuid::Uuid;
 pub(crate) const JSONRPC_INVALID_REQUEST: i64 = -32600;
 const JSONRPC_METHOD_NOT_FOUND: i64 = -32601;
 const JSONRPC_INVALID_PARAMS: i64 = -32602;
-pub(crate) const EXTERNAL_AGENT_CONFIG_IMPORT_IN_PROGRESS_MESSAGE: &str = "上一次外部代理配置导入仍在进行中。请等待其完成后再重新导入。";
+pub(crate) const EXTERNAL_AGENT_CONFIG_IMPORT_IN_PROGRESS_MESSAGE: &str =
+    "上一次外部代理配置导入仍在进行中。请等待其完成后再重新导入。";
 const THREAD_SETTINGS_UPDATE_METHOD: &str = "thread/settings/update";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1447,9 +1448,7 @@ impl AppServerSession {
                 if let Err(error) = view.thread_delete(child).await {
                     tracing::warn!(%child, %error, "failed to roll back attached side chat");
                 } else {
-                    color_eyre::eyre::bail!(
-                        "准备侧边对话 {child} 失败：{message}"
-                    );
+                    color_eyre::eyre::bail!("准备侧边对话 {child} 失败：{message}");
                 }
             }
             Ok(SidebarFork {
@@ -2774,9 +2773,7 @@ pub(crate) fn inherit_thread_start_settings(
             }
         }
         PermissionProfile::External { .. } => {
-            return Err(
-                "没有权限配置时无法继承外部沙箱".to_string(),
-            );
+            return Err("没有权限配置时无法继承外部沙箱".to_string());
         }
     });
     Ok(TurnStartParams {

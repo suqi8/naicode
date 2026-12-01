@@ -63,14 +63,10 @@ impl SkillsToggleView {
         keymap: ListKeymap,
     ) -> Self {
         let mut header = ColumnRenderable::new();
+        header.push(Paragraph::new(Line::from("启用/禁用技能".bold())).wrap(Wrap { trim: false }));
         header.push(
-            Paragraph::new(Line::from("启用/禁用技能".bold())).wrap(Wrap { trim: false }),
-        );
-        header.push(
-            Paragraph::new(Line::from(
-                "打开或关闭技能。你的更改会自动保存。".dim(),
-            ))
-            .wrap(Wrap { trim: false }),
+            Paragraph::new(Line::from("打开或关闭技能。你的更改会自动保存。".dim()))
+                .wrap(Wrap { trim: false }),
         );
 
         let mut view = Self {

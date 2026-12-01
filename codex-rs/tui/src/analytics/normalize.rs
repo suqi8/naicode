@@ -69,9 +69,7 @@ pub(super) fn history(
                             .map(|models| -> Result<_, String> {
                                 let mut values = BTreeMap::new();
                                 for model in models {
-                                    let amount = model
-                                        .credits
-                                        .ok_or("未上报套餐用量。")?;
+                                    let amount = model.credits.ok_or("未上报套餐用量。")?;
                                     *values.entry(model.model).or_insert(/*default*/ 0.0) += amount;
                                 }
                                 Ok(values)
@@ -183,9 +181,7 @@ pub(super) fn history(
                         } else {
                             model.model
                         };
-                        let count = model
-                            .turns
-                            .ok_or_else(|| String::from("轮次数不可用。"))?;
+                        let count = model.turns.ok_or_else(|| String::from("轮次数不可用。"))?;
                         if !count.is_finite() || count < 0.0 {
                             return Err(String::from("统计数据返回了无效数值。"));
                         }

@@ -652,7 +652,10 @@ impl AuthModeWidget {
                     let (text, description) = if self.has_alternative_providers() {
                         ("其他登录方式", "填入中转站 API 密钥，或使用其他模型提供方")
                     } else {
-                        ("填入中转站 API 密钥", "使用酸奶中转站的 API 密钥（sk-）登录")
+                        (
+                            "填入中转站 API 密钥",
+                            "使用酸奶中转站的 API 密钥（sk-）登录",
+                        )
                     };
                     lines.extend(create_mode_item(idx, option, text, description));
                 }
@@ -818,8 +821,7 @@ impl AuthModeWidget {
     }
 
     fn render_chatgpt_success_message(&self, area: Rect, buf: &mut Buffer) {
-        let mut docs_line =
-            HyperlinkLine::new(Line::from("  权限与审批说明请参阅 ").dim());
+        let mut docs_line = HyperlinkLine::new(Line::from("  权限与审批说明请参阅 ").dim());
         docs_line.push_span(
             "NaiCode 文档".underlined(),
             Some("https://developers.openai.com/codex/security"),
@@ -878,10 +880,7 @@ impl AuthModeWidget {
         .areas(area);
 
         let mut intro_lines: Vec<Line> = vec![
-            Line::from(vec![
-                "> ".into(),
-                "填入酸奶中转站的 API 密钥（sk-）".bold(),
-            ]),
+            Line::from(vec!["> ".into(), "填入酸奶中转站的 API 密钥（sk-）".bold()]),
             "".into(),
             "  在下方粘贴或输入你的中转站 API 密钥。".into(),
             "".into(),

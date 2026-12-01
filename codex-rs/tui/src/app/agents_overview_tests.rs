@@ -3503,9 +3503,7 @@ async fn command_center_handles_resume_failure_and_success() -> Result<()> {
             .selected_index_for_present_view(AGENTS_OVERVIEW_VIEW_ID)
             .is_some()
     );
-    assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("无法恢复会话")
-    );
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("无法恢复会话"));
     app.chat_widget
         .handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     assert!(matches!(
@@ -3811,10 +3809,7 @@ async fn command_center_action_failures_remain_visible() -> Result<()> {
     let view = app.agents_overview_view(Vec::new(), /*selected_thread_id*/ None);
     app.chat_widget.show_bottom_pane_view(Box::new(view));
     for (event, expected) in [
-        (
-            AppEvent::SelectAgentsOverviewThread { thread_id },
-            "不可用",
-        ),
+        (AppEvent::SelectAgentsOverviewThread { thread_id }, "不可用"),
         (
             AppEvent::RenameAgentsOverviewThread {
                 thread_id,
@@ -3832,9 +3827,7 @@ async fn command_center_action_failures_remain_visible() -> Result<()> {
         assert!(rendered.contains("无法完成操作"), "{rendered}");
         assert!(rendered.contains(expected), "{rendered}");
         app.chat_widget.handle_key_event(KeyCode::Esc.into());
-        assert!(
-            render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("智能体指挥中心")
-        );
+        assert!(render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("智能体指挥中心"));
     }
     // The retained primary task can also fail in the nested agent-attachment path.
     app.primary_thread_id = Some(thread_id);

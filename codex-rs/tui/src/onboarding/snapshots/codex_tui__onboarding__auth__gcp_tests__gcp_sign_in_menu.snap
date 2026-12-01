@@ -2,16 +2,16 @@
 source: tui/src/onboarding/gcp_tests.rs
 expression: terminal.backend().to_string()
 ---
-  Sign in another way
+  其他登录方式
 
-> 1. Use an OpenAI API key
-     Pay for what you use
+> 1. 填入中转站 API 密钥
+     使用酸奶中转站的 API 密钥（sk-），按实际用量计费
 
-  2. Use Amazon Bedrock
-     Connect using your AWS credentials
+  2. 使用 Amazon Bedrock
+     使用你的 AWS 凭据连接
 
-  3. Use Google Cloud Vertex AI
-     Connect using your Google Cloud credentials
+  3. 使用 Google Cloud Vertex AI
+     使用你的 Google Cloud 凭据连接
 
-  Press enter to continue
-  Press esc to go back
+  按 enter 继续
+  按 esc 返回

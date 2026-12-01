@@ -154,7 +154,6 @@ where
             ));
         }
     };
-    id.parse().map_err(|_| {
-        format!("未知的{surface}项「{token}」。使用 {command} 查看可用项。")
-    })
+    id.parse()
+        .map_err(|_| format!("未知的{surface}项「{token}」。使用 {command} 查看可用项。"))
 }

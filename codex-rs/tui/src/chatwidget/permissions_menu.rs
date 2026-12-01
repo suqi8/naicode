@@ -199,10 +199,7 @@ impl ChatWidget {
                     Self::permission_profile_selection_item(
                         &profile.id,
                         &profile.id,
-                        profile
-                            .description
-                            .as_deref()
-                            .unwrap_or("已配置的权限档案"),
+                        profile.description.as_deref().unwrap_or("已配置的权限档案"),
                         active_profile_id.as_deref(),
                         discovery.disabled_reason(
                             &profile.id,

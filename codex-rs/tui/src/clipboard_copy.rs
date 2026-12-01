@@ -124,9 +124,8 @@ fn copy_to_clipboard(
         }
     };
     #[cfg(target_os = "android")]
-    let native_copy = |_text: &str, _html: Option<&str>| {
-        Err("Android 上无法使用系统剪贴板".to_string())
-    };
+    let native_copy =
+        |_text: &str, _html: Option<&str>| Err("Android 上无法使用系统剪贴板".to_string());
     // Decide before propagating setup success or failure: either result could otherwise
     // start a native write or fallback long after the user abandoned this request.
     begin_delivery()?;
@@ -223,9 +222,8 @@ fn copy_to_clipboard_with(
     };
     let native_result = if environment.wsl_session && !environment.forwarded_x11 {
         wsl_copy_fn(text).map(|()| None).or_else(|windows_error| {
-            native_copy().map_err(|native_error| {
-                format!("Windows 剪贴板：{windows_error}；{native_error}")
-            })
+            native_copy()
+                .map_err(|native_error| format!("Windows 剪贴板：{windows_error}；{native_error}"))
         })
     } else {
         native_copy()
@@ -241,9 +239,7 @@ fn copy_to_clipboard_with(
         Err(native_error) => terminal_result
             .unwrap_or_else(terminal_copy)
             .map(|()| CopyOutcome::Requested)
-            .map_err(|terminal_error| {
-                format!("{native_error}；终端剪贴板：{terminal_error}")
-            }),
+            .map_err(|terminal_error| format!("{native_error}；终端剪贴板：{terminal_error}")),
     }
 }
 

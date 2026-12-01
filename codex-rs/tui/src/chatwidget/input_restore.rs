@@ -466,11 +466,9 @@ impl ChatWidget {
                 ));
             } else {
                 match reason {
-                    TurnAbortReason::BudgetLimited => {
-                        self.add_to_history(history_cell::new_error_event(
-                            "已达到目标预算，本轮次已停止。".to_string(),
-                        ))
-                    }
+                    TurnAbortReason::BudgetLimited => self.add_to_history(
+                        history_cell::new_error_event("已达到目标预算，本轮次已停止。".to_string()),
+                    ),
                     TurnAbortReason::Interrupted => self.add_to_history(
                         history_cell::InterruptionNotice(turn_id.map(str::to_owned)),
                     ),

@@ -102,9 +102,8 @@ impl AnalyticsView {
                         content.push(Line::default());
                         if let Some(chats) = self.chats.ready() {
                             if chats.rows.is_empty() {
-                                content.push(
-                                    "近期没有本地会话。".set_style(secondary_style()).into(),
-                                );
+                                content
+                                    .push("近期没有本地会话。".set_style(secondary_style()).into());
                             }
                             for chat in chats.rows.iter().take(/*n*/ 5) {
                                 let amount = chat
@@ -124,9 +123,8 @@ impl AnalyticsView {
                                 ));
                             }
                             content.push(Line::default());
-                            content.push(
-                                "本地会话 · 不含子代理".set_style(secondary_style()).into(),
-                            );
+                            content
+                                .push("本地会话 · 不含子代理".set_style(secondary_style()).into());
                             if chats.rows.iter().any(|chat| chat.usage.is_none()) {
                                 content.push("部分估算不可用".set_style(secondary_style()).into());
                             }
@@ -138,8 +136,7 @@ impl AnalyticsView {
                 let mut content = word_wrap_lines(content, RtOptions::new(inner_width));
                 if content.len() > inner_height {
                     content.truncate(inner_height);
-                    content[inner_height - 1] =
-                        "… 按 z 最大化".set_style(secondary_style()).into();
+                    content[inner_height - 1] = "… 按 z 最大化".set_style(secondary_style()).into();
                 }
                 content.resize(inner_height, Line::default());
                 let label = format!(" {} {} ", row * count + column + 1, self.tab_label(section));

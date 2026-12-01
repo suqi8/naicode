@@ -2,15 +2,15 @@
 source: tui/src/onboarding/gcp_tests.rs
 expression: terminal.backend().to_string()
 ---
-> Set up Google Cloud Vertex AI
+> 设置 Google Cloud Vertex AI
 
-  Enter the Google Cloud project ID to use with Vertex AI.
+  输入 Vertex AI 要使用的 Google Cloud 项目 ID。
 
-  Project ID: test-project
-
-
+  项目 ID：test-project
 
 
 
 
-  enter continue · esc back
+
+
+  enter 继续 · esc 返回

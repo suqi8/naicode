@@ -2,15 +2,15 @@
 source: tui/src/onboarding/gcp_tests.rs
 expression: terminal.backend().to_string()
 ---
-> Set up Google Cloud Vertex AI
+> 设置 Google Cloud Vertex AI
 
-  Press Enter to use global, or enter a Vertex AI location.
+  按 Enter 使用 global，或输入一个 Vertex AI 位置。
 
-  Location (optional): global
-
-
+  位置（可选）：global
 
 
 
 
-  enter continue · esc back
+
+
+  enter 继续 · esc 返回

@@ -2,9 +2,8 @@
 source: tui/src/onboarding/gateway_tests.rs
 expression: error
 ---
-  Use a custom provider or gateway
-  The default provider is set by configuration policy or a launch
-  override.
+  使用自定义提供方或网关
+  默认提供方由配置策略或启动参数覆盖指定。
 
 
-› 1. Back
+› 1. 返回

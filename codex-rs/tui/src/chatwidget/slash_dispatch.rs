@@ -203,7 +203,9 @@ impl ChatWidget {
                 }
                 if !self.daybreak_enabled {
                     if !self.daybreak_account_eligible() {
-                        self.add_error_message("Daybreak 需要使用已开启 Daybreak 支持的提供方。".into());
+                        self.add_error_message(
+                            "Daybreak 需要使用已开启 Daybreak 支持的提供方。".into(),
+                        );
                         return;
                     }
                     if !crate::daybreak::available(&self.model_catalog.models) {
@@ -272,7 +274,9 @@ impl ChatWidget {
             SlashCommand::Delete => {
                 self.bottom_pane.show_selection_view(SelectionViewParams {
                     title: Some("删除此会话？".to_string()),
-                    subtitle: Some("子代理和已保存的旁支对话也会一并删除，且无法撤销。".to_string()),
+                    subtitle: Some(
+                        "子代理和已保存的旁支对话也会一并删除，且无法撤销。".to_string(),
+                    ),
                     footer_hint: Some(standard_popup_hint_line()),
                     items: vec![
                         SelectionItem {

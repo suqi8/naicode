@@ -90,10 +90,7 @@ pub(super) fn parse(
                     let name = argument.name.trim_start_matches("--");
                     return Err(format!("--{name} 与 --no-{name} 只能指定其一。"));
                 }
-                return Err(format!(
-                    "命令设置 `{}` 被重复指定。",
-                    argument.name
-                ));
+                return Err(format!("命令设置 `{}` 被重复指定。", argument.name));
             }
             parsed.named.push(argument);
         } else {

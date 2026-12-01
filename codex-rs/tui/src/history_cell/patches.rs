@@ -257,7 +257,10 @@ impl HistoryCell for ViewImageHistoryCell {
     }
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
-        vec![Line::from(format!("{VIEWED_IMAGE_LABEL}{}", self.path_label))]
+        vec![Line::from(format!(
+            "{VIEWED_IMAGE_LABEL}{}",
+            self.path_label
+        ))]
     }
 }
 

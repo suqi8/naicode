@@ -162,10 +162,8 @@ impl App {
             let Ok((sandbox_policy, permissions)) =
                 turn_permissions_overrides(permissions_override, &cwd)
             else {
-                self.chat_widget.add_error_message(
-                    "无法继续此对话。请先查看其最新状态再重试。"
-                        .to_string(),
-                );
+                self.chat_widget
+                    .add_error_message("无法继续此对话。请先查看其最新状态再重试。".to_string());
                 return;
             };
             params.cwd = Some(cwd);
@@ -204,10 +202,8 @@ impl App {
             }
             Err(_) => {
                 // An RPC diagnostic can contain the submitted steer. Keep the review error generic.
-                self.chat_widget.add_error_message(
-                    "无法继续此对话。请先查看其最新状态再重试。"
-                        .to_string(),
-                );
+                self.chat_widget
+                    .add_error_message("无法继续此对话。请先查看其最新状态再重试。".to_string());
             }
         }
     }

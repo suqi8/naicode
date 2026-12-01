@@ -270,7 +270,9 @@ async fn safety_recourse_handles_a_policy_block() -> Result<()> {
         }
         wait_for_turn_completed(&mut app, &mut server, source_id).await;
         let notice = next_history_message(&mut events);
-        assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("无 法 显 示 此 内 容"));
+        assert!(
+            !render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("无 法 显 示 此 内 容")
+        );
         if domain != error_domain {
             let generic =
                 history_cell::new_safety_access_block_event().display_lines(/*width*/ 80);

@@ -137,9 +137,7 @@ impl SlashCommand {
             SlashCommand::Stop => "停止所有后台终端",
             SlashCommand::MemoryDrop => "请勿使用",
             SlashCommand::MemoryUpdate => "请勿使用",
-            SlashCommand::Model => {
-                "选择分组与模型，查看倍率和价格"
-            }
+            SlashCommand::Model => "选择分组与模型，查看倍率和价格",
             SlashCommand::Relay => "酸奶中转站分组路由：开关自动分组，查看当前分组",
             SlashCommand::Presets => "运行或保存可复用的提示词和斜杠命令",
             SlashCommand::Daybreak => "开启或关闭 Daybreak",

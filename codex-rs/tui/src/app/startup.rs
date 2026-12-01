@@ -714,9 +714,7 @@ impl App {
                     return shutdown_on_startup_error(
                         app_server,
                         &mut other_backends,
-                        color_eyre::eyre::eyre!(
-                            "恢复远程任务时不支持覆盖权限。"
-                        ),
+                        color_eyre::eyre::eyre!("恢复远程任务时不支持覆盖权限。"),
                     )
                     .await;
                 }
@@ -866,9 +864,7 @@ impl App {
                     return shutdown_on_startup_error(
                         app_server,
                         &mut other_backends,
-                        color_eyre::eyre::eyre!(
-                            "分叉远程任务时不支持覆盖权限。"
-                        ),
+                        color_eyre::eyre::eyre!("分叉远程任务时不支持覆盖权限。"),
                     )
                     .await;
                 }
@@ -1540,9 +1536,7 @@ impl App {
                             && wait_for_drain
                         {
                             tokio::time::sleep_until(deadline).await;
-                            color_eyre::eyre::bail!(
-                                "等待服务器完成关闭时自动重连超时。"
-                            );
+                            color_eyre::eyre::bail!("等待服务器完成关闭时自动重连超时。");
                         }
                         attempt.await
                     });

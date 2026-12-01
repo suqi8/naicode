@@ -392,9 +392,15 @@ impl ChatWidget {
             }
         }
 
-        if self
-            .estimated_thread_usage()
-            .is_some_and(|usage| thread_cost_micros(usage, self.plan_type).is_none())
+        // naicode：中转站登录按余额计费，不显示美元预估费用的示例值（与 /status 卡片一致）。
+        let relay_login = matches!(
+            self.status_account_display(),
+            Some(crate::status::StatusAccountDisplay::RelayOAuth { .. })
+        );
+        if relay_login
+            || self
+                .estimated_thread_usage()
+                .is_some_and(|usage| thread_cost_micros(usage, self.plan_type).is_none())
         {
             preview_data.suppress_placeholder(StatusSurfacePreviewItem::EstimatedThreadCost);
         }

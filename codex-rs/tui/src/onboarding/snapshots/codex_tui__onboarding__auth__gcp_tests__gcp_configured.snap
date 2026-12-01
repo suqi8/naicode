@@ -2,4 +2,4 @@
 source: tui/src/onboarding/gcp_tests.rs
 expression: terminal.backend().to_string()
 ---
-✓ Google Cloud Vertex AI configured
+✓ 已配置 Google Cloud Vertex AI

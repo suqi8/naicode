@@ -52,8 +52,8 @@ use super::thread_usage::EstimatedCostVisibility;
 use super::thread_usage::StatusThreadUsage;
 use crate::tui::FrameRequester;
 use crate::wrapping::RtOptions;
-use codex_login::RelayAccount;
 use crate::wrapping::word_wrap_lines;
+use codex_login::RelayAccount;
 use std::sync::Arc;
 use std::sync::RwLock;
 
@@ -136,7 +136,11 @@ impl StatusHistoryHandle {
 
     /// naicode：中转站 OAuth 登录时在后台拉取余额与分组，到达后刷新卡片，不阻塞渲染。
     /// 连接远端服务器时本机凭据不代表远端账户，不拉取。
-    pub(crate) fn spawn_relay_account_fetch(&self, config: &Config, frame_requester: FrameRequester) {
+    pub(crate) fn spawn_relay_account_fetch(
+        &self,
+        config: &Config,
+        frame_requester: FrameRequester,
+    ) {
         let is_relay = matches!(
             self.card.account,
             Some(StatusAccountDisplay::RelayOAuth { .. })

@@ -1746,9 +1746,7 @@ async fn check_subagent_approval_routing(routing: ApprovalRouting) -> Result<()>
     assert_eq!(app.chat_widget.has_active_view(), owned_parent);
     if !owned_parent {
         let popup = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-        let approval = popup
-            .lines()
-            .find(|line| line.contains("是 否 运 行"));
+        let approval = popup.lines().find(|line| line.contains("是 否 运 行"));
         insta::assert_snapshot!(approval.unwrap_or_default(), @"");
     }
     Ok(())
@@ -1884,10 +1882,7 @@ async fn ignore_same_thread_resume_reports_noop_for_current_thread() {
         other => panic!("expected info message after same-thread resume, saw {other:?}"),
     };
     let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
-    assert!(rendered.contains(&format!(
-        "已在查看 {}。",
-        test_path_display("/tmp/project")
-    )));
+    assert!(rendered.contains(&format!("已在查看 {}。", test_path_display("/tmp/project"))));
 }
 
 #[tokio::test]

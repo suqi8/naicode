@@ -35,14 +35,8 @@ fn user_verification_errors_use_typed_reasons_without_raw_provider_diagnostics()
 #[test]
 fn unavailable_reasons_use_device_and_session_neutral_copy() {
     for (reason, expected) in [
-        (
-            "biometricsUnavailable",
-            "此设备当前无法使用生物识别验证。",
-        ),
-        (
-            "providerUnavailable",
-            "此请求无法进行用户验证。",
-        ),
+        ("biometricsUnavailable", "此设备当前无法使用生物识别验证。"),
+        ("providerUnavailable", "此请求无法进行用户验证。"),
     ] {
         let error = TypedRequestError::Server {
             method: "userVerification/verify".to_string(),

@@ -991,9 +991,8 @@ impl App {
                 "memory settings config write was overridden by effective config"
             );
             self.app_event_tx.send(AppEvent::FollowTranscript);
-            self.chat_widget.add_error_message(format!(
-                "记忆设置变更已保存但未生效：{message}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("记忆设置变更已保存但未生效：{message}"));
             let Some(effective_config) = self
                 .read_effective_config_after_overridden_write(app_server, "记忆设置变更")
                 .await
@@ -1042,9 +1041,8 @@ impl App {
         if let Err(err) = app_server.thread_memory_mode_set(thread_id, mode).await {
             tracing::error!(error = %err, %thread_id, "failed to update thread memory mode");
             self.app_event_tx.send(AppEvent::FollowTranscript);
-            self.chat_widget.add_error_message(format!(
-                "已保存记忆设置，但更新当前会话失败：{err}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("已保存记忆设置，但更新当前会话失败：{err}"));
         }
     }
 
@@ -1190,9 +1188,7 @@ impl App {
                         profile.turn_override == RuntimePermissionProfileTurnOverride::LegacySandbox
                     });
         if explicitly_selected {
-            self.add_agents_overview_error(
-                "恢复远程任务时不支持覆盖权限。".into(),
-            );
+            self.add_agents_overview_error("恢复远程任务时不支持覆盖权限。".into());
             return true;
         }
         false
@@ -1394,7 +1390,8 @@ impl App {
         {
             return true;
         }
-        self.chat_widget.add_error_message("Windows 沙箱设置已完成，但其模式被生效配置覆盖。".to_string());
+        self.chat_widget
+            .add_error_message("Windows 沙箱设置已完成，但其模式被生效配置覆盖。".to_string());
         false
     }
 }

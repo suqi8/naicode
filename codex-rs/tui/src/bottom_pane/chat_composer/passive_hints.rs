@@ -291,10 +291,7 @@ impl ChatComposer {
         {
             hints.add(
                 Action,
-                [
-                    shortcut(key, " 加入消息队列"),
-                    shortcut(key, " 加入队列"),
-                ],
+                [shortcut(key, " 加入消息队列"), shortcut(key, " 加入队列")],
             );
         }
         if let Some(label) = &self.footer.side_conversation_context_label {
@@ -317,10 +314,7 @@ impl ChatComposer {
             if self.agents_navigation_available() {
                 hints.add(
                     Agents,
-                    [shortcut(
-                        key_hint::plain(KeyCode::Left).into(),
-                        " 查看代理",
-                    )],
+                    [shortcut(key_hint::plain(KeyCode::Left).into(), " 查看代理")],
                 );
             }
             if let Some(key) = self.footer.toggle_shortcuts_key {

@@ -82,21 +82,14 @@ impl AnalyticsView {
                     .peak_daily_tokens
                     .map(|value| super::data::compact_amount(value as f64)),
             ),
-            (
-                "最长会话",
-                tokens.longest_running_turn_sec.map(duration),
-            ),
+            ("最长会话", tokens.longest_running_turn_sec.map(duration)),
             (
                 "当前连续天数",
-                tokens
-                    .current_streak_days
-                    .map(|days| format!("{days} 天")),
+                tokens.current_streak_days.map(|days| format!("{days} 天")),
             ),
             (
                 "最长连续天数",
-                tokens
-                    .longest_streak_days
-                    .map(|days| format!("{days} 天")),
+                tokens.longest_streak_days.map(|days| format!("{days} 天")),
             ),
         ];
         if !self.zoomed {
@@ -152,11 +145,7 @@ impl AnalyticsView {
                 inner_width as u16,
             ));
         } else {
-            lines.push(
-                "Token 活动历史不可用"
-                    .set_style(secondary_style())
-                    .into(),
-            );
+            lines.push("Token 活动历史不可用".set_style(secondary_style()).into());
         }
         lines.push(Line::default());
         let stats = &profile.stats;
@@ -195,10 +184,7 @@ impl AnalyticsView {
                 RtOptions::new(column_width),
             ));
         }
-        let mut plugins = vec![
-            "最常用的插件和技能".bold().into(),
-            Line::default(),
-        ];
+        let mut plugins = vec!["最常用的插件和技能".bold().into(), Line::default()];
         if let Some(invocations) = &stats.top_invocations {
             let mut displayed = 0;
             for invocation in invocations {
@@ -212,9 +198,7 @@ impl AnalyticsView {
                 };
                 let value = invocation
                     .usage_count
-                    .map(|count| {
-                        format!("{} 次", count_value(Some(count)))
-                    })
+                    .map(|count| format!("{} 次", count_value(Some(count))))
                     .unwrap_or_else(|| "—".into());
                 plugins.extend(word_wrap_lines(
                     [columns(
@@ -271,11 +255,7 @@ impl AnalyticsView {
                 .as_deref()
                 .is_some_and(|error| !error.trim().is_empty())
             {
-                lines.push(
-                    "部分个人统计不可用。"
-                        .set_style(secondary_style())
-                        .into(),
-                );
+                lines.push("部分个人统计不可用。".set_style(secondary_style()).into());
             }
         }
         let padding = " ".repeat(width.saturating_sub(inner_width) / 2);

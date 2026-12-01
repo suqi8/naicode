@@ -2,10 +2,10 @@
 source: tui/src/onboarding/gcp_tests.rs
 expression: terminal.backend().to_string()
 ---
-  Sign in with ChatGPT to use Codex as part of your paid plan
-  or connect an API key for usage-based billing
+  通过浏览器登录酸奶中转站即可开始使用 NaiCode
+  也可直接填入中转站的 API 密钥（sk-）
 
-> 1. Sign in with ChatGPT
-  2. Sign in with Device Code
-  3. Sign in another way
-  Press enter to continue
+> 1. 通过浏览器登录酸奶中转站
+  2. 使用设备码登录
+  3. 填入中转站 API 密钥
+  按 enter 继续

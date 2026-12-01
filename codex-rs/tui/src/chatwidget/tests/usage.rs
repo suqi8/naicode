@@ -558,7 +558,9 @@ async fn reset_picker_allows_only_one_pending_confirmation() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     show_rate_limit_reset_confirmation_from_event(&mut chat, &mut rx);
 
-    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("Secondreset·永不过期"));
+    assert!(
+        compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("Secondreset·永不过期")
+    );
 }
 
 #[tokio::test]
@@ -728,9 +730,7 @@ async fn no_credit_outcome_disables_reset_entry_in_usage_menu() {
         )),
     ));
     assert_eq!(chat.available_rate_limit_reset_credits, None);
-    assert!(
-        compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("该重置已不再可用。")
-    );
+    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("该重置已不再可用。"));
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     assert_matches!(rx.try_recv(), Ok(AppEvent::OpenRateLimitResetCredits));
 }
@@ -742,7 +742,9 @@ async fn rate_limit_reset_redemption_cannot_be_dismissed_while_in_flight() {
 
     let request_id = chat.show_rate_limit_reset_consuming_popup();
     dismiss_popup(&mut chat);
-    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("正在使用一次重置..."));
+    assert!(
+        compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("正在使用一次重置...")
+    );
 
     assert!(finish_reset_consume_outcome(
         &mut chat,
@@ -770,7 +772,9 @@ async fn rate_limit_reset_redemption_allows_ctrl_c_to_quit_while_in_flight() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL));
 
     assert_matches!(rx.try_recv(), Ok(AppEvent::Exit(ExitMode::ShutdownFirst)));
-    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("正在使用一次重置..."));
+    assert!(
+        compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("正在使用一次重置...")
+    );
 }
 
 #[tokio::test]
@@ -885,7 +889,9 @@ async fn rate_limit_reset_load_result_updates_popup_beneath_overlay() {
     );
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
-    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("可用2次用量限额重置。"));
+    assert!(
+        compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("可用2次用量限额重置。")
+    );
 }
 
 #[tokio::test]

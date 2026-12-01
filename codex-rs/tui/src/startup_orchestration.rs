@@ -4,9 +4,9 @@
 //! configuration and app-server initialization remain responsive to safe local editing.
 
 use super::*;
+use crate::daemon_startup::DaemonExclusion;
 use codex_terminal_detection::Multiplexer;
 use codex_terminal_detection::TerminalName;
-use crate::daemon_startup::DaemonExclusion;
 
 pub(super) async fn run_main_inner(
     mut cli: Cli,
@@ -39,9 +39,7 @@ pub(super) async fn run_main_inner(
     let strict_config = cli.strict_config;
     if cli.shared.worktree {
         if explicit_remote_endpoint.is_some() {
-            return Err(std::io::Error::other(
-                "`--worktree` 仅支持本地会话",
-            ));
+            return Err(std::io::Error::other("`--worktree` 仅支持本地会话"));
         }
         if cli.fork_picker || cli.fork_last {
             return Err(std::io::Error::other(
@@ -280,9 +278,7 @@ pub(super) async fn run_main_inner(
         && (presentation_target.uses_remote_workspace()
             || prepared_environment_manager.default_environment_is_remote())
     {
-        return Err(std::io::Error::other(
-            "`--worktree` 仅支持本地会话",
-        ));
+        return Err(std::io::Error::other("`--worktree` 仅支持本地会话"));
     }
     let cwd = cli.cwd.clone();
     let config_cwd = config_cwd_for_app_server_target(
@@ -460,9 +456,7 @@ pub(super) async fn run_main_inner(
             };
             let provider = selection.provider;
             if provider == "__CANCELLED__" {
-                return Err(std::io::Error::other(
-                    "已取消 OSS 模型提供方选择",
-                ));
+                return Err(std::io::Error::other("已取消 OSS 模型提供方选择"));
             }
             if selection.manually_selected {
                 manually_selected_oss_provider = Some(provider.clone());
@@ -672,13 +666,8 @@ pub(super) async fn run_main_inner(
         .or(compatibility_warning)
         .or_else(|| {
             daemon_exclusion
-            .filter(|_| auto_start_daemon)
-            .map(|reason| {
-                format!(
-                    "未使用共享后台服务器运行：{} 需要嵌入模式。",
-                    reason.label()
-                )
-            })
+                .filter(|_| auto_start_daemon)
+                .map(|reason| daemon_startup::exclusion_warning(reason.label()))
         });
     #[cfg(target_os = "macos")]
     let local_runtime_paths = local_runtime_paths.with_allowed_symlinked_codex_home(

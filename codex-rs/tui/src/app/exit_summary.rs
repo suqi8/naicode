@@ -109,13 +109,9 @@ impl AppExitInfo {
         {
             let turn_interrupted = matches!(self.exit_reason, ExitReason::TurnInterrupted);
             let message = match self.exit_reason {
-                ExitReason::UserRequested => {
-                    "已断开与此任务的连接，正在运行的工作会继续。"
-                }
+                ExitReason::UserRequested => "已断开与此任务的连接，正在运行的工作会继续。",
                 ExitReason::Fatal(_) => "已断开与此任务的连接，工作可能仍在运行。",
-                ExitReason::TurnInterrupted => {
-                    "已断开与此任务的连接，当前轮次已停止。"
-                }
+                ExitReason::TurnInterrupted => "已断开与此任务的连接，当前轮次已停止。",
             };
             lines.push(message.to_string());
             let mut resume_command = disconnect.command.clone();

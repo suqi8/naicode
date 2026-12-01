@@ -23,9 +23,7 @@ pub(super) fn lines(path: &PathUri, error: &Report, width: u16) -> Vec<Line<'sta
                 "No such file or directory"
                 | "The system cannot find the file specified."
                 | "The system cannot find the path specified." => (
-                    "找不到文件"
-                        .set_style(style::warning_notice_style())
-                        .bold(),
+                    "找不到文件".set_style(style::warning_notice_style()).bold(),
                     "添加链接后，此文件可能已被移动。".to_owned(),
                 ),
                 "Permission denied" | "Operation not permitted" | "Access is denied." => (
@@ -35,10 +33,7 @@ pub(super) fn lines(path: &PathUri, error: &Report, width: u16) -> Vec<Line<'sta
                 _ => ("无法打开文件".set_style(failure), message.to_owned()),
             }
         }
-        _ => (
-            "无法打开文件".set_style(failure),
-            format!("{error:#}"),
-        ),
+        _ => ("无法打开文件".set_style(failure), format!("{error:#}")),
     };
 
     let width = usize::from(width);

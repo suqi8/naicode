@@ -490,7 +490,10 @@ impl HooksBrowserView {
                     /*max_lines*/ None,
                 ));
                 lines.extend(detail_wrapped_lines(
-                    "MCP 工具", tool, width, /*max_lines*/ None,
+                    "MCP 工具",
+                    tool,
+                    width,
+                    /*max_lines*/ None,
                 ));
             }
             HookHandlerMetadata::Prompt {} => {
@@ -797,7 +800,11 @@ mod tests {
             }
             let symbol = crate::terminal_hyperlinks::strip_osc8(cell.symbol());
             covered = crate::width::display_width(&symbol).saturating_sub(1);
-            text.push_str(if symbol.is_empty() { " " } else { symbol.as_str() });
+            text.push_str(if symbol.is_empty() {
+                " "
+            } else {
+                symbol.as_str()
+            });
         }
         text
     }

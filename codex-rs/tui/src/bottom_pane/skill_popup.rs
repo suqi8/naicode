@@ -290,14 +290,7 @@ impl WidgetRef for SkillPopup {
             (area, None)
         };
         let rows = self.rows_from_matches(self.filtered());
-        render_rows_single_line(
-            list_area,
-            buf,
-            &rows,
-            &self.state,
-            MAX_POPUP_ROWS,
-            "无匹配",
-        );
+        render_rows_single_line(list_area, buf, &rows, &self.state, MAX_POPUP_ROWS, "无匹配");
         if let Some(hint_area) = hint_area {
             let hint_area = Rect {
                 x: hint_area.x + 2,

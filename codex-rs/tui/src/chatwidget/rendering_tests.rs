@@ -112,10 +112,7 @@ async fn owned_bottom_pane_preserves_draft_cursor_and_read_only_notice() {
 
     widget.show_external_writer_thread();
     let (notice, cursor, _) = render_bottom(&widget);
-    assert!(contains_text(
-        &notice,
-        "此会话已在另一个应用中打开"
-    ));
+    assert!(contains_text(&notice, "此会话已在另一个应用中打开"));
     assert_eq!(cursor, None);
 }
 

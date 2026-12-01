@@ -113,8 +113,7 @@ impl App {
             } else if self.windows_sandbox_host() == WindowsSandboxHost::Mixed && show_nux {
                 self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
                     history_cell::StartupWarningsCell::new(vec![
-                        "同时配置了本地和远程执行器时，无法设置 Windows 沙箱。"
-                            .to_string(),
+                        "同时配置了本地和远程执行器时，无法设置 Windows 沙箱。".to_string(),
                     ]),
                 )));
             }
@@ -144,7 +143,8 @@ impl App {
                 self.chat_widget
                     .retain_input_after_failed_permission_selection();
                 self.chat_widget.set_windows_sandbox_mode(/*mode*/ None);
-                self.chat_widget.add_error_message("无法从应用服务器读取 Windows 沙箱配置和要求。".to_string());
+                self.chat_widget
+                    .add_error_message("无法从应用服务器读取 Windows 沙箱配置和要求。".to_string());
                 false
             }
         }
@@ -229,8 +229,7 @@ impl App {
                 TypedRequestError::Transport { .. } | TypedRequestError::Deserialize { .. },
             )) => {
                 self.chat_widget.add_error_message(
-                    "Windows 沙箱设置的响应丢失。正在等待完成或重新连接。"
-                        .to_string(),
+                    "Windows 沙箱设置的响应丢失。正在等待完成或重新连接。".to_string(),
                 );
             }
             Ok(result) => {

@@ -98,9 +98,8 @@ impl App {
                 .active_thread_id
                 .filter(|id| Some(*id) == self.chat_widget.thread_id())
             else {
-                self.chat_widget.add_error_message(
-                    "请先打开 Cloud 对话再选择模型。".into(),
-                );
+                self.chat_widget
+                    .add_error_message("请先打开 Cloud 对话再选择模型。".into());
                 return;
             };
             let preset = self.model_catalog.models.iter().find(|preset| {
@@ -117,9 +116,8 @@ impl App {
             let Some(preset) = preset.filter(|_| {
                 service_tier.is_none() && model != crate::model_catalog::LUNA_RESERVE_MODEL
             }) else {
-                self.chat_widget.add_error_message(
-                    "请选择当前速度下支持的 Cloud 模型和推理强度。".into(),
-                );
+                self.chat_widget
+                    .add_error_message("请选择当前速度下支持的 Cloud 模型和推理强度。".into());
                 return;
             };
             let message =
@@ -135,10 +133,9 @@ impl App {
                         ));
                     }
                 }
-                Err(()) => self.chat_widget.add_error_message(
-                    "Cloud 账号已变化，请重新打开对话后再选择模型。"
-                        .into(),
-                ),
+                Err(()) => self
+                    .chat_widget
+                    .add_error_message("Cloud 账号已变化，请重新打开对话后再选择模型。".into()),
             }
             return;
         }
@@ -177,10 +174,8 @@ impl App {
                     return;
                 }
                 if app_server.thread_params_mode().settings_owner() == ThreadSettingsOwner::Server {
-                    self.chat_widget.add_error_message(
-                        "此 Cloud 对话不支持在 TUI 中切换模型。"
-                            .into(),
-                    );
+                    self.chat_widget
+                        .add_error_message("此 Cloud 对话不支持在 TUI 中切换模型。".into());
                     return;
                 }
                 if service_tier
@@ -188,8 +183,7 @@ impl App {
                     .is_some_and(|tier| tier != SERVICE_TIER_DEFAULT_REQUEST_VALUE)
                 {
                     self.chat_widget.add_error_message(
-                        "选择模型需要支持 thread/settings/update 的 app server。"
-                            .into(),
+                        "选择模型需要支持 thread/settings/update 的 app server。".into(),
                     );
                     return;
                 }
