@@ -1749,6 +1749,13 @@
             "bedrockAccessKeys"
           ],
           "type": "string"
+        },
+        {
+          "description": "酸奶中转站 OAuth（短期 access + rotating refresh，由 naicode 管理）。",
+          "enum": [
+            "relay_oauth_tokens"
+          ],
+          "type": "string"
         }
       ]
     },
