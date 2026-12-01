@@ -3,10 +3,10 @@ source: tui/src/onboarding/gateway_tests.rs
 expression: "screen(&widget, 8)"
 ---
   Base URL*  https://team.example.test/v1?
-  API key variable  $TEAM_KEY
-› Save
+  API 密钥变量  $TEAM_KEY
+› 保存
 Enter an HTTP(S) base URL without credentials, a query, or a fragment.
 
-* Required
-Enter the environment variable name on the app server.
-tab move · enter next/save · esc back
+* 必填
+填写应用服务器上的环境变量名。
+tab 切换 · enter 下一项/保存 · esc 返回

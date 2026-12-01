@@ -2,7 +2,7 @@
 source: tui/src/onboarding/gateway_tests.rs
 expression: "screen(&widget, 4)"
 ---
-› Save
+› 保存
 
-* Required
-Enter the environment variable name on the app server.
+* 必填
+填写应用服务器上的环境变量名。

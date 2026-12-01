@@ -15,6 +15,8 @@ pub(super) const ALL_MODELS_SELECTION_VIEW_ID: &str = "all-models-selection";
 impl ChatWidget {
     /// Open a popup to choose a quick auto model. Selecting "All models"
     /// opens the full picker with every available preset.
+    // NaiCode routes /model to the relay group popup; keep this picker for upstream parity and tests.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn open_model_popup(&mut self) {
         if !self.is_session_configured() {
             self.add_info_message("启动完成前无法选择模型。".to_string(), /*hint*/ None);
