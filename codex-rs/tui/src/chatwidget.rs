@@ -1013,8 +1013,9 @@ impl ChatWidget {
         use crate::ThreadParamsMode;
         let unavailable = match mode {
             ThreadParamsMode::Cloud => "云端会话线程中无法使用反馈。",
-            ThreadParamsMode::Remote if !self.config.feedback_enabled => {
-                "反馈上传已禁用，且保存 ZIP 需要本地应用服务器。"
+            // NaiCode 不上传反馈，只能保存 ZIP，而远程会话没有本地 app server 可存。
+            ThreadParamsMode::Remote => {
+                "远程会话里没法保存反馈 ZIP。请到 https://github.com/suqi8/naicode/issues 提 issue。"
             }
             _ => {
                 return self.show_selection_view(crate::bottom_pane::feedback_selection_params(
@@ -1029,7 +1030,7 @@ impl ChatWidget {
         &mut self,
         category: crate::app_event::FeedbackCategory,
         include_logs: bool,
-        feedback_audience: crate::bottom_pane::FeedbackAudience,
+        _feedback_audience: crate::bottom_pane::FeedbackAudience,
         can_save: bool,
     ) {
         let view = crate::bottom_pane::FeedbackNoteView::new(
@@ -1037,7 +1038,8 @@ impl ChatWidget {
             self.turn_lifecycle.last_turn_id.clone(),
             self.app_event_tx.clone(),
             include_logs,
-            self.config.feedback_enabled.then_some(feedback_audience),
+            // NaiCode 不把反馈上传给 OpenAI，只提供保存 ZIP。
+            /*upload_audience*/ None,
             can_save,
         );
         self.bottom_pane.show_view(Box::new(view));

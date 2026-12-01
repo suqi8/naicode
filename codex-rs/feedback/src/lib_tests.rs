@@ -107,6 +107,32 @@ fn metadata_layer_records_tags_from_feedback_target() {
     pretty_assertions::assert_eq!(snap.tags.get("cached").map(String::as_str), Some("true"));
 }
 
+#[tokio::test]
+async fn naicode_never_uploads_feedback() {
+    let error = CodexFeedback::new()
+        .snapshot(/*session_id*/ None)
+        .upload_feedback(
+            FeedbackUploadOptions {
+                classification: "bug",
+                reason: None,
+                tags: None,
+                include_logs: false,
+                extra_attachments: Vec::new(),
+                extra_attachment_paths: &[],
+                session_source: Some(SessionSource::Cli),
+                logs_override: None,
+            },
+            &HttpClientFactory::new(OutboundProxyPolicy::ReqwestDefault),
+        )
+        .await
+        .expect_err("NaiCode must not upload feedback");
+    assert!(error.to_string().contains(NAICODE_ISSUES_URL));
+    assert!(
+        FeedbackTransport::new(HttpClientFactory::new(OutboundProxyPolicy::ReqwestDefault))
+            .is_err()
+    );
+}
+
 async fn upload_test_feedback(
     feedback: &CodexFeedback,
     dsn: &str,

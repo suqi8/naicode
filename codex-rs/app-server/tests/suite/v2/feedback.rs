@@ -110,6 +110,7 @@ async fn feedback_reports_cot_removal_from_latest_completed_sampling_request() -
 }
 
 #[tokio::test]
+#[ignore = "NaiCode 不把反馈上传到 OpenAI 的 Sentry，feedback/upload 直接报错"]
 async fn feedback_upload_limits_concurrency_and_releases_failed_uploads() -> Result<()> {
     let proxy = TcpListener::bind("127.0.0.1:0").await?;
     let proxy_uri = format!("http://{}", proxy.local_addr()?);
@@ -190,6 +191,7 @@ async fn feedback_upload_limits_concurrency_and_releases_failed_uploads() -> Res
 }
 
 #[tokio::test]
+#[ignore = "NaiCode 不把反馈上传到 OpenAI 的 Sentry，feedback/upload 直接报错"]
 async fn feedback_upload_recovers_persisted_evidence_and_reports_sqlite_failures() -> Result<()> {
     use std::collections::HashSet;
     use std::io::Read;

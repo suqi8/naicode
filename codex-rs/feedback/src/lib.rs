@@ -59,8 +59,11 @@ pub const CODEX_APP_DIRECTORY_CACHE_ATTACHMENT_FILENAME: &str = "codex-app-direc
 /// Filename used for the Windows sandbox log feedback attachment.
 pub const WINDOWS_SANDBOX_LOG_ATTACHMENT_FILENAME: &str = "windows-sandbox.log";
 const DEFAULT_MAX_BYTES: usize = 4 * 1024 * 1024; // 4 MiB
-const SENTRY_DSN: &str =
-    "https://ae32ed50620d7a7792c1ce5df38b3e3e@o33249.ingest.us.sentry.io/4510195390611458";
+/// NaiCode 不把反馈上传给 OpenAI（上游的 Sentry）。用户把反馈保存成本地 ZIP，
+/// 再到 NaiCode 自己的仓库提 issue。
+pub const NAICODE_ISSUES_URL: &str = "https://github.com/suqi8/naicode/issues";
+pub(crate) const FEEDBACK_UPLOAD_DISABLED_MESSAGE: &str = "NaiCode 不上传反馈：请保存反馈 ZIP，再到 https://github.com/suqi8/naicode/issues 提 issue 并附上";
+#[cfg_attr(not(test), allow(dead_code))]
 const UPLOAD_TIMEOUT: Duration = Duration::from_secs(/*secs*/ 300);
 // Raw collection budgets used by the report API, not the interactive upload.
 pub const MAX_ATTACHMENT_BYTES: usize = 64 * 1024 * 1024;
@@ -631,22 +634,14 @@ impl FeedbackSnapshot {
         self.feedback_diagnostics.attachment_text()
     }
 
-    /// Submit feedback to Sentry with whole attachments within a shared deadline.
-    /// Success means HTTP acceptance, not durable attachment storage. Callers must
-    /// retain their source files; errors can occur after part of a report is accepted.
-    /// https://github.com/getsentry/relay/blob/master/relay-server/src/endpoints/common.rs
+    /// 上游在这里把反馈上传到 OpenAI 的 Sentry。NaiCode 不上传，直接返回错误，
+    /// 提示用户保存 ZIP 后到 NaiCode 仓库提 issue。
     pub async fn upload_feedback(
         &self,
-        options: FeedbackUploadOptions<'_>,
-        http_client_factory: &HttpClientFactory,
+        _options: FeedbackUploadOptions<'_>,
+        _http_client_factory: &HttpClientFactory,
     ) -> Result<()> {
-        self.upload_feedback_with_dsn(
-            options,
-            http_client_factory,
-            SENTRY_DSN,
-            Instant::now() + UPLOAD_TIMEOUT,
-        )
-        .await
+        anyhow::bail!(FEEDBACK_UPLOAD_DISABLED_MESSAGE)
     }
 
     /// Atomically saves the consent-selected report and attachments without uploading.
@@ -689,6 +684,7 @@ impl FeedbackSnapshot {
         )
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     async fn upload_feedback_with_dsn(
         &self,
         options: FeedbackUploadOptions<'_>,
