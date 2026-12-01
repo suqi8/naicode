@@ -2,4 +2,4 @@
 source: tui/src/app/tests.rs
 expression: rendered
 ---
-■ Failed to edit the selected prompt: branch unavailable
+■ 编辑所选提示失败：branch unavailable

@@ -2,21 +2,21 @@
 source: tui/src/analytics_tests.rs
 expression: "task.into_iter().chain(credits).map(|line|\nline.to_string()).collect::<Vec<_>>().join(\"\\n\")"
 ---
-Total usage · relative units
-Approximate · may be delayed up to 6 hours
-All usage by how each turn started
+总用量 · 相对单位
+近似值 · 最多可能延迟 6 小时
+全部用量，按各轮次的发起方式划分
 
  100                                             100
         —      —      —      —      —      —    ▄▄▄▄
    0 ─────────────────────────────────────────────────
                                                   ▲
-     Aug 27 Aug 28 Aug 29 Aug 30 Aug 31  Sep 1  Sep 2
+       27     28     29     30     31      1      2
 
 ──────────────────────────────────────────────────────
-Sep 2 · 100 usage units
-Turn start                                       Share
+9月2日 · 100 用量单位
+轮次发起                                          占比
 ● Goals                                          30.0%
--0.000004 credits
+-0.000004 积分
 
   0.000004
              —     —     —     —     —     —
@@ -28,6 +28,6 @@ Turn start                                       Share
             27    28    29    30    31     1      2
 
 ──────────────────────────────────────────────────────
-Sep 2 · -0.000004 credits
-Product                                        Credits
+9月2日 · -0.000004 积分
+产品                                              积分
 ● CLI                                        -0.000004

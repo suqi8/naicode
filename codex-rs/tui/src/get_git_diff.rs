@@ -597,7 +597,7 @@ mod tests {
 
         assert_eq!(
             error,
-            "git [\"diff\", \"--no-textconv\", \"--no-ext-diff\", \"--submodule=short\", \"--ignore-submodules=dirty\", \"--color\"] failed with status 2"
+            "git [\"diff\", \"--no-textconv\", \"--no-ext-diff\", \"--submodule=short\", \"--ignore-submodules=dirty\", \"--color\"] 执行失败，退出状态 2"
         );
         assert_command_metadata(&runner.commands(), &cwd);
     }

@@ -3,12 +3,12 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&picker, 100)"
 ---
 
-  Resume directory
-  Choose the working directory when resuming, with --cd taking precedence for this session
+  恢复目录
+  选择恢复会话时使用的工作目录；本次会话中 --cd 参数优先
 
 
-› 1. Ask (current)
-     Current directory (disabled)  Requires --cd for remote sessions
-  2. Session directory
+› 1. 每次询问（当前）
+     当前目录 (已禁用)  远程会话需要指定 --cd
+  2. 会话目录
 
-  enter select · esc back
+  enter 选择 · esc 返回

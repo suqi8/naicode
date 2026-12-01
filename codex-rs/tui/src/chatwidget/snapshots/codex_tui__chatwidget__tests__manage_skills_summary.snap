@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/skills_summary_tests.rs
 expression: "summaries.join(\"\\n\")"
 ---
-enable: • Enabled 2 skills
-disable: • Disabled 1 skill
-mixed: • Enabled 2 skills, disabled 1 skill
+enable: • 已启用 2 个技能
+disable: • 已禁用 1 个技能
+mixed: • 已启用 2 个技能，已禁用 1 个技能
 no changes:

@@ -88,11 +88,11 @@ async fn resumed_session_hides_unknown_token_usage_until_an_update_arrives() {
         .draw(|frame| chat.render(frame.area(), frame.buffer_mut()))
         .expect("render resumed session");
     let rendered = normalized_backend_snapshot(terminal.backend());
-    assert!(!rendered.contains("100% context left"));
+    assert!(!rendered.contains("剩余上下文 100%"));
     insta::assert_snapshot!(
         rendered
             .lines()
-            .find(|line| line.contains("context left"))
+            .find(|line| line.contains("剩余上下文"))
             .map(str::trim)
             .unwrap_or("(hidden)"),
         @"(hidden)"
@@ -116,7 +116,7 @@ async fn resumed_session_hides_unknown_token_usage_until_an_update_arrives() {
     chat.refresh_status_line();
     assert_eq!(
         status_line_text(&chat),
-        Some("Context 30% left · Context 70% used · 0 in · 0 out".to_string())
+        Some("上下文剩余 30% · 上下文已用 70% · 输入 0 · 输出 0".to_string())
     );
 }
 
@@ -133,9 +133,9 @@ async fn app_server_cyber_policy_error_renders_dedicated_notice() {
     let cells = drain_insert_history(&mut rx);
     assert_eq!(cells.len(), 1);
     let rendered = lines_to_single_string(&cells[0]);
-    assert!(rendered.contains("This content can’t be shown"));
-    assert!(rendered.contains("We take extra care with some cybersecurity requests"));
-    assert!(rendered.contains("Apply for Daybreak"));
+    assert!(rendered.contains("无法显示此内容"));
+    assert!(rendered.contains("对于部分网络安全请求，我们会格外谨慎"));
+    assert!(rendered.contains("申请 Daybreak"));
     assert!(!rendered.contains("server fallback message"));
 }
 
@@ -162,14 +162,14 @@ async fn daybreak_refusal_offers_enable_for_the_next_turn() {
     chat.thread_usage.replaying_turn_completion = true;
     chat.on_cyber_policy_error();
     let cells = drain_insert_history(&mut events);
-    assert!(lines_to_single_string(&cells[0]).contains("Daybreak is currently off"));
+    assert!(lines_to_single_string(&cells[0]).contains("Daybreak 当前未开启"));
     assert!(chat.bottom_pane.no_modal_or_popup_active());
     chat.thread_usage.replaying_turn_completion = false;
 
     chat.daybreak_enabled = true;
     chat.on_cyber_policy_error();
     let cells = drain_insert_history(&mut events);
-    assert!(lines_to_single_string(&cells[0]).contains("even when Daybreak is on"));
+    assert!(lines_to_single_string(&cells[0]).contains("即使已开启 Daybreak"));
     assert!(chat.bottom_pane.no_modal_or_popup_active());
     chat.daybreak_enabled = false;
 
@@ -248,7 +248,7 @@ async fn daybreak_refusal_offers_enable_for_the_next_turn() {
         crate::app_event::FeedbackCategory::SafetyCheck,
         /*can_save*/ true,
     );
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Include logs and session history?"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("附带日志和会话历史？"));
     chat.handle_key_event(KeyCode::Esc.into());
     assert!(render_bottom_popup(&chat, /*width*/ 80).contains("1. Overview"));
     chat.handle_key_event(KeyCode::Char('4').into());
@@ -295,12 +295,12 @@ async fn daybreak_refusal_offers_enable_for_the_next_turn() {
         .collect::<Vec<_>>();
     let notice = notices
         .iter()
-        .find(|notice| notice.contains("Daybreak is on"))
+        .find(|notice| notice.contains("即使已开启 Daybreak"))
         .unwrap_or_else(|| panic!("missing Daybreak-on notice: {notices:#?}"));
-    assert!(notice.contains("You can ask Codex for an overview"));
+    assert!(notice.contains("Codex 概述"));
     let picker = render_bottom_popup(&chat, /*width*/ 80);
     assert!(picker.contains("Overview"));
-    assert!(!picker.contains("Enable Daybreak"));
+    assert!(!picker.contains("启用 Daybreak"));
     chat.handle_key_event(KeyCode::Esc.into());
     chat.daybreak_enabled = false;
 
@@ -340,12 +340,12 @@ async fn daybreak_refusal_offers_enable_for_the_next_turn() {
     assert!(
         notices
             .iter()
-            .any(|notice| notice.contains("Daybreak isn’t available for Astra")),
+            .any(|notice| notice.contains("Daybreak 不适用于 Astra")),
         "missing Astra notice: {notices:#?}"
     );
     let picker = render_bottom_popup(&chat, /*width*/ 80);
     assert!(picker.contains("Overview"));
-    assert!(!picker.contains("Enable Daybreak"));
+    assert!(!picker.contains("启用 Daybreak"));
     chat.handle_key_event(KeyCode::Esc.into());
 
     chat.model_catalog = std::sync::Arc::new(ModelCatalog::new(vec![daybreak]));
@@ -381,8 +381,8 @@ async fn app_server_model_verification_renders_warning() {
     let cells = drain_insert_history_transcript(&mut rx);
     assert_eq!(cells.len(), 1);
     let rendered = lines_to_single_string(&cells[0]);
-    assert!(rendered.contains("multiple flags for possible cybersecurity risk"));
-    assert!(rendered.contains("extra safety checks are on"));
+    assert!(rendered.contains("被多次标记为可能存在网络安全风险"));
+    assert!(rendered.contains("开启了额外的安全检查"));
     assert!(rendered.contains("Trusted Access for Cyber"));
     assert!(rendered.contains("https://chatgpt.com/cyber"));
 }
@@ -453,7 +453,7 @@ async fn token_usage_update_uses_runtime_context_window() {
 
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::ContextWindowSize),
-        Some("950K window".to_string())
+        Some("950K 窗口".to_string())
     );
     assert_eq!(chat.bottom_pane.context_window_percent(), Some(100));
 
@@ -472,7 +472,7 @@ async fn token_usage_update_uses_runtime_context_window() {
                 .map(|span| span.content.as_ref())
                 .collect::<String>()
         })
-        .find(|line| line.contains("Context window"))
+        .find(|line| line.contains("上下文窗口"))
         .expect("context window line");
 
     assert!(
@@ -522,7 +522,7 @@ async fn raw_output_status_line_value_only_shows_when_enabled() {
 
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::RawOutput),
-        Some("raw output".to_string())
+        Some("原始输出".to_string())
     );
 }
 
@@ -539,7 +539,7 @@ async fn status_line_branch_changes_render_no_changes() {
 
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::BranchChanges),
-        Some("No changes".to_string())
+        Some("无更改".to_string())
     );
 }
 
@@ -585,7 +585,7 @@ async fn raw_output_mode_can_change_without_inserting_notice() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        history.contains("Raw output mode off: rich transcript rendering restored."),
+        history.contains("原始输出模式已关闭：已恢复富文本记录渲染。"),
         "expected raw output notice, got {history:?}"
     );
 }
@@ -843,18 +843,10 @@ async fn rate_limit_warnings_emit_thresholds() {
     assert_eq!(
         warnings,
         vec![
-            String::from(
-                "Heads up, you have less than 25% of your 5h limit left. Run /status for a breakdown."
-            ),
-            String::from(
-                "Heads up, you have less than 25% of your weekly limit left. Run /status for a breakdown.",
-            ),
-            String::from(
-                "Heads up, you have less than 5% of your 5h limit left. Run /status for a breakdown."
-            ),
-            String::from(
-                "Heads up, you have less than 5% of your weekly limit left. Run /status for a breakdown.",
-            ),
+            String::from("提醒：你的 5h 限额剩余不足 25%。运行 /status 查看明细。"),
+            String::from("提醒：你的 weekly 限额剩余不足 25%。运行 /status 查看明细。",),
+            String::from("提醒：你的 5h 限额剩余不足 5%。运行 /status 查看明细。"),
+            String::from("提醒：你的 weekly 限额剩余不足 5%。运行 /status 查看明细。",),
         ],
         "expected one warning per limit for the highest crossed threshold"
     );
@@ -888,8 +880,7 @@ async fn rate_limit_usage_warnings_early_threshold_is_scoped_and_deduplicated() 
         if should_warn_early {
             insta::allow_duplicates! {
                 insta::assert_snapshot!(lines_to_single_string(&warnings.concat()), @r"
-                ⚠ Heads up, you have less than 50% of your 5h limit left. Run /status for a
-                  breakdown.
+                ⚠ 提醒：你的 5h 限额剩余不足 50%。运行 /status 查看明细。
                 ");
             }
         }
@@ -921,7 +912,7 @@ async fn test_rate_limit_warnings_monthly() {
     assert_eq!(
         warnings,
         vec![String::from(
-            "Heads up, you have less than 25% of your monthly limit left. Run /status for a breakdown.",
+            "提醒：你的 monthly 限额剩余不足 25%。运行 /status 查看明细。",
         ),],
         "expected one warning per limit for the highest crossed threshold"
     );
@@ -950,12 +941,8 @@ async fn test_rate_limit_warnings_use_generic_fallback_labels() {
             /*primary_window_minutes*/ None,
         ),
         vec![
-            String::from(
-                "Heads up, you have less than 25% of your secondary usage limit left. Run /status for a breakdown.",
-            ),
-            String::from(
-                "Heads up, you have less than 25% of your usage limit left. Run /status for a breakdown.",
-            ),
+            String::from("提醒：你的 secondary usage 限额剩余不足 25%。运行 /status 查看明细。",),
+            String::from("提醒：你的 usage 限额剩余不足 25%。运行 /status 查看明细。",),
         ],
     );
 }
@@ -973,7 +960,7 @@ async fn test_rate_limit_warnings_use_secondary_fallback_for_unsupported_window(
             /*primary_window_minutes*/ None,
         ),
         vec![String::from(
-            "Heads up, you have less than 25% of your secondary usage limit left. Run /status for a breakdown.",
+            "提醒：你的 secondary usage 限额剩余不足 25%。运行 /status 查看明细。",
         )],
     );
 }
@@ -1001,7 +988,7 @@ async fn status_line_uses_secondary_fallback_for_unsupported_window() {
 
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::WeeklyLimit),
-        Some("secondary usage 50% left".to_string())
+        Some("secondary usage 剩余 50%".to_string())
     );
 }
 
@@ -1032,11 +1019,11 @@ async fn status_line_legacy_limit_items_prefer_matching_windows() {
 
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::FiveHourLimit),
-        Some("5h 60% left".to_string())
+        Some("5h 剩余 60%".to_string())
     );
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::WeeklyLimit),
-        Some("weekly 6% left".to_string())
+        Some("weekly 剩余 6%".to_string())
     );
 }
 
@@ -1067,11 +1054,11 @@ async fn status_line_shows_secondary_non_weekly_when_primary_is_weekly() {
 
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::FiveHourLimit),
-        Some("monthly 65% left".to_string())
+        Some("monthly 剩余 65%".to_string())
     );
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::WeeklyLimit),
-        Some("weekly 6% left".to_string())
+        Some("weekly 剩余 6%".to_string())
     );
 }
 
@@ -1102,7 +1089,7 @@ async fn status_line_five_hour_item_omits_weekly_only_limit() {
     );
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::WeeklyLimit),
-        Some("weekly 91% left".to_string())
+        Some("weekly 剩余 91%".to_string())
     );
 }
 
@@ -1129,7 +1116,7 @@ async fn status_line_single_monthly_primary_omits_weekly_limit_item() {
 
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::FiveHourLimit),
-        Some("monthly 65% left".to_string())
+        Some("monthly 剩余 65%".to_string())
     );
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::WeeklyLimit),
@@ -1164,7 +1151,7 @@ async fn status_line_secondary_only_non_weekly_limit_omits_primary_limit_item() 
     );
     assert_eq!(
         chat.status_line_value_for_item(crate::bottom_pane::StatusLineItem::WeeklyLimit),
-        Some("monthly 65% left".to_string())
+        Some("monthly 剩余 65%".to_string())
     );
 }
 
@@ -1620,7 +1607,7 @@ async fn rate_limit_switch_prompt_clears_when_account_usage_recovers() {
     };
     chat.on_rate_limit_snapshot(Some(snapshot(/*percent*/ 0.0)));
     chat.tick_rate_limit_recovery_prompt(deadline - Duration::from_secs(/*secs*/ 1));
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Dismissing in 1 second…"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("1 秒后自动关闭…"));
     chat.tick_rate_limit_recovery_prompt(deadline);
     assert!(chat.bottom_pane.no_modal_or_popup_active());
 }
@@ -1863,7 +1850,7 @@ async fn rate_limit_usage_warnings_keep_newly_reached_workspace_limit() {
             "Usage limit reached.".to_string(),
         );
         let popup = render_bottom_popup(&chat, /*width*/ 100);
-        assert!(popup.contains("Request a limit increase from your owner"));
+        assert!(popup.contains("请向所有者申请提高上限"));
     }
 }
 
@@ -1966,7 +1953,7 @@ async fn rolling_credits_preserve_depleted_workspace_error_routing() {
     );
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("Ask your workspace owner to add more"),
+        popup.contains("请让工作区所有者添加更多额度"),
         "popup: {popup}"
     );
 }
@@ -2166,10 +2153,7 @@ async fn sparse_rate_limit_snapshot_preserves_member_limit_type_for_error_prompt
         "Usage limit reached.".to_string(),
     );
     let popup = render_bottom_popup(&chat, /*width*/ 100);
-    assert!(
-        popup.contains("Request a limit increase from your owner"),
-        "popup: {popup}"
-    );
+    assert!(popup.contains("请向所有者申请提高上限"), "popup: {popup}");
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('y'), KeyModifiers::NONE));
     let event = next_send_add_credits_nudge_email_event(&mut rx);
@@ -2188,10 +2172,7 @@ async fn usage_limit_error_remaps_stale_member_credits_state_to_usage_limit_prom
         "Usage limit reached.".to_string(),
     );
     let popup = render_bottom_popup(&chat, /*width*/ 100);
-    assert!(
-        popup.contains("Request a limit increase from your owner"),
-        "popup: {popup}"
-    );
+    assert!(popup.contains("请向所有者申请提高上限"), "popup: {popup}");
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('y'), KeyModifiers::NONE));
     let event = next_send_add_credits_nudge_email_event(&mut rx);
@@ -2221,7 +2202,7 @@ async fn workspace_owner_limit_states_do_not_prompt_for_owner_nudge() {
 
         chat.on_rate_limit_error(error_kind, "Usage limit reached.".to_string());
         let popup = render_bottom_popup(&chat, /*width*/ 90);
-        assert!(!popup.contains("workspace owner"));
+        assert!(!popup.contains("工作区所有者"));
         assert_no_owner_nudge_or_rate_limit_refresh(&mut rx);
     }
 }
@@ -2232,12 +2213,12 @@ async fn workspace_owner_limit_states_render_state_specific_messages() {
         (
             RateLimitReachedType::WorkspaceOwnerCreditsDepleted,
             RateLimitErrorKind::Generic,
-            "You're out of credits. Your workspace is out of credits. Add credits to continue using Codex.",
+            "额度已用尽。你的工作区额度已用尽，请充值以继续使用 NaiCode。",
         ),
         (
             RateLimitReachedType::WorkspaceOwnerUsageLimitReached,
             RateLimitErrorKind::UsageLimit,
-            "Usage limit reached. You've reached your usage limit. Increase your limits to continue using codex.",
+            "已达到用量限额。请提高限额以继续使用 NaiCode。",
         ),
     ];
 
@@ -2296,7 +2277,7 @@ async fn missing_rate_limit_reached_type_does_not_prompt_or_refresh() {
         "Usage limit reached.".to_string(),
     );
     let popup = render_bottom_popup(&chat, /*width*/ 90);
-    assert!(!popup.contains("workspace owner"));
+    assert!(!popup.contains("工作区所有者"));
     assert_no_owner_nudge_or_rate_limit_refresh(&mut rx);
 }
 
@@ -2335,26 +2316,20 @@ async fn workspace_owner_nudge_reappears_after_dismissing_no() {
         "Usage limit reached.".to_string(),
     );
     let popup = render_bottom_popup(&chat, /*width*/ 100);
-    assert!(
-        popup.contains("Request a limit increase from your owner"),
-        "popup: {popup}"
-    );
+    assert!(popup.contains("请向所有者申请提高上限"), "popup: {popup}");
 }
 
 #[tokio::test]
 async fn workspace_owner_credits_nudge_completion_renders_feedback() {
     let cases = [
-        (
-            Ok(AddCreditsNudgeEmailStatus::Sent),
-            "Workspace owner notified.",
-        ),
+        (Ok(AddCreditsNudgeEmailStatus::Sent), "已通知工作区所有者。"),
         (
             Ok(AddCreditsNudgeEmailStatus::CooldownActive),
-            "Workspace owner was already notified recently.",
+            "最近已通知过工作区所有者。",
         ),
         (
             Err("request failed".to_string()),
-            "Could not notify your workspace owner. Please try again.",
+            "无法通知工作区所有者，请重试。",
         ),
     ];
 
@@ -2382,17 +2357,14 @@ async fn workspace_owner_credits_nudge_completion_renders_feedback() {
 #[tokio::test]
 async fn workspace_owner_usage_limit_nudge_completion_renders_feedback() {
     let cases = [
-        (
-            Ok(AddCreditsNudgeEmailStatus::Sent),
-            "Limit increase requested.",
-        ),
+        (Ok(AddCreditsNudgeEmailStatus::Sent), "已申请提高上限。"),
         (
             Ok(AddCreditsNudgeEmailStatus::CooldownActive),
-            "A limit increase was already requested recently.",
+            "最近已申请过提高上限。",
         ),
         (
             Err("request failed".to_string()),
-            "Could not request a limit increase. Please try again.",
+            "无法申请提高上限，请重试。",
         ),
     ];
 
@@ -3306,7 +3278,7 @@ async fn status_line_context_used_renders_labeled_percent() {
 
     chat.refresh_status_line();
 
-    assert_eq!(status_line_text(&chat), Some("Context 0% used".to_string()));
+    assert_eq!(status_line_text(&chat), Some("上下文已用 0%".to_string()));
     assert!(
         drain_insert_history(&mut rx).is_empty(),
         "context-used should remain a valid status line item"
@@ -3321,10 +3293,7 @@ async fn status_line_context_remaining_renders_labeled_percent() {
 
     chat.refresh_status_line();
 
-    assert_eq!(
-        status_line_text(&chat),
-        Some("Context 100% left".to_string())
-    );
+    assert_eq!(status_line_text(&chat), Some("上下文剩余 100%".to_string()));
     assert!(
         drain_insert_history(&mut rx).is_empty(),
         "context-remaining should remain a valid status line item"
@@ -3339,7 +3308,7 @@ async fn status_line_legacy_context_usage_renders_context_used_percent() {
 
     chat.refresh_status_line();
 
-    assert_eq!(status_line_text(&chat), Some("Context 0% used".to_string()));
+    assert_eq!(status_line_text(&chat), Some("上下文已用 0%".to_string()));
     assert!(
         drain_insert_history(&mut rx).is_empty(),
         "legacy context-usage should remain a valid status line item"
@@ -3416,7 +3385,7 @@ async fn status_line_thread_credits_fetches_and_renders_fractional_credits() {
             groups: Vec::new(),
         })),
     ));
-    assert_eq!(status_line_text(&chat), Some("5.2 credits".to_string()));
+    assert_eq!(status_line_text(&chat), Some("5.2 额度".to_string()));
     assert!(rx.try_recv().is_err(), "idle refresh must not poll");
 }
 
@@ -3452,7 +3421,7 @@ async fn status_line_thread_credits_and_cost_share_one_backend_request() {
     ));
     assert_eq!(
         status_line_text(&chat),
-        Some("5.2 credits · ~$0.21".to_string())
+        Some("5.2 额度 · ~$0.21".to_string())
     );
     assert!(rx.try_recv().is_err(), "idle refresh must not poll");
 }
@@ -3486,7 +3455,7 @@ async fn status_line_thread_credits_remain_visible_when_usd_is_unavailable() {
         })),
     ));
 
-    assert_eq!(status_line_text(&chat), Some("5.2 credits".to_string()));
+    assert_eq!(status_line_text(&chat), Some("5.2 额度".to_string()));
     assert!(
         rx.try_recv().is_err(),
         "credits-only estimates must not trigger retries"
@@ -3531,7 +3500,7 @@ async fn terminal_title_thread_usage_fetches_and_renders_without_status_line() {
 
     assert_eq!(
         chat.last_terminal_title,
-        Some("5.2 credits | ~$0.21".to_string())
+        Some("5.2 额度 | ~$0.21".to_string())
     );
     assert_eq!(status_line_text(&chat), None);
     assert!(rx.try_recv().is_err(), "title-only refresh must not poll");
@@ -3567,7 +3536,7 @@ async fn terminal_title_thread_credits_remain_visible_when_usd_is_unavailable() 
         })),
     ));
 
-    assert_eq!(chat.last_terminal_title, Some("5.2 credits".to_string()));
+    assert_eq!(chat.last_terminal_title, Some("5.2 额度".to_string()));
     assert!(
         rx.try_recv().is_err(),
         "credits-only title estimates must not trigger retries"
@@ -3605,7 +3574,7 @@ async fn terminal_title_and_status_line_share_one_thread_usage_request() {
         })),
     ));
 
-    assert_eq!(chat.last_terminal_title, Some("5.2 credits".to_string()));
+    assert_eq!(chat.last_terminal_title, Some("5.2 额度".to_string()));
     assert_eq!(status_line_text(&chat), Some("~$0.21".to_string()));
 }
 
@@ -3807,7 +3776,7 @@ async fn completed_turn_refreshes_credits_only_terminal_title() {
             groups: Vec::new(),
         })),
     ));
-    assert_eq!(chat.last_terminal_title, Some("6.2 credits".to_string()));
+    assert_eq!(chat.last_terminal_title, Some("6.2 额度".to_string()));
 }
 
 #[tokio::test]
@@ -4427,7 +4396,7 @@ async fn status_line_model_with_reasoning_includes_fast_for_fast_capable_models(
 
     assert_eq!(
         status_line_text(&chat),
-        Some(format!("gpt-5.4 xhigh fast · Context 0% used · {test_cwd}"))
+        Some(format!("gpt-5.4 xhigh fast · 上下文已用 0% · {test_cwd}"))
     );
 
     chat.set_model("gpt-5.2");
@@ -4435,7 +4404,7 @@ async fn status_line_model_with_reasoning_includes_fast_for_fast_capable_models(
 
     assert_eq!(
         status_line_text(&chat),
-        Some(format!("gpt-5.2 xhigh · Context 0% used · {test_cwd}"))
+        Some(format!("gpt-5.2 xhigh · 上下文已用 0% · {test_cwd}"))
     );
 }
 
@@ -4891,7 +4860,7 @@ fn goal_status_indicator_formats_statuses_and_budgets() {
             /*tokens_used*/ 51_000,
         )),
         Some(GoalStatusIndicator::BudgetLimited {
-            usage: Some("51K / 50K tokens".to_string()),
+            usage: Some("51K / 50K 词元".to_string()),
         })
     );
     assert_eq!(
@@ -4909,7 +4878,7 @@ fn goal_status_indicator_formats_statuses_and_budgets() {
             /*tokens_used*/ 40_000,
         )),
         Some(GoalStatusIndicator::Complete {
-            usage: Some("40K tokens".to_string()),
+            usage: Some("40K 词元".to_string()),
         })
     );
 }
@@ -4921,34 +4890,31 @@ fn goal_status_indicator_line_formats_goal_text() {
             GoalStatusIndicator::Active {
                 usage: Some("4K / 5K".to_string()),
             },
-            "Pursuing goal (4K / 5K)",
+            "正在追求目标 (4K / 5K)",
         ),
         (
             GoalStatusIndicator::BudgetLimited {
-                usage: Some("4K / 5K tokens".to_string()),
+                usage: Some("4K / 5K 词元".to_string()),
             },
-            "Goal unmet (4K / 5K tokens)",
+            "目标未达成 (4K / 5K 词元)",
         ),
-        (GoalStatusIndicator::Paused, "Goal paused (/goal resume)"),
-        (GoalStatusIndicator::Blocked, "Goal stalled (/goal resume)"),
+        (GoalStatusIndicator::Paused, "目标已暂停 (/goal resume)"),
+        (GoalStatusIndicator::Blocked, "目标进展停滞 (/goal resume)"),
         (
             GoalStatusIndicator::UsageLimited,
-            "Goal hit usage limits (/goal resume)",
+            "目标已达用量上限 (/goal resume)",
         ),
         (
             GoalStatusIndicator::BudgetLimited { usage: None },
-            "Goal abandoned",
+            "目标已放弃",
         ),
         (
             GoalStatusIndicator::Complete {
                 usage: Some("10h 12m".to_string()),
             },
-            "Goal achieved (10h 12m)",
+            "目标已达成 (10h 12m)",
         ),
-        (
-            GoalStatusIndicator::Complete { usage: None },
-            "Goal achieved",
-        ),
+        (GoalStatusIndicator::Complete { usage: None }, "目标已达成"),
     ];
 
     for (indicator, expected) in cases {
@@ -4995,7 +4961,7 @@ async fn runtime_metrics_websocket_timing_logs_and_final_separator_sums_totals()
     let first_log = drain_insert_history(&mut rx)
         .iter()
         .map(|lines| lines_to_single_string(lines))
-        .find(|line| line.contains("WebSocket timing:"))
+        .find(|line| line.contains("WebSocket 计时："))
         .expect("expected websocket timing log");
     assert!(first_log.contains("TTFT: 120ms (iapi)"));
     assert!(first_log.contains("TBT: 50ms (service)"));
@@ -5008,7 +4974,7 @@ async fn runtime_metrics_websocket_timing_logs_and_final_separator_sums_totals()
     let second_log = drain_insert_history(&mut rx)
         .iter()
         .map(|lines| lines_to_single_string(lines))
-        .find(|line| line.contains("WebSocket timing:"))
+        .find(|line| line.contains("WebSocket 计时："))
         .expect("expected websocket timing log");
     assert!(second_log.contains("TTFT: 80ms (iapi)"));
 

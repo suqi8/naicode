@@ -68,7 +68,7 @@ fn warning_count_deduplicates_messages_mcp_summaries_and_composites() {
         vec![
             WarningEntry {
                 id: WarningId::Message("Repeated warning".into()),
-                source: "Warning".into(),
+                source: "警告".into(),
                 details: "Repeated warning".into()
             },
             WarningEntry {
@@ -78,7 +78,7 @@ fn warning_count_deduplicates_messages_mcp_summaries_and_composites() {
             },
             WarningEntry {
                 id: WarningId::Message("Another warning".into()),
-                source: "Warning".into(),
+                source: "警告".into(),
                 details: "Another warning".into()
             },
         ]

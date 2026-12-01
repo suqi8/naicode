@@ -646,7 +646,7 @@ fn named_choices_share_selection_while_other_keeps_its_inline_cursor() {
                 editor.select_option(/*index*/ 1);
                 let buffer = render_editor(&editor, width, /*height*/ 16);
                 let cursor = editor.cursor_pos(buffer.area).unwrap();
-                assert_eq!(buffer[cursor].symbol(), "O");
+                assert_eq!(buffer[cursor].symbol(), "其");
                 assert_ne!(
                     buffer[cursor].bg,
                     crate::bottom_pane::selection_style().bg.unwrap()

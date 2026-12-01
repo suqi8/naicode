@@ -10,4 +10,4 @@ expression: terminal.backend()
 "                                            "
 "                                            "
 "                                            "
-"              Plan mode · 100% context left "
+"     规划模式 (⇧tab 切换) · 剩余上下文 100% " Hidden by multi-width symbols: [(6, " "), (8, " "), (10, " "), (12, " "), (21, " "), (23, " "), (29, " "), (31, " "), (33, " "), (35, " "), (37, " ")]

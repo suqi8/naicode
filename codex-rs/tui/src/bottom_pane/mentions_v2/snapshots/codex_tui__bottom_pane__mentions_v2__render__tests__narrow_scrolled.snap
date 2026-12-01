@@ -2,20 +2,20 @@
 source: tui/src/bottom_pane/mentions_v2/render_tests.rs
 expression: text(&buffer)
 ---
-  Mentions
-  Files, directories, plugins, skills
+  提及
+  文件、目录、插件、技能和任务
 
-   All Results   Filesystem Only     ›
+   全部结果   仅文件系统   插件
 
-  Type to search mentions
+  输入以搜索要提及的内容
 ↑
-  Plugin 04  Tools and workflows  Plugin
-  Plugin 05  Tools and workflows  Plugin
-  Plugin 06  Tools and workflows  Plugin
-  Plugin 07  Tools and workflows  Plugin
-  Plugin 08  Tools and workflows  Plugin
-  Plugin 09  Tools and workflows  Plugin
-  界.rs      src/                 File
-› plain.rs   src/                 File
+  Plugin 04  Tools and workflows    插件
+  Plugin 05  Tools and workflows    插件
+  Plugin 06  Tools and workflows    插件
+  Plugin 07  Tools and workflows    插件
+  Plugin 08  Tools and workflows    插件
+  Plugin 09  Tools and workflows    插件
+  界.rs      src/                   文件
+› plain.rs   src/                   文件
 
-  enter/tab insert · esc close · ↑/↓ …
+  enter/tab 插入 · esc 关闭 · ↑/↓ 选…

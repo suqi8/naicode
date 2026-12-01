@@ -3,21 +3,21 @@ source: tui/src/markdown_render/mermaid_tests.rs
 expression: "cases.join(\"\\n\\n---\\n\\n\")"
 ---
 invalid
-This Mermaid diagram uses features the terminal renderer doesn't support.
+此 Mermaid 图使用了终端渲染器不支持的功能。
 flowchart LR
 A[unfinished
 
 ---
 
 unsupported
-This Mermaid diagram uses features the terminal renderer doesn't support.
+此 Mermaid 图使用了终端渲染器不支持的功能。
 pie
 "Cats": 2
 
 ---
 
 unsupported shape after supported edges
-This Mermaid diagram uses features the terminal renderer doesn't support.
+此 Mermaid 图使用了终端渲染器不支持的功能。
 flowchart TD
 P --> Q
 A[(Database)]
@@ -25,7 +25,7 @@ A[(Database)]
 ---
 
 Markdown string after supported edges
-This Mermaid diagram uses features the terminal renderer doesn't support.
+此 Mermaid 图使用了终端渲染器不支持的功能。
 flowchart TD
 P --> Q
 A["`hello **world**`"]
@@ -33,20 +33,17 @@ A["`hello **world**`"]
 ---
 
 too wide
-This
+此
 Mermaid
-diagram
-doesn't
-fit the
-current
-terminal
-width.
+图超出了
+当前终端
+宽度。
 flowchart LR
 A[Request] --> B[Reply]
 
 ---
 
 limit
-This Mermaid diagram exceeds the terminal renderer's size limits.
+此 Mermaid 图超出了终端渲染器的尺寸上限。
 flowchart TD
 A[This label exceeds the forty column limit]

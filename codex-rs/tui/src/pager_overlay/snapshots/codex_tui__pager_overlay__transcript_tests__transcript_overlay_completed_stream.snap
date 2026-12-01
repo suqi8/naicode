@@ -2,12 +2,12 @@
 source: tui/src/pager_overlay/transcript_tests.rs
 expression: "buffer_to_text(&actual, area)"
 ---
-/ T R A N S C R I P T / / / / / / / / /
+/ 会 话 记 录 / / / / / / / / / / / / / / /
 first
 last
 
 
 
-⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · hom
- q close · f3 find · esc browse prompts
+⌃space 选 择
+ ↑/↓ 滚 动  · pgup/pgdn 翻 页  · home/end 跳
+ q 关 闭  · f3 查 找  · esc 浏 览 提 示 词

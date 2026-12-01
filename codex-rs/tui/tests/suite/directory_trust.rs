@@ -162,45 +162,43 @@ async fn connected_trust_cancellation_and_acceptance_control_task_creation() -> 
             &["--no-alt-screen", "do not submit this launch prompt"],
         )?;
         let prompt = if trust_level.is_some() {
-            "Open restricted"
+            "以受限模式打开"
         } else {
-            "Trust and continue"
+            "信任并继续"
         };
         for (expected, input) in [
             (prompt, b"\x1b".as_slice()),
             ("Launch-folder task", b"\x1b"),
             ("Launch-folder task", b"\x1b[Bn"),
             (prompt, b"\x1b"),
-            ("n new", b"n"),
-            ("Folder access", b"\x1b"),
-            ("Agent command center", b"o"),
-            ("Resume a previous session", b"\x1b[C"),
+            ("n 新建", b"n"),
+            ("文件夹访问权限", b"\x1b"),
+            // The trust prompt's cancel option also names the command center, so match its header.
+            ("智能体指挥中心  分组：", b"o"),
+            ("恢复此前的会话", b"\x1b[C"),
             ("Untrusted saved task", b"\r"),
-            ("Open existing task", b"\r"),
+            ("打开现有任务", b"\r"),
             ("moved-folder", b"\x1b"),
-            ("Agent command center", b"n"),
+            ("智能体指挥中心  分组：", b"n"),
             (prompt, b"\r"),
         ] {
             let is_consent = expected == prompt
-                || matches!(
-                    expected,
-                    "Open existing task" | "moved-folder" | "Folder access"
-                );
+                || matches!(expected, "打开现有任务" | "moved-folder" | "文件夹访问权限");
             terminal.wait_for_screen(expected)?;
-            if expected == "Folder access" {
+            if expected == "文件夹访问权限" {
                 assert_eq!(
                     terminal
                         .screen_contents()
                         .lines()
                         .map(str::trim)
-                        .skip_while(|line| *line != "Folder access")
+                        .skip_while(|line| *line != "文件夹访问权限")
                         .skip(/*n*/ 1)
                         .find(|line| !line.is_empty()),
                     Some(repo_root.to_string_lossy().as_ref())
                 );
             }
             if is_consent {
-                terminal.wait_for_screen("Back to Agent Command Center")?;
+                terminal.wait_for_screen("返回智能体指挥中心")?;
             }
             // Confirmations must be fresh input after the protected-screen transition.
             tokio::time::sleep(Duration::from_millis(/*millis*/ 200)).await;
@@ -208,7 +206,7 @@ async fn connected_trust_cancellation_and_acceptance_control_task_creation() -> 
             terminal.read_output(Duration::from_millis(/*millis*/ 100))?;
         }
         if trust_level.is_none() {
-            terminal.wait_for_screen("Hooks need review")?;
+            terminal.wait_for_screen("钩子需要审查")?;
             assert!(
                 !methods
                     .lock()

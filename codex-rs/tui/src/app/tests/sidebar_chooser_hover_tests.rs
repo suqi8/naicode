@@ -40,7 +40,8 @@ async fn hovering_a_saved_chat_highlights_both_lines_without_moving_selection() 
     let frame = side_frame(&mut app, &mut tui, size)?;
     let heading = frame
         .lines()
-        .position(|line| line.contains("Side chats  "))
+        // The new-chat row also pads "新建侧边对话" with spaces, so skip it.
+        .position(|line| line.contains("侧边对话  ") && !line.contains("新建侧边对话"))
         .expect("side chats heading is visible") as u16;
     let row = app
         .conversation_frame

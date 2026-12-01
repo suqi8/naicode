@@ -510,7 +510,7 @@ mod tests {
         );
         assert_eq!(
             rendered,
-            "• Feedback uploaded. Please open an issue using the following URL:\n\n  https://github.com/openai/codex/issues/new?template=3-cli.yml&steps=Uploaded%20thread:%20thread-1\n\n  Or mention your thread ID thread-1 in an existing issue."
+            "• 反馈已上传。 请通过以下链接提交 issue：\n\n  https://github.com/openai/codex/issues/new?template=3-cli.yml&steps=Uploaded%20thread:%20thread-1\n\n  或在已有 issue 中附上你的会话 ID thread-1。"
         );
     }
 
@@ -541,7 +541,7 @@ mod tests {
         );
         assert_eq!(
             rendered,
-            "• Feedback recorded (no logs). Thanks for the feedback!\n\n  Thread ID: thread-3"
+            "• 反馈已记录（未附日志）。 感谢你的反馈！\n\n  会话 ID：thread-3"
         );
     }
 
@@ -561,7 +561,7 @@ mod tests {
                 ),
                 /*width*/ 120,
             );
-            assert!(rendered.contains("Please open an issue using the following URL:"));
+            assert!(rendered.contains("请通过以下链接提交 issue："));
             assert!(rendered.contains("thread-4"));
         }
     }

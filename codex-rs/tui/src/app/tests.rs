@@ -2241,9 +2241,9 @@ async fn token_usage_update_refreshes_status_line_with_runtime_context_window() 
 
     let thread_id = ThreadId::new();
     for (extensions, window, expected) in [
-        (false, 950_000, "950K window · 8 used"),
-        (true, 800_000, "800K window · 8 used"),
-        (false, 900_000, "900K window · 8 used"),
+        (false, 950_000, "950K 窗口 · 已用 8"),
+        (true, 800_000, "800K 窗口 · 已用 8"),
+        (false, 900_000, "900K 窗口 · 已用 8"),
     ] {
         let before = render_bottom_popup(&app.chat_widget, /*width*/ 60);
         app.chat_widget.statusline_feature_enabled = extensions;
@@ -3711,8 +3711,8 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
     let status = opening
         .lines()
         .filter_map(|row| row.split_once('│').map(|(_, pane)| pane.trim()))
-        .find(|row| row.contains("正 在 打 开 …"));
-    insta::assert_snapshot!(status.expect("opening row"), @"› ◌ Child-only prompt  Opening…");
+        .find(|row| row.contains("正在打开…"));
+    insta::assert_snapshot!(status.expect("opening row"), @"› ◌ Child-only prompt  正在打开…");
     assert_eq!(app.current_displayed_thread_id(), Some(parent));
     // Hold the completed request at the foreground installation boundary. Moving away,
     // cancelling and reselecting the same child must share that request.
@@ -4015,9 +4015,9 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
         .lines()
         .filter_map(|line| line.split_once('│'))
         .map(|(_, pane)| pane.trim())
-        .find(|line| line.contains("此 操 作 会"))
+        .find(|line| line.contains("此操作会"))
         .unwrap_or_else(|| panic!("expected the archive confirmation in {frame}"));
-    insta::assert_snapshot!(prompt, @"此 操 作 会 把 它 从 侧 边 对 话 中 移 除 。 确 定 要 归 档 “New name”吗 ？");
+    insta::assert_snapshot!(prompt, @"此操作会把它从侧边对话中移除。确定要归档“New name”吗？");
     let enter = TuiEvent::Key(KeyCode::Enter.into());
     boxed_future!(app.handle_tui_event(&mut tui, &mut server, enter)).await?;
     assert_eq!(app.current_displayed_thread_id(), Some(child));
@@ -4226,9 +4226,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     let pending = side_frame(&mut app, &mut tui, Size::new(120, 12))?;
     let loading = pending
         .lines()
-        .find(|row| row.contains("正 在 启 动 侧 边 对 话"))
+        .find(|row| row.contains("正在启动侧边对话"))
         .unwrap();
-    insta::assert_snapshot!(loading.split_once('│').unwrap().1.trim(), @"◌ 正 在 启 动 侧 边 对 话 …");
+    insta::assert_snapshot!(loading.split_once('│').unwrap().1.trim(), @"◌ 正在启动侧边对话…");
     // Finish in the background, then change the parent's permissions before the first child turn.
     app.sidebar_mut()
         .show(sidebar::SidebarContent::Chooser, sidebar::PaneFocus::Main);
@@ -4447,7 +4447,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     app.refresh_owned_transcript(&mut tui)?;
     let frame = buffer_text(tui.terminal.previous_buffer());
     assert!(
-        frame.contains("parent-24") && !frame.contains("New activity"),
+        frame.contains("parent-24") && !frame.contains("有新动态"),
         "{frame}"
     );
 
@@ -4472,7 +4472,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     let parent_row = "parent-24";
     let child_row = "child-24";
     assert!(
-        frame.contains(parent_row) && frame.contains("New activity"),
+        frame.contains(parent_row) && frame.contains("有新动态"),
         "{frame}"
     );
     assert_eq!(app.chat_widget.composer_text_with_pending(), "parent draft");
@@ -4516,7 +4516,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             assert_eq!(frame.contains(marker), width == 100, "{frame}");
         }
         assert!(tui.terminal.last_known_cursor_pos.x < 62);
-        assert!(frame.contains("New activity"), "{frame}");
+        assert!(frame.contains("有新动态"), "{frame}");
     }
     let wide = buffer_text(tui.terminal.previous_buffer());
     let (panel, _) = wide.rsplit_once('\n').expect("split frame has a footer");
@@ -4733,7 +4733,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     app.apply_backtrack_selection_internal(/*nth_user_message*/ 0);
     let highlighted = side_frame(&mut app, &mut tui, size)?;
     assert!(
-        highlighted.contains("Saved user message") && !highlighted.contains("Back to bottom"),
+        highlighted.contains("Saved user message") && !highlighted.contains("回到底部"),
         "{highlighted}"
     );
     keys!(toggle);
@@ -4745,7 +4745,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     let restored = side_frame(&mut app, &mut tui, size)?;
     assert!(
         restored.contains("Saved user message")
-            && restored.contains("Back to bottom")
+            && restored.contains("回到底部")
             && restored.contains('│'),
         "{restored}"
     );
@@ -4821,7 +4821,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     let frame = side_frame(&mut app, &mut tui, size)?;
     assert_app_snapshot!(
         "direction_restores_parent_find",
-        frame.lines().find(|row| row.contains("Find:")).unwrap()
+        frame.lines().find(|row| row.contains("查找：")).unwrap()
     );
 
     // Explicit composer focus ends Find. Scrolling alone keeps the composer active.
@@ -4858,7 +4858,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             .enumerate()
             .find_map(|(row, line)| {
                 let (prefix, _) = line.split_once(draft.lines().next()?)?;
-                Some((prefix.chars().count() as u16, row as u16))
+                Some((
+                    unicode_width::UnicodeWidthStr::width(prefix) as u16,
+                    row as u16,
+                ))
             })
             .expect("passive draft is visible");
         let left = MouseButton::Left;
@@ -5058,7 +5061,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     app.reconnect.offline = true;
     app.render_owned_transcript(&mut tui, even)?;
     let offline = panel_text(&tui);
-    assert!(!offline.contains("右 侧 窗 格") && offline.contains("放 大 窗 格"));
+    assert!(!offline.contains("右侧窗格") && offline.contains("放大窗格"));
     app.reconnect.offline = false;
     let draft = app.chat_widget.composer_text_with_pending();
     keys!(KeyCode::Char('p').into());
@@ -5078,8 +5081,8 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         .lines()
         .filter_map(|row| row.split_once('│'))
         .map(|(main, _)| main.trim())
-        .find(|main| main.starts_with("调 整 大 小"));
-    insta::assert_snapshot!(hint.expect("resize hint in main pane"), @"调 整 大 小  · ←/h →/l · Shift+←/→ 10 列  · Enter/Esc 完 成");
+        .find(|main| main.starts_with("调整大小"));
+    insta::assert_snapshot!(hint.expect("resize hint in main pane"), @"调整大小 · ←/h →/l · Shift+←/→ 10 列 · Enter/Esc 完成");
     let divider_bold = |tui: &tui::Tui| {
         let cell = &tui.terminal.previous_buffer()[(divider_at(tui, 4), 4)];
         cell.modifier.contains(ratatui::style::Modifier::BOLD)
@@ -5164,10 +5167,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             .filter_map(|row| {
                 let (main, _) = row.split_once('│')?;
                 let line = main.trim();
-                if let Some((_, timer)) = line.split_once("Working (") {
+                if let Some((_, timer)) = line.split_once("工作中 (") {
                     let (_, suffix) = timer.split_once('s')?;
-                    Some(format!("Working ([elapsed]{suffix}"))
-                } else if line.starts_with("Worked for ") {
+                    Some(format!("工作中 ([elapsed]{suffix}"))
+                } else if line.starts_with("耗时 ") {
                     line.split_once(" • ")
                         .map(|(elapsed, _)| elapsed.to_owned())
                 } else {
@@ -5179,10 +5182,10 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     };
     insta::assert_snapshot!(format!("{}\n---\n{}", visible_turn(&streaming), visible_turn(&completed)), @"
     Already visible while unfocused
-    Working ([elapsed])
+    工作中 ([elapsed])
     ---
     • Already visible while unfocused.
-    Worked for <1s
+    耗时 <1s
     ");
 
     keys!(prefix, main);
@@ -5194,7 +5197,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
             1,
             "{frame}"
         );
-        assert_eq!(text.matches("Worked for").count(), 1, "{frame}");
+        assert_eq!(text.matches("耗时").count(), 1, "{frame}");
     }
 
     // A command already running at handoff belongs before replies received while parked.
@@ -5230,7 +5233,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     }
     keys!(prefix, side);
     let running = side_frame(&mut app, &mut tui, size)?;
-    assert!(running.contains("Running echo sidebar-check"), "{running}");
+    assert!(running.contains("正在运行 echo sidebar-check"), "{running}");
     app.enqueue_thread_notification(
         parent,
         agent_message_delta_notification(parent, turn, "after-command", "Command finished."),
@@ -5252,7 +5255,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     .await?;
     let finished = side_frame(&mut app, &mut tui, size)?;
     let (_, after_command) = finished
-        .split_once("Ran echo sidebar-check")
+        .split_once("已运行 echo sidebar-check")
         .unwrap_or_else(|| panic!("{finished}"));
     assert!(after_command.contains("Command finished."), "{finished}");
     assert_eq!(
@@ -5282,12 +5285,12 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     drain_app_events(&mut app, &mut tui, &mut app_server, &mut app_event_rx).await?;
     let frame = side_frame(&mut app, &mut tui, even)?;
     assert!(
-        frame.contains(child_row) && frame.contains("New activity"),
+        frame.contains(child_row) && frame.contains("有新动态"),
         "{frame}"
     );
     assert!(app.transcript_cells.iter().any(|cell| {
         lines_to_single_string(&cell.display_lines(/*width*/ 120))
-            .contains("Feedback recorded (no logs).")
+            .contains("反馈已记录（未附日志）。")
     }));
 
     // A completion restored with the parent draft must not receive the chooser's Enter.
@@ -5392,7 +5395,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     let header = frame.lines().next().unwrap().split_once('│').unwrap().1;
     insta::assert_snapshot!(
         header.split_inclusive('×').take(2).collect::<String>(),
-        @" ☁️  Investigate…×  ☁️  Fix cache   ×"
+        @" ☁️ Investigate…×  ☁️ Fix cache   ×"
     );
     keys!(prefix, chooser_key);
     let frame = side_frame(&mut app, &mut tui, even)?;
@@ -5406,8 +5409,8 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(labels, @"
-    ☁️  Investigate rendering
-    ☁️  Fix cache
+    ☁️ Investigate rendering
+    ☁️ Fix cache
     ");
     keys!(KeyCode::Enter.into());
     app.backend_registry = local_registry;
@@ -5420,7 +5423,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     let header = narrow_frame.lines().next().unwrap();
     insta::assert_snapshot!("side_chat_tab_overflow", header.trim_end());
     let strip = app.conversation_frame.chat_strip.unwrap();
-    let arrow_x = header.chars().position(|c| c == '‹').expect("previous tab") as u16;
+    let arrow_x =
+        unicode_width::UnicodeWidthStr::width(&header[..header.find('‹').expect("previous tab")])
+            as u16;
     let buffer = tui.terminal.previous_buffer();
     let arrow_cell = &buffer[(arrow_x, strip.y)];
     let add_cell = &buffer[(strip.right() - 3, strip.y)];
@@ -5643,7 +5648,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         .last()
         .and_then(|row| row.split_once('│'))
         .expect("sidebar footer");
-    insta::assert_snapshot!(hint.trim(), @"调 整 大 小  · ←/h →/l · Shift+←/→ 10 列  · Enter/Esc 完 成");
+    insta::assert_snapshot!(hint.trim(), @"调整大小 · ←/h →/l · Shift+←/→ 10 列 · Enter/Esc 完成");
     keys!(KeyCode::Esc.into());
     side_frame(&mut app, &mut tui, even)?;
     let divider = divider_at(&tui, 4);
@@ -5658,7 +5663,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         boxed_future!(app.handle_tui_event(&mut tui, &mut app_server, mouse(kind, x, /*row*/ 4)))
             .await?;
     }
-    assert!(side_frame(&mut app, &mut tui, even)?.contains("在 侧 边 栏 中 打 开"));
+    assert!(side_frame(&mut app, &mut tui, even)?.contains("在侧边栏中打开"));
     assert_eq!(divider_at(&tui, 4), target);
     keys!(enter);
     side_frame(&mut app, &mut tui, even)?;
@@ -5732,7 +5737,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         ))
         .await?;
     }
-    assert!(side_frame(&mut app, &mut tui, even)?.contains("discard unsent input"));
+    assert!(side_frame(&mut app, &mut tui, even)?.contains("丢弃未发送的输入"));
     keys!(KeyCode::Esc.into());
     app.select_agent_thread(&mut tui, &mut app_server, sibling)
         .await?;
@@ -5966,17 +5971,16 @@ async fn open_agent_picker_prompts_when_subagents_disabled() -> Result<()> {
     app.set_agent_picker_thread_visibility(archived_thread_id, AgentPickerThreadVisibility::Hidden);
 
     Box::pin(app.open_agent_picker(&mut app_server)).await;
-    assert_snapshot!(render_bottom_popup(&app.chat_widget, /*width*/ 80), @r###"
-          Enable subagents?
-    › As  Subagents are disabled in this TUI session.
+    assert_snapshot!(render_bottom_popup(&app.chat_widget, /*width*/ 80), @"
+          启用子代理？
+    › 让  当前 TUI 会话中子代理已禁用。
 
       gp
-        › 1. Yes, enable  Save on the server for new threads without changing
-                          this thread
-          2. Not now      Keep subagents disabled
+        › 1. 是，启用  保存到服务端，供新会话线程使用，不影响当前线程
+          2. 暂不      保持子代理禁用
 
-          enter select · esc back
-    "###);
+          enter 选择 · esc 返回
+    ");
     Ok(())
 }
 
@@ -6128,7 +6132,7 @@ async fn server_only_profile_selection_keeps_turns_on_the_selected_profile() -> 
         .await;
     insta::assert_snapshot!(
         next_history_message(&mut events),
-        @"■ Wait for the task to connect before selecting permissions."
+        @"■ 请等待任务连接后再选择权限。"
     );
     let started = server.start_thread(&app.config).await?;
     let thread_id = started.session.thread_id;
@@ -6142,7 +6146,7 @@ async fn server_only_profile_selection_keeps_turns_on_the_selected_profile() -> 
         .await;
     insta::assert_snapshot!(
         next_history_message(&mut events),
-        @"• Permission selection requested: server-only"
+        @"• 已请求切换权限：server-only"
     );
     let mut tui = crate::tui::test_support::make_test_tui()?;
     app.chat_widget
@@ -6232,7 +6236,7 @@ async fn server_only_profile_selection_keeps_turns_on_the_selected_profile() -> 
     app.select_permission_profile(&mut server, selection).await;
     insta::assert_snapshot!(
         next_history_message(&mut events),
-        @"• Permission selection requested: server-only"
+        @"• 已请求切换权限：server-only"
     );
     app.handle_event(&mut tui, &mut server, AppEvent::SettingsSelectionSettled)
         .await?;
@@ -6486,7 +6490,7 @@ async fn update_feature_flags_enabling_guardian_selects_auto_review() -> Result<
         .map(|line| line.to_string())
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("权限已更新为 Approve for me"));
+    assert!(rendered.contains("权限已更新为 自动批准"));
 
     let config = std::fs::read_to_string(codex_home.path().join("config.toml"))?;
     assert!(config.contains("guardian_approval = true"));
@@ -6579,7 +6583,7 @@ async fn update_feature_flags_disabling_guardian_clears_review_policy_and_restor
         .map(|line| line.to_string())
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("权限已更新为 Ask for approval"));
+    assert!(rendered.contains("权限已更新为 请求批准"));
 
     let config = std::fs::read_to_string(codex_home.path().join("config.toml"))?;
     assert!(!config.contains("guardian_approval = true"));
@@ -6900,7 +6904,7 @@ async fn side_defers_parent_approval_overlay_until_parent_replay() -> Result<()>
     );
     let frame = side_frame(&mut app, &mut tui, Size::new(/*width*/ 80, /*height*/ 18))?;
     assert!(
-        frame.contains("Yes, proceed") && !frame.contains("在 侧 边 栏 中 打 开"),
+        frame.contains("是，继续") && !frame.contains("在侧边栏中打开"),
         "{frame}"
     );
 
@@ -8214,7 +8218,7 @@ async fn side_parent_status_prioritizes_input_over_approval() -> Result<()> {
         render_bottom_popup(&app.chat_widget, /*width*/ 120)
             .lines()
             .find_map(|line| {
-                line.find("Side from main thread")
+                line.find("侧边对话 来自主会话")
                     .map(|start| line[start..].trim().to_string())
             })
             .expect("side conversation footer should be rendered")
@@ -8285,9 +8289,9 @@ async fn side_parent_status_prioritizes_input_over_approval() -> Result<()> {
     assert_snapshot!(
         format!("{input_footer}\n{approval_footer}\n{cleared_footer}"),
         @"
-    Side from main thread · main needs input · ⌃/ to switch · ⌃c to close
-    Side from main thread · main needs approval · ⌃/ to switch · ⌃c to close
-    Side from main thread · ⌃/ to switch · ⌃c to close
+    侧边对话 来自主会话 · 主会话需要输入 · ⌃/ 切换 · ⌃c 关闭
+    侧边对话 来自主会话 · 主会话需要批准 · ⌃/ 切换 · ⌃c 关闭
+    侧边对话 来自主会话 · ⌃/ 切换 · ⌃c 关闭
     "
     );
 
@@ -9119,7 +9123,7 @@ async fn ctrl_l_preserves_the_transcript_and_draft_after_clearing_the_screen() -
     let compact = transcript_composer::buffer_text(
         crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal),
     );
-    assert!(compact.contains("NaiCode"));
+    assert!(compact.contains("NAICODE"));
     assert!(compact.contains("New exchange"));
     assert!(!compact.contains("Earlier exchange"));
     let ctrl_t = KeyEvent::new(KeyCode::Char('t'), KeyModifiers::CONTROL);
@@ -9483,7 +9487,7 @@ async fn set_thread_goal_draft_materializes_long_objective_and_confirms_before_p
     app.enqueue_primary_thread_session(started.session, started.turns)
         .await?;
     let long_paste = "한글".repeat(MAX_THREAD_GOAL_OBJECTIVE_CHARS / 2);
-    let long_placeholder = "[Pasted Content 4000 chars]";
+    let long_placeholder = "[已粘贴 4000 个字符]";
     let objective = format!("Prefix {long_paste} suffix");
 
     app.set_thread_goal_draft(
@@ -9536,7 +9540,7 @@ async fn set_thread_goal_draft_materializes_long_objective_and_confirms_before_p
     assert_eq!(unix_path.as_str(), "/tmp/codex\\/a");
     let attachments_dir = app.chat_widget.config_ref().codex_home.join("attachments");
     let attachment_count = std::fs::read_dir(&attachments_dir)?.count();
-    let placeholder = "[Pasted Content 5 chars]";
+    let placeholder = "[已粘贴 5 个字符]";
     let paste_draft = crate::goal_files::GoalDraft {
         objective: format!("Use {placeholder}"),
         text_elements: vec![TextElement::new(
@@ -9610,7 +9614,7 @@ async fn set_thread_goal_draft_materializes_long_objective_and_confirms_before_p
         attachment_count
     );
 
-    let whitespace_placeholder = "[Pasted Content 3 chars]";
+    let whitespace_placeholder = "[已粘贴 3 个字符]";
     app.set_thread_goal_draft(
         &mut app_server,
         thread_id,
@@ -9822,8 +9826,8 @@ async fn owned_stream_reflows_at_allocated_width_without_reporting_activity() ->
             let held = draw(&mut app, width)?;
             assert!(
                 held.contains("history-8")
-                    && held.contains("Back to bottom")
-                    && !held.contains("New activity"),
+                    && held.contains("回到底部")
+                    && !held.contains("有新动态"),
                 "{kind}: {held}"
             );
         }
@@ -9834,7 +9838,7 @@ async fn owned_stream_reflows_at_allocated_width_without_reporting_activity() ->
         );
         let changed = draw(&mut app, 44)?;
         assert!(
-            changed.contains("history-8") && changed.contains("New activity"),
+            changed.contains("history-8") && changed.contains("有新动态"),
             "{kind}: {changed}"
         );
         app.transcript_view.jump_to_latest();
@@ -10096,11 +10100,11 @@ async fn copy_picker_opening_preserves_terminal_scrollback_without_reflow() {
         .collect::<Vec<_>>();
 
     app.chat_widget.apply_external_edit("/copy".to_string());
-    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Whole response"));
+    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("完整回复"));
     app.chat_widget
         .handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
 
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Whole response"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("完整回复"));
     assert_eq!(
         app.render_transcript_lines_for_reflow(/*width*/ 80)
             .lines
@@ -10810,7 +10814,7 @@ async fn feedback_submission_for_inactive_thread_replays_into_origin_thread() {
         }
     }
     assert!(rendered_cells.iter().any(|cell| {
-        cell.contains("• Feedback uploaded. Please open an issue using the following URL:")
+        cell.contains("• 反馈已上传。 请通过以下链接提交 issue：")
             && cell.contains("uploaded-thread")
     }));
 }
@@ -12787,7 +12791,7 @@ async fn selecting_cyber_model_defaults_active_thread_to_auto_review() {
             .expect("permissions menu");
         insta::assert_snapshot!(
             next_history_message(&mut events),
-            @"■ Wait for permissions to update before changing permissions."
+            @"■ 请等待权限更新完成后再修改权限。"
         );
         let notification = next_thread_settings_updated(&mut app_server, thread_id).await;
         assert_eq!(

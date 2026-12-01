@@ -237,13 +237,7 @@ fn screen(tui: &tui::Tui) -> String {
     let rendered = buffer
         .content()
         .chunks(usize::from(buffer.area.width))
-        .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
-        })
+        .map(|row| crate::test_cell_text::cells_text(row).trim_end().to_owned())
         .collect::<Vec<_>>()
         .join("\n");
     normalize_snapshot_paths(rendered)
@@ -437,8 +431,10 @@ async fn plan_menu_allows_transcript_selection_and_copy_but_respects_popup_bound
         .lines()
         .enumerate()
         .find_map(|(row, line)| {
-            line.find("Plan step")
-                .map(|column| (row as u16, column as u16))
+            line.find("Plan step").map(|byte| {
+                let column = unicode_width::UnicodeWidthStr::width(&line[..byte]);
+                (row as u16, column as u16)
+            })
         })
         .expect("visible plan step");
     for event in [
@@ -549,7 +545,7 @@ async fn empty_enter_returns_to_latest_with_contextual_hints() -> Result<()> {
             .scroll(&app.transcript_cells, /*rows*/ -10);
         app.render_owned_transcript(&mut tui, size)?;
         let cursor = tui.terminal.last_known_cursor_pos;
-        assert!(screen(&tui).contains("enter/esc latest"));
+        assert!(screen(&tui).contains("enter/esc 最新"));
 
         // Release/repeat events and modified Enter must not become a navigation command.
         for key in [
@@ -567,8 +563,8 @@ async fn empty_enter_returns_to_latest_with_contextual_hints() -> Result<()> {
 
         app.chat_widget.apply_external_edit("draft".to_string());
         app.render_owned_transcript(&mut tui, size)?;
-        assert!(screen(&tui).contains("esc latest"));
-        assert!(!screen(&tui).contains("enter/esc latest"));
+        assert!(screen(&tui).contains("esc 最新"));
+        assert!(!screen(&tui).contains("enter/esc 最新"));
         app.chat_widget.apply_external_edit(String::new());
         app.transcript_cells
             .push(Arc::new(PlainHistoryCell::new(vec!["new output".into()])));
@@ -585,7 +581,7 @@ async fn empty_enter_returns_to_latest_with_contextual_hints() -> Result<()> {
         assert_eq!(app.chat_widget.composer_text_with_pending(), "");
         assert_eq!(tui.terminal.last_known_cursor_pos, cursor);
         assert!(screen(&tui).contains("new output"));
-        assert!(!screen(&tui).contains("latest"));
+        assert!(!screen(&tui).contains("最新"));
         assert!(events.try_recv().is_err());
         assert!(operations.try_recv().is_err());
 
@@ -600,7 +596,7 @@ async fn empty_enter_returns_to_latest_with_contextual_hints() -> Result<()> {
             app.transcript_view
                 .scroll(&app.transcript_cells, /*rows*/ -10);
             app.render_owned_transcript(&mut tui, size)?;
-            assert!(screen(&tui).contains("enter/esc latest"));
+            assert!(screen(&tui).contains("enter/esc 最新"));
             while events.try_recv().is_ok() {}
             app.handle_tui_event(
                 &mut tui,
@@ -611,7 +607,7 @@ async fn empty_enter_returns_to_latest_with_contextual_hints() -> Result<()> {
             app.render_owned_transcript(&mut tui, size)?;
             assert!(app.transcript_view.is_following());
             assert_eq!(app.chat_widget.composer_text_with_pending(), "");
-            assert!(!screen(&tui).contains("latest"));
+            assert!(!screen(&tui).contains("最新"));
             assert!(events.try_recv().is_err());
             assert!(operations.try_recv().is_err());
         }
@@ -742,9 +738,11 @@ async fn enter_preserves_search_backtrack_and_modal_ownership_while_scrolled() -
     let dialog = screen(&tui);
     let title = dialog
         .lines()
-        .find(|line| line.contains("Enable subagents?"))
+        .find(|line| line.contains("启用子代理？"))
         .expect("confirmation title");
-    assert!(title.find("Enable subagents?").unwrap() < usize::from(area.x));
+    let title_column =
+        unicode_width::UnicodeWidthStr::width(&title[..title.find("启用子代理？").unwrap()]);
+    assert!(title_column < usize::from(area.x));
     app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::Esc.into()))
         .await?;
     assert!(!app.chat_widget.has_active_modal());
@@ -781,7 +779,7 @@ async fn escape_returns_to_latest_without_changing_the_composer_draft() -> Resul
         .push(Arc::new(PlainHistoryCell::new(vec!["new output".into()])));
     app.render_owned_transcript(&mut tui, size)?;
     let before = screen(&tui);
-    assert!(before.contains("New activity · esc latest"));
+    assert!(before.contains("有新动态 · esc 最新"));
     app.handle_tui_event(
         &mut tui,
         &mut app_server,
@@ -831,7 +829,7 @@ async fn escape_returns_to_latest_without_changing_the_composer_draft() -> Resul
     app.render_owned_transcript(&mut tui, large)?;
     let resized = screen(&tui);
     assert!(resized.contains("visible after resize"));
-    assert!(!resized.contains("New activity"));
+    assert!(!resized.contains("有新动态"));
     app_server.shutdown().await?;
     tui.set_owned_screen(/*owned*/ false)?;
     Ok(())

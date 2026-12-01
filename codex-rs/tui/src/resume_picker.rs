@@ -128,7 +128,7 @@ impl SessionTarget {
     pub(crate) fn ensure_backend(&self, backend_id: crate::backend_id::BackendId) -> Result<()> {
         color_eyre::eyre::ensure!(
             self.backend_id == backend_id,
-            "该会话属于另一个后端。请重新打开会话选择器。"
+            "此会话属于其他后端，请重新打开会话选择器。"
         );
         Ok(())
     }
@@ -3941,13 +3941,7 @@ fn render_expanded_session_details(
         expanded_detail_line_with("会话", width, |value_width| {
             session_label_style.render_text(&session, value_width)
         }),
-        expanded_time_detail_line(
-            "创建",
-            reference,
-            row.created_at,
-            width,
-            state.clock_format,
-        ),
+        expanded_time_detail_line("创建", reference, row.created_at, width, state.clock_format),
         expanded_time_detail_line(
             "更新",
             reference,
@@ -4094,7 +4088,7 @@ fn expanded_detail_line_with(
         .max(1);
     vec![
         "  │ ".set_style(secondary_text_style()),
-        format!("{label:<LABEL_WIDTH$}").set_style(secondary_text_style()),
+        pad_dense_column(label.to_string(), LABEL_WIDTH).set_style(secondary_text_style()),
         "  ".set_style(secondary_text_style()),
         render_value(value_width).into(),
     ]
@@ -4817,10 +4811,10 @@ mod tests {
             .expect("valid timestamp")
             .with_timezone(&Utc);
 
-        assert_eq!(format_relative_time(reference, Some(reference)), "now");
+        assert_eq!(format_relative_time(reference, Some(reference)), "刚刚");
         assert_eq!(
             format_relative_time(reference, Some(reference - Duration::seconds(1))),
-            "1s ago"
+            "1 秒前"
         );
     }
 
@@ -4830,14 +4824,14 @@ mod tests {
             .expect("valid timestamp")
             .with_timezone(&Utc);
 
-        assert_eq!(format_relative_time_long(reference, reference), "now");
+        assert_eq!(format_relative_time_long(reference, reference), "刚刚");
         assert_eq!(
             format_relative_time_long(reference, reference - Duration::minutes(20)),
-            "20 minutes ago"
+            "20 分钟前"
         );
         assert_eq!(
             format_relative_time_long(reference, reference - Duration::hours(1)),
-            "1 hour ago"
+            "1 小时前"
         );
     }
 
@@ -4878,19 +4872,20 @@ mod tests {
         let expected_directory =
             format_directory_display(row.cwd.as_deref().expect("cwd"), /*max_width*/ None);
 
+        // Labels are padded to ten display columns, followed by a two-space gap.
         assert!(rendered.contains(
-            "Session:    feat(tui): add raw scrollback mode (019dabc1-0ef5-7431-b81c-03037f51f62c)"
+            "会话        feat(tui): add raw scrollback mode (019dabc1-0ef5-7431-b81c-03037f51f62c)"
         ));
-        assert!(rendered.contains("Created:    17 minutes ago · 2026-05-02 14:31:08"));
-        assert!(rendered.contains("Updated:    now · 2026-05-02 14:48:19"));
-        assert!(rendered.contains(&format!("Directory:  {expected_directory}")));
+        assert!(rendered.contains("创建        17 分钟前 · 2026-05-02 14:31:08"));
+        assert!(rendered.contains("更新        刚刚 · 2026-05-02 14:48:19"));
+        assert!(rendered.contains(&format!("目录        {expected_directory}")));
         state.cloud_backends.insert(state.backend_id);
         insta::assert_snapshot!(
             render_expanded_session_details(&row, &state, /*width*/ 53)[0].to_string(),
-            @"  │ Session:    ☁️ feat(tui): add raw scrollback mod…"
+            @"  │ 会话        ☁️ feat(tui): add raw scrollback mod…"
         );
-        assert!(rendered.contains("Branch:      codex/raw-scrollback-mode"));
-        assert!(rendered.contains("Conversation:"));
+        assert!(rendered.contains("分支         codex/raw-scrollback-mode"));
+        assert!(rendered.contains("对话："));
     }
 
     #[test]
@@ -4939,8 +4934,8 @@ mod tests {
         assert_eq!(footer.len(), 1);
         let rendered = footer[0].to_string();
         assert!(rendered.contains("⌁ /tmp/codex"));
-        assert!(rendered.contains(" no branch"));
-        assert_metadata_order(&footer[0], "⌁ /tmp/codex", " no branch");
+        assert!(rendered.contains(" 无分支"));
+        assert_metadata_order(&footer[0], "⌁ /tmp/codex", " 无分支");
     }
 
     #[test]
@@ -5237,7 +5232,7 @@ mod tests {
             )[0]
                 .to_string()
                 .trim_end(),
-            @"  42s ago     ☁️ Fix resume …"
+            @"  42 秒前     ☁️ Fix resume …"
         );
     }
 
@@ -5290,11 +5285,11 @@ mod tests {
             SessionPickerAction::Resume,
         );
 
-        assert!(footer_lines_text(&state, /*width*/ 220).contains("esc start new"));
+        assert!(footer_lines_text(&state, /*width*/ 220).contains("esc 新建会话"));
 
         state.query = String::from("picker");
 
-        assert!(footer_lines_text(&state, /*width*/ 220).contains("esc clear search"));
+        assert!(footer_lines_text(&state, /*width*/ 220).contains("esc 清除搜索"));
     }
 
     #[test]
@@ -5314,16 +5309,16 @@ mod tests {
         };
 
         let wide = footer_lines_text(&state, /*width*/ 220);
-        assert!(wide.contains("esc exit"));
-        assert!(wide.contains("⌃c exit"));
+        assert!(wide.contains("esc 返回"));
+        assert!(wide.contains("⌃c 返回"));
 
         let compact = footer_lines_text(&state, /*width*/ 119);
-        assert!(compact.contains("esc exit"));
-        assert!(compact.contains("⌃c exit"));
+        assert!(compact.contains("esc 返回"));
+        assert!(compact.contains("⌃c 返回"));
 
         state.query = String::from("picker");
 
-        assert!(footer_lines_text(&state, /*width*/ 220).contains("esc clear search"));
+        assert!(footer_lines_text(&state, /*width*/ 220).contains("esc 清除搜索"));
     }
 
     #[test]
@@ -5339,23 +5334,23 @@ mod tests {
             SessionPickerAction::Resume,
         );
 
-        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃o dense view"));
-        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃t transcript"));
-        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃e expand"));
+        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃o 紧凑视图"));
+        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃t 会话记录"));
+        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃e 展开"));
         state.keymap.list.move_left = vec![crate::key_hint::ctrl(KeyCode::Char('h'))];
         state.keymap.list.move_right = vec![crate::key_hint::ctrl(KeyCode::Char('l'))];
         let remapped_footer = footer_lines_text(&state, /*width*/ 220);
         assert!(
-            remapped_footer.contains("⌃h/⌃l change option"),
+            remapped_footer.contains("⌃h/⌃l 切换选项"),
             "{remapped_footer}"
         );
         state.keymap.list.move_left.clear();
         state.keymap.list.move_right.clear();
-        assert!(!footer_lines_text(&state, /*width*/ 220).contains("change option"));
+        assert!(!footer_lines_text(&state, /*width*/ 220).contains("切换选项"));
 
         state.density = SessionListDensity::Dense;
 
-        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃o comfortable view"));
+        assert!(footer_lines_text(&state, /*width*/ 220).contains("⌃o 宽松视图"));
     }
 
     #[test]
@@ -5373,13 +5368,13 @@ mod tests {
 
         let rendered = footer_lines_text(&state, /*width*/ 119);
 
-        assert!(rendered.contains("esc new"));
-        assert!(rendered.contains("tab focus"));
-        assert!(rendered.contains("←/→ option"));
-        assert!(rendered.contains("⌃o dense"));
-        assert!(rendered.contains("⌃t preview"));
-        assert!(rendered.contains("⌃e exp"));
-        assert!(!rendered.contains("focus sort/filter"));
+        assert!(rendered.contains("esc 新建"));
+        assert!(rendered.contains("tab 聚焦"));
+        assert!(rendered.contains("←/→ 选项"));
+        assert!(rendered.contains("⌃o 紧凑"));
+        assert!(rendered.contains("⌃t 预览"));
+        assert!(rendered.contains("⌃e 展开"));
+        assert!(!rendered.contains("聚焦排序/筛选"));
     }
 
     #[test]
@@ -5447,7 +5442,7 @@ mod tests {
         assert!(lines.iter().all(|line| line.width() <= width as usize));
         assert_eq!(
             rendered,
-            " enter resume   esc new   ⌃c quit\n ⌃o comfy   ⌃t preview   ↑/↓ browse"
+            " enter 恢复   esc 新建   ⌃c 退出\n ⌃o 宽松   ⌃t 预览   ↑/↓ 浏览"
         );
     }
 
@@ -5467,8 +5462,8 @@ mod tests {
 
         let rendered = footer_lines_text(&state, /*width*/ 80);
 
-        assert!(rendered.contains("loading transcript"));
-        assert!(rendered.contains("⌃c quit"));
+        assert!(rendered.contains("正在加载 会话记录"));
+        assert!(rendered.contains("⌃c 退出"));
         assert!(!rendered.contains("enter"));
     }
 
@@ -6502,10 +6497,10 @@ session_picker_view = "dense"
 
         let line = toolbar_for_width(&state, /*width*/ 40).to_string();
 
-        assert!(line.contains("Filter: Cwd "));
-        assert!(line.contains(" Active "));
-        assert!(line.contains("Sort: Updated "));
-        assert!(line.find("Filter: Cwd ") < line.find("Sort: Updated "));
+        assert!(line.contains("筛选： 当前目录 "));
+        assert!(line.contains(" 活动 "));
+        assert!(line.contains("排序： 更新时间 "));
+        assert!(line.find("筛选： 当前目录 ") < line.find("排序： 更新时间 "));
     }
 
     fn dense_snapshot_row() -> Row {
@@ -6973,7 +6968,7 @@ session_picker_view = "dense"
         }
         terminal.flush().expect("flush");
         terminal.swap_buffers();
-        assert!(terminal.backend().to_string().contains("↓ more"));
+        assert!(terminal.backend().to_string().contains("↓ 更多"));
 
         state.density = SessionListDensity::Dense;
         state.update_viewport(height as usize, width);
@@ -6984,7 +6979,7 @@ session_picker_view = "dense"
         }
         terminal.flush().expect("flush");
 
-        assert!(!terminal.backend().to_string().contains("↓ more"));
+        assert!(!terminal.backend().to_string().contains("↓ 更多"));
     }
 
     #[test]
@@ -7855,7 +7850,7 @@ session_picker_view = "dense"
 
         assert!(rendered.contains("hello from user"));
         assert!(rendered.contains("hello from assistant"));
-        assert!(rendered.contains("Proposed Plan"));
+        assert!(rendered.contains("拟定计划"));
         assert!(rendered.contains("Do the thing"));
         insta::assert_snapshot!(rendered.lines().last().unwrap(), @"■ Connection lost");
     }

@@ -2,12 +2,11 @@
 source: tui/src/onboarding/bedrock_tests.rs
 expression: render_visible(&state)
 ---
-Using Codex with AWS GovCloud
+在 AWS GovCloud 中使用 NaiCode
 
-You are using Codex with AWS GovCloud. Please ensure you or your
-administrator have read the application configuration and security
-guidance before proceeding.
+你正在 AWS GovCloud 中使用 NaiCode。继续之前，请确保你或你的管理员已阅读
+应用配置与安全指南。
 
-> Acknowledge
+> 我已知晓
 
-  Press enter to continue
+  按 enter 继续

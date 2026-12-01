@@ -18,26 +18,46 @@ Buffer {
         x: 1, y: 1, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }
-unmarked wide: arrows/hjkl/w/b/e move · home/end/0/$/g/G/⌃home/⌃end ends · pgup/pgdn/⌃b/⌃f/⌃u/⌃d page · v/space/V/shift+arrows mark · / find · n/N next · enter/q/esc close
+unmarked wide: 方向键/hjkl/w/b/e 移动 · home/end/0/$/g/G/⌃home/⌃end 跳到首尾 · pgup/pgdn/⌃b/⌃f/⌃u/⌃d 翻页 · v/space/V/shift+方向键 标记 · / 查找 · n/N 下一个 · enter/q/esc 关闭
 unmarked:
 Buffer {
     area: Rect { x: 0, y: 0, width: 64, height: 1 },
     content: [
-        "arrows/hjkl move · v/space/V mark · / find · enter/q/esc close  ",
+        "方向键/hjkl 移动 · v/space/V 标记 · / 查找 · enter/q/esc 关闭   ", // hidden by multi-width symbols: [(1, " "), (3, " "), (5, " "), (13, " "), (15, " "), (30, " "), (32, " "), (39, " "), (41, " "), (58, " "), (60, " ")]
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 1, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 2, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 3, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 4, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 5, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 6, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 11, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 13, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 14, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 15, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 16, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 19, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 28, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 30, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 31, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 32, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 33, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 36, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 37, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 39, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 40, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 41, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 42, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 45, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 56, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 62, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 58, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 59, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 60, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }
-unmarked narrow: v mark · enter/q close
+unmarked narrow: v 标记 · enter/q 关闭
 marked:
 Buffer {
     area: Rect { x: 0, y: 0, width: 32, height: 6 },
@@ -55,8 +75,8 @@ Buffer {
         x: 6, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }
-marked wide: arrows/hjkl/w/b/e/shift+arrows move · home/end/0/$/g/G/⌃home/⌃end ends · pgup/pgdn/⌃b/⌃f/⌃u/⌃d page · v/space/V mark · o swap · / find · y/⌃c copy · enter copy & latest · esc clear · q close
-marked: y/⌃c copy · enter copy & latest · esc clear · q close
+marked wide: 方向键/hjkl/w/b/e/shift+方向键 移动 · home/end/0/$/g/G/⌃home/⌃end 跳到首尾 · pgup/pgdn/⌃b/⌃f/⌃u/⌃d 翻页 · v/space/V 标记 · o 交换 · / 查找 · y/⌃c 复制 · enter 复制并回到最新 · esc 清除 · q 关闭
+marked: y/⌃c 复制 · enter 复制并回到最新 · esc 清除 · q 关闭
 find:
 Buffer {
     area: Rect { x: 0, y: 0, width: 32, height: 6 },
@@ -75,8 +95,8 @@ Buffer {
         x: 10, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }
-find footer: Find: beta
-enter accept · ⌃p older · ⌃n newer · esc cancel
+find footer: 查找：beta
+enter 确认 · ⌃p 较早 · ⌃n 较新 · 完整转录记录 · esc 取消
 find cursor: Some(10)
 find marked:
 Buffer {

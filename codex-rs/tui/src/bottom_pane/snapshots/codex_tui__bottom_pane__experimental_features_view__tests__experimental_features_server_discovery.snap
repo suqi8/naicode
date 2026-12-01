@@ -3,9 +3,8 @@ source: tui/src/bottom_pane/experimental_features_view_tests.rs
 expression: buffer_text(&buffer)
 ---
 
-  Experimental features
-  Checked features are configured on. Some experimental features take effect only in new tasks or
-  after restarting the Codex server.
+  实 验 性 功 能
+  已 勾 选 的 功 能 在 配 置 中 处 于 开 启 状 态 。 部 分 实 验 性 功 能 仅 在 新 任 务 中 或 重 启  NaiCode 服 务 后 生 效 。
 
 
 › [x] Server network_proxy       Description supplied by the server.
@@ -13,4 +12,4 @@ expression: buffer_text(&buffer)
   [x] Server prevent_idle_sleep  Description supplied by the server.
 
 
-  space toggle · enter save · esc cancel
+  space 切 换  · enter 保 存  · esc 取 消

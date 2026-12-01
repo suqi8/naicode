@@ -95,7 +95,7 @@ async fn settled_tool_precedes_queued_output_and_is_not_emitted_twice() -> Resul
     assert!(
         historical
             .iter()
-            .any(|line| line.line.to_string().contains("Calling lookup"))
+            .any(|line| line.line.to_string().contains("正在调用 lookup"))
     );
     cell.update_from_item(item(DynamicToolCallStatus::Completed));
     for _ in 0..=4097 / CELLS_PER_FRAME {

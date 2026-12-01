@@ -2,27 +2,27 @@
 source: tui/src/app/agents_overview_tests.rs
 expression: "age.replace_all(&rendered, \" [age]\")"
 ---
-  Agent command center  Group: Project  g
-   All 10   Needs you 0   Working 0   Ready 0   Inactive 10
+  智能体指挥中心  分组：项目  g
+   全部 10   待你处理 0   运行中 0   就绪 0   未活动 10
   ────────────────────────────────────────────────────────────────────────────
-      Tasks                                            Status         Updated
+      任务                                             状态          更新时间
   /  10
-  › ○ Task 12                                          Inactive [age]
-    ○ Task 11                                          Inactive [age]
-    ○ Task 10                                          Inactive [age]
-    ○ Task 9                                           Inactive [age]
-    ○ Task 8                                           Inactive [age]
-    ○ Task 7                                           Inactive [age]
-    ○ Task 6                                           Inactive [age]
-    ○ Task 5                                           Inactive [age]
-    ○ Task 4                                           Inactive [age]
-    ○ Task 3                                           Inactive [age]
+  › ○ Task 12                                          未活动        687 天前
+    ○ Task 11                                          未活动        688 天前
+    ○ Task 10                                          未活动        689 天前
+    ○ Task 9                                           未活动        690 天前
+    ○ Task 8                                           未活动        691 天前
+    ○ Task 7                                           未活动        692 天前
+    ○ Task 6                                           未活动        693 天前
+    ○ Task 5                                           未活动        694 天前
+    ○ Task 4                                           未活动        695 天前
+    ○ Task 3                                           未活动        696 天前
 
-      Show more
-
-
+      显示更多
 
 
 
 
-  ? help  ↑/↓ move  enter open  n new
+
+
+  ? 帮助  ↑/↓ 移动  enter 打开  n 新建

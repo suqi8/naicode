@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: popup
 ---
-      Archive this session?
-› As  Are you sure? This will archive the current session
+      归档此会话？
+› 让  确定要归档当前会话吗？
 
   GP
-    › 1. No, don't archive  Return to the current session
-      2. Yes, archive       Archive this session now
+    › 1. 否，不归档  返回当前会话
+      2. 是，归档    立即归档此会话
 
-      enter select · esc back
+      enter 选择 · esc 返回

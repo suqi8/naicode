@@ -1488,9 +1488,7 @@ impl App {
         let (config, local_settings) =
             crate::boxed_future!(self.load_new_session_config(app_server))
                 .await
-                .map_err(|err| {
-                    color_eyre::eyre::eyre!("读取新会话默认设置失败：{err}")
-                })?;
+                .map_err(|err| color_eyre::eyre::eyre!("读取新会话默认设置失败：{err}"))?;
         let started = crate::boxed_future!(app_server.start_thread_with_session_start_source(
             &self.local_settings,
             &config,
@@ -1500,9 +1498,7 @@ impl App {
             self.backend_preference_context.local_cwd.as_deref(),
         ))
         .await
-        .map_err(|err| {
-            color_eyre::eyre::eyre!("无法通过 app server 启动新会话：{err}")
-        })?;
+        .map_err(|err| color_eyre::eyre::eyre!("无法通过 app server 启动新会话：{err}"))?;
         Ok(PreparedFreshSession {
             started,
             config,
@@ -2004,10 +2000,7 @@ impl App {
         prepared: super::resume_preparation::PreparedResume,
     ) -> Result<AppRunControl> {
         if prepared.backend_id != app_server.backend_id() {
-            self.add_session_picker_error(
-                "此会话属于其他后端，请重新打开会话选择器。"
-                    .to_string(),
-            );
+            self.add_session_picker_error("此会话属于其他后端，请重新打开会话选择器。".to_string());
             return Ok(AppRunControl::Continue);
         }
         let handoff = self.chat_widget.pause_input_for_resume_handoff();

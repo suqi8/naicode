@@ -2,11 +2,11 @@
 source: tui/src/app/tests/background_exit_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 90)"
 ---
-           Quit and stop running sessions?
-› Ask Cod  Quitting this TUI will stop its running sessions.
+           退出并停止正在运行的会话？
+› 让 NaiC  退出此 TUI 将停止其中正在运行的会话。
 
   GPT-5.6
-         › 1. Stay in Codex
-           2. Stop sessions and quit
+         › 1. 留在 Codex
+           2. 停止会话并退出
 
-           enter select · esc back
+           enter 选择 · esc 返回

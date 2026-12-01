@@ -237,7 +237,7 @@ impl App {
             {
                 self.chat_widget
                     .set_side_conversation_context_label(Some(format!(
-                        "{} for side",
+                        "{} 侧边对话",
                         binding.display_label()
                     )));
             }
@@ -269,21 +269,24 @@ impl App {
             crate::keymap::KeymapContext::Global,
             "toggle_side_conversation",
         ) {
-            label_parts.push(format!("{} to switch", binding.display_label()));
+            label_parts.push(format!("{} 切换", binding.display_label()));
         }
         let action = if storage == SideChatStorage::Attached
             && self.local_settings.workspace_enabled(&self.config)
         {
-            "archive"
+            "归档"
         } else {
-            "close"
+            "关闭"
         };
         label_parts.push(format!(
-            "{} to {action}",
+            "{} {action}",
             crate::key_hint::ctrl(KeyCode::Char('c')).display_label()
         ));
         self.chat_widget
-            .set_side_conversation_context_label(Some(format!("Side {}", label_parts.join(" · "))));
+            .set_side_conversation_context_label(Some(format!(
+                "侧边对话 {}",
+                label_parts.join(" · ")
+            )));
     }
 
     pub(super) fn active_side_parent_thread_id(&self) -> Option<ThreadId> {

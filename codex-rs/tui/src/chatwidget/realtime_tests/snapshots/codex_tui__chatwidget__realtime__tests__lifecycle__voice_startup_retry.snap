@@ -1,6 +1,5 @@
 ---
 source: tui/src/chatwidget/realtime_tests/lifecycle.rs
-assertion_line: 1425
 expression: "rendered.join(\"\\n\")"
 ---
-• Voice connection timed out. Retrying once after cleanup.
+• 语音连接超时，清理后将重试一次。

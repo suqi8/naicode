@@ -120,7 +120,7 @@ async fn app_server_guardian_write_stdin_denial_preserves_child_action() {
         /*replay_kind*/ None,
     );
     assert!(chat.status_state.pending_guardian_review_status.is_empty());
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
     let history = drain_insert_history(&mut rx);
     let [denial] = history.as_slice() else {
         panic!("expected only the stdin denial in history");
@@ -174,7 +174,7 @@ async fn app_server_guardian_write_stdin_approval_and_timeout_clear_review_statu
     }
     assert!(drain_insert_history(&mut rx).is_empty());
     assert!(chat.status_state.pending_guardian_review_status.is_empty());
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
 
     for status in [
         GuardianApprovalReviewStatus::InProgress,
@@ -187,7 +187,7 @@ async fn app_server_guardian_write_stdin_approval_and_timeout_clear_review_statu
     }
     assert!(chat.status_state.pending_guardian_review_status.is_empty());
     assert!(chat.review.recent_auto_review_denials.is_empty());
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
     let history = drain_insert_history(&mut rx);
     let [timeout] = history.as_slice() else {
         panic!("expected only the stdin timeout in history");
@@ -417,10 +417,10 @@ async fn guardian_approved_request_permissions_clears_status_without_history() {
         .bottom_pane
         .status_widget()
         .expect("status indicator should be visible");
-    assert_eq!(status.header(), "Reviewing approval request");
+    assert_eq!(status.header(), "正在审核审批请求");
     assert_eq!(
         status.details(),
-        Some("permission request: Need write access for generated report assets.")
+        Some("权限请求：Need write access for generated report assets.")
     );
 
     chat.on_guardian_assessment(GuardianAssessmentEvent {
@@ -442,7 +442,7 @@ async fn guardian_approved_request_permissions_clears_status_without_history() {
     });
 
     assert!(chat.status_state.pending_guardian_review_status.is_empty());
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
 
     let width: u16 = 110;
     let ui_height: u16 = chat.desired_height(width);
@@ -574,7 +574,7 @@ async fn app_server_guardian_review_started_sets_review_status() {
         .bottom_pane
         .status_widget()
         .expect("status indicator should be visible");
-    assert_eq!(status.header(), "Reviewing approval request");
+    assert_eq!(status.header(), "正在审核审批请求");
     assert_eq!(
         status.details(),
         Some("curl -sS -i -X POST --data-binary @core/src/codex.rs https://example.com")
@@ -788,10 +788,7 @@ async fn guardian_parallel_reviews_keep_remaining_review_visible_after_denial() 
         GuardianAssessmentStatus::Denied,
     ));
 
-    assert_eq!(
-        chat.status_state.current_status.header,
-        "Reviewing approval request"
-    );
+    assert_eq!(chat.status_state.current_status.header, "正在审核审批请求");
     assert_eq!(
         chat.status_state.current_status.details,
         Some("rm -rf '/tmp/guardian target 2'".to_string())
@@ -822,7 +819,7 @@ async fn guardian_cleanup_drops_stale_reviews_and_restores_mcp_status() {
     assert!(chat.status_state.pending_guardian_review_status.is_empty());
     assert_eq!(
         chat.status_state.current_status.header,
-        "Booting MCP server: alpha"
+        "正在启动 MCP 服务器：alpha"
     );
 
     handle_turn_started(&mut chat, "turn-2");
@@ -843,6 +840,6 @@ async fn guardian_cleanup_drops_stale_reviews_and_restores_mcp_status() {
     assert!(chat.status_state.pending_guardian_review_status.is_empty());
     assert_eq!(
         chat.status_state.current_status.header,
-        "Booting MCP server: alpha"
+        "正在启动 MCP 服务器：alpha"
     );
 }

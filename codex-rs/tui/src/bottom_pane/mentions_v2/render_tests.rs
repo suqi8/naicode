@@ -98,10 +98,18 @@ fn selection_covers_the_row_and_empty_filter_clears_previous_results() {
     let selected_y = (0..buffer.area.height)
         .find(|y| buffer[(0, *y)].symbol() == "›")
         .expect("selected result");
+    // Ratatui resets the cell covered by a wide grapheme (the CJK type tag), so only
+    // compare the cells that start a visible grapheme.
+    let mut continuation = 0usize;
     let selected_styles = (0..buffer.area.width)
-        .map(|x| {
+        .filter_map(|x| {
             let cell = &buffer[(x, selected_y)];
-            (cell.fg, cell.bg, cell.modifier)
+            if continuation > 0 {
+                continuation -= 1;
+                return None;
+            }
+            continuation = UnicodeWidthStr::width(cell.symbol()).saturating_sub(1);
+            Some((cell.fg, cell.bg, cell.modifier))
         })
         .collect::<Vec<_>>();
     let style = selection_style();
@@ -110,10 +118,8 @@ fn selection_covers_the_row_and_empty_filter_clears_previous_results() {
         style.bg.unwrap_or(Color::Reset),
         style.add_modifier,
     );
-    assert_eq!(
-        selected_styles,
-        vec![expected; usize::from(buffer.area.width)]
-    );
+    assert!(selected_styles.len() > usize::from(buffer.area.width) / 2);
+    assert_eq!(selected_styles, vec![expected; selected_styles.len()]);
 
     render_popup(
         buffer.area,
@@ -197,8 +203,8 @@ fn fuzzy_matches_preserve_graphemes_when_truncated() {
         rendered.push(text(&buffer));
     }
     insta::assert_snapshot!(rendered.join("\n"), @"
-    👩‍💻…  Plugin
-    f  👩‍💻a…  File
+    👩‍💻ab…  插件
+    f  👩‍💻abc…  文件
     ");
 }
 

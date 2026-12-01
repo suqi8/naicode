@@ -731,9 +731,14 @@ pub(crate) fn web_links_in_text(text: &str) -> Vec<TerminalHyperlink> {
         };
         let raw_start = search_from + relative_start;
         search_from = raw_start + raw_token.len();
-        let trimmed_start = raw_token
+        let mut trimmed_start = raw_token
             .find(|ch: char| !is_leading_punctuation(ch))
             .unwrap_or(raw_token.len());
+        // CJK prose has no space before a URL (e.g. "原因：https://…"); start the
+        // candidate at a scheme that directly follows a non-ASCII character.
+        if let Some(scheme_start) = embedded_scheme_start(&raw_token[trimmed_start..]) {
+            trimmed_start += scheme_start;
+        }
         let trimmed_end = trailing_url_end(&raw_token[trimmed_start..]) + trimmed_start;
         if trimmed_start >= trimmed_end {
             continue;
@@ -750,6 +755,22 @@ pub(crate) fn web_links_in_text(text: &str) -> Vec<TerminalHyperlink> {
         links.push(TerminalHyperlink::web(source_column..end, destination));
     }
     links
+}
+
+fn embedded_scheme_start(token: &str) -> Option<usize> {
+    if token.starts_with("http://") || token.starts_with("https://") {
+        return None;
+    }
+    ["https://", "http://"]
+        .into_iter()
+        .filter_map(|scheme| token.find(scheme))
+        .min()
+        .filter(|&start| {
+            token[..start]
+                .chars()
+                .next_back()
+                .is_some_and(|prev| !prev.is_ascii())
+        })
 }
 
 fn is_leading_punctuation(ch: char) -> bool {
@@ -1125,6 +1146,17 @@ mod tests {
                 )]
             );
         }
+    }
+
+    #[test]
+    fn discovers_web_url_after_cjk_punctuation() {
+        assert_eq!(
+            web_links_in_text("原因：https://example.com/a"),
+            vec![TerminalHyperlink::web(
+                /*columns*/ 6..27,
+                "https://example.com/a".to_string(),
+            )]
+        );
     }
 
     #[test]

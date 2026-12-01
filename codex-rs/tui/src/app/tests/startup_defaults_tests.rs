@@ -110,19 +110,15 @@ async fn agents_overview_startup_restores_saved_grouping() -> Result<()> {
     let rendered = buffer
         .content
         .chunks(buffer.area.width as usize)
-        .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-        })
+        .map(|row| crate::test_cell_text::cells_text(row.iter()))
         .collect::<Vec<_>>()
         .join("\n");
     let grouping_header = rendered
         .lines()
-        .find(|line| line.contains("分 组 ："))
+        .find(|line| line.contains("分组："))
         .expect("production startup renders Command Center grouping")
         .trim();
-    insta::assert_snapshot!(grouping_header, @"智 能 体 指 挥 中 心   分 组 ： 状 态   g");
+    insta::assert_snapshot!(grouping_header, @"智能体指挥中心  分组：状态  g");
     proxy.abort();
     Ok(())
 }
@@ -759,10 +755,10 @@ async fn fresh_startup_reads_destination_and_cleared_model_uses_catalog() -> Res
             let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 80)
                 .replace(&destination.path().display().to_string(), "<PROJECT>");
             insta::assert_snapshot!(rendered, @"
-            › Ask Codex to do anything
+            › 让 NaiCode 帮你做任何事
 
               GPT-6.2-Sol high · <PROJECT>
-              ? for shortcuts
+              ? 查看快捷键
             ");
         }
         let expected_cwd = if override_cwd {

@@ -104,22 +104,22 @@ async fn incompatible_daemon_can_run_embedded_for_explicit_features() -> Result<
             vec!["-c", "features.api_key_model_discovery=true"]
         };
         let mut terminal = PtyCodex::start(&cwd, home, &args)?;
-        terminal.wait_for_screen("Background server has incompatible feature settings")?;
+        terminal.wait_for_screen("后台服务器的功能设置不兼容")?;
         let listener = tokio::time::timeout(std::time::Duration::from_secs(/*secs*/ 5), server)
             .await
             .context("recovery prompt appeared without a completed daemon version probe")???;
         terminal.write_input(b"1")?;
         terminal.wait_for_startup()?;
-        terminal.wait_for_screen("warning")?;
+        terminal.wait_for_screen("条警告")?;
         terminal.write_input(b"\x14")?;
         let (snapshot, warning_end) = match scenario {
             "explicit enable" => (
                 "daemon_feature_mismatch",
-                "api_key_model_discovery to be enabled.",
+                "要求启用 api_key_model_discovery。",
             ),
             "explicit disable" => (
                 "daemon_override_mismatch",
-                "api_key_model_discovery to be disabled.",
+                "要求禁用 api_key_model_discovery。",
             ),
             _ => unreachable!(),
         };
@@ -127,14 +127,14 @@ async fn incompatible_daemon_can_run_embedded_for_explicit_features() -> Result<
         let screen = terminal.screen_contents();
         let warning = screen
             .lines()
-            .find(|line| line.contains("Running without the shared background server"))
+            .find(|line| line.contains("未使用共享后台服务器运行"))
             .context("missing warning line")?;
         insta::assert_snapshot!(snapshot, warning);
         terminal.write_input(b"\x14")?;
         terminal.write_input(b"/status")?;
-        terminal.wait_for_screen("show current session configuration")?;
+        terminal.wait_for_screen("显示当前会话配置")?;
         terminal.write_input(b"\r")?;
-        terminal.wait_for_screen("Model:")?;
+        terminal.wait_for_screen("模型:")?;
         ensure!(!terminal.screen_contains("unix://"));
         // No one has accepted since the probe. Even a retry that immediately disconnected
         // and fell back to embedded would still be queued on this nonblocking listener.

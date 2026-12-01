@@ -253,9 +253,7 @@ fn startup_draft_renders_full_empty_and_multiline_composer_frames() {
             .expect("keep the editable composer cursor visible below its header");
         let frame = (0..area.height)
             .map(|row| {
-                (0..area.width)
-                    .map(|column| buffer[(column, row)].symbol())
-                    .collect::<String>()
+                visible_row_text((0..area.width).map(|column| &buffer[(column, row)]))
                     .trim_end()
                     .to_string()
             })
@@ -306,13 +304,11 @@ fn terminal_app_ssh_fallback_renders_inline_startup() {
             buffer
                 .content
                 .iter()
-                .any(|cell| { cell.symbol() == ">" && cell.fg == crate::style::accent_color() })
+                .any(|cell| { cell.symbol() == "酸" && cell.fg == crate::style::accent_color() })
         );
         let frame = (0..height)
             .map(|y| {
-                (0..width)
-                    .map(|x| buffer[(x, y)].symbol())
-                    .collect::<String>()
+                visible_row_text((0..width).map(|x| &buffer[(x, y)]))
                     .trim_end()
                     .to_string()
             })
@@ -431,7 +427,7 @@ async fn startup_draft_hydrates_its_header_without_moving_the_composer() {
         startup_draft_renderable(&pump.header, &pump.bottom_pane, pump.session_action)
             .desired_height(width);
 
-    assert_eq!(pump.header.raw_lines()[2].to_string(), "directory: 加载中");
+    assert_eq!(pump.header.raw_lines()[2].to_string(), "目录：加载中");
     pump.apply_settings(
         &crate::local_settings::LocalSettings::from(&config),
         config.cwd.as_path(),
@@ -442,7 +438,7 @@ async fn startup_draft_hydrates_its_header_without_moving_the_composer() {
     );
     assert_eq!(
         pump.header.raw_lines()[2].to_string(),
-        format!("directory: {expected_directory}")
+        format!("目录：{expected_directory}")
     );
     assert_eq!(
         startup_draft_renderable(&pump.header, &pump.bottom_pane, pump.session_action)
@@ -957,9 +953,7 @@ async fn startup_draft_waits_for_onboarding_before_accepting_input() {
     renderable.render(area, &mut buffer);
     let visible_frame = (area.top()..area.bottom())
         .map(|row| {
-            (area.left()..area.right())
-                .map(|column| buffer[(column, row)].symbol())
-                .collect::<String>()
+            visible_row_text((area.left()..area.right()).map(|column| &buffer[(column, row)]))
                 .trim_end()
                 .to_string()
         })

@@ -2610,6 +2610,9 @@ mod daemon_telemetry;
 pub(crate) mod tests;
 
 #[cfg(test)]
+pub(crate) mod test_cell_text;
+
+#[cfg(test)]
 pub(crate) use tests::test_backend;
 #[cfg(test)]
 pub(crate) use tests::test_support;

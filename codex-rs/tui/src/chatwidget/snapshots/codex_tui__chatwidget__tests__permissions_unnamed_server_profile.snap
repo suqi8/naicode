@@ -2,14 +2,12 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: popup
 ---
-  Update Model Permissions
+  更新模型权限
 
 
-  1. Ask for approval          Read and edit workspace files and run commands, with approval required for internet
-                               access or edits outside the workspace
-› 2. Approve for me (current)  Only ask for actions detected as potentially unsafe
-  3. Full Access               Use with caution: Codex can edit files outside this workspace and access the internet
-                               without approval
-  4. Read Only                 Read workspace files, with approval required for edits or internet access
+  1. 请求批准          可读写工作区文件并运行命令，联网或编辑工作区以外的文件需要批准
+› 2. 自动批准（当前）  仅对检测为可能不安全的操作请求批准
+  3. Full Access       请谨慎使用：NaiCode 无需批准即可编辑工作区以外的文件并访问互联网
+  4. Read Only         可读取工作区文件，编辑或联网需要批准
 
-  enter select · esc back
+  enter 选择 · esc 返回

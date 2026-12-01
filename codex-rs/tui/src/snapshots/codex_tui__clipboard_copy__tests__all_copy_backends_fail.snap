@@ -2,4 +2,4 @@
 source: tui/src/clipboard_copy.rs
 expression: error
 ---
-Windows clipboard: powershell unavailable; native clipboard: native unavailable; terminal clipboard: tmux clipboard: tmux unavailable; OSC 52 fallback: osc blocked
+Windows 剪贴板：powershell unavailable；系统剪贴板：native unavailable；终端剪贴板：tmux 剪贴板：tmux unavailable；OSC 52 备用方式：osc blocked

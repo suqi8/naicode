@@ -2,7 +2,7 @@
 source: tui/src/analytics/recovery_tests.rs
 expression: "output.join(\"\\n\")"
 ---
-" Updated · Sep 2 4:00 PM UTC            "
-Updated Sep 2 4:00 PM UTC
-Report updated Sep 2 4:00 PM UTC
-Updated Sep 2 4:00 PM UTC · recent activity may be delayed
+" 更新于 9月2日 4:00 PM UTC              " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (10, " "), (13, " ")]
+更新于 9月2日 4:00 PM UTC
+报告更新于 9月2日 4:00 PM UTC
+更新于 9月2日 4:00 PM UTC · 近期活动可能有延迟

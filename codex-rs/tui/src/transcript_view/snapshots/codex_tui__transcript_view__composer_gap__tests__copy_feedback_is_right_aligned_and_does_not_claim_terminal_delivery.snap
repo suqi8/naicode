@@ -1,49 +1,48 @@
 ---
 source: tui/src/transcript_view/composer_gap_tests.rs
-assertion_line: 42
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 Ok(Pending(1)), 80 columns
-                                                              Copying 24 chars…
+                                                            正在复制 24 个字符…
 
 Ok(Pending(1)), 32 columns
-              Copying 24 chars…
+            正在复制 24 个字符…
 
 Ok(Pending(1)), 18 columns
-Copying 24 chars…
+        正在复制…
 
 Ok(Busy), 80 columns
-                                                       Copy already in progress
+                                                                 复制已在进行中
 
 Ok(Busy), 32 columns
-       Copy already in progress
+                 复制已在进行中
 
 Ok(Busy), 18 columns
- Copy in progress
+   复制已在进行中
 
 Ok(Confirmed), 80 columns
-                                              Copied 24 chars to host clipboard
+                                                   已复制 24 个字符到主机剪贴板
 
 Ok(Confirmed), 32 columns
-                Copied 24 chars
+   已复制 24 个字符到主机剪贴板
 
 Ok(Confirmed), 18 columns
-  Copied 24 chars
+ 已复制 24 个字符
 
 Ok(Unconfirmed), 80 columns
-                                        Copy sent to terminal · paste to verify
+                                                    已发送到终端 · 请粘贴以确认
 
 Ok(Unconfirmed), 32 columns
-       Copy sent · verify paste
+    已发送到终端 · 请粘贴以确认
 
 Ok(Unconfirmed), 18 columns
- Copy unconfirmed
+已发送 · 粘贴确认
 
 Err("unavailable"), 80 columns
-                                                        Copy failed · try again
+                                                              复制失败 · 请重试
 
 Err("unavailable"), 32 columns
-        Copy failed · try again
+              复制失败 · 请重试
 
 Err("unavailable"), 18 columns
-      Copy failed
+复制失败 · 请重试

@@ -22,14 +22,12 @@ fn picker_prompt_keeps_multiline_cursor_and_escape_hint_visible_after_resize() {
         if width >= 40 {
             let rows = (0..height)
                 .map(|y| {
-                    (0..width)
-                        .map(|x| buf[(x, y)].symbol())
-                        .collect::<String>()
+                    crate::test_cell_text::cells_text((0..width).map(|x| &buf[(x, y)]))
                         .trim_end()
                         .to_owned()
                 })
                 .collect::<Vec<_>>();
-            assert!(rows.last().unwrap().contains("esc normal mode"));
+            assert!(rows.last().unwrap().contains("esc 普通模式"));
             insta::assert_snapshot!(
                 format!("picker_prompt_multiline_{width}x{height}"),
                 rows.join("\n")

@@ -1357,15 +1357,7 @@ pub(super) fn render_bottom_first_row(chat: &ChatWidget, width: u16) -> String {
     let mut buf = Buffer::empty(area);
     chat.render(area, &mut buf);
     for y in 0..area.height {
-        let mut row = String::new();
-        for x in 0..area.width {
-            let s = buf[(x, y)].symbol();
-            if s.is_empty() {
-                row.push(' ');
-            } else {
-                row.push_str(s);
-            }
-        }
+        let row = crate::test_cell_text::cells_text((0..area.width).map(|x| &buf[(x, y)]));
         if !row.trim().is_empty() {
             return row;
         }
@@ -1382,12 +1374,23 @@ pub(crate) fn render_bottom_popup(chat: &ChatWidget, width: u16) -> String {
     let mut lines: Vec<String> = (0..area.height)
         .map(|row| {
             let mut line = String::new();
+            let mut skip = 0usize;
             for col in 0..area.width {
                 let symbol = buf[(area.x + col, area.y + row)].symbol();
+                if skip > 0 {
+                    skip -= 1;
+                    // Ratatui blanks the cells covered by a wide grapheme.
+                    if symbol.is_empty() || symbol == " " {
+                        continue;
+                    }
+                }
                 if symbol.is_empty() {
                     line.push(' ');
                 } else {
-                    line.push_str(&crate::terminal_hyperlinks::strip_osc8(symbol));
+                    let visible = crate::terminal_hyperlinks::strip_osc8(symbol);
+                    skip =
+                        unicode_width::UnicodeWidthStr::width(visible.as_str()).saturating_sub(1);
+                    line.push_str(&visible);
                 }
             }
             line.trim_end().to_string()
@@ -1824,7 +1827,7 @@ pub(super) async fn assert_hook_events(
     assert!(
         running
             .lines()
-            .any(|line| line.contains("Working") && line.contains(status_message)),
+            .any(|line| line.contains("工作中") && line.contains(status_message)),
         "hook start should render its status in the activity row: {running}"
     );
 
@@ -1854,7 +1857,7 @@ pub(super) async fn assert_hook_events(
         .iter()
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
-    assert_eq!(combined, "↳ Hook · Heads up from the hook\n");
+    assert_eq!(combined, "↳ 钩子 · Heads up from the hook\n");
 }
 
 /// Normalize timestamps only in structurally identified completion footer cells.
@@ -1867,7 +1870,7 @@ pub(crate) fn normalize_completion_timestamps(
     }
     static COMPLETION_FOOTER: std::sync::LazyLock<regex_lite::Regex> = std::sync::LazyLock::new(
         || {
-            regex_lite::Regex::new(r"(?m)^(?P<indent>[ \t]*)(?P<duration>Worked for (?:<1s|(?:[0-9]+h )?(?:[0-9]+m )?[0-9]+s) • )?(?:[A-Z][a-z]{2} [0-9]{1,2}(?:, [0-9]{4})? at )?[0-9]{1,2}:[0-9]{2}(?: (?:AM|PM))?(?P<padding>[ \t]*)$")
+            regex_lite::Regex::new(r"(?m)^(?P<indent>[ \t]*)(?P<duration>(?P<label>Worked for|耗时) (?:<1s|(?:[0-9]+h )?(?:[0-9]+m )?[0-9]+s) • )?(?:[A-Z][a-z]{2} [0-9]{1,2}(?:, [0-9]{4})? at |(?:[0-9]{4}年)?[0-9]{1,2}月[0-9]{1,2}日 )?[0-9]{1,2}:[0-9]{2}(?: (?:AM|PM))?(?P<padding>[ \t]*)$")
                 .expect("valid completion footer pattern")
         },
     );
@@ -1876,9 +1879,9 @@ pub(crate) fn normalize_completion_timestamps(
             let indent = &captures["indent"];
             let padding = &captures["padding"];
             let duration = if captures.name("duration").is_some() {
-                "Worked for [duration] • "
+                format!("{} [duration] • ", &captures["label"])
             } else {
-                ""
+                String::new()
             };
             format!("{indent}{duration}[completion time]{padding}")
         })

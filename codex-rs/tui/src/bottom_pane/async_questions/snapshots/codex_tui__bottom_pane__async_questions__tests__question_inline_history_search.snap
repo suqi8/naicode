@@ -3,13 +3,13 @@ source: tui/src/bottom_pane/async_questions/state_tests.rs
 expression: buffer_text(&buffer)
 ---
 
-  2 of 2
+  第  2/2 题
   Second
 
+    10. Option 10
     11. Option 11
     12. Option 12
   › 13. earlier answer
-        reverse-i-search: e  enter accept · esc
+        reverse-i-search: e  enter 接 受  · esc 取
 
-  enter submit   ⌃] skip   option 13/13
-  ⇧→ prev question
+  enter 提 交    ⌃] 跳 过    选 项  13/13   ⇧→ 上 一 题

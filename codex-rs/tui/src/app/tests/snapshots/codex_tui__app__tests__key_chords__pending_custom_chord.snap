@@ -12,4 +12,4 @@ expression: buffer_text(&panel)
   v · Toggle Vim Mode
   f · Toggle Fast Mode
 
-  Esc cancel
+  Esc 取消

@@ -10,21 +10,21 @@ expression: text
 
 
 
-  Keyboard shortcuts  ·  Tab: Keyboard
+  键盘快捷键  ·  Tab 查看键盘图
 
-  Compose                       Session                              Transcript (open first)
-  /        Commands             tab      Send message                ⌃t            Open transcript
-  @        Mention files        ⌥,       Less reasoning              f3            Find text
-  !        Shell command        ⌥.       More reasoning              pgup / pgdn   Scroll
-  ⌃j       New line             ⌥← / ⌥→  Subagents (empty prompt)    ⌃space        Start selection
-  ⌃v       Paste image          f4       Inspect activity            ⌃home / ⌃end  Top / latest
-  ⌃g       External editor      ⌃c       Quit                        ⇧⌥, / ⇧⌥.     Top / latest
-  ⌃r       Search history
-  esc esc  Edit last message
+  输入                       会话                             会话记录（需先打开）
+  /        命令              tab      发送消息                ⌃t            打开会话记录
+  @        提及文件          ⌥,       降低推理强度            f3            查找文本
+  !        Shell 命令        ⌥.       提高推理强度            pgup / pgdn   滚动
+  ⌃j       换行              ⌥← / ⌥→  子代理（输入为空时）    ⌃space        开始选择
+  ⌃v       粘贴图片          f4       查看活动                ⌃home / ⌃end  顶部 / 最新
+  ⌃g       外部编辑器        ⌃c       退出                    ⇧⌥, / ⇧⌥.     顶部 / 最新
+  ⌃r       搜索历史
+  esc esc  编辑上一条消息
 
-  /keymap customize
+  /keymap 自定义
 
 › Ask Codex
 
   MODEL · ~/project · Context 20% used
-  ? / esc close
+  ? / esc 关闭

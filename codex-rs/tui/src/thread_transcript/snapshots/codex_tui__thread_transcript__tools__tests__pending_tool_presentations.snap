@@ -1,10 +1,9 @@
 ---
 source: tui/src/thread_transcript/tools_tests.rs
-assertion_line: 135
 expression: rendered
 ---
 $ cargo check
-In progress at last update
+上次更新时仍在进行
   output line 1
   output line 2
   output line 3
@@ -17,5 +16,5 @@ In progress at last update
   output line 10
   output line 11
   output line 12
-mcp tool: example/js · In progress at last update
-mcp tool: example/js · Completed · result unavailable
+MCP 工具：example/js · 上次更新时仍在进行
+MCP 工具：example/js · 已完成 · 结果不可用

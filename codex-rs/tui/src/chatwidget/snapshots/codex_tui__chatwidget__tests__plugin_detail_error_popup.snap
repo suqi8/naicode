@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Plugins
-  Failed to load plugin details.
+  插件
+  加载插件详情失败。
 
 
-     Plugin detail unavailable  Failed to load plugin details.
-› 1. Back to plugins            Return to the plugin list
+     插件详情不可用  Failed to load plugin details.
+› 1. 返回插件列表    返回插件列表
 
-  esc close
+  按 esc 关闭

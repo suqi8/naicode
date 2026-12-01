@@ -75,11 +75,7 @@ impl BottomPane {
             .unwrap_or_default();
         let mut lines = vec![Line::from(vec![
             "  ? ".dim(),
-            Span::styled(
-                format!("{count} 个问题"),
-                crate::style::accent_style(),
-            )
-            .bold(),
+            Span::styled(format!("{count} 个问题"), crate::style::accent_style()).bold(),
             countdown.dim(),
         ])];
         if let Some(binding) = self.pending_input_preview.edit_binding {

@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/usage.rs
 expression: "render_bottom_popup(&chat, 40)"
 ---
-  Usage
-  Account usage and resets.
+  用量
+  账户用量与重置。
 
 
-› 1. View analytics
-  2. Redeem reset
+› 1. 查看统计  用量历史
+  2. 兑换重置  2 次可用
 
-  enter open · esc back
+  enter 打开 · esc 返回

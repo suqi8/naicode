@@ -2,13 +2,13 @@
 source: tui/src/app/owned_transcript_input_tests.rs
 expression: "format!(\"{selection}\\n\\n{}\", render_bottom_popup(&app.chat_widget, 80),)"
 ---
-······^^^^······································································
+····^^^^········································································
 
-  Implement this plan?
+  实现此计划？
 
 
-› 1. Yes, implement this plan          Switch to Default and start coding
-  2. Yes, clear context and implement  Fresh thread with this plan
-  3. No, stay in Plan mode             Continue planning with the model
+› 1. 是，实现此计划        切换到 Default 模式并开始编码
+  2. 是，清除上下文并实现  用此计划开启新线程
+  3. 否，留在 Plan 模式    继续与模型一起规划
 
-  enter select · esc back
+  enter 选择 · esc 返回

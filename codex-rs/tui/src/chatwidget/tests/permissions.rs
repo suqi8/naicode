@@ -571,7 +571,7 @@ async fn profile_permissions_selection_emits_named_profile_event_only() {
                 approval_policy: Some(AskForApproval::OnRequest),
                 approvals_reviewer: Some(ApprovalsReviewer::User),
                 display_label,
-            }) if profile_id == ":workspace" && display_label == "Ask for approval"
+            }) if profile_id == ":workspace" && display_label == "请求批准"
         ));
     }
 }
@@ -648,7 +648,7 @@ async fn profile_permissions_selection_emits_auto_review_mode_event() {
                 approval_policy: Some(AskForApproval::OnRequest),
                 approvals_reviewer: Some(ApprovalsReviewer::AutoReview),
                 display_label,
-            }) if profile_id == ":workspace" && display_label == "Approve for me"
+            }) if profile_id == ":workspace" && display_label == "自动批准"
         ));
     }
 }
@@ -675,7 +675,7 @@ async fn permissions_command_selects_auto_review_mode() {
             approval_policy: Some(AskForApproval::OnRequest),
             approvals_reviewer: Some(ApprovalsReviewer::AutoReview),
             display_label,
-        })) if profile_id == ":workspace" && display_label == "Approve for me"
+        })) if profile_id == ":workspace" && display_label == "自动批准"
     );
 }
 
@@ -799,7 +799,7 @@ async fn approvals_selection_popup_snapshot_windows_degraded_sandbox() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Ask for approval (non-admin sandbox)"),
+        popup.contains("请求批准（非管理员沙箱）"),
         "expected degraded sandbox label in approvals popup: {popup}"
     );
     assert!(
@@ -807,7 +807,7 @@ async fn approvals_selection_popup_snapshot_windows_degraded_sandbox() {
         "expected setup hint in approvals popup: {popup}"
     );
     assert!(
-        popup.contains("non-admin sandbox"),
+        popup.contains("非管理员沙箱"),
         "expected degraded sandbox note in approvals popup: {popup}"
     );
     assert!(chat.builtin_command_flags().allow_elevate_sandbox);
@@ -915,11 +915,11 @@ async fn windows_auto_mode_prompt_requests_enabling_sandbox_feature() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("requires Administrator permissions"),
+        popup.contains("需要管理员权限"),
         "expected auto mode prompt to mention Administrator permissions, popup: {popup}"
     );
     assert!(
-        popup.contains("Use non-admin sandbox"),
+        popup.contains("使用非管理员沙箱"),
         "expected auto mode prompt to include non-admin fallback option, popup: {popup}"
     );
 }
@@ -960,19 +960,19 @@ async fn startup_prompts_for_windows_sandbox_when_agent_requested() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("requires Administrator permissions"),
+        popup.contains("需要管理员权限"),
         "expected startup prompt to mention Administrator permissions: {popup}"
     );
     assert!(
-        popup.contains("Set up default sandbox"),
+        popup.contains("设置默认沙箱"),
         "expected startup prompt to offer default sandbox setup: {popup}"
     );
     assert!(
-        popup.contains("Use non-admin sandbox"),
+        popup.contains("使用非管理员沙箱"),
         "expected startup prompt to offer non-admin fallback: {popup}"
     );
     assert!(
-        popup.contains("Quit"),
+        popup.contains("退出"),
         "expected startup prompt to offer quit action: {popup}"
     );
     assert_chatwidget_snapshot!("projectless_windows_sandbox_setup", popup);
@@ -998,11 +998,11 @@ async fn startup_windows_sandbox_prompt_blocks_disallowed_unelevated_fallback() 
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("Your organization requires the default Codex agent sandbox"),
+        popup.contains("组织策略要求启用默认的 NaiCode 智能体沙箱"),
         "expected required sandbox prompt copy: {popup}"
     );
     assert!(
-        !popup.contains("Use non-admin sandbox"),
+        !popup.contains("使用非管理员沙箱"),
         "expected required sandbox prompt to hide non-admin fallback: {popup}"
     );
 }
@@ -1134,7 +1134,7 @@ async fn windows_sandbox_setup_starts_a_fresh_status_clock() {
 
     chat.show_windows_sandbox_setup_status();
     let setup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(setup.contains("Setting up sandbox"));
+    assert!(setup.contains("正在设置沙箱"));
     assert!(setup.contains("(0s"));
     assert_chatwidget_snapshot!(
         "windows_sandbox_setup_fresh_clock",
@@ -1144,8 +1144,8 @@ async fn windows_sandbox_setup_starts_a_fresh_status_clock() {
     chat.clear_windows_sandbox_setup_status();
     chat.bottom_pane.set_task_running(/*running*/ true);
     let working = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(working.contains("Working"));
-    assert!(!working.contains("Setting up sandbox"));
+    assert!(working.contains("工作中"));
+    assert!(!working.contains("正在设置沙箱"));
 }
 
 #[tokio::test]
@@ -1307,7 +1307,7 @@ async fn approvals_popup_shows_disabled_presets() {
     let screen = terminal.backend().vt100().screen().contents();
     let collapsed = screen.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(
-        collapsed.contains("(disabled)"),
+        collapsed.contains("(已禁用)"),
         "disabled preset label should be shown"
     );
     assert!(
@@ -1343,9 +1343,9 @@ async fn approvals_popup_navigation_skips_disabled() {
         let mut chars = row.chars();
         let has_numeric_shortcut =
             chars.next().is_some_and(|ch| ch.is_ascii_digit()) && chars.next() == Some('.');
-        if has_numeric_shortcut || row.contains("(disabled)") {
+        if has_numeric_shortcut || row.contains("(已禁用)") {
             row_number += 1;
-            if row.contains("(disabled)") {
+            if row.contains("(已禁用)") {
                 disabled_shortcut = char::from_digit(row_number, 10);
                 break;
             }
@@ -1361,7 +1361,7 @@ async fn approvals_popup_navigation_skips_disabled() {
             .lines()
             .find(|line| line.trim_start().starts_with('\u{203a}'))
             .expect("expected a selected selection row")
-            .contains("(disabled)");
+            .contains("(已禁用)");
         assert!(
             !selected_disabled,
             "navigation should skip disabled rows: {popup}"
@@ -1375,7 +1375,7 @@ async fn approvals_popup_navigation_skips_disabled() {
     // Ensure the popup remains open and no selection actions were sent.
     let screen = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        screen.contains("Update Model Permissions"),
+        screen.contains("更新模型权限"),
         "popup should remain open after selecting a disabled entry"
     );
     assert!(
@@ -1432,7 +1432,7 @@ async fn permissions_selection_emits_history_cell_when_selection_changes() {
     );
     let rendered = lines_to_single_string(&cells[0]);
     assert!(
-        rendered.contains("Permissions updated to"),
+        rendered.contains("权限已更新为"),
         "expected permissions selection history message, got: {rendered}"
     );
 }
@@ -1494,7 +1494,7 @@ async fn permissions_selection_history_snapshot_full_access_to_default() {
     chat.open_permissions_popup();
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     chat.handle_key_event(KeyEvent::from(KeyCode::Up));
-    if popup.contains("Approve for me") {
+    if popup.contains("自动批准") {
         chat.handle_key_event(KeyEvent::from(KeyCode::Up));
     }
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
@@ -1543,7 +1543,7 @@ async fn permissions_selection_emits_history_cell_when_current_is_selected() {
     );
     let rendered = lines_to_single_string(&cells[0]);
     assert!(
-        rendered.contains("Permissions updated to"),
+        rendered.contains("权限已更新为"),
         "expected permissions update history message, got: {rendered}"
     );
 }
@@ -1560,7 +1560,7 @@ async fn permissions_selection_hides_auto_review_when_feature_disabled() {
     let popup = render_bottom_popup(&chat, /*width*/ 120);
 
     assert!(
-        !popup.contains("Approve for me"),
+        !popup.contains("自动批准"),
         "expected Approve for me to stay hidden until the feature is enabled: {popup}"
     );
     assert!(!chat.try_select_permission_profile(
@@ -1570,7 +1570,7 @@ async fn permissions_selection_hides_auto_review_when_feature_disabled() {
         /*requested_reviewer*/ None,
     ));
     let cell = assert_matches!(rx.try_recv(), Ok(AppEvent::InsertHistoryCell(cell)) => cell);
-    insta::assert_snapshot!(lines_to_single_string(&cell.display_lines(/*width*/ 120)), @"■ Approve for me is unavailable. Run `/permissions` to see available profiles.");
+    insta::assert_snapshot!(lines_to_single_string(&cell.display_lines(/*width*/ 120)), @"■ 「自动批准」不可用。运行 `/permissions` 查看可用的权限档案。");
 }
 
 #[tokio::test]
@@ -1597,7 +1597,7 @@ async fn permissions_selection_hides_auto_review_when_feature_disabled_even_if_a
     let popup = render_bottom_popup(&chat, /*width*/ 120);
 
     assert!(
-        !popup.contains("Approve for me"),
+        !popup.contains("自动批准"),
         "expected Approve for me to stay hidden when the feature is disabled: {popup}"
     );
 }
@@ -1650,7 +1650,7 @@ async fn permissions_selection_marks_auto_review_current_after_session_configure
 
     assert_chatwidget_snapshot!("permissions_unnamed_server_profile", popup);
     assert!(
-        popup.contains("Approve for me (current)"),
+        popup.contains("自动批准（当前）"),
         "expected Approve for me to be current after SessionConfigured sync: {popup}"
     );
 }
@@ -1706,7 +1706,7 @@ async fn permissions_selection_marks_auto_review_current_with_custom_workspace_w
     let popup = render_bottom_popup(&chat, /*width*/ 120);
 
     assert!(
-        popup.contains("Approve for me (current)"),
+        popup.contains("自动批准（当前）"),
         "expected Approve for me to be current even with custom workspace-write details: {popup}"
     );
 }
@@ -1774,7 +1774,7 @@ async fn permissions_selection_sends_approvals_reviewer_in_override_turn_context
     assert!(
         popup
             .lines()
-            .any(|line| line.contains("(current)") && line.contains('›')),
+            .any(|line| line.contains("（当前）") && line.contains('›')),
         "expected permissions popup to open with the current preset selected: {popup}"
     );
 
@@ -1783,7 +1783,7 @@ async fn permissions_selection_sends_approvals_reviewer_in_override_turn_context
     assert!(
         popup
             .lines()
-            .any(|line| line.contains("Approve for me") && line.contains('›')),
+            .any(|line| line.contains("自动批准") && line.contains('›')),
         "expected one Down from Ask for approval to select Approve for me: {popup}"
     );
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
@@ -1871,7 +1871,7 @@ async fn permissions_full_access_history_cell_emitted_only_after_confirmation() 
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Enable full access?"),
+        popup.contains("启用完全访问权限？"),
         "expected full access confirmation popup, got: {popup}"
     );
 
@@ -1888,7 +1888,7 @@ async fn permissions_full_access_history_cell_emitted_only_after_confirmation() 
         lines_to_single_string(&cells_after_confirmation[0])
     };
     assert!(
-        rendered.contains("Permissions updated to Full Access"),
+        rendered.contains("权限已更新为 Full Access"),
         "expected full access update history message, got: {rendered}"
     );
 }

@@ -293,10 +293,7 @@ impl ClipboardWorker {
     }
 
     fn start_read(&mut self) -> Result<(), String> {
-        let read = self
-            .pending_read
-            .as_mut()
-            .ok_or("没有待处理的剪贴板读取")?;
+        let read = self.pending_read.as_mut().ok_or("没有待处理的剪贴板读取")?;
         let (response, receiver) = mpsc::channel();
         self.requests
             .as_ref()

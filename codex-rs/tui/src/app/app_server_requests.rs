@@ -792,9 +792,7 @@ mod tests {
             }),
             Some(UnsupportedAppServerRequest {
                 request_id,
-                message: format!(
-                    "failed to localize requested filesystem paths: {localization_error}"
-                ),
+                message: format!("无法解析请求的文件系统路径：{localization_error}"),
             })
         );
     }

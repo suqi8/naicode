@@ -4,15 +4,15 @@ expression: terminal.backend().vt100().screen().contents()
 ---
 
 
-  Would you like to run the following command?
+  是否运行以下命令？
 
-  Reason: this is a test reason such as one that would be produced by the model
+  原因：this is a test reason such as one that would be produced by the model
 
   $ echo hello world
 
 
-› 1. Yes, proceed (y)                                                                               
-  2. Yes, and don't ask again for commands that start with `echo hello world` (p)
-  3. No, and tell Codex what to do differently (esc)
+› 1. 是，继续 (y)                                                                                   
+  2. 是，且不再询问以 `echo hello world` 开头的命令 (p)
+  3. 否，并告诉 NaiCode 换一种做法 (esc)
 
-  Press enter to confirm or esc to cancel
+  按 enter 确认，或 esc 取消

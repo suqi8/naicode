@@ -47,9 +47,7 @@ fn render_browser(view: &ListSelectionView, width: u16, height: u16) -> (String,
     view.render(area, &mut buf);
     let text = (0..height)
         .map(|y| {
-            (0..width)
-                .map(|x| buf[(x, y)].symbol())
-                .collect::<String>()
+            crate::test_cell_text::cells_text((0..width).map(|x| &buf[(x, y)]))
                 .trim_end()
                 .to_owned()
         })
@@ -101,7 +99,7 @@ fn shared_menu_presentation_at_wide_and_narrow_sizes() {
                 .collect::<Vec<_>>(),
             vec![selection_style().bg.unwrap(); usize::from(width)]
         );
-        assert!(text.contains("enter select · esc back"));
+        assert!(text.contains("enter 选择 · esc 返回"));
         snapshots.push(format!("{width}x{height}\n{text}"));
     }
     insta::assert_snapshot!(snapshots.join("\n\n"));

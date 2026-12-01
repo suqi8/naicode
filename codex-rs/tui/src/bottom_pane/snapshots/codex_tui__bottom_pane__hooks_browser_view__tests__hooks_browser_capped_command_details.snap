@@ -3,21 +3,20 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: "render_lines(&view, 44)"
 ---
                                             
-  PreToolUse hooks                          
-  Turn hooks on or off. Your changes are    
-  saved automatically.                      
+  PreToolUse 钩子                             
+  开启或关闭钩子。你的更改会自动保存。                        
                                             
 › [x]  1  Check shell commands before allow…
                                             
-  Event     PreToolUse                      
-  Matcher   Bash                            
-  Source    User config - /tmp/h.json       
-  Command   one two three four five six     
+  事件      PreToolUse                        
+  匹配器    Bash                               
+  来源      用户配置 - /tmp/h.json                
+  命令      one two three four five six       
             seven eight nine ten eleven     
             twelve thirteen fourteen…       
-  Mode      Sync                            
-  Timeout   30s                             
-  Trust     Trusted                         
+  模式      同步                                
+  超时      30s                               
+  信任      已信任                               
                                             
                                             
-  space/enter toggle · esc back
+  space/enter 切换 · esc 返回

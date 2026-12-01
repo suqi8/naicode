@@ -2272,9 +2272,7 @@ impl RuntimeKeymap {
                 crate::key_hint::is_plain_text_key_event(KeyEvent::new(code, modifiers))
                     || matches!(code, KeyCode::Char(_)) && crate::key_hint::is_altgr(modifiers)
             }) {
-                return Err(format!(
-                    "tui.keymap.{action}：可打印按键保留用于文本输入"
-                ));
+                return Err(format!("tui.keymap.{action}：可打印按键保留用于文本输入"));
             }
         }
         let minimize = &self.app.minimize_pane_width;
@@ -2314,19 +2312,14 @@ impl RuntimeKeymap {
             ("composer.redo", &self.composer.redo),
         ] {
             if bindings.contains(&key_hint::ctrl(KeyCode::Char('z'))) {
-                return Err(format!(
-                    "tui.keymap.{action}：ctrl-z 保留用于挂起"
-                ));
+                return Err(format!("tui.keymap.{action}：ctrl-z 保留用于挂起"));
             }
         }
         if self.app.open_agents.iter().any(|binding| {
             matches!(binding.parts(), (KeyCode::Char(_), modifiers)
                 if crate::key_hint::is_altgr(modifiers))
         }) {
-            return Err(
-                "tui.keymap.global.open_agents：AltGr 字符保留用于文本输入"
-                    .to_string(),
-            );
+            return Err("tui.keymap.global.open_agents：AltGr 字符保留用于文本输入".to_string());
         }
         let mut side_toggle_bindings = self.app.toggle_side_conversation.clone();
         let slash_binding = key_hint::ctrl(KeyCode::Char('/'));
@@ -2819,9 +2812,7 @@ impl RuntimeKeymap {
         for (action, bindings) in context_bindings(KeymapContext::Agents) {
             #[cfg(unix)]
             if bindings.contains(&key_hint::ctrl(KeyCode::Char('z'))) {
-                return Err(format!(
-                    "tui.keymap.agents.{action}：ctrl-z 保留用于挂起"
-                ));
+                return Err(format!("tui.keymap.agents.{action}：ctrl-z 保留用于挂起"));
             }
             if bindings.iter().any(|binding| {
                 let (code, modifiers) = binding.normalized_parts();
@@ -3388,7 +3379,7 @@ mod tests {
             assert!(
                 RuntimeKeymap::from_config(&keymap)
                     .expect_err("permission shortcuts must not intercept typing")
-                    .contains("printable keys")
+                    .contains("可打印按键")
             );
             keymap.chat.previous_permission_mode = None;
             keymap.chat.next_permission_mode = Some(one(binding));
@@ -4171,14 +4162,14 @@ mod tests {
             assert!(
                 RuntimeKeymap::from_config(&keymap)
                     .unwrap_err()
-                    .contains("suspend")
+                    .contains("挂起")
             );
             keymap.agents.stop = Some(one("f10"));
             keymap.global.open_agents = Some(one("ctrl-z"));
             assert!(
                 RuntimeKeymap::from_config(&keymap)
                     .unwrap_err()
-                    .contains("suspend")
+                    .contains("挂起")
             );
             keymap.global.open_agents = Some(one("f12"));
         }
@@ -4287,7 +4278,7 @@ mod tests {
             assert!(
                 RuntimeKeymap::for_session(&config, /*workspace*/ true)
                     .unwrap_err()
-                    .contains("suspend")
+                    .contains("挂起")
             );
         }
         let mut keymap = TuiKeymap::default();

@@ -27,16 +27,17 @@ fn reset_confirmation_keeps_both_choices_at_wrap_boundary() {
             .content
             .chunks(usize::from(width))
             .map(|row| {
-                row.iter()
-                    .map(ratatui::buffer::Cell::symbol)
-                    .collect::<String>()
+                crate::test_cell_text::cells_text(row)
                     .trim_end()
                     .to_string()
             })
             .collect::<Vec<_>>()
             .join("\n");
         assert!(
-            text.contains("Go back"),
+            text.lines().any(|line| {
+                let name = line.trim_start().trim_start_matches('›').trim_start();
+                name.starts_with("返回") && !name.starts_with("返回记忆设置")
+            }),
             "missing cancel choice at width {width}"
         );
         snapshots.push(format!("width={width}\n{text}"));

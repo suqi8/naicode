@@ -1,8 +1,7 @@
 ---
 source: tui/src/chatwidget/rendering_tests.rs
-assertion_line: 281
-expression: "rows.join(\"\\n\")"
+expression: "rows.iter().map(|row| row.trim_end()).collect::<Vec<_>>().join(\"\\n\")"
 ---
 
 
-  Forking conversation…
+  正 在 分 叉 会 话 …

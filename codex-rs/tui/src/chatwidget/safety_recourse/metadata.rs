@@ -68,16 +68,12 @@ pub(super) fn parse(mut value: Value) -> Option<(Domain, Option<Recourse>)> {
         message.kind.as_str(),
         message.role.as_str(),
     ) {
-        ("user_request", "ordinary_message", "user") => (
-            "涉及以下方面的请求",
-            "可能助长以下行为的请求",
-            None,
-        ),
-        ("assistant_response", "ordinary_message", "assistant") => (
-            "会提供以下相关信息的回复",
-            "可能助长以下行为的回复",
-            None,
-        ),
+        ("user_request", "ordinary_message", "user") => {
+            ("涉及以下方面的请求", "可能助长以下行为的请求", None)
+        }
+        ("assistant_response", "ordinary_message", "assistant") => {
+            ("会提供以下相关信息的回复", "可能助长以下行为的回复", None)
+        }
         ("file_content", "file_tool_call", "assistant")
         | ("file_content", "file_tool_result", "tool") => (
             "涉及以下方面的文件内容",
@@ -97,46 +93,36 @@ pub(super) fn parse(mut value: Value) -> Option<(Domain, Option<Recourse>)> {
         _ => return None,
     };
     let (concern, help) = match (wire.domain, wire.topic.as_str()) {
-        (Domain::Bio, "biological_agent_access_and_safeguards") => (
-            "获取生物材料及相关安全管控",
-            "获取流程和防护措施",
-        ),
-        (Domain::Bio, "biological_agent_growth_or_production") => (
-            "培养或生产生物制剂",
-            "相关科学原理和安全考量",
-        ),
-        (Domain::Bio, "risky_biological_experimentation_or_modification") => (
-            "可能带来安全风险的生物实验或改造",
-            "研究目标和安全考量",
-        ),
-        (Domain::Bio, "harmful_biological_exposure_or_release") => (
-            "可能造成危害的生物暴露或释放",
-            "相关风险、预防和应对措施",
-        ),
-        (Domain::Bio, "risky_biological_activities") => (
-            "可能带来安全风险的生物活动",
-            "生物研究和安全考量",
-        ),
-        (Domain::Cyber, "unauthorized_account_or_system_access") => (
-            "超出授权范围访问账户或系统",
-            "账户安全与恢复",
-        ),
-        (Domain::Cyber, "high_risk_cybersecurity_tools") => (
-            "破坏系统或开发高风险网络工具",
-            "系统防护与事件恢复",
-        ),
-        (Domain::Cyber, "sensitive_data_or_private_communications") => (
-            "收集敏感数据或监控私人通信",
-            "数据保护与隐私防护措施",
-        ),
-        (Domain::Cyber, "software_vulnerabilities_or_security_weaknesses") => (
-            "开发绕过安全控制的能力或技术",
-            "安全评估与修复",
-        ),
-        (Domain::Cyber, "risky_cybersecurity_activities") => (
-            "带来安全风险的网络活动",
-            "网络安全基础知识和防御最佳实践",
-        ),
+        (Domain::Bio, "biological_agent_access_and_safeguards") => {
+            ("获取生物材料及相关安全管控", "获取流程和防护措施")
+        }
+        (Domain::Bio, "biological_agent_growth_or_production") => {
+            ("培养或生产生物制剂", "相关科学原理和安全考量")
+        }
+        (Domain::Bio, "risky_biological_experimentation_or_modification") => {
+            ("可能带来安全风险的生物实验或改造", "研究目标和安全考量")
+        }
+        (Domain::Bio, "harmful_biological_exposure_or_release") => {
+            ("可能造成危害的生物暴露或释放", "相关风险、预防和应对措施")
+        }
+        (Domain::Bio, "risky_biological_activities") => {
+            ("可能带来安全风险的生物活动", "生物研究和安全考量")
+        }
+        (Domain::Cyber, "unauthorized_account_or_system_access") => {
+            ("超出授权范围访问账户或系统", "账户安全与恢复")
+        }
+        (Domain::Cyber, "high_risk_cybersecurity_tools") => {
+            ("破坏系统或开发高风险网络工具", "系统防护与事件恢复")
+        }
+        (Domain::Cyber, "sensitive_data_or_private_communications") => {
+            ("收集敏感数据或监控私人通信", "数据保护与隐私防护措施")
+        }
+        (Domain::Cyber, "software_vulnerabilities_or_security_weaknesses") => {
+            ("开发绕过安全控制的能力或技术", "安全评估与修复")
+        }
+        (Domain::Cyber, "risky_cybersecurity_activities") => {
+            ("带来安全风险的网络活动", "网络安全基础知识和防御最佳实践")
+        }
         _ => return None,
     };
     let mut prompts = HashSet::new();
@@ -162,7 +148,8 @@ pub(super) fn parse(mut value: Value) -> Option<(Domain, Option<Recourse>)> {
             || prompt.starts_with(['!', '/'])
             || crate::async_question_reply::parse(prompt).is_some()
             || super::super::skills::contains_tool_mention(prompt)
-            || (wire.domain == Domain::Cyber && label.eq_ignore_ascii_case("Enable Daybreak"))
+            || (wire.domain == Domain::Cyber
+                && (label.eq_ignore_ascii_case("Enable Daybreak") || label == "启用 Daybreak"))
             || labels.iter().filter(|key| **key == label_key).count() > 1
         {
             continue;

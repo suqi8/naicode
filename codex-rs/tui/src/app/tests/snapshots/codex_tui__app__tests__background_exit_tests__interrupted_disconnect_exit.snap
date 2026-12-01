@@ -2,6 +2,6 @@
 source: tui/src/app/tests/background_exit_tests.rs
 expression: output
 ---
-Disconnected from this task. The current turn was stopped.
-To reconnect, run:
-  codex resume THREAD_ID
+已断开与此任务的连接，当前轮次已停止。
+要重新连接，请运行：
+  naicode resume THREAD_ID

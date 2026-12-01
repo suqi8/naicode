@@ -1332,7 +1332,7 @@ mod tests {
             let approval = params
                 .items
                 .iter()
-                .find(|item| item.name == "Yes, proceed")
+                .find(|item| item.name == "是，继续")
                 .expect("approval selection");
 
             assert_eq!(approval.display_shortcut, Some(expected_shortcut));
@@ -1899,10 +1899,10 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "Yes, just this once".to_string(),
-                "Yes, and allow this host for this conversation".to_string(),
-                "Yes, and allow this host in the future".to_string(),
-                "No, and tell Codex what to do differently".to_string(),
+                "是，仅此一次".to_string(),
+                "是，且本次对话内允许此主机".to_string(),
+                "是，且以后允许此主机".to_string(),
+                "否，并告诉 NaiCode 换一种做法".to_string(),
             ]
         );
     }
@@ -1925,9 +1925,9 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "Yes, proceed".to_string(),
-                "Yes, and don't ask again for this command in this session".to_string(),
-                "No, and tell Codex what to do differently".to_string(),
+                "是，继续".to_string(),
+                "是，且本会话内不再询问此命令".to_string(),
+                "否，并告诉 NaiCode 换一种做法".to_string(),
             ]
         );
     }
@@ -1959,8 +1959,8 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "Yes, proceed".to_string(),
-                "No, and tell Codex what to do differently".to_string(),
+                "是，继续".to_string(),
+                "否，并告诉 NaiCode 换一种做法".to_string(),
             ]
         );
     }
@@ -1975,10 +1975,10 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "Yes, grant these permissions for this turn".to_string(),
-                "Yes, grant for this turn with strict auto review".to_string(),
-                "Yes, grant these permissions for this session".to_string(),
-                "No, continue without permissions".to_string(),
+                "是，本轮授予这些权限".to_string(),
+                "是，本轮授予并启用严格自动审查".to_string(),
+                "是，本会话内授予这些权限".to_string(),
+                "否，不授予权限并继续".to_string(),
             ]
         );
     }
@@ -2010,7 +2010,7 @@ mod tests {
 
         assert_eq!(
             format_additional_permissions_rule(&additional_permissions),
-            Some("write `:root`; deny read glob `**/*.env`".to_string())
+            Some("写 `:root`; 拒绝读 glob `**/*.env`".to_string())
         );
     }
 
@@ -2037,7 +2037,7 @@ mod tests {
 
         assert_eq!(
             format_additional_permissions_rule(&additional_permissions),
-            Some("read `:workspace_roots/.git`".to_string())
+            Some("读 `:workspace_roots/.git`".to_string())
         );
     }
 
@@ -2171,20 +2171,16 @@ mod tests {
 
         let rendered: Vec<String> = (0..buf.area.height)
             .map(|row| {
-                (0..buf.area.width)
-                    .map(|col| buf[(col, row)].symbol().to_string())
-                    .collect()
+                crate::test_cell_text::cells_text((0..buf.area.width).map(|col| &buf[(col, row)]))
             })
             .collect();
 
         assert!(
-            rendered
-                .iter()
-                .any(|line| line.contains("Permission rule:")),
+            rendered.iter().any(|line| line.contains("权限规则：")),
             "expected permission-rule line, got {rendered:?}"
         );
         assert!(
-            rendered.iter().any(|line| line.contains("network;")),
+            rendered.iter().any(|line| line.contains("网络;")),
             "expected network permission text, got {rendered:?}"
         );
     }
@@ -2421,10 +2417,10 @@ mod tests {
             })
             .collect();
         let expected = vec![
-            "✔ You approved codex to run".to_string(),
-            "  git add tui/src/render/".to_string(),
-            "  mod.rs tui/src/render/".to_string(),
-            "  renderable.rs this time".to_string(),
+            "✔ 你已批准 NaiCode 运行 git".to_string(),
+            "  add tui/src/render/mod.rs".to_string(),
+            "  tui/src/render/".to_string(),
+            "  renderable.rs（仅此一次）".to_string(),
         ];
         assert_eq!(rendered, expected);
     }
@@ -2438,7 +2434,7 @@ mod tests {
         );
         assert_eq!(
             render_history_cell_lines(approved.as_ref(), /*width*/ 80),
-            vec!["✔ You approved this request this time".to_string()]
+            vec!["✔ 你已批准本次请求（仅此一次）".to_string()]
         );
 
         let approved_for_session = history_cell::new_approval_decision_cell(
@@ -2448,7 +2444,7 @@ mod tests {
         );
         assert_eq!(
             render_history_cell_lines(approved_for_session.as_ref(), /*width*/ 80),
-            vec!["✔ You approved this request every time this session".to_string()]
+            vec!["✔ 你已批准本次请求（本会话内每次）".to_string()]
         );
     }
 
@@ -2491,10 +2487,7 @@ mod tests {
         let decision = decision.expect("expected decision cell in history");
         assert_eq!(
             render_history_cell_lines(decision.as_ref(), /*width*/ 80),
-            vec![
-                "✔ You approved codex network access to https://example.com:8443 this time"
-                    .to_string(),
-            ]
+            vec!["✔ 你已批准 NaiCode 访问网络 https://example.com:8443（仅此一次）".to_string(),]
         );
     }
 

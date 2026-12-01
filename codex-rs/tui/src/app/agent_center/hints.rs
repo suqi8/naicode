@@ -127,7 +127,11 @@ impl AgentsOverviewView {
             ("archive", &self.agents_keymap.archive, "归档"),
             ("hide", &self.agents_keymap.hide, "隐藏"),
             ("delete", &self.agents_keymap.delete, "删除"),
-            ("toggle_pin", &self.agents_keymap.toggle_pin, "置顶/取消置顶"),
+            (
+                "toggle_pin",
+                &self.agents_keymap.toggle_pin,
+                "置顶/取消置顶",
+            ),
         ] {
             if (action != "new_worktree" || self.worktrees_enabled)
                 && (action != "toggle_pin" || self.can_toggle_selected_pin())

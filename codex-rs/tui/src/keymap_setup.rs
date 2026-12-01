@@ -828,15 +828,8 @@ mod tests {
         let area = buf.area();
         (0..area.height)
             .map(|row| {
-                let mut line = String::new();
-                for col in 0..area.width {
-                    let symbol = buf[(col, row)].symbol();
-                    if symbol.is_empty() {
-                        line.push(' ');
-                    } else {
-                        line.push_str(symbol);
-                    }
-                }
+                let line =
+                    crate::test_cell_text::cells_text((0..area.width).map(|col| &buf[(col, row)]));
                 line.trim_end().to_string()
             })
             .collect::<Vec<_>>()
@@ -1154,11 +1147,11 @@ mod tests {
                 ))
                 .collect::<Vec<_>>(),
             vec![
-                ("Open Agents", Some("unbound"), false),
-                ("Toggle Vim Mode", Some("unbound"), false),
-                ("Previous Permission Mode", Some("unbound"), false),
-                ("Next Permission Mode", Some("unbound"), false),
-                ("Kill Whole Line", Some("unbound"), false),
+                ("Open Agents", Some("未绑定"), false),
+                ("Toggle Vim Mode", Some("未绑定"), false),
+                ("Previous Permission Mode", Some("未绑定"), false),
+                ("Next Permission Mode", Some("未绑定"), false),
+                ("Kill Whole Line", Some("未绑定"), false),
             ]
         );
     }
@@ -1170,12 +1163,12 @@ mod tests {
         let debug_tab = params.tabs.last().expect("debug tab");
 
         assert_eq!(debug_tab.id, KEYMAP_DEBUG_TAB_ID);
-        assert_eq!(debug_tab.label, "Debug");
+        assert_eq!(debug_tab.label, "调试");
         assert_eq!(debug_tab.items.len(), 1);
-        assert_eq!(debug_tab.items[0].name, "Inspect keypresses");
+        assert_eq!(debug_tab.items[0].name, "检查按键");
         assert_eq!(
             debug_tab.items[0].description.as_deref(),
-            Some("Press Enter, then any key to inspect it (Ctrl+C exits)")
+            Some("按 Enter 开始，然后按任意键查看（Ctrl+C 退出）")
         );
         assert!(
             params
@@ -1386,7 +1379,7 @@ mod tests {
         let params = build_keymap_picker_params(&runtime, &TuiKeymap::default());
         let rendered = render_picker(params, /*width*/ 78);
 
-        assert!(rendered.contains("Keymap"));
+        assert!(rendered.contains("快捷键"));
         assert!(rendered.contains("Open Transcript"));
         assert!(rendered.contains("ctrl-t"));
         assert!(!rendered.contains("Selected Action"));
@@ -1505,10 +1498,10 @@ mod tests {
         );
 
         assert_eq!(params.view_id, Some(KEYMAP_ACTION_MENU_VIEW_ID));
-        let replace = selection_item(&params, "Replace binding");
-        let add_alternate = selection_item(&params, "Add alternate binding");
-        let remove = selection_item(&params, "Remove custom binding");
-        let back = selection_item(&params, "Back to shortcuts");
+        let replace = selection_item(&params, "替换绑定");
+        let add_alternate = selection_item(&params, "添加备用绑定");
+        let remove = selection_item(&params, "移除自定义绑定");
+        let back = selection_item(&params, "返回快捷键");
         assert_eq!(
             remove.disabled_reason.as_deref(),
             Some("没有可移除的自定义根级覆盖")
@@ -1589,7 +1582,7 @@ mod tests {
 
         let rendered = render_debug(&view, /*width*/ 100);
         assert!(rendered.contains("global.copy (Copy)"));
-        assert!(rendered.contains("[Custom]"));
+        assert!(rendered.contains("[自定义]"));
     }
 
     #[test]
@@ -1603,7 +1596,7 @@ mod tests {
 
         let rendered = render_debug(&view, /*width*/ 100);
         assert!(rendered.contains("composer.queue (Queue)"));
-        assert!(rendered.contains("[Custom global]"));
+        assert!(rendered.contains("[自定义（全局）]"));
     }
 
     #[test]
@@ -1705,7 +1698,7 @@ mod tests {
         let remove_idx = action_menu
             .items
             .iter()
-            .position(|item| item.name == "Remove custom binding")
+            .position(|item| item.name == "移除自定义绑定")
             .expect("remove custom binding menu item");
         pane.show_selection_view(action_menu);
 

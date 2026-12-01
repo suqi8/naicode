@@ -2,10 +2,10 @@
 source: tui/src/analytics/summary_tests.rs
 expression: "screen(&mut view, 64, 60)"
 ---
-" Usage · Plus                                                   "
-"  Overview   Usage   Messages   Plugins   Skills   Chats        "
+" 用量 · Plus                                                    " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  概览   用量   消息   插件   技能   会话                       " Hidden by multi-width symbols: [(3, " "), (5, " "), (10, " "), (12, " "), (17, " "), (19, " "), (24, " "), (26, " "), (31, " "), (33, " "), (38, " "), (40, " ")]
 " ────────────────────────────────────────────────────────────── "
-" g Cumulative                                                   "
+" g 累计                                                         " Hidden by multi-width symbols: [(4, " "), (6, " ")]
 "                                                                "
 "                                                                "
 "                                                                "
@@ -19,17 +19,17 @@ expression: "screen(&mut view, 64, 60)"
 "                         @example.user                          "
 "                              Plus                              "
 "                                                                "
-"        142.3B                7B                44h 7m          "
-"   Lifetime tokens       Peak tokens         Longest chat       "
+"        142.3B                7B            44 小时 7 分钟      " Hidden by multi-width symbols: [(48, " "), (50, " "), (55, " "), (57, " ")]
+"      累计 token        单日峰值 token         最长会话         " Hidden by multi-width symbols: [(7, " "), (9, " "), (25, " "), (27, " "), (29, " "), (31, " "), (48, " "), (50, " "), (52, " "), (54, " ")]
 "                                                                "
-"            158 days                       160 days             "
-"         Current streak                 Longest streak          "
+"             158 天                         160 天              " Hidden by multi-width symbols: [(18, " "), (49, " ")]
+"          当前连续天数                   最长连续天数           " Hidden by multi-width symbols: [(11, " "), (13, " "), (15, " "), (17, " "), (19, " "), (21, " "), (42, " "), (44, " "), (46, " "), (48, " "), (50, " "), (52, " ")]
 "                                                                "
-" Token activity                                                 "
-" Last 12 months                                                 "
+" Token 活动                                                     " Hidden by multi-width symbols: [(8, " "), (10, " ")]
+" 最近 12 个月                                                   " Hidden by multi-width symbols: [(2, " "), (4, " "), (10, " "), (12, " ")]
 "                                                                "
-"       Mar       Apr     May       Jun     Jul     Aug          "
-" max                                                         █  "
+"       3月       4月     5月       6月     7月     8月          " Hidden by multi-width symbols: [(9, " "), (19, " "), (27, " "), (37, " "), (45, " "), (53, " ")]
+" 峰值                                                        █  " Hidden by multi-width symbols: [(2, " "), (4, " ")]
 "                                                             █  "
 "                                                             █  "
 "                                                             █  "
@@ -37,28 +37,28 @@ expression: "screen(&mut view, 64, 60)"
 "                                                             █  "
 "   0                                                         █  "
 "                                                                "
-"    Running total · top 300                                     "
+"    累计总量 · 最高 300                                         " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (16, " "), (18, " ")]
 "                                                                "
-" Activity insights                                              "
+" 活动洞察                                                       " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " ")]
 "                                                                "
-" Fast Mode                                                  37% "
-" Most used reasoning                                 high · 26% "
-" Skills explored                                            147 "
-" Total skills used                                       13,190 "
-" Total chats                                             21,482 "
+" 快速模式                                                   37% " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " ")]
+" 最常用推理强度                                      high · 26% " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " ")]
+" 用过的技能数                                               147 " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " ")]
+" 技能使用总次数                                          13,190 " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " ")]
+" 会话总数                                                21,482 " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " ")]
 "                                                                "
-" Most used plugins and skills                                   "
+" 最常用的插件和技能                                             " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " "), (18, " ")]
 "                                                                "
-" $review                                             1,142 runs "
-" @GitHub                                             1,059 runs "
+" $review                                               1,142 次 " Hidden by multi-width symbols: [(62, " ")]
+" @GitHub                                               1,059 次 " Hidden by multi-width symbols: [(62, " ")]
 "                                                                "
-" Statistics as of Sep 9, 2026                                   "
-"                                                                "
-"                                                                "
+" 统计截至 2026年9月9日                                          " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (15, " "), (18, " "), (21, " ")]
 "                                                                "
 "                                                                "
 "                                                                "
 "                                                                "
 "                                                                "
-" esc back                                                       "
-" tab report · z dashboard · ? help · R refresh                  "
+"                                                                "
+"                                                                "
+" esc 返回                                                       " Hidden by multi-width symbols: [(6, " "), (8, " ")]
+" tab 报告 · z 仪表盘 · ? 帮助 · R 刷新                          " Hidden by multi-width symbols: [(6, " "), (8, " "), (15, " "), (17, " "), (19, " "), (26, " "), (28, " "), (35, " "), (37, " ")]

@@ -2,10 +2,10 @@
 source: tui/src/app/tests/pagination_completion_tests.rs
 expression: "afternoon_clock.replace_all(&snapshots.join(\"\\n\\n--- next overlapping page ---\\n\\n\"),\n\"at 2:$1 PM\",)"
 ---
-Earlier messages are available — press ⌃t to view the full transcript
+更早的消息可查看——按 ⌃t 查看完整对话记录
 • Middle answer
 
-  Worked for 2m 5s • Sep 6, 2000 at 2:33 PM
+  耗时 2m 5s • 2000年9月6日 2:33 PM
 
 --- next overlapping page ---
 
@@ -15,7 +15,7 @@ Earlier messages are available — press ⌃t to view the full transcript
 
 • Oldest answer
 
-  Worked for 2m 5s • Sep 6, 2000 at 2:32 PM
+  耗时 2m 5s • 2000年9月6日 2:32 PM
 
 
 › Middle prompt
@@ -23,4 +23,4 @@ Earlier messages are available — press ⌃t to view the full transcript
 
 • Middle answer
 
-  Worked for 2m 5s • Sep 6, 2000 at 2:33 PM
+  耗时 2m 5s • 2000年9月6日 2:33 PM

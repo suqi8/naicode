@@ -1,7 +1,7 @@
 ---
 source: tui/src/history_cell/tests.rs
-expression: "render_lines(&cell.display_lines(100)).join(\"\\n\")"
+expression: "render_lines(&cell.transcript_lines(100)).join(\"\\n\")"
 ---
-⚠ A background Codex service is running v0.156.0, different from your Codex CLI v0.0.0.
-  Use /daemon to manage the local background server.
-  Updating may interrupt active or queued work.
+⚠ 后台 Codex 服务正在运行 v0.156.0，版本不同于你的 Codex CLI v0.0.0。
+  使用 /daemon 管理本地后台服务。
+  更新可能会中断正在进行或排队中的工作。

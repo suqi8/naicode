@@ -3,12 +3,12 @@ source: tui/src/app/sidebar_agent_status_tests.rs
 expression: rows
 ---
                                      +
- Open in sidebar
- › + New side chat
-     Available after first message
- Subagents  2
+ 在侧边栏中打开
+ › + 新建侧边对话
+     发送首条消息后可用
+ 子代理  2
    ○ Source navigation reviewer with…
-     Idle
+     空闲
    ○ Builder
-     Completed
- esc back · ↑/↓ move · ⌃x - hide pane
+     已完成
+ esc 返回 · ↑/↓ 移动 · ⌃x - 隐藏面板

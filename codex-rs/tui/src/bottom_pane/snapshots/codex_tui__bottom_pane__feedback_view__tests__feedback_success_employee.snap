@@ -2,9 +2,9 @@
 source: tui/src/bottom_pane/feedback_view.rs
 expression: rendered
 ---
-• Feedback uploaded. You can share this in #codex-feedback:
+• 反馈已上传。 你可以在 #codex-feedback 中分享：
 
   http://go/codex-feedback-internal
 
-  Sentry Feedback ID: thread-2
-  Sentry URL: https://go/codex-feedback/thread-2
+  Sentry 反馈 ID：thread-2
+  Sentry 链接：https://go/codex-feedback/thread-2

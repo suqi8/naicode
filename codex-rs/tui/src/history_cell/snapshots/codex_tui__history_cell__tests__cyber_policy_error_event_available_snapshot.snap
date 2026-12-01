@@ -2,11 +2,10 @@
 source: tui/src/history_cell/tests.rs
 expression: rendered
 ---
-ⓘ This content can’t be shown
-  Daybreak is currently off. If you’re doing authorized security work, turn it
-  on and try your request again.
-  Learn more: https://help.openai.com/en/articles/20001326
+ⓘ 无法显示此内容
+  Daybreak 当前未开启。如果你在从事经授权的安全工作，请开启后重试你的请求。
+  了解更多: https://help.openai.com/en/articles/20001326
 
-ⓘ This content can’t be shown
-  Some cybersecurity requests are still limited, even when Daybreak is on.
-  Learn more: https://help.openai.com/en/articles/20001326
+ⓘ 无法显示此内容
+  即使已开启 Daybreak，部分网络安全请求仍会受限。
+  了解更多: https://help.openai.com/en/articles/20001326

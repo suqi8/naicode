@@ -9,10 +9,10 @@ expression: "render_snapshot(&view, Rect::new(0, 0, 72, view.desired_height(72))
   Plan and reference events from your calendar
 
   Install this app in your browser, then return here.
-  Newly installed apps can take a few minutes to appear in /apps.
-  After installed, use $ to insert this app into the prompt.
+  新 安 装 的 应 用 可 能 需 要 几 分 钟 才 会 出 现 在  /apps 中 。
+  安 装 完 成 后 ， 使 用  $ 将 此 应 用 插 入 到 提 示 词 中 。
 
 
-› 1. Install on ChatGPT
-  2. Back
-  tab / ↑ ↓ move · enter select · esc close
+› 1. 在  ChatGPT 上 安 装
+  2. 返 回
+  tab / ↑ ↓ 移 动  · enter 选 择  · esc 关 闭

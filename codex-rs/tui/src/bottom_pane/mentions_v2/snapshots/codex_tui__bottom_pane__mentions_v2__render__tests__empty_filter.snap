@@ -2,10 +2,10 @@
 source: tui/src/bottom_pane/mentions_v2/render_tests.rs
 expression: text(&buffer)
 ---
-  Mentions
-  Files, directories, plugins, skills and tasks
+  提及
+  文件、目录、插件、技能和任务
 
-   All Results   Filesystem Only   Plugins
+   全部结果   仅文件系统   插件
 
   new-query
 
@@ -18,4 +18,4 @@ expression: text(&buffer)
 
 
 
-  enter/tab insert · esc close · ↑/↓ select · ←/→ filter
+  enter/tab 插入 · esc 关闭 · ↑/↓ 选择 · ←/→ 筛选

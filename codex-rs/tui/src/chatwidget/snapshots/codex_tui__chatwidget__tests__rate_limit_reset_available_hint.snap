@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/usage.rs
 expression: rendered
 ---
-• You have 2 usage limit resets available. Run /usage to use one.
+• 你有 2 次用量限额重置可用，运行 /usage 即可使用。

@@ -115,7 +115,7 @@ impl Renderable for VoiceStrip {
         let can_mute = !connecting || self.state.microphone_live || self.state.microphone_muted;
         if can_mute
             && available < status.width() + full_controls.width() + 1
-            && available >= "语音 ".len() + full_controls.width() + 2
+            && available >= "语音 ".width() + full_controls.width() + 2
         {
             status.spans.pop();
         }
@@ -146,12 +146,14 @@ impl Renderable for VoiceStrip {
         if !self.state.animations || area.height < 2 {
             return;
         }
+        const MIC_LABEL: &str = "  麦克风 ";
+        const SPEAKER_LABEL: &str = "  codex ";
         let meter_width = available
-            .saturating_sub(/*rhs*/ 14)
+            .saturating_sub(MIC_LABEL.width() + SPEAKER_LABEL.width())
             .saturating_div(/*rhs*/ 2)
             .min(/*other*/ 6);
         let mut meters = Vec::with_capacity(meter_width * 2 + 2);
-        meters.push("  麦克风 ".dim());
+        meters.push(MIC_LABEL.dim());
         append_voice_history(
             &mut meters,
             &self.state.microphone_history,
@@ -159,7 +161,7 @@ impl Renderable for VoiceStrip {
             Color::Cyan,
             self.state.microphone_muted || !self.state.microphone_live,
         );
-        meters.push("  codex ".dim());
+        meters.push(SPEAKER_LABEL.dim());
         append_voice_history(
             &mut meters,
             &self.state.speaker_history,

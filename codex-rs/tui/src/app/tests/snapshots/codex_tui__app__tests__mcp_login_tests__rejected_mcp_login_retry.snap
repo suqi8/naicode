@@ -2,5 +2,5 @@
 source: tui/src/app/tests/mcp_login_tests.rs
 expression: "messages.join(\"\\n\")"
 ---
-• Signed in to enterprise.
+• 已登录 enterprise。
 ■ Unknown MCP server typo

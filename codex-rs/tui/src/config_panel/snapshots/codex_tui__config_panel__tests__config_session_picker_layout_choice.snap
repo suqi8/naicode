@@ -3,11 +3,11 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&picker, 100)"
 ---
 
-  Session picker layout
-  Choose tighter rows or a roomier list when resuming and forking conversations
+  会话选择器布局
+  恢复和分叉对话时，选择紧凑的行或宽松的列表
 
 
-› 1. Dense (current)
-  2. Comfortable
+› 1. 紧凑（当前）
+  2. 宽松
 
-  enter select · esc back
+  enter 选择 · esc 返回

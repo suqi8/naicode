@@ -3,16 +3,16 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&panel, 140)"
 ---
 
-  Configuration
-  Changes save automatically
+  配置
+  更改会自动保存
 
-   Appearance   Notifications   Input   Sessions   Text selection
+   外观   通知   输入   会话   文本选择
 
-› Keyboard shortcuts    Configure ›          Browse actions and remap their keys
-  Start in Vim mode     [ ] Off              Start new composers in Vim mode and use /vim for the current composer
-  Paste detection       [x] On               Recognize pasted-text bursts and keep multiline input together
-  Mouse scroll speed    1× ›                 Adjust how far the fullscreen transcript scrolls with the mouse wheel
+› 键盘快捷键       配置 ›               浏览各项操作并重新绑定按键
+  以 Vim 模式启动  [ ] 关               新输入框以 Vim 模式启动；当前输入框可使用 /vim 切换
+  粘贴检测         [x] 开               识别成段粘贴的文本，保持多行输入完整
+  鼠标滚动速度     1× ›                 调整全屏对话记录中鼠标滚轮每次滚动的距离
 
 
 
-  left/right group · / search · enter open · esc clear search/close
+  left/right 切换分组 · / 搜索 · enter 打开 · esc 清除搜索/关闭

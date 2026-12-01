@@ -1425,8 +1425,8 @@ async fn replayed_mcp_tool_call_stays_active_until_completion() {
 
     assert!(drain_insert_history(&mut rx).is_empty());
     let active = active_blob(&chat);
-    assert!(active.contains("Calling"));
-    assert!(!active.contains("MCP tool call completed without a result"));
+    assert!(active.contains("正在调用"));
+    assert!(!active.contains("MCP 工具调用已完成，但没有返回结果"));
 
     if let AppServerThreadItemPayload::McpToolCall { status, .. } = &mut item {
         *status = codex_app_server_protocol::McpToolCallStatus::Completed;
@@ -1435,9 +1435,7 @@ async fn replayed_mcp_tool_call_stays_active_until_completion() {
     assert!(chat.transcript.active_cell.is_none());
     let completed = drain_insert_history(&mut rx);
     assert_eq!(completed.len(), 1);
-    assert!(
-        lines_to_single_string(&completed[0]).contains("MCP tool call completed without a result")
-    );
+    assert!(lines_to_single_string(&completed[0]).contains("MCP 工具调用已完成，但没有返回结果"));
 }
 
 #[tokio::test]
@@ -1489,7 +1487,7 @@ async fn failed_repl_mcp_tool_call_preserves_status_and_result() {
               └ Script failed
                 {"exit_code": 0, "output": "ready", "chunk_id": "chunk-1"}
                 Script error:
-                +1 line (⌃t to view transcript)
+                +1 行（按 ⌃t 查看会话记录）
             "#);
         }
         assert_eq!(

@@ -7,9 +7,9 @@ expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 70))"
 
 › 1. Notify owner
 
-  Press a number to choose
+  按数字键选择
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  test-model-a default · /tmp/project
-  ? for shortcuts
+  test-model-a 默认 · /tmp/project
+  ? 查看快捷键

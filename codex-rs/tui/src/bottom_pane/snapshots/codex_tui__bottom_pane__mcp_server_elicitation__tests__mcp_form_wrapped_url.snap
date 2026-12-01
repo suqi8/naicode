@@ -3,14 +3,14 @@ source: tui/src/bottom_pane/mcp_server_elicitation.rs
 expression: snapshot_buffer(&buf)
 ---
                                         
-  Field 1/1 (1 required unanswered)     
+  字 段  1/1（ 1 个 必 填 项 未 回 答 ）           
   Review https://github.com/openai/     
   codex/pull/12345?diff=split before    
   choosing.                             
                                         
   Continue                              
-  › 1. True                             
-    2. False                            
+  › 1. 是                                
+    2. 否                                
                                         
                                         
                                         
@@ -20,4 +20,4 @@ expression: snapshot_buffer(&buf)
                                         
                                         
                                         
-  enter to submit | esc to cancel
+  enter 提 交  | esc 取 消

@@ -1,11 +1,10 @@
 ---
 source: tui/src/chatwidget/tests/exec_flow.rs
-assertion_line: 1229
 expression: combined
 ---
 Chat:
-  Worked for [duration] • [completion time]
+  耗时 [duration] • [completion time]
 
 Transcript:
-• Waited for background terminal · just fix
-  Worked for [duration] • [completion time]
+• 已等待后台终端 · just fix
+  耗时 [duration] • [completion time]

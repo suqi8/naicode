@@ -3,12 +3,12 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&picker, 100)"
 ---
 
-  Copy on select
-  Copy transcript, footer, and composer selections on release; Auto follows terminal defaults
+  选中即复制
+  松开鼠标时复制对话记录、页脚和输入框中的选中内容；「自动」跟随终端默认设置
 
 
-› 1. Auto (default) (current)
-  2. On
-  3. Off
+› 1. 自动（默认）（当前）
+  2. 开
+  3. 关
 
-  enter select · esc back
+  enter 选择 · esc 返回

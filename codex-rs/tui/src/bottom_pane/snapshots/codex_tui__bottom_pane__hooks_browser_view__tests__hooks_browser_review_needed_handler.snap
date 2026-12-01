@@ -3,18 +3,18 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: "render_lines(&view, 112)"
 ---
                                                                                                                 
-  PreToolUse hooks                                                                                              
-  1 hook needs review before it can run.                                                                        
+  PreToolUse 钩子                                                                                                 
+  有 1 个钩子需先审查才能运行。                                                                                              
                                                                                                                 
-› [!]  1  Unnamed hook · new                                                                                    
+› [!]  1  未命名钩子 · 新增                                                                                            
                                                                                                                 
-  Event     PreToolUse                                                                                          
-  Matcher   Bash                                                                                                
-  Source    User config - /tmp/hooks.json                                                                       
-  Command   /tmp/pre-tool-use-check.sh                                                                          
-  Mode      Sync                                                                                                
-  Timeout   30s                                                                                                 
-  Trust     New hook - review required                                                                          
+  事件      PreToolUse                                                                                            
+  匹配器    Bash                                                                                                   
+  来源      用户配置 - /tmp/hooks.json                                                                                
+  命令      /tmp/pre-tool-use-check.sh                                                                            
+  模式      同步                                                                                                    
+  超时      30s                                                                                                   
+  信任      新钩子 - 需要审查                                                                                            
                                                                                                                 
                                                                                                                 
-  t trust · esc back
+  t 信任 · esc 返回

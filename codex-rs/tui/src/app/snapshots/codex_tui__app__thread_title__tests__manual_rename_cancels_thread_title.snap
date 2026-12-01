@@ -1,9 +1,8 @@
 ---
 source: tui/src/app/thread_title_tests.rs
-assertion_line: 363
 expression: normalize_snapshot_paths(popup)
 ---
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-5.2 default · /tmp/project · Keep this title
-  ← for agents · ? for shortcuts
+  gpt-5.2 默认 · /tmp/project · Keep this title
+  ← 查看代理 · ? 查看快捷键

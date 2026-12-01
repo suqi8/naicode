@@ -180,7 +180,7 @@ async fn provider_switch_blocks_cached_choices_in_old_and_new_chats() {
     chat.open_reasoning_popup(model.clone());
     *chat.model_catalog().provider_write.lock().await = true;
     chat.dismiss_stale_model_picker();
-    insta::assert_snapshot!(chat.model_picker_unavailable().unwrap(), @"The model list may be out of date. Restart the app server and TUI to refresh /model.");
+    insta::assert_snapshot!(chat.model_picker_unavailable().unwrap(), @"模型列表可能已过期。请重启 app server 和 TUI 以刷新 /model。");
     assert!(chat.no_modal_or_popup_active());
     assert!(!chat.on_models_loaded(request, Ok(vec![model])));
     for thread in [original, ThreadId::new()] {

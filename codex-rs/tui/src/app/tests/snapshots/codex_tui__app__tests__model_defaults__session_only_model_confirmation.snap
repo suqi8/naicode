@@ -2,11 +2,11 @@
 source: tui/src/app/tests/model_defaults_tests.rs
 expression: "messages.join(\"\\n\")"
 ---
-• Model changed to gpt-5.6-terra high standard for this session only
-■ Unexpected argument 'fast'. Use '--reasoning=<level>' or '--speed=<tier>'.
-■ Unknown command setting `--speeed`.
-■ Reasoning level 'invalid' is unavailable for gpt-5.6-terra. Available: low, medium, high, xhigh, max, ultra.
-■ Command setting `--speed` requires a value.
-■ Command setting `--reasoning` requires a value.
-■ Command setting `--reasoning` requires a value.
-■ Command setting `--speed` was provided more than once.
+• 模型已切换为 gpt-5.6-terra high 标准（仅限本次会话）
+■ 意外的参数 'fast'。请使用 '--reasoning=<level>' 或 '--speed=<tier>'。
+■ 未知的命令设置 `--speeed`。
+■ gpt-5.6-terra 不支持推理强度 'invalid'。可用：low, medium, high, xhigh, max, ultra。
+■ 命令设置 `--speed` 需要一个值。
+■ 命令设置 `--reasoning` 需要一个值。
+■ 命令设置 `--reasoning` 需要一个值。
+■ 命令设置 `--speed` 被重复指定。

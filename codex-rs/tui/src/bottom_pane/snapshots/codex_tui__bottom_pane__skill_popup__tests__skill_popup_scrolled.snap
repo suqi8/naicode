@@ -15,7 +15,7 @@ Buffer {
         "  Mention 07  [Skill] Description 07                                    ",
         "› Mention 08  [Skill] Description 08                                    ",
         "↓                                                                       ",
-        "  enter insert · esc close                                              ",
+        "  enter 插入 · esc 关闭                                                 ", // hidden by multi-width symbols: [(9, " "), (11, " "), (20, " "), (22, " ")]
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
@@ -39,8 +39,14 @@ Buffer {
         x: 0, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 2, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 7, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 17, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
-        x: 20, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 26, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 9, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 10, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 11, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 12, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 15, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 18, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 20, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 21, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 22, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }

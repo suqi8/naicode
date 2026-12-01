@@ -2,7 +2,7 @@
 source: tui/src/app/tests/patch_approval_tests.rs
 expression: normalize_snapshot_paths(expanded)
 ---
-• Edited 3 files (+5 -2)
+• 已编辑 3 个文件 (+5 -2)
   └ a-added.txt (+4 -0)
     1 +alpha
     2 +beta
@@ -13,16 +13,16 @@ expression: normalize_snapshot_paths(expanded)
     1 -old
 
 
-  Would you like to make the following edits?
+  是否进行以下修改？
 
-  Description: Apply proposed file edits
-  Destination: /tmp/project/a-added.txt
-  Destination: /tmp/project/m-updated.txt
-  Destination: /tmp/project/z-deleted.txt
+  说明：应用建议的文件修改
+  目标文件：/tmp/project/a-added.txt
+  目标文件：/tmp/project/m-updated.txt
+  目标文件：/tmp/project/z-deleted.txt
 
 
-› 1. Yes, proceed (y)
-  2. Yes, and don't ask again for these files (a)
-  3. No, and tell Codex what to do differently (esc)
+› 1. 是，继续 (y)
+  2. 是，且不再询问这些文件 (a)
+  3. 否，并告诉 NaiCode 换一种做法 (esc)
 
-  Press enter to confirm or esc to cancel
+  按 enter 确认，或 esc 取消

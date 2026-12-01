@@ -127,11 +127,11 @@ fn feedback_releases_navigation_targets_and_expiry_restores_them() {
     let mut buffer = Buffer::empty(area);
     assert!(view.composer_gap_has_content(area.width, /*hint*/ None, Instant::now()));
     view.render_composer_gap(Some(area), /*hint*/ None, &mut buffer, Instant::now());
-    assert!(text(&buffer).contains("Back to bottom"));
+    assert!(text(&buffer).contains("回到底部"));
     view.show_copy_feedback(&Ok(CopyStatus::Unconfirmed), /*characters*/ 3);
     buffer.reset();
     view.render_composer_gap(Some(area), /*hint*/ None, &mut buffer, Instant::now());
-    assert!(!text(&buffer).contains("Back to bottom"));
+    assert!(!text(&buffer).contains("回到底部"));
     assert!(!view.is_following());
     view.copy_feedback.as_mut().unwrap().expires_at = Some(Instant::now());
     buffer.reset();
@@ -139,7 +139,7 @@ fn feedback_releases_navigation_targets_and_expiry_restores_them() {
         view.render_composer_gap(Some(area), /*hint*/ None, &mut buffer, Instant::now()),
         None
     );
-    assert!(text(&buffer).contains("Back to bottom"));
+    assert!(text(&buffer).contains("回到底部"));
     view.jump_to_latest();
     render(&mut view, &cells, /*width*/ 60, /*height*/ 3);
     assert!(!view.composer_gap_has_content(area.width, /*hint*/ None, Instant::now()));

@@ -334,7 +334,7 @@ async fn rejects_duplicate_labels_across_server_pages() -> color_eyre::Result<()
     assert_eq!(
         error.to_string(),
         format!(
-            "Multiple sessions match 'same-label' (including {} and {}); use a session UUID to disambiguate.",
+            "有多个会话匹配“same-label”（包括 {} 和 {}）；请改用会话 UUID 指定。",
             relevant_ids[2], relevant_ids[0]
         )
     );
@@ -561,7 +561,7 @@ async fn verifies_name_uniqueness_across_server_pages() -> color_eyre::Result<()
                     .expect_err("timestamp-only cursors cannot prove uniqueness")
                     .to_string(),
                 format!(
-                    "Cannot verify a unique session label across server pages; matching session UUID: {thread_id}. Use it only if this is the session you want."
+                    "无法跨服务器分页确认会话名称唯一；匹配的会话 UUID：{thread_id}。请确认这就是你要的会话后再使用它。"
                 )
             );
         } else {

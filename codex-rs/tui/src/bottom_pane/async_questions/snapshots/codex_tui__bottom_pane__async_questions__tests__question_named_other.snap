@@ -3,10 +3,10 @@ source: tui/src/bottom_pane/async_questions/state_tests.rs
 expression: buffer_text(&buffer)
 ---
 
-  2 of 2
+  第  2/2 题
   Second
 
-  › 1. Other
-    2. Other (write an answer)
+  › 1. 其 他
+    2. 其 他 （ 自 行 填 写 回 答 ）
 
-  enter submit   ⌃] skip   ⇧→ prev question
+  enter 提 交    ⌃] 跳 过    ⇧→ 上 一 题

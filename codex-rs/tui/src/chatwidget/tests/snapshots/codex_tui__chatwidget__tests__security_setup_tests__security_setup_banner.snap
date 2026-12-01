@@ -1,6 +1,5 @@
 ---
 source: tui/src/chatwidget/tests/security_setup_tests.rs
-assertion_line: 19
 expression: rendered
 ---
   Keep using Daybreak mode
@@ -10,9 +9,9 @@ expression: rendered
 
 › 1. Set up security
 
-  Press a number to choose · esc to dismiss · type to continue
+  按数字键选择 · esc 关闭 · 直接输入以继续
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  test-model-a default · /tmp/project
-  ? for shortcuts
+  test-model-a 默认 · /tmp/project
+  ? 查看快捷键

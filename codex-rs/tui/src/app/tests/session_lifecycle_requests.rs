@@ -1204,7 +1204,7 @@ async fn daybreak_command_persists_and_confirms_each_selection() -> Result<()> {
     app.submit_thread_op(&mut server, thread_id, unsupported_turn.clone())
         .await?;
     assert!(recorded_params(&requests, "turn/start").is_empty());
-    assert!(next_history_message(&mut events).contains("Daybreak support for model standard-only"));
+    assert!(next_history_message(&mut events).contains("standard-only 不支持 Daybreak"));
 
     app.chat_widget
         .set_side_conversation_active(/*active*/ true);
@@ -2196,10 +2196,10 @@ async fn read_only_history_hides_the_statusline_until_interactive_resume() -> Re
         .await?;
     assert!(app.chat_widget.statusline_state().is_none());
     let footer = render_bottom_popup(&app.chat_widget, /*width*/ 100);
-    insta::assert_snapshot!(footer, @r"
-    › Ask Codex to do anything
+    insta::assert_snapshot!(footer, @"
+    › 让 NaiCode 帮你做任何事
 
-      ? for shortcuts
+      ? 查看快捷键
     ");
 
     for window in [Some(100_000), None] {
@@ -2746,16 +2746,16 @@ async fn archive_opens_command_center_before_the_server_replies() -> Result<()> 
             task.abort();
             let frame = render_bottom_popup(&app.chat_widget, /*width*/ 120);
             let error = &frame[frame
-                .find("  无 法 完 成 操 作")
+                .find("  无法完成操作")
                 .expect("expected archive error dialog")..];
             insta::assert_snapshot!(error, @"
-              Unable to complete action
-              Failed to archive thread 11111111-1111-4111-8111-111111111111: failed to archive session
+              无法完成操作
+              归档智能体会话 11111111-1111-4111-8111-111111111111 失败：failed to archive session
 
 
-            › 1. Return to command center
+            › 1. 返回指挥中心
 
-              enter select · esc back
+              enter 选择 · esc 返回
             ");
             assert!(app.agents_overview.visible_thread_ids.contains(&thread_id));
             assert_eq!(
@@ -2846,10 +2846,10 @@ async fn archive_progress_scenario(owned_screen: bool) -> Result<()> {
     insta::assert_snapshot!(
         rendered
             .lines()
-            .find(|line| line.contains("Archiving"))
+            .find(|line| line.contains("正在归档"))
             .expect("archive progress hint")
             .trim(),
-        @"Archiving…"
+        @"正在归档…"
     );
     assert_eq!(app.current_displayed_thread_id(), Some(thread_id));
     assert!(app.side_threads.contains_key(&side_id));
@@ -2857,7 +2857,7 @@ async fn archive_progress_scenario(owned_screen: bool) -> Result<()> {
         app.chat_widget.composer_draft_snapshot().text,
         "Unsent draft"
     );
-    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Archiving"));
+    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("正在归档"));
     if owned_screen {
         tui.set_owned_screen(/*owned*/ false)?;
     }
@@ -4742,9 +4742,9 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
             overlay.render(area, &mut buffer);
             (area.y..area.bottom())
                 .map(|y| {
-                    (area.x..area.right())
-                        .map(|x| buffer[(x, y)].symbol())
-                        .collect::<String>()
+                    crate::test_cell_text::cells_text(
+                        (area.x..area.right()).map(|x| &buffer[(x, y)]),
+                    )
                 })
                 .collect::<Vec<_>>()
                 .join("\n")
@@ -4753,7 +4753,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
         render_overlay(overlay);
         overlay.set_highlight_cell(Some(0));
         let partial = render_overlay(overlay);
-        assert!(partial.contains("Earlier messages available."));
+        assert!(partial.contains("有更早的消息可查看。"));
         assert!(!partial.contains("NAICODE"));
         assert!(!partial.contains("This is a test announcement"));
         assert!(!partial.contains('%'));
@@ -4763,7 +4763,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
             TuiEvent::Key(KeyEvent::new(KeyCode::Home, KeyModifiers::NONE)),
         )?;
         let loading = render_overlay(overlay);
-        assert!(loading.contains("Loading earlier messages…"));
+        assert!(loading.contains("正在加载更早的消息…"));
         assert!(!loading.contains("NAICODE"));
         assert!(!loading.contains('%'));
     } else {
@@ -5968,26 +5968,26 @@ async fn change_directory_scenario() -> Result<()> {
     assert_snapshot!(history().join(""), @"■ 无法检查文件夹信任状态：文件夹信任设置已变更。请以受限设置重新打开目标位置。");
     app.app_server_target = crate::AppServerTarget::Embedded;
     for (path, kind, expected) in [
-        ("missing", "local", "Cannot access directory"),
-        ("../config.toml", "local", "Not a directory"),
-        (r"C:\bad", "workspace", "not supported for remote"),
-        ("~", "executor", "not supported for remote"),
-        ("../trusted", "stale", "requires an idle primary session"),
-        ("../trusted", "running", "another agent is running"),
-        ("../trusted", "active", "another agent is running"),
-        ("../trusted", "mcp", "inventory is still loading"),
-        ("../unknown", "main", "background terminals"),
-        ("../unknown", "child", "background terminals"),
-        ("../trusted", "approval", "approval policy override"),
-        ("../trusted", "profile", "permission profile override"),
+        ("missing", "local", "无法访问目录"),
+        ("../config.toml", "local", "不是目录"),
+        (
+            r"C:\bad",
+            "workspace",
+            "远程工作区或远程执行环境不支持切换目录",
+        ),
+        ("~", "executor", "远程工作区或远程执行环境不支持切换目录"),
+        ("../trusted", "stale", "切换目录需要主会话处于空闲状态"),
+        ("../trusted", "running", "另一个智能体正在运行"),
+        ("../trusted", "active", "另一个智能体正在运行"),
+        ("../trusted", "mcp", "MCP 清单仍在加载中"),
+        ("../unknown", "main", "后台终端"),
+        ("../unknown", "child", "后台终端"),
+        ("../trusted", "approval", "延续审批策略覆盖设置失败"),
+        ("../trusted", "profile", "延续权限配置覆盖设置失败"),
         ("../trusted", "reviewer", "reviewer"),
         ("../trusted", "standalone_reviewer", "reviewer"),
-        ("../p", "named", "different settings"),
-        (
-            "../trusted",
-            "restored",
-            "Permission profile cannot be preserved",
-        ),
+        ("../p", "named", "权限配置文件的设置不同"),
+        ("../trusted", "restored", "无法保留权限配置文件"),
         ("../p", "keymap", "open_transcript"),
     ] {
         app.config.approvals_reviewer = ApprovalsReviewer::User;
@@ -6121,7 +6121,7 @@ async fn change_directory_scenario() -> Result<()> {
         assert_eq!(app.chat_widget.thread_id(), Some(original));
         assert_eq!(app.config.cwd, current.clone().abs());
         assert_eq!(rec(&requests, "thread/unsubscribe").len(), expected);
-        assert!(history().join("").contains("change"));
+        assert!(history().join("").contains("切换"));
     }
     let removed = recorded_params(&requests, "thread/unsubscribe");
     let archived = recorded_params(&requests, "thread/archive");
@@ -6231,7 +6231,7 @@ async fn change_directory_scenario() -> Result<()> {
     let approval = app.config.permissions.approval_policy.value();
     assert_eq!(approval, AskForApproval::UnlessTrusted.to_core());
     assert_eq!(rec(req, "thread/fork")[0]["approvalPolicy"], "untrusted");
-    let warning = "Project-local config, hooks, and exec policies are disabled";
+    let warning = "项目级配置、钩子和执行策略在项目被信任前处于禁用状态";
     assert!(history().iter().any(|line| line.contains(warning)));
     let untrusted_permissions = app.config.permissions.permission_profile().clone();
     assert_eq!(app.chat_widget.config_panel_tui.mouse_scroll_speed, None);
@@ -6255,7 +6255,7 @@ async fn change_directory_scenario() -> Result<()> {
     assert!(
         panel
             .lines()
-            .any(|line| { line.contains("鼠 标 滚 动 速 度") && line.contains("1.75×") })
+            .any(|line| { line.contains("鼠标滚动速度") && line.contains("1.75×") })
     );
     app.chat_widget.handle_key_event(KeyCode::Enter.into());
     let handoff = std::iter::from_fn(|| events.try_recv().ok())
@@ -6269,7 +6269,7 @@ async fn change_directory_scenario() -> Result<()> {
         crate::config_panel::ResumeCurrentAvailability::Available,
     );
     let picker = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-    assert!(picker.contains("1.75× (current)"));
+    assert!(picker.contains("1.75×（当前）"));
     server.shutdown().await?;
     proxy.await??;
     Ok(())
@@ -6399,7 +6399,7 @@ fn fresh_session_keeps_its_name_and_draft_when_cycling_backends() -> Result<()> 
                     backends.session_at_mut(backends.displayed),
                     AppEvent::ChooseNewSessionCheckout { name: None },
                 ).await?;
-                assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("使 用 当 前  Git 工 作 树"));
+                assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("使用当前 Git 工作树"));
                 app.chat_widget.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
                 assert_eq!(app.current_displayed_thread_id(), Some(thread_id));
                 assert_eq!(recorded_params(&requests, "thread/start").len(), 1);
@@ -6635,7 +6635,7 @@ fn session_lifecycle_avoids_redundant_subagent_metadata_reads() -> Result<()> {
                             let rendered =
                                 lines_to_single_string(&cell.display_lines(/*width*/ 80));
                             rendered
-                                .contains("Failed to name the forked session")
+                                .contains("为分叉的会话命名失败")
                                 .then_some(rendered)
                         }
                         _ => None,
@@ -6643,7 +6643,7 @@ fn session_lifecycle_avoids_redundant_subagent_metadata_reads() -> Result<()> {
                     .expect("fork naming error history cell");
                 insta::assert_snapshot!(
                     name_error,
-                    @"■ Failed to name the forked session: thread/name/set failed in TUI"
+                    @"■ 为分叉的会话命名失败：thread/name/set failed in TUI"
                 );
                 assert!(matches!(take_backfill_counts(&requests), (0, 0) | (0, 1)));
 
@@ -6723,16 +6723,16 @@ fn session_lifecycle_avoids_redundant_subagent_metadata_reads() -> Result<()> {
                     render_bottom_popup(&app.chat_widget, /*width*/ 80)
                         .replace(&root_thread_id.to_string(), "[root]")
                         .replace(&child_thread_id.to_string(), "[child]"),
-                    @r###"
-                      Subagents
-                      Select an agent to watch. ⌥← previous, ⌥→ next.
+                    @"
+                  子代理
+                  选择要观察的代理。⌥← 上一个，⌥→ 下一个。
 
 
-                    › 1. • Main [default] (current)  [root]
-                      2. • /root/worker              [child]
+                › 1. • Main [default]（当前）  [root]
+                  2. • /root/worker            [child]
 
-                      enter select · esc back
-                    "###
+                  enter 选择 · esc 返回
+                "
                 );
                 assert_eq!(take_backfill_counts(&requests), (0, 0));
                 tokio::time::timeout(Duration::from_secs(5), started_rx).await??;
@@ -7057,13 +7057,13 @@ async fn command_center_read_only_open_requests_and_failure_preservation() -> Re
             let error = render_bottom_popup(&app.chat_widget, /*width*/ 96);
             insta::allow_duplicates! {
                 insta::assert_snapshot!(error, @"
-                  Unable to complete action
-                  Couldn't load this conversation. Please try again.
+                  无法完成操作
+                  无法加载此对话，请重试。
 
 
-                › 1. Return to command center
+                › 1. 返回指挥中心
 
-                  enter select · esc back
+                  enter 选择 · esc 返回
                 ");
             }
             assert_eq!(app.current_displayed_thread_id(), Some(current_id));
@@ -7099,10 +7099,10 @@ async fn command_center_read_only_open_requests_and_failure_preservation() -> Re
                         }
                         _ => None,
                     })
-                    .find(|message| message.contains("Showing up to 100 recent prompts"))
+                    .find(|message| message.contains("仅显示最近 100 条提示"))
                     .expect("summary history notice");
                 insta::allow_duplicates! {
-                    insta::assert_snapshot!(notice, @"• Showing up to 100 recent prompts and final replies. Intermediate messages and tool activity are unavailable.");
+                    insta::assert_snapshot!(notice, @"• 仅显示最近 100 条提示和最终回复，中间消息和工具活动不可用。");
                 }
                 assert!(serde_json::to_string(&turns)?.contains("Saved final answer"));
                 assert!(!recorded_params(&requests, "thread/items/list").is_empty());
@@ -7192,10 +7192,10 @@ async fn provider_error_preserves_partial_history_notice() -> Result<()> {
                 }
                 _ => None,
             })
-            .find(|message| message.contains("Showing up to 100 recent prompts"))
+            .find(|message| message.contains("仅显示最近 100 条提示"))
             .expect("provider error should preserve the partial-history notice");
         insta::allow_duplicates! {
-            insta::assert_snapshot!(notice, @"• Showing up to 100 recent prompts and final replies. Intermediate messages and tool activity are unavailable.");
+            insta::assert_snapshot!(notice, @"• 仅显示最近 100 条提示和最终回复，中间消息和工具活动不可用。");
         }
         assert!(
             recorded_params(&requests, "thread/turns/list")

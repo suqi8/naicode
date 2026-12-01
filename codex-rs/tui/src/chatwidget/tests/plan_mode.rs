@@ -9,7 +9,7 @@ fn paste_hidden_plan_shell_payload(chat: &mut ChatWidget) -> String {
     chat.handle_paste(payload.clone());
     assert_eq!(
         chat.bottom_pane.composer_text(),
-        format!("/plan [Pasted Content {} chars]", payload.len())
+        format!("/plan [已粘贴 {} 个字符]", payload.len())
     );
     payload
 }
@@ -429,9 +429,9 @@ async fn plan_mode_reasoning_override_is_marked_current_in_reasoning_popup() {
     let popup: String = render_bottom_popup(&chat, /*width*/ 100)
         .split_whitespace()
         .collect();
-    assert!(popup.contains("低(current)"));
+    assert!(popup.contains("低（当前）"));
     assert!(
-        !popup.contains("高(current)"),
+        !popup.contains("高（当前）"),
         "expected Plan override to drive current reasoning label, got: {popup}"
     );
 }

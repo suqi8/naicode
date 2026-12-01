@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/guardian.rs
 expression: "normalize_snapshot_paths(render_bottom_popup(&chat, 80))"
 ---
-• Reviewing approval request (0s • esc to interrupt)
-  └ send input to terminal 42: "confirm\n"
+• 正在审核审批请求 (0s • 按 esc 中断)
+  └ 向终端 42 发送输入："confirm\n"
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts
+  GPT-5.6-Sol 默认 · /tmp/project
+  ? 查看快捷键

@@ -255,8 +255,8 @@ fn rejects_plain_printable_prefixes_outside_vim() {
 
     let error = RuntimeKeymap::from_config(&config).expect_err("typing must not start a chord");
 
-    assert!(error.contains("outside Vim"), "{error}");
-    assert!(error.contains("ordinary text input"), "{error}");
+    assert!(error.contains("在 Vim 和命令中心之外"), "{error}");
+    assert!(error.contains("普通文本输入"), "{error}");
 }
 
 #[test]
@@ -337,7 +337,7 @@ fn rejects_plain_escape_inside_a_chord() {
 
     let error = RuntimeKeymap::from_config(&config).expect_err("Esc cancels pending chords");
 
-    assert!(error.contains("reserved for cancelling"), "{error}");
+    assert!(error.contains("保留用于取消未完成的组合键"), "{error}");
 }
 
 #[test]
@@ -360,7 +360,7 @@ fn rejects_unix_suspend_key_in_any_chord_stroke() {
         let error = RuntimeKeymap::from_config(&config)
             .expect_err("the Unix suspend key must not be consumed");
 
-        assert!(error.contains("suspending"), "{error}");
+        assert!(error.contains("挂起终端"), "{error}");
     }
 }
 

@@ -18,13 +18,7 @@ pub(super) fn screen(view: &AgentsOverviewView, width: u16, height: u16) -> Stri
     crate::chatwidget::tests::helpers::normalize_agent_center_snapshot(
         buf.content
             .chunks(usize::from(width))
-            .map(|row| {
-                row.iter()
-                    .map(ratatui::buffer::Cell::symbol)
-                    .collect::<String>()
-                    .trim_end()
-                    .to_owned()
-            })
+            .map(|row| crate::test_cell_text::cells_text(row).trim_end().to_owned())
             .collect::<Vec<_>>()
             .join("\n"),
     )
@@ -220,7 +214,7 @@ async fn live_center_sorts_arrivals_and_status_transitions_by_update_time() {
     let alpha_y = painted_row(&text, "Alpha");
     assert_eq!(
         text.lines().nth(usize::from(alpha_y) + 1).unwrap().trim(),
-        "Working"
+        "运行中"
     );
     let point = |y| (area.right() - 3, area.y + y).into();
 
@@ -231,7 +225,7 @@ async fn live_center_sorts_arrivals_and_status_transitions_by_update_time() {
     let mut view = app.agents_overview_view(threads.clone(), Some(bravo));
     assert_eq!(view.thread_ids(), vec![bravo, delta, alpha, charlie]);
     // A heading and a blank row in the list don't select or activate a task.
-    let heading = painted_row(&text, "Working  ");
+    let heading = painted_row(&text, "运行中  ");
     let blank = area.height - 3;
     assert!(
         text.lines()
@@ -419,11 +413,11 @@ async fn live_center_columns() {
         .insert(ThreadId::from_u128(/*value*/ 47));
     let mut view = app.agents_overview_view(threads, Some(current));
     let narrow = screen(&view, /*width*/ 50, /*height*/ 24);
-    assert!(narrow.contains("● 出错: ☁️  Failed task"));
+    assert!(narrow.contains("● 出错: ☁️ Failed task"));
     assert!(
         narrow
             .lines()
-            .any(|line| { line.contains("☁️  A longer task title") && line.contains('…') })
+            .any(|line| { line.contains("☁️ A longer task title") && line.contains('…') })
     );
     insta::assert_snapshot!(screen(&view, /*width*/ 160, /*height*/ 22));
     view.pinned_thread_ranks = None;
@@ -755,7 +749,7 @@ async fn live_center_navigation_and_complete_hints() {
     }
     view.handle_key_event(KeyCode::Esc.into());
     view.handle_key_event(repeat_help);
-    assert!(screen(&view, /*width*/ 40, /*height*/ 24).contains("Tasks"));
+    assert!(screen(&view, /*width*/ 40, /*height*/ 24).contains("任务"));
     assert!(!view.is_complete());
     view.handle_key_event(KeyCode::Esc.into());
     assert!(view.is_complete());
@@ -816,29 +810,29 @@ async fn live_center_fixed_shortcuts_yield_to_configured_actions() {
         view.handle_key_event(KeyCode::Esc.into());
         assert!(!view.is_complete());
         if key.code == KeyCode::Char('?') {
-            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("? help"));
+            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("? 帮助"));
         }
         if key.code == KeyCode::Enter {
-            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("enter open"));
+            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("enter 打开"));
             view.handle_key_event(KeyCode::Char('?').into());
-            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("enter open"));
+            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("enter 打开"));
             app.agents_overview
                 .view_state
                 .lock()
                 .unwrap()
                 .server_version_notice = Some("Version notice".into());
-            assert!(screen(&view, /*width*/ 100, /*height*/ 24).contains("f9 back"));
+            assert!(screen(&view, /*width*/ 100, /*height*/ 24).contains("f9 返回"));
             view.handle_key_event(KeyCode::Esc.into());
-            assert!(screen(&view, /*width*/ 100, /*height*/ 24).contains("Task shortcuts"));
+            assert!(screen(&view, /*width*/ 100, /*height*/ 24).contains("任务快捷键"));
             view.handle_key_event(KeyCode::F(9).into());
-            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("Task shortcuts"));
+            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("任务快捷键"));
             app.agents_overview
                 .view_state
                 .lock()
                 .unwrap()
                 .server_version_notice = None;
             view.handle_key_event(KeyCode::Char('/').into());
-            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("enter open"));
+            assert!(!screen(&view, /*width*/ 100, /*height*/ 24).contains("enter 打开"));
         }
         view.handle_key_event(key);
         assert!(!view.is_complete());
@@ -912,12 +906,14 @@ async fn live_center_search_row_appears_only_while_editing() {
     let mut buf = ratatui::buffer::Buffer::empty(area);
     view.render(area, &mut buf);
     let header = &buf.content[3 * 88..4 * 88];
-    let text = header
-        .iter()
-        .map(ratatui::buffer::Cell::symbol)
-        .collect::<String>();
-    let styles =
-        ["Tasks", "Status", "Updated"].map(|label| header[text.find(label).unwrap()].style());
+    let column = |label: &str| {
+        let first = label.chars().next().unwrap().to_string();
+        header
+            .iter()
+            .position(|cell| cell.symbol() == first)
+            .unwrap()
+    };
+    let styles = ["任务", "状态", "更新时间"].map(|label| header[column(label)].style());
     assert_eq!(styles, [styles[0]; 3]);
     let idle = screen(&view, area.width, area.height);
     for key in [KeyCode::Char('/'), KeyCode::F(3)] {
@@ -988,7 +984,7 @@ async fn overview_clears_voice_badge_after_async_close() -> Result<()> {
     let view = app.agents_overview_view(vec![thread], Some(owner));
     app.agents_overview.visible_thread_ids = view.thread_ids();
     app.chat_widget.show_bottom_pane_view(Box::new(view));
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("  voice"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("  语音"));
     let mut server = crate::start_embedded_app_server_for_picker(&app.config).await?;
     let mut tui = crate::tui::test_support::make_test_tui()?;
     app.deliver_background_voice_notification(
@@ -1003,7 +999,7 @@ async fn overview_clears_voice_badge_after_async_close() -> Result<()> {
     while let Ok(event) = events.try_recv() {
         Box::pin(app.handle_event(&mut tui, &mut server, event)).await?;
     }
-    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("  voice"));
+    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("  语音"));
     server.shutdown().await?;
     Ok(())
 }
@@ -1177,13 +1173,14 @@ async fn workspace_navigation_preserves_the_draft_and_reading_position() -> Resu
         let screen = buffer_text(buffer);
         assert_eq!(app.workspace_center_owns_input(), center_focused, "{label}");
         if size == wide && wide_styles.len() < 2 {
-            wide_styles.push([title, "All 1", "Keep this draft"].map(|text| {
+            wide_styles.push([title, "全部 1", "Keep this draft"].map(|text| {
                 let (row, prefix) = screen
                     .lines()
                     .enumerate()
                     .find_map(|(row, line)| Some((row, line.split_once(text)?.0)))
                     .expect("visible task, filter and draft");
-                buffer[(prefix.chars().count() as u16, row as u16)].style()
+                let column = unicode_width::UnicodeWidthStr::width(prefix) as u16;
+                buffer[(column, row as u16)].style()
             }));
         }
         if matches!(label, "Wide Command Center" | "Narrow Command Center") {

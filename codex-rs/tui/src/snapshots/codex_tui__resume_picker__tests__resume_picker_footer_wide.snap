@@ -3,5 +3,5 @@ source: tui/src/resume_picker.rs
 expression: "footer_snapshot(&state, 220, 20)"
 ---
 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 0 / 0 · 100% ─
- enter resume   esc start new   ⌃c quit   tab focus sort/filter   ←/→ change option
- ⌃o dense view   ⌃t transcript   ⌃e expand   ↑/↓ browse
+ enter 恢复   esc 新建会话   ⌃c 退出   tab 聚焦排序/筛选   ←/→ 切换选项
+ ⌃o 紧凑视图   ⌃t 会话记录   ⌃e 展开   ↑/↓ 浏览

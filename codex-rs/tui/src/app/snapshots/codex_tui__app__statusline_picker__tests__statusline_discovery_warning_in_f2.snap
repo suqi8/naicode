@@ -2,15 +2,15 @@
 source: tui/src/app/statusline_picker_tests.rs
 expression: warning
 ---
-  Warnings · 1 of 1 · Status line provider discovery
+  警告 · 第 1/1 条 · 状态栏提供方发现
 
-  Global provider inventory: request failed.
-  beta: no result by the 5-second discovery deadline.
-  mail: no result by the 5-second discovery deadline.
-  chat: no result by the 5-second discovery deadline.
-  docs: no result by the 5-second discovery deadline.
-  Additional affected servers: 1.
+  全局提供方清单：请求失败。
+  beta：5 秒发现时限内无结果。
+  mail：5 秒发现时限内无结果。
+  chat：5 秒发现时限内无结果。
+  docs：5 秒发现时限内无结果。
+  其他受影响的服务器：1 个。
 
 
 
-  k keep & next · esc dismiss & close · ⌃o copy
+  k 保留并看下一条 · esc 忽略并关闭 · ⌃o 复制

@@ -361,9 +361,7 @@ async fn snapshot_formatter_empty_success_and_failed_patch_keep_their_outcomes()
     );
     let replayed = take_history_cells(&mut rx);
     assert_eq!(replayed.len(), 1);
-    insta::assert_snapshot!(lines_to_single_string(&replayed[0].display_lines(/*width*/ 80)), @"
-    ✘ Failed to apply patch
-    ");
+    insta::assert_snapshot!(lines_to_single_string(&replayed[0].display_lines(/*width*/ 80)), @"✘ 补丁应用失败");
 }
 
 fn patch_item(status: AppServerPatchApplyStatus) -> AppServerThreadItemPayload {

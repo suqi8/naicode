@@ -3,20 +3,20 @@ source: tui/src/chatwidget/tests/exec_flow.rs
 expression: "renders[0]"
 ---
 Compact:
-• Explored
-  └ List missing (exit 1)
-    Read index.html
+• 已探索
+  └ 列出 missing（退出码 1）
+    读取 index.html
 
-• Ran echo boundary
+• 已运行 echo boundary
   └ run output
 
-• Explored
-  └ Read later.txt
+• 已探索
+  └ 读取 later.txt
 
 • Checking one more file.
 
-• Explored
-  └ Read final.txt
+• 已探索
+  └ 读取 final.txt
 
 Expanded:
 $ ls missing

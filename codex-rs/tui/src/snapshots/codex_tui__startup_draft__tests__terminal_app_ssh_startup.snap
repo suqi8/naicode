@@ -4,8 +4,8 @@ expression: "frames.join(\"\\n---\\n\").replace(crate::version::CODEX_CLI_VERSIO
 ---
 terminal_app_over_ssh=false, owned=true
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
 
@@ -16,16 +16,16 @@ terminal_app_over_ssh=false, owned=true
 
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  ? for shortcuts
+  ? 查看快捷键
 ---
 terminal_app_over_ssh=true, owned=false
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  ? for shortcuts
+  ? 查看快捷键

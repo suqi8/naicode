@@ -3,18 +3,18 @@ source: tui/src/chatwidget/tests/questions_tests.rs
 expression: "format!(\"NORMAL\\n{normal}\\n\\nSEARCH\\n{search}\")"
 ---
 NORMAL
-• Queued follow-up inputs
+• 排队的后续输入
 
   Which way?
 
     1. Named
   › 2. alpha beta
        alpha gamma
-                                                                   Vim: Normal
-  enter submit   ⌃] skip   ⇧→ main prompt
+                                                                  Vim 普通模式
+  enter 提交   ⌃] 跳过   ⇧→ 返回主输入框
 
 SEARCH
-• Queued follow-up inputs
+• 排队的后续输入
 
   Which way?
 
@@ -22,5 +22,5 @@ SEARCH
   › 2. alpha beta
        alpha gamma
        /gamma
-                                                                   Vim: Normal
-  enter submit   ⌃] skip   ⇧→ main prompt
+                                                                  Vim 普通模式
+  enter 提交   ⌃] 跳过   ⇧→ 返回主输入框

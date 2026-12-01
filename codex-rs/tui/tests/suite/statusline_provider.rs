@@ -90,16 +90,16 @@ async fn statusline_reads_the_selected_stdio_resource_on_the_displayed_thread() 
         };
         let mut terminal = PtyCodex::start_cli(&cwd, client, &args)?;
         terminal
-            .wait_for_screen("Initializing…")
+            .wait_for_screen("正在初始化…")
             .with_context(|| format!("{mode:?} initialization"))?;
         assert!(!receipt.exists());
         if mode == Setup::Embedded {
             terminal.write_input(b"/raw on\r")?;
-            terminal.wait_for_screen("Raw output mode on")?;
+            terminal.wait_for_screen("原始输出模式已开启")?;
         }
         fs::write(&barrier, "")?;
         if mode == Setup::ProjectShadow {
-            terminal.wait_for_screen("Status line unavailable · /statusline")?;
+            terminal.wait_for_screen("状态栏不可用 · /statusline")?;
             assert!(!receipt.exists());
             assert!(!shadow.exists());
         } else {
@@ -117,11 +117,11 @@ async fn statusline_reads_the_selected_stdio_resource_on_the_displayed_thread() 
                 .context("missing displayed thread ID")?;
             terminal.wait_for_screen(&format!("Provider thread {thread}"))?;
             terminal.write_input(b"/status\r")?;
-            terminal.wait_for_screen("Session:")?;
+            terminal.wait_for_screen("会话:")?;
             let status = terminal.screen_contents();
             let session = status
                 .lines()
-                .find(|line| line.contains("Session:"))
+                .find(|line| line.contains("会话:"))
                 .context("missing Session row")?;
             assert!(
                 session.contains(thread),
@@ -130,15 +130,15 @@ async fn statusline_reads_the_selected_stdio_resource_on_the_displayed_thread() 
             if mode == Setup::Embedded {
                 assert_eq!(state["app"]["display_mode"], "raw");
                 terminal.write_input(b"/raw off\r")?;
-                terminal.wait_for_screen("Raw output mode off")?;
+                terminal.wait_for_screen("原始输出模式已关闭")?;
                 terminal.wait_for_screen(&format!("Provider thread {thread} (standard)"))?;
                 terminal.write_input(b"/statusline\r")?;
-                terminal.wait_for_screen("Choose a status line provider")?;
-                for row in ["Default status line", "fixture / sandbox_meta"] {
+                terminal.wait_for_screen("选择状态栏提供方")?;
+                for row in ["默认状态栏", "fixture / sandbox_meta"] {
                     terminal.write_input(b"\r")?;
                     terminal.wait_for_screen(row)?;
                     terminal.write_input(b"2")?;
-                    terminal.wait_for_screen("Configure Status Line")?;
+                    terminal.wait_for_screen("配置状态栏")?;
                 }
                 terminal.write_input(b"\x1b")?;
                 terminal.wait_for_screen(&format!("Provider thread {thread} (standard)"))?;
@@ -152,7 +152,7 @@ async fn statusline_reads_the_selected_stdio_resource_on_the_displayed_thread() 
                     toml::Value::String("replacement".into());
                 fs::write(&local_config, toml::to_string(&config)?)?;
                 terminal.write_input(b"/new\r")?;
-                terminal.wait_for_screen("Status line unavailable · /statusline")?;
+                terminal.wait_for_screen("状态栏不可用 · /statusline")?;
             }
             assert_eq!(state["thread"]["workspace"], json!({"cwd": cwd}));
         }

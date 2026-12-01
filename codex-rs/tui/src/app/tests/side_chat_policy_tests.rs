@@ -194,9 +194,9 @@ async fn saved_side_chat_title_uses_only_its_first_direct_input() -> Result<()> 
         assert_eq!(parent.name.as_deref(), Some("Release plan"));
         server.shutdown().await?;
     }
-    insta::assert_snapshot!(labels.join("\n"), @r"
+    insta::assert_snapshot!(labels.join("\n"), @"
     Windows CI failure
-    [Image]
+    [图片]
     ");
     Ok(())
 }

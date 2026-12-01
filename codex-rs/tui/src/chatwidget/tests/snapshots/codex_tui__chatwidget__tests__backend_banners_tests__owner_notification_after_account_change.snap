@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/backend_banners_tests.rs
 expression: rendered
 ---
-• Limit increase requested.
+• 已申请提高上限。

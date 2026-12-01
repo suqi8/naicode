@@ -112,9 +112,9 @@ fn unfinished_and_rejected_patches_keep_their_outcome() {
     .join("\n");
 
     insta::assert_snapshot!(rendered, @"
-    • Patch application in progress
-    • Patch application declined
-    ✘ Failed to apply patch
+    • 补丁正在应用
+    • 补丁应用已被拒绝
+    ✘ 补丁应用失败
     ");
 }
 
@@ -184,14 +184,14 @@ fn tool_and_notice_projection_uses_normal_transcript_presentation() {
         .join("\n");
 
     insta::assert_snapshot!(rendered, @"
-    >> Code review started: current changes <<
-    • Searched for 'pagination' in https://example.com
-    • Viewed image diagram.png
-    • Generated Image:
+    >> 代码审查已开始：current changes <<
+    • 已查找 'pagination' 位于 https://example.com
+    • 已查看图片 diagram.png
+    • 已生成图片：
       └ A diagram of the history pages
-    • Image generation · in_progress
-    • Completed `/root/reviewer`
-    << Code review finished: No findings >>
-    • Context compacted
+    • 图像生成 · in_progress
+    • 已完成 `/root/reviewer`
+    << 代码审查已完成：No findings >>
+    • 上下文已压缩
     ");
 }

@@ -9,10 +9,11 @@ use crate::startup_draft::tests::quiet_startup_test_pump;
 use pretty_assertions::assert_eq;
 
 fn frame_text(tui: &tui::Tui) -> String {
-    last_rendered_buffer(&tui.terminal)
+    let buffer = last_rendered_buffer(&tui.terminal);
+    buffer
         .content
-        .iter()
-        .map(ratatui::buffer::Cell::symbol)
+        .chunks(usize::from(buffer.area.width.max(1)))
+        .map(crate::test_cell_text::cells_text)
         .collect()
 }
 
@@ -130,7 +131,7 @@ async fn owned_startup_preserves_loading_until_resume_replay_is_applied() -> Res
         )?;
         let loading = last_rendered_buffer(&tui.terminal).clone();
         let loading_cursor = tui.terminal.last_known_cursor_pos;
-        assert!(frame_text(&tui).contains("Resuming session…"));
+        assert!(frame_text(&tui).contains("正在恢复会话…"));
 
         let has_answer = !items.is_empty();
         let turns = if has_answer {
@@ -193,9 +194,9 @@ async fn owned_startup_renders_visible_decisions_and_overview_before_pending_eve
         assert!(!events.is_empty());
         app.render_startup_frame(&mut tui, &events)?;
         assert!(frame_text(&tui).contains(if overview {
-            "智 能 体 指 挥 中 心"
+            "智能体指挥中心"
         } else {
-            "沙 箱"
+            "沙箱"
         }));
         tui.set_owned_screen(/*owned*/ false)?;
     }

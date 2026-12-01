@@ -2,12 +2,12 @@
 source: tui/src/chatwidget/tests/mcp_startup.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Select a review preset
+  选择审查预设
 
 
-› 1. Review against a base branch  (PR Style)
-  2. Review uncommitted changes
-  3. Review a commit
-  4. Custom review instructions
+› 1. 对照基线分支审查  （PR 风格）
+  2. 审查未提交的更改
+  3. 审查某个提交
+  4. 自定义审查说明
 
-  enter select · esc back
+  enter 选择 · esc 返回

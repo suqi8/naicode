@@ -2,15 +2,15 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Plugins
-  Browse plugins from available marketplaces.
-  Installed 0 of 3 available plugins.
+  插件
+  浏览可用应用市场中的插件。
+  已安装 0/3 个可用插件。
 
-   All Plugins   Installed (0)   OpenAI Curated   Workspace   Add Marketplace
+   全部插件   已安装（0）   OpenAI 精选   工作区   添加应用市场
 
   sla
 
-› [-] Slack      Available   Press Enter to install or view plugin details
+› [-] Slack     可安装   按 Enter 安装或查看插件详情
 
 
 
@@ -19,4 +19,4 @@ expression: popup
 
 
 
-  ←/→ tabs · enter details · tab toggle · esc close
+  ←/→ 切换标签 · enter 详情 · tab 开关 · esc 关闭

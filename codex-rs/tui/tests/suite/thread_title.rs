@@ -74,12 +74,12 @@ status_line = ['thread-title']",
     terminal.wait_for_screen("Continue anyway")?;
     // Startup can drain pending input after it first draws the installation prompt.
     let deadline = Instant::now() + Duration::from_secs(/*secs*/ 30);
-    while terminal.screen_contains("1 unanswered") {
+    while terminal.screen_contains("1 个未回答") {
         anyhow::ensure!(Instant::now() < deadline, "installation prompt stayed open");
         terminal.write_input(b"2")?;
         terminal.read_output(Duration::from_millis(/*millis*/ 50))?;
     }
-    terminal.wait_for_screen("answer: Continue anyway")?;
+    terminal.wait_for_screen("回答： Continue anyway")?;
     terminal.wait_for_screen("Foreground turn completed")?;
     terminal.wait_for_screen("Check service health")?;
     assert!(

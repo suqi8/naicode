@@ -1,9 +1,8 @@
 ---
 source: tui/src/app/tests.rs
-assertion_line: 2769
-expression: "render_bottom_popup(&app.chat_widget, 80)"
+expression: "normalize_snapshot_paths(render_bottom_popup(&app.chat_widget, 80))"
 ---
-› Viewing sub-agent — direct input is disabled
+› 正在查看子代理 — 直接输入已禁用
 
-  GPT-6.2-Sol default · /tmp/project · child-1 [worker]
-  ← for agents · ? for shortcuts
+  GPT-6.2-Sol 默认 · /tmp/project · child-1 [worker]
+  ← 查看代理 · ? 查看快捷键

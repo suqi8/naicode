@@ -2,14 +2,14 @@
 source: tui/src/analytics/plan_tests.rs
 expression: rendered
 ---
-› 5-hour limits
+› 5 小时限额
 
-› Sep 2 10:00 AM – Sep 2 3:00 PM *                                          125%
+› 9月2日 10:00 AM – 9月2日 3:00 PM *                                        125%
 
-  Weekly limits
+  每周限额
 
-› Sep 1 12:00 AM – Sep 8 12:00 AM *                                Not available
-Some periods aren't available yet
-Usage as of Sep 2 12:00 PM UTC · * current at last update
-Available since Sep 1 12:00 AM UTC
-Amounts and period boundaries are approximate; recent activity may be delayed
+› 9月1日 12:00 AM – 9月8日 12:00 AM *                                     不可用
+部分周期暂不可用
+用量截至 9月2日 12:00 PM UTC · * 表示上次更新时的当前周期
+数据起始于 9月1日 12:00 AM UTC
+数值和周期边界均为近似值；近期活动可能有延迟

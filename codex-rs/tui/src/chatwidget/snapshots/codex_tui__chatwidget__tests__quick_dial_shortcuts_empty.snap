@@ -2,14 +2,14 @@
 source: tui/src/chatwidget/tests/quick_dials_tests.rs
 expression: "render_bottom_popup(&chat, 100)"
 ---
-  Presets
+  预设
 
-  No presets saved. Press n to create one.
+  尚未保存预设。按 n 新建一个。
 
-  n · new   s · from settings   e · edit   d · delete   esc · close
+  n · 新建   s · 从当前设置   e · 编辑   d · 删除   esc · 关闭
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
   GPT-5.5 default · /tmp/project
-  ? for shortcuts
+  ? 查看快捷键

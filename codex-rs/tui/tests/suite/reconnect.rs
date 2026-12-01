@@ -220,7 +220,7 @@ async fn automatic_reconnect_restores_draft_and_routes_new_notifications() -> Re
     for expected in [
         id, // The model label does not establish that the client has attached a thread.
         "preserved-draft",
-        "Reconnecting",
+        "正在重新连接",
         "preserved-draft!",
         "fresh-notification-after-reconnect",
     ] {

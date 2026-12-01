@@ -73,10 +73,10 @@ fn external_editors_keep_the_screen_and_return_the_draft() -> Result<()> {
 
         let mut visible = None;
         if editor_output.is_empty() {
-            terminal.wait_for_screen("Save and close external editor to continue.")?;
+            terminal.wait_for_screen("保存并关闭外部编辑器以继续。")?;
             ensure!(terminal.screen_contains("initial draft"));
             if fullscreen {
-                ensure!(terminal.screen_contains("OpenAI Codex"));
+                ensure!(terminal.screen_contains("NAICODE"));
                 ensure!(terminal.screen_contains("GPT-5.6-Terra"));
             }
             ensure!(
@@ -89,7 +89,7 @@ fn external_editors_keep_the_screen_and_return_the_draft() -> Result<()> {
                         .lines()
                         .filter(|line| {
                             line.contains("initial draft")
-                                || line.contains("Save and close external editor to continue.")
+                                || line.contains("保存并关闭外部编辑器以继续。")
                         })
                         .collect::<Vec<_>>()
                         .join("\n"),

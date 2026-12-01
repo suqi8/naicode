@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: popup
 ---
-  Export conversation
-  Save the complete conversation as Markdown
+  导出会话
+  将完整会话保存为 Markdown
 
 
-› 1. Copy to clipboard  Copy the complete Markdown transcript
-  2. Save to file       Choose a Markdown filename
+› 1. 复制到剪贴板  复制完整的 Markdown 转录记录
+  2. 保存到文件    选择 Markdown 文件名
 
-  enter select · esc back
+  enter 选择 · esc 返回

@@ -2,27 +2,27 @@
 source: tui/src/app/agent_center_tests.rs
 expression: "screen(&view, 100, 24)"
 ---
-  Agent command center  Group: Project  g
-   All 1   Needs you 0   Working 0   Ready 1   Inactive 0                          tab/⇧tab filter
+  智能体指挥中心  分组：项目  g
+   全部 1   待你处理 0   运行中 0   就绪 1   未活动 0                                tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────────
-  Task shortcuts
+  任务快捷键
 
-  Navigate                 Tasks                      View
-  k      Up                n          New             tab/⇧tab  Filter
-  j      Down              w          New worktree    f3        Search
-  enter  Open              o          Resume          g         Group
-  pgdn   Page down         f          Fork
-  ⇧j     Next group        z r        Rename
-  ⇧k     Previous group    x          Stop
-  ⌃c     Quit              h          Hide
-                           backspace  Delete
-                           z p        Pin/unpin
-
-
+  导航             任务                        视图
+  k      上移      n          新建             tab/⇧tab  筛选
+  j      下移      w          新建工作树       f3        搜索
+  enter  打开      o          恢复             g         分组
+  pgdn   下一页    f          分叉
+  ⇧j     下一组    z r        重命名
+  ⇧k     上一组    x          停止
+  ⌃c     退出      h          隐藏
+                   backspace  删除
+                   z p        置顶/取消置顶
 
 
 
 
 
 
-  esc back
+
+
+  esc 返回

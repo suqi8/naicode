@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/slash_commands.rs
 expression: rendered
 ---
-■ Sign in with ChatGPT to use /usage.
+■ 当前登录方式不支持 /usage。

@@ -64,12 +64,12 @@ async fn reasoning_status_accepts_bold_text_with_a_plain_suffix() {
         .header()
         .to_string();
 
-    insta::assert_debug_snapshot!(vec![before_close, after_close], @r###"
+    insta::assert_debug_snapshot!(vec![before_close, after_close], @r#"
     [
-        "Working",
+        "工作中",
         "Checking tests: running suite",
     ]
-    "###);
+    "#);
 }
 
 #[tokio::test]

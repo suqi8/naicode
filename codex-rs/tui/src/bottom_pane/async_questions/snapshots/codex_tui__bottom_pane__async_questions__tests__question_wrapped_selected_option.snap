@@ -9,5 +9,5 @@ expression: buffer_text(&clipped)
        long enough to wrap across
        multiple rows
 
-  enter submit   ⌃] skip
-  option 2/3   ⇧→ main prompt
+  enter 提 交    ⌃] 跳 过    选 项  2/3
+  ⇧→ 返 回 主 输 入 框

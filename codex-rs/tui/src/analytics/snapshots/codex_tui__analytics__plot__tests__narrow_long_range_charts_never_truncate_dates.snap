@@ -51,31 +51,6 @@ Rows (column:palette):
 5: 0:0 1:4
 6: 0:5
 
-width=5
-
-    1
-▄▄▄▄▄
-█████
-─────
-    ▲
-   15
-
-Palette:
-0: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset)
-1: Style::new().white().bg(Color::Reset).underline_color(Color::Reset).bold()
-2: Style::new().cyan().bg(Color::Reset).underline_color(Color::Reset)
-3: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset).dim()
-4: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset).bold()
-5: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset).bold().underlined()
-Rows (column:palette):
-0: 0:0
-1: 0:0 4:1
-2: 0:2
-3: 0:2
-4: 0:3
-5: 0:0 4:4
-6: 0:0 3:5
-
 width=6
 
      1
@@ -83,7 +58,7 @@ width=6
 ██████
 ──────
      ▲
-Jan 15
+    15
 
 Palette:
 0: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset)
@@ -99,4 +74,29 @@ Rows (column:palette):
 3: 0:2
 4: 0:3
 5: 0:0 5:4
+6: 0:0 4:5
+
+width=7
+
+      1
+▄▄▄▄▄▄▄
+███████
+───────
+      ▲
+1月15日
+
+Palette:
+0: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset)
+1: Style::new().white().bg(Color::Reset).underline_color(Color::Reset).bold()
+2: Style::new().cyan().bg(Color::Reset).underline_color(Color::Reset)
+3: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset).dim()
+4: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset).bold()
+5: Style::new().fg(Color::Reset).bg(Color::Reset).underline_color(Color::Reset).bold().underlined()
+Rows (column:palette):
+0: 0:0
+1: 0:0 6:1
+2: 0:2
+3: 0:2
+4: 0:3
+5: 0:0 6:4
 6: 0:5

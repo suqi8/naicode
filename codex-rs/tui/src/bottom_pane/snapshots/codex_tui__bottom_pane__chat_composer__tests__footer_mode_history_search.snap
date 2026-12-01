@@ -10,4 +10,4 @@ expression: terminal.backend()
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
-"  reverse-i-search: c  enter accept · esc cancel                                                    "
+"  reverse-i-search: c  enter 接受 · esc 取消                                                        " Hidden by multi-width symbols: [(30, " "), (32, " "), (41, " "), (43, " ")]

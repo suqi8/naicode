@@ -2,22 +2,22 @@
 source: tui/src/chatwidget/tests/history_replay.rs
 expression: rendered
 ---
->> Code review started: current changes <<
+>> 代码审查已开始：current changes <<
 
-<< Code review finished >>
-
-
-› current changes
-
+<< 代码审查已完成 >>
 
 
 › current changes
 
 
-■ Conversation interrupted - use /feedback if something went wrong
 
->> Code review started: current changes <<
+› current changes
 
-<< Code review finished >>
+
+■ 对话已中断 - 出问题了？用 /feedback 反馈
+
+>> 代码审查已开始：current changes <<
+
+<< 代码审查已完成 >>
 
 • review result is retained

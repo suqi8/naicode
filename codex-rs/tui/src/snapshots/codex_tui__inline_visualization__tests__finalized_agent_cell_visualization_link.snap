@@ -4,7 +4,7 @@ expression: snapshot_text
 ---
 • Before
 
-  Open chart visualization in the browser
+  在浏览器中打开可视化内容 chart
   file://<viewer-path>
 
   After

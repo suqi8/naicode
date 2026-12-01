@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: popup
 ---
-  You’re no longer close to your usage limit.
-  Dismissing in 5 seconds…
+  你已不再接近用量上限。
+  5 秒后自动关闭…
 
 
-› 1. Dismiss
+› 1. 关闭
 
-  enter select · esc back
+  enter 选择 · esc 返回

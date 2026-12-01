@@ -8,10 +8,10 @@ activity:
 "• Checking stop condition                                                       "
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› 让 NaiCode 帮你做任何事                                                       " Hidden by multi-width symbols: [(3, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " ")]
 "                                                                                "
-"  GPT-5.6-Sol default · /tmp/project                                            "
-"  ? for shortcuts                                                               "
+"  GPT-5.6-Sol 默认 · /tmp/project                                               " Hidden by multi-width symbols: [(15, " "), (17, " ")]
+"  ? 查看快捷键                                                                  " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (13, " ")]
 history:
-• Hook stopped
+• 钩子已停止
   └ continue with more context

@@ -2,7 +2,7 @@
 source: tui/src/chatwidget/tests/exec_flow.rs
 expression: "rendered.join(\"\\n---\\n\")"
 ---
-• Running sleep 5
+• 正在运行 sleep 5
 
 ---
-• Calling server.tool()
+• 正在调用 server.tool()

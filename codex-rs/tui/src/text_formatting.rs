@@ -554,14 +554,14 @@ mod tests {
         let empty: Vec<String> = vec![];
         assert_eq!(proper_join(&empty), "");
         assert_eq!(proper_join(&["apple"]), "apple");
-        assert_eq!(proper_join(&["apple", "banana"]), "apple and banana");
+        assert_eq!(proper_join(&["apple", "banana"]), "apple 和 banana");
         assert_eq!(
             proper_join(&["apple", "banana", "cherry"]),
-            "apple, banana and cherry"
+            "apple、banana 和 cherry"
         );
         assert_eq!(
             proper_join(&["apple", "banana", "cherry", "date"]),
-            "apple, banana, cherry and date"
+            "apple、banana、cherry 和 date"
         );
     }
 }

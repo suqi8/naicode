@@ -15,17 +15,17 @@ Warning notice:
 
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts                                     ⚠ 2 warnings · f2 to view
+  GPT-5.6-Sol 默认 · /tmp/project
+  ? 查看快捷键                                             ⚠ 2 条警告 · f2 查看
 
 First warning details:
 
 
 
 
-  Warnings · 1 of 2 · Startup
+  警告 · 第 1/2 条 · 启动
 
   Codex could not update marketplace `team`: upgraded marketplace name `other`
   does not match configured marketplace `team`
@@ -36,14 +36,14 @@ First warning details:
 
 
 
-  k keep & next · esc dismiss & close · ⌃o copy · ←/→ warning
+  k 保留并看下一条 · esc 忽略并关闭 · ⌃o 复制 · ←/→ 切换警告
 
 Second warning details:
 
 
 
 
-  Warnings · 2 of 2 · Startup
+  警告 · 第 2/2 条 · 启动
 
   Codex could not update marketplace `work`: upgraded marketplace name `other`
   does not match configured marketplace `work`
@@ -54,4 +54,4 @@ Second warning details:
 
 
 
-  k keep & next · esc dismiss & close · ⌃o copy · ←/→ warning
+  k 保留并看下一条 · esc 忽略并关闭 · ⌃o 复制 · ←/→ 切换警告

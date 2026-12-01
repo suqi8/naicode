@@ -2,16 +2,15 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Memories
-  Choose how Codex uses and creates memories. Changes are saved to config.toml
+  记忆
+  选择 NaiCode 如何使用和创建记忆。更改会保存到 config.toml
 
 
-› [x] Use memories       Use memories starting with the next thread
-  [ ] Generate memories  Generate memories from this thread and future threads
-  Reset all memories     Clear local memory files and summaries without changing
-                         existing threads
+› [x] 使用记忆  从下一个线程开始使用记忆
+  [ ] 生成记忆  从当前线程及后续线程生成记忆
+  重置所有记忆  清除本地记忆文件和摘要，已有线程不受影响
 
 
-  Learn more: https://developers.openai.com/codex/memories
+  了解更多：https://developers.openai.com/codex/memories
 
-  space toggle · enter save/select · esc cancel
+  space 切换 · enter 保存/选择 · esc 取消

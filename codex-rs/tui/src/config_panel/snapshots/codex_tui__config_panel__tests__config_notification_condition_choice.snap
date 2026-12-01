@@ -3,11 +3,11 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&picker, 100)"
 ---
 
-  Notify when
-  Notify only while you are away or while this terminal is focused too
+  通知时机
+  仅在你离开时通知，或在终端处于焦点时也通知
 
 
-› 1. Unfocused (current)
-  2. Always
+› 1. 未聚焦时（当前）
+  2. 始终
 
-  enter select · esc back
+  enter 选择 · esc 返回

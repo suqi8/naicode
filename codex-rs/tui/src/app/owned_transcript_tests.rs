@@ -67,9 +67,7 @@ pub(in crate::app) fn buffer_text(buffer: &Buffer) -> String {
         .content()
         .chunks(usize::from(buffer.area.width))
         .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
+            crate::test_cell_text::cells_text(row)
                 .trim_end()
                 .to_string()
         })
@@ -246,7 +244,7 @@ async fn older_page_loading_uses_the_status_row_without_moving_content_or_cursor
             if state == TranscriptHistoryState::Complete {
                 assert_eq!(
                     buffer_text(buffer).lines().last().unwrap().trim(),
-                    "esc latest",
+                    "esc 最新",
                 );
             }
             if state == TranscriptHistoryState::LoadingOlder {
@@ -349,21 +347,21 @@ async fn shortcut_action_list_leaves_room_for_the_owned_transcript() -> Result<(
         .lines()
         .filter(|row| {
             row.contains("Conversation remains visible")
-                || row.contains("键 盘 快 捷 键")
-                || row.contains("调 大 窗 口")
-                || row.contains("/keymap 自 定 义")
-                || row.contains("让  NaiCode")
-                || row.contains("esc 关 闭")
+                || row.contains("键盘快捷键")
+                || row.contains("调大窗口")
+                || row.contains("/keymap 自定义")
+                || row.contains("让 NaiCode")
+                || row.contains("esc 关闭")
         })
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(visible_lines, @"
     Conversation remains visible
-      键 盘 快 捷 键
-      … 调 大 窗 口 以 查 看 全 部
-      /keymap 自 定 义
-    › 让  NaiCode 帮 你 做 任 何 事
-      ? / esc 关 闭
+      键盘快捷键
+      … 调大窗口以查看全部
+      /keymap 自定义
+    › 让 NaiCode 帮你做任何事
+      ? / esc 关闭
     ");
 
     assert!(
@@ -374,7 +372,7 @@ async fn shortcut_action_list_leaves_room_for_the_owned_transcript() -> Result<(
     let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
     let screen = buffer_text(buffer);
     assert!(screen.contains("Conversation remains visible"));
-    assert!(screen.contains("键 盘 图 不 可 用"));
+    assert!(screen.contains("键盘图不可用"));
 
     tui.set_owned_screen(/*owned*/ false)?;
     Ok(())
@@ -489,7 +487,7 @@ async fn owned_transcript_reserves_a_row_above_the_composer() -> Result<()> {
                     .lines()
                     .nth(usize::from(gap.y))
                     .unwrap()
-                    .contains("Back to bottom")
+                    .contains("回到底部")
             );
         }
         let rendered = normalize_snapshot_paths(buffer_text(buffer));
@@ -703,7 +701,10 @@ async fn owned_details_keep_the_composer_cursor_and_screen() -> Result<()> {
         .enumerate()
         .find_map(|(row, line)| {
             let prefix = line.split_once("manual")?.0;
-            Some((prefix.chars().count() as u16, row as u16))
+            Some((
+                unicode_width::UnicodeWidthStr::width(prefix) as u16,
+                row as u16,
+            ))
         })
         .expect("visible wrapped link");
     assert_eq!(
@@ -1061,7 +1062,7 @@ async fn owned_search_and_selection_consume_input_before_composer_and_backtrack(
             .expect("query footer")
             .0
             .to_string()
-            .starts_with("Find: needle")
+            .starts_with("查找：needle")
     );
     let accept = TuiEvent::Key(KeyCode::Enter.into());
     let escape = TuiEvent::Key(KeyCode::Esc.into());
@@ -1293,7 +1294,7 @@ async fn inline_transcript_search_draws_and_escape_precedes_backtrack() -> Resul
         &tui.terminal,
     ));
     assert!(
-        rendered.contains("enter accept"),
+        rendered.contains("enter 确认"),
         "search advances on the inline overlay draw path"
     );
     app.handle_backtrack_overlay_event(
@@ -1370,7 +1371,7 @@ async fn find_owns_editor_chords_without_changing_the_composer_draft() -> Result
                     crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal),
                 );
                 assert!(
-                    rendered.contains("enter accept"),
+                    rendered.contains("enter 确认"),
                     "Find must resume after pasting over selection"
                 );
             }
@@ -1388,13 +1389,18 @@ async fn find_owns_editor_chords_without_changing_the_composer_draft() -> Result
                     .expect("visible query caret");
                 let hud = tui.shortcut_hud_area.expect("visible editor completions");
                 assert!(cursor.x < hud.x);
+                // Wide prompt characters occupy two columns, so clip by display width.
+                let mut columns = 0;
                 assert_eq!(
                     query_row
                         .chars()
-                        .take(usize::from(hud.x))
+                        .take_while(|ch| {
+                            columns += unicode_width::UnicodeWidthChar::width(*ch).unwrap_or(0);
+                            columns <= usize::from(hud.x)
+                        })
                         .collect::<String>()
                         .trim(),
-                    "Find: alpha betax"
+                    "查找：alpha betax"
                 );
                 assert!(rendered.contains("h · Move Line Start"), "{rendered}");
             }
@@ -1407,7 +1413,7 @@ async fn find_owns_editor_chords_without_changing_the_composer_draft() -> Result
         assert!(
             rendered
                 .lines()
-                .any(|line| line.trim() == "Find: apha betax")
+                .any(|line| line.trim() == "查找：apha betax")
         );
         assert_eq!(
             app.chat_widget.composer_text_with_pending(),
@@ -1454,7 +1460,7 @@ async fn offline_find_closes_before_the_next_ctrl_c_quits() -> Result<()> {
     let cursor = tui.terminal.last_known_cursor_pos;
     assert_eq!(
         rendered.lines().nth(usize::from(cursor.y)).map(str::trim),
-        Some("Find: needle")
+        Some("查找：needle")
     );
     assert!(!rendered.contains("⌃c quit"));
     let close = TuiEvent::Key(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL));
@@ -1794,7 +1800,7 @@ async fn find_refreshes_live_details_before_searching_the_first_query() -> Resul
         &tui.terminal,
     ));
     assert!(
-        summary.contains("Running")
+        summary.contains("正在运行")
             && summary.contains("printf visible")
             && !summary.contains("needle"),
         "{summary}"
@@ -1826,7 +1832,7 @@ async fn find_refreshes_live_details_before_searching_the_first_query() -> Resul
     let rendered = buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
         &tui.terminal,
     ));
-    assert!(rendered.contains("enter accept"), "{rendered}");
+    assert!(rendered.contains("enter 确认"), "{rendered}");
     tui.set_owned_screen(/*owned*/ false)?;
     app.open_transcript_overlay(&mut tui);
     let Some(Overlay::Transcript(overlay)) = &mut app.overlay else {
@@ -1986,7 +1992,7 @@ async fn fullscreen_composer_mouse_copy_and_input_ownership() -> Result<()> {
     }
     assert_eq!(app.chat_widget.capture_thread_input_state(), draft);
     app.render_owned_transcript(&mut tui, size)?;
-    assert!(row_containing(&tui, "Copied 5 chars to host clipboard") < y);
+    assert!(row_containing(&tui, "已复制 5 个字符") < y);
     insta::assert_snapshot!(
         "fullscreen_composer_right_click_copy",
         format!(
@@ -2410,7 +2416,7 @@ async fn clickable_transcript_foreground_follows_mouse_motion() -> Result<()> {
             .find_map(|(row, line)| {
                 let (prefix, _) = line.split_once(label)?;
                 Some(ratatui::layout::Position::new(
-                    prefix.chars().count() as u16,
+                    unicode_width::UnicodeWidthStr::width(prefix) as u16,
                     row as u16,
                 ))
             })
@@ -2432,18 +2438,24 @@ async fn clickable_transcript_foreground_follows_mouse_motion() -> Result<()> {
 
     let mut styles = Vec::new();
     let mut redraws = crate::tui::test_support::record_frame_requests(&mut tui);
-    for (label, columns, modifiers) in [
-        ("https://prompt.example/", 1, KeyModifiers::NONE),
-        ("guide", 1, KeyModifiers::NONE),
-        ("日本語", 6, KeyModifiers::NONE),
-        ("Table guide", 1, KeyModifiers::NONE),
-        ("MCP docs", 1, KeyModifiers::NONE),
-        ("Running", 1, KeyModifiers::NONE),
-        ("1 warning", 1, KeyModifiers::NONE),
-        ("1 warning", 1, KeyModifiers::CONTROL),
-        ("PR #42", 1, KeyModifiers::NONE),
+    // The first column names the snapshot row; the second is the rendered text to find.
+    for (label, rendered_label, columns, modifiers) in [
+        (
+            "https://prompt.example/",
+            "https://prompt.example/",
+            1,
+            KeyModifiers::NONE,
+        ),
+        ("guide", "guide", 1, KeyModifiers::NONE),
+        ("日本語", "日", 6, KeyModifiers::NONE),
+        ("Table guide", "Table guide", 1, KeyModifiers::NONE),
+        ("MCP docs", "MCP 文档", 1, KeyModifiers::NONE),
+        ("Running", "正在运行", 1, KeyModifiers::NONE),
+        ("1 warning", "1 条警告", 1, KeyModifiers::NONE),
+        ("1 warning", "1 条警告", 1, KeyModifiers::CONTROL),
+        ("PR #42", "PR #42", 1, KeyModifiers::NONE),
     ] {
-        let start = position(if label == "日本語" { "日" } else { label });
+        let start = position(rendered_label);
         let area = Rect::new(start.x, start.y, columns, /*height*/ 1);
         // KeyModifiers displays Control differently across platforms.
         let name = if modifiers == KeyModifiers::CONTROL {
@@ -2526,7 +2538,7 @@ async fn footer_selection_defers_warning_clicks_and_preserves_the_draft() -> Res
     {
         let mut selection = app.chat_widget.rendered_selection.borrow_mut();
         let crate::rendered_selection::RenderedSelection { view, cells, .. } = &mut *selection;
-        assert!(view.selected_text(cells).unwrap().contains("warning"));
+        assert!(view.selected_text(cells).unwrap().contains("1 条警告"));
     }
     insta::assert_snapshot!(
         "fullscreen_footer_selection",

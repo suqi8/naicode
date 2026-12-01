@@ -2,27 +2,27 @@
 source: tui/src/app/agents_overview_tests.rs
 expression: "render_bottom_popup(&app.chat_widget,\n96).replace(&format!(\"{project}  2\"),\n&normalized_group).replace(&project, \"/tmp/project\")"
 ---
-  Agent command center  Group: Project  g
-   All 2   Needs you 1   Working 0   Ready 0   Inactive 1                      tab/⇧tab filter
+  智能体指挥中心  分组：项目  g
+   全部 2   待你处理 1   运行中 0   就绪 0   未活动 1                            tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                           │ Task details
+      任务                                            │ 任务详情
   /tmp/project  2                                     │
   › ● Repair authentication                           │ Repair authentication
-    ○ Investigate parser                              │ ● Needs input
+    ○ Investigate parser                              │ ● 待你处理
                                                       │
-                                                      │ Model: Unknown
-                                                      │ Reasoning: Unknown
+                                                      │ 模型：未知
+                                                      │ 推理：未知
                                                       │
-                                                      │ Project
+                                                      │ 项目
                                                       │ /tmp/project
                                                       │
-                                                      │ Agent: Check dependencies
+                                                      │ 智能体：Check dependencies
                                                       │ Which dependency version should I use?
-                                                      │ Open task to review.
-                                                      │ Waiting for approval.
-                                                      │ Waiting for your response.
+                                                      │ 打开任务以查看。
+                                                      │ 等待批准。
+                                                      │ 等待你的回复。
                                                       │
-                                                      │ Prompt
+                                                      │ 提示词
                                                       │ Repair authentication
                                                       │
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

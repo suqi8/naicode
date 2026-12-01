@@ -4,7 +4,7 @@ expression: normalized_backend_snapshot(terminal.backend())
 ---
 "                                                                                "
 "                                                                                "
-"› Ask Codex to do anything                                                      "
+"› 让 NaiCode 帮你做任何事                                                       " Hidden by multi-width symbols: [(3, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " ")]
 "                                                                                "
 "  GPT-5.5                                                                       "
-"  ? for shortcuts                                    Goal achieved (2d 23h 42m) "
+"  ? 查看快捷键                                          目标已达成 (2d 23h 42m) " Hidden by multi-width symbols: [(5, " "), (7, " "), (9, " "), (11, " "), (13, " "), (57, " "), (59, " "), (61, " "), (63, " "), (65, " ")]

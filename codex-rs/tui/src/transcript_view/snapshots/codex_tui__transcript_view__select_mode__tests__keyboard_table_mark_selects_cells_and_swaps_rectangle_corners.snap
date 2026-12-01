@@ -2,10 +2,10 @@
 source: tui/src/transcript_view/select_mode_tests.rs
 expression: "format!(\"{before}\\n{highlight}\\n{}\", footer(&view))"
 ---
-m mark cell · q close
+m 标记 单元格 · q 关闭
 
 
    alpha    Beta
 
    @amma    delta
-v mark text · y copy
+v 标记文本 · y 复制

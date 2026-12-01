@@ -144,8 +144,7 @@ fn prepare_images(
                 detail: Some(ImageDetail::Original),
             };
             let prepared = (|| -> std::io::Result<()> {
-                let too_large =
-                    || std::io::Error::other("图片附件超过 32 MiB 传输上限");
+                let too_large = || std::io::Error::other("图片附件超过 32 MiB 传输上限");
                 if std::fs::metadata(&image.path)?.len() > (remaining_image_bytes / 4 * 3) as u64 {
                     return Err(too_large());
                 }
@@ -161,9 +160,7 @@ fn prepare_images(
                 }
                 Ok(())
             })();
-            prepared.map_err(|error| {
-                format!("准备图片 {} 失败：{error}", image.path.display())
-            })?;
+            prepared.map_err(|error| format!("准备图片 {} 失败：{error}", image.path.display()))?;
             let mut input = UserInput::from(input);
             if let UserInput::Image { detail, .. } = &mut input {
                 *detail = None;

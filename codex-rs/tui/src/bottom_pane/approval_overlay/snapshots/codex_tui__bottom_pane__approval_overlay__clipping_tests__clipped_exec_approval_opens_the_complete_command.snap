@@ -4,94 +4,94 @@ expression: "snapshots.join(\"\\n\\n\")"
 ---
 bound=true 80x14
 
-  Would you like to run the following command?
+  是否运行以下命令？
 
-  Environment: local
+  环境：local
 
-  Reason: A reason requiring review.A reason requiring review.A reason
+  原因：A reason requiring review.A reason requiring review.A reason requiring
+  review.A reason requiring review.A reason requiring review.A reason
   requiring review.A reason requiring review.A reason requiring review.A
   reason requiring review.A reason requiring review.A reason requiring
   review.A reason requiring review.A reason requiring review.A reason
-  requiring review.A reason requiring review.A reason requiring review.A
-  [… 34 lines] ⌃g view all
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do differently (esc)
-  Press enter to confirm or esc to cancel
+  [… 共 34 行] ⌃g 查看全部
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消
 
 bound=true 40x10
 
-  Would you like to run the following
-  command?
+  是否运行以下命令？
 
-  [… 43 lines] ⌃g view all
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do
-     differently (esc)
-  Press enter to confirm or esc to
-  cancel
+  环境：local
+
+  原因：A reason requiring review.A
+  [… 共 42 行] ⌃g 查看全部
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消
 
 bound=true 40x8
 
-  Would you like to run the following
-  [… 43 lines] ⌃g view all
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do
-     differently (esc)
-  Press enter to confirm or esc to
-  cancel
+  是否运行以下命令？
+
+  环境：local
+  [… 共 42 行] ⌃g 查看全部
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消
 
 bound=true 40x7
 
-  [… 43 lines] ⌃g view all
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do
-     differently (esc)
-  Press enter to confirm or esc to
-  cancel
+  是否运行以下命令？
+
+  [… 共 42 行] ⌃g 查看全部
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消
 
 bound=false 80x14
 
-  Would you like to run the following command?
+  是否运行以下命令？
 
-  Environment: local
+  环境：local
 
-  Reason: A reason requiring review.A reason requiring review.A reason
+  原因：A reason requiring review.A reason requiring review.A reason requiring
+  review.A reason requiring review.A reason requiring review.A reason
   requiring review.A reason requiring review.A reason requiring review.A
   reason requiring review.A reason requiring review.A reason requiring
   review.A reason requiring review.A reason requiring review.A reason
-  requiring review.A reason requiring review.A reason requiring review.A
-  [… 34 lines]
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do differently (esc)
-  Press enter to confirm or esc to cancel
+  [… 共 34 行]
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消
 
 bound=false 40x10
 
-  Would you like to run the following
-  command?
+  是否运行以下命令？
 
-  [… 43 lines]
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do
-     differently (esc)
-  Press enter to confirm or esc to
-  cancel
+  环境：local
+
+  原因：A reason requiring review.A
+  [… 共 42 行]
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消
 
 bound=false 40x8
 
-  Would you like to run the following
-  [… 43 lines]
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do
-     differently (esc)
-  Press enter to confirm or esc to
-  cancel
+  是否运行以下命令？
+
+  环境：local
+  [… 共 42 行]
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消
 
 bound=false 40x7
 
-  [… 43 lines]
-› 1. Yes, proceed (y)
-  2. No, and tell Codex what to do
-     differently (esc)
-  Press enter to confirm or esc to
-  cancel
+  是否运行以下命令？
+
+  [… 共 42 行]
+› 1. 是，继续 (y)
+  2. 否，并告诉 NaiCode 换一种做法 (esc)
+  按 enter 确认，或 esc 取消

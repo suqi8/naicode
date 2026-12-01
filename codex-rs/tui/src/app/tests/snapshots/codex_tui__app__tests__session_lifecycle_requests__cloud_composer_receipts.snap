@@ -6,51 +6,51 @@ expression: "rendered_receipts.join(\"\\n\\n\")"
 
 › follow up
 
-■ Conversation interrupted - use /feedback if something went wrong
-• Working (0s • esc to interrupt)
+■ 对话已中断 - 出问题了？用 /feedback 反馈
+• 工作中 (0s • 按 esc 中断)
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-test default · /tmp/project
-  ? for shortcuts
+  gpt-test 默认 · /tmp/project
+  ? 查看快捷键
 
 ── Steered ──
-■ Conversation interrupted - use /feedback if something went wrong
-■ Conversation interrupted - use /feedback if something went wrong
+■ 对话已中断 - 出问题了？用 /feedback 反馈
+■ 对话已中断 - 出问题了？用 /feedback 反馈
 › follow up
 
-  gpt-test default · /tmp/project
+  gpt-test 默认 · /tmp/project
 
 ── Unconfirmed ──
-■ Cloud submission could not be confirmed: cloud/submitUserMessage transport error: cloud backend dropped its response
-■ Conversation interrupted - use /feedback if something went wrong
-• Queued follow-up inputs
+■ 无法确认云端提交结果：cloud/submitUserMessage transport error: cloud backend dropped its response
+■ 对话已中断 - 出问题了？用 /feedback 反馈
+• 排队的后续输入
   ↳ follow up
-    ⇧← edit last queued message
+    ⇧← 编辑最后一条排队消息
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-test default · /tmp/project
-  ? for shortcuts
+  gpt-test 默认 · /tmp/project
+  ? 查看快捷键
 
 ── Rejected ──
 ■ reply stream closed before submission
-• Working (0s • esc to interrupt)
+• 工作中 (0s • 按 esc 中断)
 
 
 › follow up
 
-  gpt-test default · /tmp/project
-  tab to queue message
+  gpt-test 默认 · /tmp/project
+  tab 加入消息队列
 
 ── Duplicate ──
-■ Conversation interrupted - use /feedback if something went wrong
-• Queued follow-up inputs
+■ 对话已中断 - 出问题了？用 /feedback 反馈
+• 排队的后续输入
   ↳ follow up
-    ⇧← edit last queued message
+    ⇧← 编辑最后一条排队消息
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-test default · /tmp/project
-  ? for shortcuts
+  gpt-test 默认 · /tmp/project
+  ? 查看快捷键

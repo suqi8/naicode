@@ -380,6 +380,6 @@ fn external_agent_config_detection_distinguishes_no_items_from_total_failure() {
     };
     assert_eq!(
         error,
-        "无法检查可导入的配置：Claude Code: first failure; Cursor: second failure"
+        "无法检查可导入的配置：Claude Code：first failure; Cursor：second failure"
     );
 }

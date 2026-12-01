@@ -4,30 +4,28 @@ expression: "snapshots.join(\"\\n\\n\")"
 ---
 specialty=None 40x10
 
-    Enable full access?
-    When Codex runs with full
-    access, it can edit any file on
-    your computer and run commands
-    with network, without your
-    [… 10 lines]
-  › 1. Yes, continue anyway
-    2. Cancel
-    enter select · esc back
+    启用完全访问权限？
+    当 NaiCode
+    以完全访问权限运行时，它无需你批
+    准即可编辑你电脑上的任何文件，并
+    运行联网命令。启用完全访问权限时
+    [… 共 7 行]
+  › 1. 是，仍然继续
+    2. 取消
+    enter 选择 · esc 返回
 
-specialty=Some("cyber") 40x16
+specialty=Some("cyber") 40x14
 
-    Enable full access?
+    启用完全访问权限？
 
-    When Codex runs with full
-    access, it can edit any file on
-    your computer and run commands
-    with network, without your
-    approval.
+    当 NaiCode
+    以完全访问权限运行时，它无需你批
+    准即可编辑你电脑上的任何文件，并
+    运行联网命令。
 
-    Cyber models carry a higher risk
-    of dangerous actions. Ensure
-    proper safeguards are in place
-    [… 14 lines]
-  › 1. Yes, continue anyway
-    2. Cancel
-    enter select · esc back
+    网络安全（Cyber）模型执行危险操
+    作的风险更高。授予完全访问权限前
+    [… 共 11 行]
+  › 1. 是，仍然继续
+    2. 取消
+    enter 选择 · esc 返回

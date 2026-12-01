@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: popup
 ---
-  Couldn't set up your sandbox with Administrator permissions
+  无法以管理员权限设置沙箱
 
-  Your organization requires the default sandbox before Codex can continue.
-  Learn more <https://developers.openai.com/codex/windows>
+  组织策略要求启用默认沙箱后 NaiCode 才能继续运行。
+  了解更多 <https://developers.openai.com/codex/windows>
 
 
-› 1. Try setting up admin sandbox again
-  2. Quit
+› 1. 重新尝试设置管理员沙箱
+  2. 退出
 
-  enter select · esc back
+  enter 选择 · esc 返回

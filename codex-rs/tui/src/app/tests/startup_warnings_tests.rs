@@ -218,7 +218,7 @@ async fn mcp_startup_summary_counts_servers_and_sign_in_subset() -> Result<()> {
     assert_eq!(
         history_cell::warning_entries(&app.transcript_cells)
             .into_iter()
-            .map(|entry| (entry.source, entry.details.contains("Sign-in required.")))
+            .map(|entry| (entry.source, entry.details.contains("需要登录。")))
             .collect::<Vec<_>>(),
         vec![
             ("MCP · alpha".into(), true),
@@ -316,7 +316,7 @@ async fn startup_skill_load_order_preserves_runtime_error_recurrence() -> Result
             .collect::<Vec<_>>();
         insta::allow_duplicates! {
             insta::assert_snapshot!(lines_to_single_string(&runtime), @"
-            ⚠ Skipped loading 1 skill(s) due to invalid SKILL.md files.
+            ⚠ 由于 SKILL.md 文件无效，已跳过加载 1 个技能。
             ⚠ bad/SKILL.md: invalid description
             ");
         }

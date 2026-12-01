@@ -1,6 +1,5 @@
 ---
 source: tui/src/pager_overlay.rs
-assertion_line: 583
 expression: term.backend()
 ---
 "/ S T A T I C / / / / / / / / / / / / / "
@@ -10,6 +9,6 @@ expression: term.backend()
 "~                                       "
 "~                                       "
 "───────────────────────────────── 100% ─"
-" ↑/↓ to scroll · pgup/pgdn to page · hom"
-" q close                                "
+" ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳" Hidden by multi-width symbols: [(6, " "), (8, " "), (23, " "), (25, " "), (39, " ")]
+" q 关闭                                 " Hidden by multi-width symbols: [(4, " "), (6, " ")]
 "                                        "

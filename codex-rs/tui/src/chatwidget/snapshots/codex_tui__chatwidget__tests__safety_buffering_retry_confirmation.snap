@@ -2,14 +2,13 @@
 source: tui/src/chatwidget/tests/app_server.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-• Wo  Stop this attempt and retry?
-  └                                                                         ry
-      This will stop the current attempt and retry in a new thread. Any     .
-      file changes or other actions already taken will remain.
+• 工  停止本次尝试并重试？
+  └                                                                          复
+      这会停止当前尝试，并在新线程中重试。已经做出的文件改动或其他操作会保
+      留。
 
-› As  Your message will be sent again using Faster Model, which may be
-      less capable on complex tasks.
+› 让  你的消息将改用 Faster Model 重新发送，它在复杂任务上的能力可能较弱。
+
   gp
-
-    › 1. Keep waiting
-      2. Stop and retry
+    › 1. 继续等待
+      2. 停止并重试

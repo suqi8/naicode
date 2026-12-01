@@ -296,9 +296,8 @@ impl App {
         let Some(thread_id) = self.chat_widget.thread_id() else {
             self.chat_widget
                 .retain_input_after_failed_permission_selection();
-            self.chat_widget.add_error_message(
-                "请等待任务连接后再选择权限。".into(),
-            );
+            self.chat_widget
+                .add_error_message("请等待任务连接后再选择权限。".into());
             return;
         };
         let config = self.chat_widget.config_ref();
@@ -357,10 +356,7 @@ impl App {
                         .insert(thread_id, selection.clone());
                 }
                 self.chat_widget.add_info_message(
-                    format!(
-                        "已请求切换权限：{}",
-                        selection.display_label
-                    ),
+                    format!("已请求切换权限：{}", selection.display_label),
                     /*hint*/ None,
                 );
                 self.chat_widget.submit_initial_user_message_if_pending();
@@ -386,9 +382,8 @@ impl App {
             .thread_id()
             .is_some_and(|thread_id| self.pending_server_profiles.contains_key(&thread_id))
         {
-            self.chat_widget.add_error_message(
-                "请等待权限更新完成后再修改权限。".into(),
-            );
+            self.chat_widget
+                .add_error_message("请等待权限更新完成后再修改权限。".into());
             return true;
         }
         false
@@ -792,7 +787,7 @@ impl App {
                 if !self.try_set_approval_policy_on_config(
                     &mut feature_config,
                     auto_review_preset.approval_policy,
-                    "启用 Approve for me 失败",
+                    "启用自动批准失败",
                     "failed to set auto-review approval policy on staged config",
                 ) {
                     continue;
@@ -801,7 +796,7 @@ impl App {
                     .try_set_builtin_active_permission_profile_on_config(
                         &mut feature_config,
                         auto_review_preset.active_permission_profile.clone(),
-                        "启用 Approve for me 失败",
+                        "启用自动批准失败",
                         "failed to set auto-review permission profile on staged config",
                     )
                 else {
@@ -914,7 +909,7 @@ impl App {
                 "failed to set auto-review permission profile on chat config"
             );
             self.chat_widget
-                .add_error_message(format!("启用 Approve for me 失败：{err}"));
+                .add_error_message(format!("启用自动批准失败：{err}"));
         }
         if permission_profile_override.is_some() {
             self.runtime_approvals_reviewer_override = Some(self.config.approvals_reviewer);
@@ -1273,7 +1268,7 @@ impl App {
                     "failed to sync effective approval policy after an overridden write"
                 );
                 self.chat_widget
-                    .add_error_message(format!("刷新被覆盖的 Approve for me 设置失败：{err}"));
+                    .add_error_message(format!("刷新被覆盖的自动批准设置失败：{err}"));
             } else {
                 self.chat_widget.set_approval_policy(policy);
             }
@@ -1300,7 +1295,7 @@ impl App {
         let Some(permission_profile) = self.try_set_builtin_active_permission_profile_on_config(
             &mut config,
             auto_review_preset.active_permission_profile.clone(),
-            "刷新被覆盖的 Approve for me 设置失败",
+            "刷新被覆盖的自动批准设置失败",
             "failed to sync overridden Auto-review permission profile",
         ) else {
             return;
@@ -1318,7 +1313,7 @@ impl App {
                 "failed to sync overridden Auto-review permission profile on chat config"
             );
             self.chat_widget
-                .add_error_message(format!("刷新被覆盖的 Approve for me 设置失败：{err}"));
+                .add_error_message(format!("刷新被覆盖的自动批准设置失败：{err}"));
             return;
         }
 

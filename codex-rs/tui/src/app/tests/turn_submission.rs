@@ -116,7 +116,7 @@ async fn worktree_creation_rejects_untrusted_source_before_allocation() -> Resul
             })
             .expect("source trust error");
         insta::allow_duplicates! {
-            insta::assert_snapshot!(message, @"■ Cannot create a worktree from an explicitly untrusted source.");
+            insta::assert_snapshot!(message, @"■ 无法从明确标记为不受信任的来源创建工作树。");
         }
         assert!(!app.config.codex_home.join("worktrees").exists());
     }
@@ -212,10 +212,11 @@ async fn turn_start_failure_is_shown_without_exiting() -> Result<()> {
         )))
         .collect::<Vec<_>>()
         .join("\n");
-    insta::assert_snapshot!(transcript, @r"
+    insta::assert_snapshot!(transcript, @"
+
     › hello
 
-    ■ Failed to start turn: turn/start failed in TUI: turn/start failed: thread not found: 123e4567-e89b-12d3-a456-426614174000 (code -32600)
+    ■ 启动轮次失败: turn/start failed in TUI: turn/start failed: thread not found: 123e4567-e89b-12d3-a456-426614174000 (code -32600)
     ");
 
     app_server.shutdown().await?;
@@ -383,9 +384,7 @@ async fn misalignment_policy_in_parent_stops_active_side_conversation() -> Resul
     .await?;
 
     assert!(app.chat_widget.has_misalignment_policy_violation());
-    assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("出 于 预 防 已 停 止 会 话")
-    );
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("出于预防已停止会话"));
     assert_matches!(op_rx.try_recv(), Ok(Op::Interrupt));
 
     Ok(())
@@ -498,7 +497,7 @@ async fn unsupported_legacy_permissions_are_shown_without_exiting() -> Result<()
         .expect("unsupported permissions should be added to history");
     insta::assert_snapshot!(
         lines_to_single_string(&error_cell.display_lines(/*width*/ 200)),
-        @"■ Failed to start turn: the selected permission profile cannot be safely represented by the legacy app-server sandbox policy; select a named or legacy-compatible permission profile"
+        @"■ 启动轮次失败: 所选权限配置无法用旧版 app-server 沙箱策略安全表示；请选择具名的或兼容旧版的权限配置"
     );
 
     app.handle_event(

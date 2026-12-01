@@ -3,19 +3,19 @@ source: tui/src/bottom_pane/request_user_input/mod.rs
 expression: visible
 ---
 
-  Question 1/1 (1 unanswered)
+  问 题  1/1（ 1 个 未 回 答 ）
   Review the release
 
   Review https://github.com/openai/
   codex/pull/12345?diff=split before
   choosing.
 
-  › Type your answer (optional)
+  › 输 入 你 的 回 答 （ 可 选 ）
 
 
 
 
 
 
-  enter to submit answer
-  esc to interrupt
+
+  enter 提 交 回 答  | esc 中 断

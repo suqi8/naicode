@@ -3,30 +3,30 @@ source: tui/src/keymap_setup.rs
 expression: "render_picker(params, 120)"
 ---
 
-  Keymap
-  All configurable shortcuts.
-  158 actions, 1 customized, 5 unbound.
+  快捷键
+  所有可配置的快捷键。
+  158 个操作，1 个已自定义，5 个未绑定。
 
-   All   Common   Customized (1)   Unbound (5)   App   Composer   Editor   Vim   Navigation   Agents   Approval      ›
+   全部   常用   已自定义 (1)   未绑定 (5)   应用   输入框   编辑器   Vim   导航   智能体   审批   调试
 
-  Type to search shortcuts
+  输入以搜索快捷键
 
-› Global       - Open Agents                unbound
+› Global       - Open Agents                未绑定
   Global         Open Transcript            ctrl-t
   Global         Find Transcript            f3
   Global         Focus Activity             f4
   Global         Open External Editor       ctrl-g
   Global         Copy                       ctrl-o
   Global         Clear Terminal             ctrl-l
-  Global       - Toggle Vim Mode            unbound
+  Global       - Toggle Vim Mode            未绑定
   Global         Toggle Raw Output          alt-r
   Global         Toggle Side Conversation   ctrl-/
   Global         Leader                     ctrl-x
   Chat           Interrupt Turn             esc
   Chat           Decrease Reasoning Effort  alt-,, shift-down
   Chat           Increase Reasoning Effort  alt-., shift-up
-  Chat         - Previous Permission Mode   unbound
-  Chat         - Next Permission Mode       unbound
+  Chat         - Previous Permission Mode   未绑定
+  Chat         - Next Permission Mode       未绑定
   Chat           Edit Queued Message        shift-left, alt-up
   Chat           Prompt Stack Back          shift-right, alt-down
   Chat           Skip Question              ctrl-]
@@ -36,4 +36,4 @@ expression: "render_picker(params, 120)"
   Composer     * Submit                     ctrl-enter
   Composer       Queue                      tab
 ↓
-  left/right group · enter edit shortcut · * custom · - unbound · esc close
+  left/right 分组 · enter 编辑快捷键 · * 自定义 · - 未绑定 · esc 关闭

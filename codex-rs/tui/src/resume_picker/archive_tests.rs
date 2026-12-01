@@ -190,8 +190,8 @@ fn archive_footer_shows_shortcut_for_resume_sessions() {
         .join("\n");
 
     insta::assert_snapshot!(footer, @"
-    enter resume   ⌃a archive   esc start new   ⌃c quit   tab focus sort/filter   ←/→ change option
-    ⌃o dense view   ⌃t transcript   ⌃e expand   ↑/↓ browse
+    enter 恢复   ⌃a 归档   esc 新建会话   ⌃c 退出   tab 聚焦排序/筛选   ←/→ 切换选项
+    ⌃o 紧凑视图   ⌃t 会话记录   ⌃e 展开   ↑/↓ 浏览
     ");
 }
 
@@ -241,12 +241,12 @@ fn archived_status_preserves_directory_filter_and_hides_archive_shortcut() {
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(footer, @"
-    enter restore   esc start new   ⌃c quit   tab focus sort/filter   ←/→ change option
-    ⌃o dense view   ⌃t transcript   ⌃e expand   ↑/↓ browse
+    enter 取消归档   esc 新建会话   ⌃c 退出   tab 聚焦排序/筛选   ←/→ 切换选项
+    ⌃o 紧凑视图   ⌃t 会话记录   ⌃e 展开   ↑/↓ 浏览
     ");
     insta::assert_snapshot!(
         super::super::toolbar_line(&state, /*compact*/ true).to_string(),
-        @"Filter: Cwd   Archived  Sort: Updated "
+        @"筛选： 当前目录   已归档  排序： 更新时间"
     );
 
     state.change_filter_mode(super::super::ToolbarValueDirection::Next);

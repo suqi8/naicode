@@ -8,13 +8,7 @@ fn screen(tui: &tui::Tui) -> String {
     buffer
         .content
         .chunks(usize::from(buffer.area.width))
-        .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
-        })
+        .map(|row| crate::test_cell_text::cells_text(row).trim_end().to_owned())
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -62,13 +56,13 @@ async fn warning_notice_keeps_details_in_transcript_and_preserves_draft() -> Res
         )
     );
     let live = screen(&tui);
-    assert!(live.contains("⚠ 2 warnings"));
+    assert!(live.contains("⚠ 2 条警告"));
     let shortcut = app
         .keymap
         .primary_hint(crate::keymap::KeymapContext::Global, "open_warnings")
         .unwrap()
         .display_label();
-    assert!(live.contains(&format!("{shortcut} to view")));
+    assert!(live.contains(&format!("{shortcut} 查看")));
     assert!(!live.contains("handshake failed"));
     let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
     let position = buffer
@@ -100,7 +94,7 @@ async fn warning_notice_keeps_details_in_transcript_and_preserves_draft() -> Res
     assert_eq!(tui.terminal.last_known_cursor_pos, cursor);
     app.reset_transcript_state_after_clear();
     app.render_owned_transcript(&mut tui, size)?;
-    assert!(!screen(&tui).contains("warnings"));
+    assert!(!screen(&tui).contains("条警告"));
     assert_eq!(history_cell::warning_count(&app.transcript_cells), 0);
     tui.set_owned_screen(/*owned*/ false)?;
     Ok(())

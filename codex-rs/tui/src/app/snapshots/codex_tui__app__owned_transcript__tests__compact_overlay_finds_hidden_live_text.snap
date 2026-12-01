@@ -2,7 +2,7 @@
 source: tui/src/app/owned_transcript_tests.rs
 expression: rendered
 ---
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会话记录/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 $ 'printf visible
     printf needle'
 
@@ -22,5 +22,5 @@ $ 'printf visible
 
 
 
-Find: needle
-enter accept · ⌃p older · ⌃n newer · full transcript · esc cancel
+查找：needle
+enter 确认 · ⌃p 较早 · ⌃n 较新 · 完整转录记录 · esc 取消

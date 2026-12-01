@@ -2,21 +2,21 @@
 source: tui/src/app/tests.rs
 expression: "chooser.lines().filter_map(|line|\nline.split_once('│').map(|(_, sidebar)|\nsidebar.trim_end())).collect::<Vec<_>>().join(\"\\n\")"
 ---
- Side chat ×                     +
+ 侧边对话  ×                     +
 
- Open in sidebar
+ 在侧边栏中打开
 
-   + New side chat
-     Start from this conversation
+   + 新建侧边对话
+     从当前对话开始
 
- Side chats  1
+ 侧边对话  1
 
- › ○ Side chat
-
-
+ › ○ 侧边对话
 
 
 
 
 
- enter open · esc back …
+
+
+ enter 打开 · esc 返回 …

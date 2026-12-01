@@ -3,54 +3,54 @@ source: tui/src/chatwidget/realtime/recording_controls_tests.rs
 expression: "states.join(\"\\n\\n\")"
 ---
 connecting:
- voice ◌ connecting                                                 /voice stop
+ 语音 ◌ 连接中                                                      /voice stop
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
   status line stays visible
-  ? for shortcuts
+  ? 查看快捷键
 
 listening:
- voice ● listening                                      f9 mute     /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▁▁▁▁▁
+ 语音 ● 聆听中                                        f9 静音       /voice stop
+   麦克风 ▁▁▁▁▁▁  codex ▁▁▁▁▁▁
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
   status line stays visible
-  ? for shortcuts
+  ? 查看快捷键
 
 speaking:
- voice ● speaking                                       f9 mute     /voice stop
-   mic ▁▁▇▇▇▇  codex ▁▁████
+ 语音 ● 说话中                                        f9 静音       /voice stop
+   麦克风 ▁▁▇▇▇▇  codex ▁▁████
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
   status line stays visible
-  ? for shortcuts
+  ? 查看快捷键
 
 muted:
- voice ◌ muted                                          f9 unmute   /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▁▇▇▇▇
+ 语音 ◌ 已静音                                        f9 取消静音   /voice stop
+   麦克风 ▁▁▁▁▁▁  codex ▁▁▇▇▇▇
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
   status line stays visible
-  ? for shortcuts
+  ? 查看快捷键
 
 transcript:
- voice ● speaking                                       f9 mute     /voice stop
-   mic ▁▁▄▄▄▄  codex ▁▁▄▄▄▄
+ 语音 ● 说话中                                        f9 静音       /voice stop
+   麦克风 ▁▁▄▄▄▄  codex ▁▁▄▄▄▄
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
   status line stays visible
-  ? for shortcuts
+  ? 查看快捷键
 
 interrupted:
- voice ● heard                                          f9 mute     /voice stop
-   mic ▁▁▄▄▄▄  codex ▁▁▄▄▄▄
+ 语音 ● 已听到                                        f9 静音       /voice stop
+   麦克风 ▁▁▄▄▄▄  codex ▁▁▄▄▄▄
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
   status line stays visible
-  ? for shortcuts
+  ? 查看快捷键

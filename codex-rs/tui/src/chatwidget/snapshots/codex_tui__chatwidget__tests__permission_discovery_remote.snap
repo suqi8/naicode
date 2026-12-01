@@ -2,17 +2,14 @@
 source: tui/src/chatwidget/tests/permissions.rs
 expression: "render_bottom_popup(&chat, 110)"
 ---
-  Update Model Permissions
+  更新模型权限
 
 
-› 1. Ask for approval (current)  Read and edit workspace files and run commands, with approval required for
-                                 internet access or edits outside the workspace
-     Approve for me (disabled)   Only ask for actions detected as potentially unsafe (disabled: Disabled by
-                                 requirements)
-     Full Access (disabled)      Use with caution: Codex can edit files outside this workspace and access the
-                                 internet without approval (disabled: Disabled by requirements)
-     Read Only (disabled)        Read workspace files, with approval required for edits or internet access
-                                 (disabled: Disabled by requirements)
-  2. server-only                 Description from the connected server.
+› 1. 请求批准（当前）      可读写工作区文件并运行命令，联网或编辑工作区以外的文件需要批准
+     自动批准 (已禁用)     仅对检测为可能不安全的操作请求批准 (已禁用：已被配置要求禁用)
+     Full Access (已禁用)  请谨慎使用：NaiCode 无需批准即可编辑工作区以外的文件并访问互联网 (已禁用：已被配置
+                           要求禁用)
+     Read Only (已禁用)    可读取工作区文件，编辑或联网需要批准 (已禁用：已被配置要求禁用)
+  2. server-only           Description from the connected server.
 
-  enter select · esc back
+  enter 选择 · esc 返回

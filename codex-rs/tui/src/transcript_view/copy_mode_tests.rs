@@ -87,8 +87,8 @@ fn navigate_copy_resize_and_exit() {
             .unwrap()
             .text
             .to_string(), @"
-    Copy code block
-    ↑/↓/j/k select · g/G ends · enter copy · esc close
+    复制代码块
+    ↑/↓/j/k 选择 · g/G 跳到首尾 · enter 复制 · esc 关闭
     "
     );
     render(&mut view, &cells, /*width*/ 14, /*height*/ 8);
@@ -182,8 +182,8 @@ fn user_messages_support_vim_navigation_without_an_assistant_response() {
     insta::assert_snapshot!(
         view.footer_with_navigation(/*width*/ 60, crate::motion::MotionMode::Reduced, "")
             .unwrap().text.to_string(), @"
-    Copy user message
-    ↑/↓/j/k select · g/G ends · enter copy · esc close
+    复制用户消息
+    ↑/↓/j/k 选择 · g/G 跳到首尾 · enter 复制 · esc 关闭
     "
     );
 }
@@ -206,8 +206,8 @@ fn marker_only_prompt_is_a_copy_target() {
     insta::assert_snapshot!(
         view.footer_with_navigation(/*width*/ 50, crate::motion::MotionMode::Reduced, "")
             .unwrap().text.to_string(), @"
-    Copy user message
-    ↑/↓/j/k select · g/G ends · enter copy · esc close
+    复制用户消息
+    ↑/↓/j/k 选择 · g/G 跳到首尾 · enter 复制 · esc 关闭
     "
     );
     let Some(ViewAction::CopyAndFollow(selection)) =

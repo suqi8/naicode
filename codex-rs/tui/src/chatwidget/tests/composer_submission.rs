@@ -106,7 +106,7 @@ fn paste_hidden_shell_payload(chat: &mut ChatWidget) -> String {
     chat.handle_paste(payload.clone());
     assert_eq!(
         chat.bottom_pane.composer_text(),
-        format!("[Pasted Content {} chars]", payload.len())
+        format!("[已粘贴 {} 个字符]", payload.len())
     );
     payload
 }
@@ -1365,7 +1365,7 @@ async fn blocked_image_restore_preserves_mention_bindings() {
         .map(|lines| lines_to_single_string(lines))
         .expect("expected warning cell");
     assert!(
-        warning.contains("does not support image inputs"),
+        warning.contains("不支持图像输入"),
         "expected image warning, got: {warning:?}"
     );
 }
@@ -1581,8 +1581,8 @@ async fn startup_draft_handoff_rebases_cursor_around_colliding_large_pastes() {
 
         chat.restore_startup_draft(startup_draft);
 
-        let first_placeholder = "[Pasted Content 1001 chars] #2";
-        let second_placeholder = "[Pasted Content 1002 chars] #2";
+        let first_placeholder = "[已粘贴 1001 个字符] #2";
+        let second_placeholder = "[已粘贴 1002 个字符] #2";
         let expected_text =
             format!("{existing_text}\né{first_placeholder} 中 {second_placeholder} tail");
         let expected_cursor = existing_text.len() + 1 + startup_cursor + expected_added_bytes;
@@ -1792,7 +1792,7 @@ async fn restored_message_preserves_existing_composer_draft_and_attachments() {
     let (mut chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
     let retry_image = PathBuf::from("/tmp/retry.png");
     let draft_image = PathBuf::from("/tmp/draft.png");
-    let paste_placeholder = "[Pasted Content 5 chars]";
+    let paste_placeholder = "[已粘贴 5 个字符]";
     let draft_text = format!("[Image #1] {paste_placeholder} draft");
     chat.bottom_pane.set_composer_text(
         draft_text,
@@ -2041,7 +2041,7 @@ fn interrupted_history(
     }
     let history = history.join("\n");
     assert!(
-        history.contains("Conversation interrupted"),
+        history.contains("对话已中断"),
         "expected normal interruption notice, got {history:?}"
     );
     (saw_prompt, history)
@@ -2382,7 +2382,7 @@ async fn unbound_queued_message_edit_does_not_fall_back_to_alt_up() {
         .push_back(UserMessage::from("queued".to_string()).into());
     chat.refresh_pending_input_preview();
 
-    assert!(!render_bottom_popup(&chat, /*width*/ 100).contains("edit last queued message"));
+    assert!(!render_bottom_popup(&chat, /*width*/ 100).contains("编辑最后一条排队消息"));
     chat.handle_key_event(KeyEvent::new(KeyCode::Left, KeyModifiers::SHIFT));
     chat.handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::ALT));
 
@@ -2412,10 +2412,10 @@ async fn queued_message_edit_hint_displays_configured_chords() {
         prefix: crate::key_hint::ctrl(KeyCode::Char('x')),
         completion: crate::key_hint::plain(KeyCode::Up),
     };
-    assert!(render_bottom_popup(&chat, /*width*/ 100).contains(&format!(
-        "{} edit last queued message",
-        hint.display_label()
-    )));
+    assert!(
+        render_bottom_popup(&chat, /*width*/ 100)
+            .contains(&format!("{} 编辑最后一条排队消息", hint.display_label()))
+    );
 }
 
 /// Pressing Up to recall the most recent history entry and immediately queuing
@@ -2881,7 +2881,7 @@ async fn reconnect_resumes_unsent_input_and_reconciles_confirmed_submissions() {
                     .collect::<Vec<_>>()
                     .join("\n");
                 insta::allow_duplicates! {
-                    assert_snapshot!(notice, @"• Couldn't confirm whether “first message” was sent. It hasn't been resent.");
+                    assert_snapshot!(notice, @"• 无法确认“first message”是否已发送，未重新发送。");
                 }
             }
             input = restored.capture_thread_input_state();
@@ -3095,11 +3095,8 @@ async fn image_preparation_failure_restores_full_input_without_submitting() {
         assert!(!chat.input_queue.user_turn_pending_start);
         assert_eq!(chat.input_queue.pending_steers, pending_steers);
         assert!(drain_insert_history(&mut rx).iter().flatten().any(|line| {
-            line.to_string().contains(if oversized {
-                "32 MiB"
-            } else {
-                "Failed to prepare image:"
-            })
+            line.to_string()
+                .contains(if oversized { "32 MiB" } else { "准备图片 " })
         }));
         if !running {
             assert_chatwidget_snapshot!(

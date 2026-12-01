@@ -1,16 +1,16 @@
 ---
 source: tui/src/app/tests.rs
-expression: "panel_text(&app, &tui)"
+expression: panel_text(&tui)
 ---
-─ f12 · Conversation ───────────────────────────────────────────────────────────────────────────────
+─ f12 · 对话 ───────────────────────────────────────────────────────────────────────────────────────
 
-  Panes                                            This pane
-  c       Main composer                            [       Select transcript
-  s       Sidebar content                          p       Presets ›
-  t       Open in sidebar                          z       Zoom pane
-  a       Command Center                           =       Equal widths
-                                                   r       Resize panes
-  Move                                             ,       Minimum width
-  → / l   Pane right                               .       Maximum width
+  窗格                                             当前窗格
+  c       主输入框                                 [       选择记录
+  s       侧边栏内容                               p       预设 ›
+  t       在侧边栏中打开                           z       放大窗格
+  a       指挥中心                                 =       等宽
+                                                   r       调整窗格大小
+  移动                                             ,       最小宽度
+  → / l   右侧窗格                                 .       最大宽度
 
-  Esc cancel
+  Esc 取消

@@ -3,23 +3,21 @@ source: tui/src/status/tests.rs
 expression: "format!(\"before:\\n{before}\\n\\nafter:\\n{after}\")"
 ---
 before:
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会话记录/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 /status
 
-  >_ OpenAI Codex (v0.0.0)
+  ▰▰ NAICODE ▰▰  酸奶中转站 v1.3.8102
 
-  Visit https://chatgpt.com/settings/usage for up-to-date
-  information on rate limits and credits
+  访问 https://closedai.kylenqaq.com 查看酸奶中转站的
+  余额、用量与充值
 
-  Model:        gpt-5.1-codex-max (reasoning none, summaries auto)
-  Directory:    [[workspace]]
-  Permissions:  Custom (workspace with network access, Ask for approval)
-  Agents.md:    <none>
+  模型:       gpt-5.1-codex-max (推理 none, 推理摘要 auto)
+  目录:       /workspace/tests
+  权限:       自定义（工作区，可联网，请求批准）
+  Agents.md:  <none>
 
-  Token usage:  0 total  (0 input + 0 output)
-  Limits:       refresh requested; run /status again shortly.
-
-
+  令牌用量:   0 总计  (0 输入 + 0 输出)
+  用量限制:   已请求刷新；请稍后重新运行 /status。
 
 
 
@@ -29,29 +27,31 @@ before:
 
 
 
-⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
- q close · f3 find · esc browse prompts
+
+
+⌃space 选择
+ ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳转
+ q 关闭 · f3 查找 · esc 浏览提示词
 
 
 after:
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+/ 会话记录/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
 /status
 
-  >_ OpenAI Codex (v0.0.0)
+  ▰▰ NAICODE ▰▰  酸奶中转站 v1.3.8102
 
-  Visit https://chatgpt.com/settings/usage for up-to-date
-  information on rate limits and credits
+  访问 https://closedai.kylenqaq.com 查看酸奶中转站的
+  余额、用量与充值
 
-  Model:         gpt-5.1-codex-max (reasoning none, summaries auto)
-  Directory:     [[workspace]]
-  Permissions:   Custom (workspace with network access, Ask for approval)
-  Agents.md:     <none>
+  模型:        gpt-5.1-codex-max (推理 none, 推理摘要 auto)
+  目录:        /workspace/tests
+  权限:        自定义（工作区，可联网，请求批准）
+  Agents.md:   <none>
 
-  Token usage:   0 total  (0 input + 0 output)
-  spark limit:
-  5h limit:      [███████████░░░░░░░░░] 55% left (resets soon)
-  Weekly limit:  [██████████████░░░░░░] 70% left (resets later)
+  令牌用量:    0 总计  (0 输入 + 0 输出)
+  spark 限额:
+  5 小时限额:  [███████████░░░░░░░░░] 55% 剩余 (重置于 soon)
+  每周限额:    [██████████████░░░░░░] 70% 剩余 (重置于 later)
 
 next message
 
@@ -61,6 +61,6 @@ next message
 
 
 
-⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
- q close · f3 find · esc browse prompts
+⌃space 选择
+ ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳转
+ q 关闭 · f3 查找 · esc 浏览提示词

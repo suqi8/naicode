@@ -3,7 +3,7 @@ source: tui/src/app/tests.rs
 expression: "format!(\"Zoomed\\n{zoomed}\\nRestored\\n{restored}\\nEqualized\\n{equalized}\")"
 ---
 Zoomed
- Side chat           ×                                                                                                                                                                                                                                                                                   +
+ 侧边对话            ×                                                                                                                                                                                                                                                                                   +
 • unfinished answer
 
 
@@ -19,10 +19,10 @@ Zoomed
 
 › xchild draft!
 
-  GPT-6.2-Sol default · Agent
-  tab to queue message · Side from main thread · ⌃/ to switch · ⌃c to close
+  GPT-6.2-Sol 默认 · Agent
+  tab 加入消息队列 · 侧边对话 来自主会话 · ⌃/ 切换 · ⌃c 关闭
 Restored
-parent-24                                                                                                                                                                                            │ Side chat           ×                                                                             +
+parent-24                                                                                                                                                                                            │ 侧边对话            ×                                                                             +
                                                                                                                                                                                                      │• unfinished answer
 parent-25                                                                                                                                                                                            │
                                                                                                                                                                                                      │
@@ -38,10 +38,10 @@ parent-29                                                                       
                                                                                                                                                                                                      │
 › xparent draft-!                                                                                                                                                                                    │› xchild draft!
   second line                                                                                                                                                                                        │
-  GPT-6.2-Sol default                                                                                                                                                                                │  GPT-6.2-Sol default · Agent
-                                                                                                                                                                                                     │  tab to queue message · Side from main thread · ⌃/ to switch · ⌃c to close
+  GPT-6.2-Sol 默认                                                                                                                                                                                   │  GPT-6.2-Sol 默认 · Agent
+                                                                                                                                                                                                     │  tab 加入消息队列 · 侧边对话 来自主会话 · ⌃/ 切换 · ⌃c 关闭
 Equalized
-parent-24                                                                                          │ Side chat           ×                                                                           +
+parent-24                                                                                          │ 侧边对话            ×                                                                           +
                                                                                                    │• unfinished answer
 parent-25                                                                                          │
                                                                                                    │
@@ -57,5 +57,5 @@ parent-29                                                                       
                                                                                                    │
 › xparent draft-!                                                                                  │› xchild draft!
   second line                                                                                      │
-  GPT-6.2-Sol default                                                                              │  GPT-6.2-Sol default · Agent
-                                                                                                   │  tab to queue message · Side from main thread · ⌃/ to switch · ⌃c to close
+  GPT-6.2-Sol 默认                                                                                 │  GPT-6.2-Sol 默认 · Agent
+                                                                                                   │  tab 加入消息队列 · 侧边对话 来自主会话 · ⌃/ 切换 · ⌃c 关闭

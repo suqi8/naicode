@@ -1,21 +1,20 @@
 ---
 source: tui/src/config_panel/config_panel_tests.rs
-assertion_line: 477
 expression: "render(&panel, 140)"
 ---
 
-  Configuration
+  配置
   Test sent · check terminal/system settings
 
-   Appearance   Notifications   Input   Sessions   Text selection
+   外观   通知   输入   会话   文本选择
 
-  Search › tips
+  搜索 › tips
 
-› Tips                  [x] On               Appearance · Show helpful shortcuts and suggestions
-
-
+› 提示           [x] 开               外观 · 显示实用的快捷键和建议
 
 
 
 
-  enter toggle · esc clear search
+
+
+  enter 切换 · esc 清除搜索

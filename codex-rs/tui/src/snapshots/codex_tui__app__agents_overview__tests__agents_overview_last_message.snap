@@ -2,27 +2,27 @@
 source: tui/src/app/agents_overview_tests.rs
 expression: "render_bottom_popup(&app.chat_widget,\n96).replace(&format!(\"{project}  2\"),\n&normalized_group).replace(&project, \"/tmp/project\")"
 ---
-  Agent command center  Group: Project  g
-   All 2   Needs you 1   Working 0   Ready 0   Inactive 1                      tab/⇧tab filter
+  智能体指挥中心  分组：项目  g
+   全部 2   待你处理 1   运行中 0   就绪 0   未活动 1                            tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                           │ Task details
+      任务                                            │ 任务详情
   /tmp/project  2                                     │
     ● Repair authentication                           │ Investigate parser
-  › ○ Investigate parser                              │ ○ Inactive
+  › ○ Investigate parser                              │ ○ 未活动
                                                       │
-                                                      │ Model: provider/provider/provider/pro…
-                                                      │ Reasoning: deliberatedeliberatedelibe…
+                                                      │ 模型：provider/provider/provider/prov…
+                                                      │ 推理：deliberatedeliberatedeliberated…
                                                       │
-                                                      │ Project
+                                                      │ 项目
                                                       │ /tmp/project
                                                       │
-                                                      │ Last message
+                                                      │ 最后一条消息
                                                       │ Found the regression in the parser.
                                                       │ Found the regression in the parser.
                                                       │ Found the regression in the parser.
                                                       │ …
                                                       │
-                                                      │ Prompt
+                                                      │ 提示词
                                                       │ Investigate parser
                                                       │ …
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

@@ -8,7 +8,7 @@ expression: buffer_text(&buffer)
   › 1. A suggested answer that is
        long enough to wrap across
        multiple rows
-    2. Other
+    2. 其 他
 
-  enter submit   ⌃] skip
-  ⇧→ main prompt
+  enter 提 交    ⌃] 跳 过
+  ⇧→ 返 回 主 输 入 框

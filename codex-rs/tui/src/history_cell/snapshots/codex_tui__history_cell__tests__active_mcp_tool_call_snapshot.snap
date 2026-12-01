@@ -2,5 +2,4 @@
 source: tui/src/history_cell/tests.rs
 expression: rendered
 ---
-• Calling
-  └ search.find_docs({"query":"ratatui styling","limit":3}) (environment a)
+• 正在调用 search.find_docs({"query":"ratatui styling","limit":3})（环境 a）

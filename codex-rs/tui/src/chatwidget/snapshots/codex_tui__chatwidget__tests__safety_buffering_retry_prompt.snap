@@ -2,14 +2,12 @@
 source: tui/src/chatwidget/tests/app_server.rs
 expression: popup
 ---
-  Giving this request a little extra thought
-  If you'd rather not wait, retry with a faster model. It may be less capable
-  of handling complex requests.
+  正在对这个请求多做一些考量
+  如果不想等待，可以改用更快的模型重试，但它处理复杂请求的能力可能较弱。
 
 
-› 1. Retry with a faster model
-  2. Dismiss and keep waiting
-  3. Learn more
+› 1. 改用更快的模型重试
+  2. 关闭并继续等待
+  3. 了解更多
 
-  No action is required. Codex will keep waiting, and this menu will close when
-  the response is ready.
+  无需任何操作。NaiCode 会继续等待，响应就绪后此菜单会自动关闭。

@@ -813,9 +813,7 @@ mod tests {
                 .content
                 .chunks(usize::from(width))
                 .map(|row| {
-                    row.iter()
-                        .map(ratatui::buffer::Cell::symbol)
-                        .collect::<String>()
+                    crate::test_cell_text::cells_text(row.iter())
                         .trim_end()
                         .to_owned()
                 })
@@ -823,7 +821,7 @@ mod tests {
                 .join("\n");
             assert_eq!(text.contains("Details"), width >= 47);
             assert_eq!(text.contains("Unavailable"), width >= 47);
-            assert!(text.contains("Blocked (已 禁 用 )"));
+            assert!(text.contains("Blocked (已禁用)"));
             snapshots.push(format!("width={width}\n{text}"));
         }
         insta::assert_snapshot!("description_column_visibility", snapshots.join("\n\n"));

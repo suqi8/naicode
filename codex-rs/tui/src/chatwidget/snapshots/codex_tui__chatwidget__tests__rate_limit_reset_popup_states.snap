@@ -2,82 +2,82 @@
 source: tui/src/chatwidget/tests/usage.rs
 expression: "states.join(\"\\n---\\n\")"
 ---
-  Usage limit resets
-  Checking your available resets...
+  用量限额重置
+  正在检查你可用的重置...
 
 
-›    Loading...
+›    加载中...
 
-  enter select · esc back
+  enter 选择 · esc 返回
 ---
-  Usage limit resets
-  2 usage limit resets available.
+  用量限额重置
+  可用 2 次用量限额重置。
 
 
-› 1. Full reset (Weekly + 5 hr)  Expires 09:39 on 18 Jun 2026
-  2. Full reset (Weekly + 5 hr)  Expires 08:59 on 27 Jun 2026
-  3. Cancel
+› 1. Full reset (Weekly + 5 hr)  2026-06-18 09:39 到期
+  2. Full reset (Weekly + 5 hr)  2026-06-27 08:59 到期
+  3. 取消
 
-  enter choose · esc back
+  enter 选择 · esc 返回
 ---
-  Usage limit resets
-  You don't have any usage limit resets available.
+  用量限额重置
+  你没有任何可用的用量限额重置。
 
 
-› 1. Close
+› 1. 关闭
 
-  enter select · esc back
+  enter 选择 · esc 返回
 ---
-  Usage limit resets
-  Couldn't load usage limit resets. Please try again.
+  用量限额重置
+  无法加载用量限额重置。请重试。
 
 
-› 1. Try again
-  2. Close
+› 1. 重试
+  2. 关闭
 
-  enter select · esc back
+  enter 选择 · esc 返回
 ---
-  Usage limit resets
-  Resetting your usage...
+  用量限额重置
+  正在重置你的用量...
 
 
-›    Using a reset...
+›    正在使用一次重置...
 ---
-  Usage limit resets
-  Couldn't reset usage. Please try again.
+  用量限额重置
+  无法重置用量。请重试。
 
 
-› 1. Try again
-  2. Close
+› 1. 重试
+  2. 关闭
 
-  enter select · esc back
+  enter 选择 · esc 返回
 ---
-  Usage limit resets
-  Your usage does not need a reset right now.
+  用量限额重置
+  你的用量目前不需要重置。
 
 
-› 1. Close
+› 1. 关闭
 
-  enter select · esc back
+  enter 选择 · esc 返回
 ---
-  Usage limit resets
-  No usage limit resets are available.
+  用量限额重置
+  没有可用的用量限额重置。
 
 
-› 1. Close
+› 1. 关闭
 
-  enter select · esc back
+  enter 选择 · esc 返回
 ---
-  Usage limit resets
-  Usage reset. Checking your remaining resets...
+  用量限额重置
+  用量已重置。正在检查你剩余的重置...
 
 
-›    Refreshing...
+›    正在刷新...
 ---
-  Usage limit resets
-  Usage reset. You have 1 usage limit reset left.
+  用量限额重置
+  用量已重置。你还剩 1 次用量限额重置。
 
 
-› 1. Close
+› 1. 关闭
 
-  enter select · esc back
+  enter 选择 · esc 返回

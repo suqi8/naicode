@@ -91,9 +91,7 @@ impl TranscriptView {
         };
         let motion = "←→/hl 移动 · ↑↓/jk 扩展";
         Some([
-            format!(
-                "Markdown {label} · {motion}{expand}{shrink} · v 标记文本 · y 复制 · esc 清除"
-            ),
+            format!("Markdown {label} · {motion}{expand}{shrink} · v 标记文本 · y 复制 · esc 清除"),
             format!("{label} · {motion}{compact_expand}{shrink} · y 复制"),
             format!("{label} · ←→ 移动 · ↑↓ 扩展 · y 复制"),
             format!("{label} · y 复制"),

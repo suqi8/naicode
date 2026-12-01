@@ -5,9 +5,9 @@ expression: terminal.backend()
 "                                                                                                    "
 "› unbound-skill  [Skill] Example skill used in tests.                                               "
 "                                                                                                    "
-"  enter insert · esc close                                                                          "
+"  enter 插入 · esc 关闭                                                                             " Hidden by multi-width symbols: [(9, " "), (11, " "), (20, " "), (22, " ")]
 "                                                                                                    "
 "› $bound-skill$unbound-skill                                                                        "
 "                                                                                                    "
 "                                                                                                    "
-"                                                                                 100% context left  "
+"                                                                                   剩余上下文 100%  " Hidden by multi-width symbols: [(84, " "), (86, " "), (88, " "), (90, " "), (92, " ")]

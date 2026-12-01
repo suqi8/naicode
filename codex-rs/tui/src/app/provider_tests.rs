@@ -193,7 +193,7 @@ async fn space_saves_once_retries_and_preserves_the_current_chat() -> Result<()>
         );
     }
     let retried = render_bottom_popup(&app.chat_widget, /*width*/ 100);
-    assert!(retried.contains("无 法 保 存 提 供 方 ： 请 重 新 连 接"));
+    assert!(retried.contains("无法保存提供方：请重新连接"));
     assert!(!app.model_catalog.provider_may_have_changed());
 
     app.chat_widget.handle_key_event(KeyCode::Home.into());
@@ -395,10 +395,7 @@ async fn list_opened_before_first_attachment_shows_the_attached_provider() -> Re
         &server,
         next_provider_event(&mut events).await,
     );
-    assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 100)
-            .contains("当 前 会 话 ： 无 活 动 会 话")
-    );
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("当前会话：无活动会话"));
 
     let mut session = test_thread_session(ThreadId::new(), app.config.cwd.to_path_buf());
     session.model_provider_id = "ollama".into();
@@ -416,7 +413,7 @@ async fn list_opened_before_first_attachment_shows_the_attached_provider() -> Re
         &server,
         next_provider_event(&mut events).await,
     );
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("当 前 会 话 ： ollama"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("当前会话：ollama"));
     server.shutdown().await?;
     Ok(())
 }
@@ -476,17 +473,17 @@ async fn adding_a_custom_provider_saves_to_the_server_and_preserves_the_default(
         next_provider_event(&mut events).await,
     );
     let chat = &mut app.chat_widget;
-    insta::assert_snapshot!(render_bottom_popup(chat, /*width*/ 72), @r"
-    Create a custom provider or gateway
+    insta::assert_snapshot!(render_bottom_popup(chat, /*width*/ 72), @"
+    创建自定义提供方或网关
 
-    › Name*  Team gateway
+    › 名称*  团队网关
       Base URL*  https://gateway.example/v1
-      API key variable  $TEAM_API_KEY
-      Save
+      API 密钥变量  $TEAM_API_KEY
+      保存
 
-    * Required
-    Enter the environment variable name on the app server.
-    tab move · enter next/save · esc back
+    * 必填
+    填写应用服务器上的环境变量名。
+    tab 切换 · enter 下一项/保存 · esc 返回
     ");
     for value in ["Team gateway", "https://gateway.example.test/v1"] {
         chat.handle_paste(value.into());
@@ -508,7 +505,7 @@ async fn adding_a_custom_provider_saves_to_the_server_and_preserves_the_default(
     }
     let list = render_bottom_popup(&app.chat_widget, /*width*/ 100);
     assert!(list.contains("Team gateway"));
-    assert!(list.contains("新 会 话 默 认 ： openai"));
+    assert!(list.contains("新会话默认：openai"));
     server.shutdown().await?;
     Ok(())
 }

@@ -3,7 +3,7 @@ source: tui/src/bottom_pane/chat_composer.rs
 expression: terminal.backend()
 ---
 "                                                                                                    "
-"› [Pasted Content 1002 chars][Pasted Content 1004 chars]                                            "
+"› [已粘贴 1002 个字符][已粘贴 1004 个字符]                                                          " Hidden by multi-width symbols: [(4, "o"), (6, "t"), (8, " "), (16, " "), (18, " "), (20, " "), (24, " "), (26, " "), (28, " "), (36, " "), (38, " "), (40, " ")]
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
@@ -11,4 +11,4 @@ expression: terminal.backend()
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
-"                                                                                 100% context left  "
+"                                                                                   剩余上下文 100%  " Hidden by multi-width symbols: [(84, " "), (86, " "), (88, " "), (90, " "), (92, " ")]

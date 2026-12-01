@@ -1,6 +1,5 @@
 ---
-source: tui/src/clipboard_copy.rs
-assertion_line: 570
+source: tui/src/clipboard_copy/routing_tests.rs
 expression: "result.err().expect(\"empty selection should fail\")"
 ---
-nothing to copy: the selected content is empty
+没有可复制的内容：所选内容为空

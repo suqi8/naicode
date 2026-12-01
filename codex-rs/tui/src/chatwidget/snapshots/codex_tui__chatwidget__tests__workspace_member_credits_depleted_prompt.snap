@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: popup
 ---
-  You've reached your workspace credit limit
-  Your workspace is out of credits. Ask your workspace owner to add more. Notify owner?
+  你已达到工作区额度上限
+  你的工作区额度已用尽。请让工作区所有者添加更多额度。要通知所有者吗？
 
 
-  1. Yes (y)
-› 2. No (default) (n)
+  1. 是 (y)
+› 2. 否（默认） (n)
 
-  enter select · esc back
+  enter 选择 · esc 返回

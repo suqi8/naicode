@@ -978,10 +978,8 @@ impl App {
                 if app_server.thread_params_mode()
                     == crate::app_server_session::ThreadParamsMode::Cloud
                 {
-                    self.chat_widget.reject_user_shell_command(
-                        "云端对话不支持以 ! 开头的 Shell 命令。"
-                            .into(),
-                    );
+                    self.chat_widget
+                        .reject_user_shell_command("云端对话不支持以 ! 开头的 Shell 命令。".into());
                     return Ok(true);
                 }
                 app_server

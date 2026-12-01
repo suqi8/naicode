@@ -2,13 +2,13 @@
 source: tui/src/analytics/client_tests.rs
 expression: terminal.backend().to_string()
 ---
-" Usage · analytics@example.test                                                                     "
+" 用量 · analytics@example.test                                                                      " Hidden by multi-width symbols: [(2, " "), (4, " ")]
 "                                                                                                    "
 " ────────────────────────────────────────────────────────────────────────────────────────────────── "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
-" No history has been reported.                                                                      "
+" 暂无历史记录。                                                                                     " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " ")]
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
@@ -24,5 +24,5 @@ expression: terminal.backend().to_string()
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
-" esc back                                                                                           "
-" R retry                                                                                            "
+" esc 返回                                                                                           " Hidden by multi-width symbols: [(6, " "), (8, " ")]
+" R 重试                                                                                             " Hidden by multi-width symbols: [(4, " "), (6, " ")]

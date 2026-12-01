@@ -6,6 +6,28 @@ use pretty_assertions::assert_eq;
 use ratatui::buffer::Buffer;
 use ratatui::style::Modifier;
 
+/// Cells that start a glyph. Ratatui resets the cells covered by a wide (CJK) glyph, so
+/// style checks skip them; a terminal paints the whole glyph with its first cell's style.
+fn glyph_cells<'a>(
+    cells: &'a [ratatui::buffer::Cell],
+    width: u16,
+) -> Vec<&'a ratatui::buffer::Cell> {
+    cells
+        .chunks(usize::from(width))
+        .flat_map(|row| {
+            let mut covered = 0usize;
+            row.iter().filter(move |cell| {
+                if covered > 0 {
+                    covered -= 1;
+                    return false;
+                }
+                covered = UnicodeWidthStr::width(cell.symbol()).saturating_sub(1);
+                true
+            })
+        })
+        .collect()
+}
+
 #[test]
 fn thread_colors_and_selection_contrast_in_both_picker_layouts() {
     let original_theme = crate::render::highlight::current_syntax_theme();
@@ -93,17 +115,17 @@ fn thread_colors_and_selection_contrast_in_both_picker_layouts() {
                             SessionListDensity::Dense => 0,
                         };
                         let metadata = &buffer[(2, metadata_y)];
+                        let painted = glyph_cells(&buffer.content, area.width)
+                            .into_iter()
+                            .map(|cell| cell.bg)
+                            .collect::<Vec<_>>();
                         assert_eq!(
                             (
-                                buffer
-                                    .content
-                                    .iter()
-                                    .map(|cell| cell.bg)
-                                    .collect::<Vec<_>>(),
+                                painted.clone(),
                                 title_cell.modifier.contains(Modifier::BOLD),
                                 metadata.modifier.contains(Modifier::BOLD),
                             ),
-                            (vec![style.bg.unwrap(); buffer.content.len()], true, false)
+                            (vec![style.bg.unwrap(); painted.len()], true, false)
                         );
                     }
                 }
@@ -118,7 +140,7 @@ fn loading_overlay_clears_inherited_selection_colors_and_reversal() {
     use crate::custom_terminal::Terminal;
     use crate::test_backend::VT100Backend;
 
-    let width = UnicodeWidthStr::width("Loading transcript…") as u16;
+    let width = UnicodeWidthStr::width("正在加载会话记录…") as u16;
     let area = Rect::new(/*x*/ 0, /*y*/ 0, width, /*height*/ 1);
     let backend = VT100Backend::new(width, /*height*/ 1);
     let mut terminal = Terminal::with_options(backend).expect("terminal");
@@ -132,10 +154,9 @@ fn loading_overlay_clears_inherited_selection_colors_and_reversal() {
     render_transcript_loading_overlay(&mut frame, area);
 
     let style = transcript_loading_overlay_style();
+    let glyphs = glyph_cells(&frame.buffer.content, width);
     assert_eq!(
-        frame
-            .buffer
-            .content
+        glyphs
             .iter()
             .map(|cell| (cell.fg, cell.bg, cell.modifier))
             .collect::<Vec<_>>(),
@@ -145,7 +166,7 @@ fn loading_overlay_clears_inherited_selection_colors_and_reversal() {
                 style.bg.unwrap_or(Color::Reset),
                 Modifier::BOLD
             );
-            usize::from(width)
+            glyphs.len()
         ]
     );
 }
@@ -218,16 +239,16 @@ fn compact_picker_keeps_metadata_and_labeled_primary_actions() {
                     text.contains(" fcoury/contrast"),
                     "{width}x{height}: {text}"
                 );
-                assert!(text.contains("now"), "{width}x{height}: {text}");
+                assert!(text.contains("刚刚"), "{width}x{height}: {text}");
                 assert!(
                     text.contains(&format!("enter {}", action.action_label())),
                     "{action:?} {width}x{height}: {text}"
                 );
                 assert!(
                     text.contains(if width >= FOOTER_COMPACT_BREAKPOINT {
-                        "esc start new"
+                        "esc 新建会话"
                     } else {
-                        "esc new"
+                        "esc 新建"
                     }),
                     "{width}x{height}: {text}"
                 );
@@ -281,13 +302,14 @@ async fn narrow_toolbar_keeps_keyboard_focused_control_visible() {
             }
             let controls: &[(&str, &str)] = match action {
                 SessionPickerAction::Resume => &[
-                    ("Filter: Cwd", "Cwd"),
-                    ("Status: Archived", "Archived"),
-                    ("Sort: Updated", "Updated"),
+                    ("筛选： 当前目录", "当前目录"),
+                    ("状态： 已归档", "已归档"),
+                    ("排序： 更新时间", "更新时间"),
                 ],
-                SessionPickerAction::Fork => {
-                    &[("Filter: Cwd", "Cwd"), ("Sort: Updated", "Updated")]
-                }
+                SessionPickerAction::Fork => &[
+                    ("筛选： 当前目录", "当前目录"),
+                    ("排序： 更新时间", "更新时间"),
+                ],
             };
             for &(label, value) in controls {
                 with_test_default_colors(
@@ -308,24 +330,28 @@ async fn narrow_toolbar_keeps_keyboard_focused_control_visible() {
                             .buffer
                             .content
                             .chunks(usize::from(width))
-                            .map(|row| {
-                                row.iter()
-                                    .map(ratatui::buffer::Cell::symbol)
-                                    .collect::<String>()
-                            })
+                            .map(crate::test_cell_text::cells_text)
                             .collect::<Vec<_>>();
                         let y = rows
                             .iter()
                             .position(|row| row.contains(label))
                             .expect("keyboard-focused toolbar control stays visible");
-                        let x = rows[y].find(value).unwrap();
+                        // Map the byte offset back to a buffer column and check each glyph's
+                        // own cell (ratatui resets the cell a wide glyph covers).
+                        let x = UnicodeWidthStr::width(&rows[y][..rows[y].find(value).unwrap()]);
                         let focused_style = crate::bottom_pane::active_tab_style();
-                        let cells = (x..x + value.len())
+                        let cells = value
+                            .chars()
+                            .scan(x, |column, ch| {
+                                let start = *column;
+                                *column += unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0);
+                                Some(start)
+                            })
                             .map(|x| &frame.buffer[(x as u16, y as u16)])
                             .collect::<Vec<_>>();
                         assert_eq!(
                             cells.iter().map(|cell| cell.bg).collect::<Vec<_>>(),
-                            vec![focused_style.bg.unwrap(); value.len()]
+                            vec![focused_style.bg.unwrap(); value.chars().count()]
                         );
                         assert!(
                             cells

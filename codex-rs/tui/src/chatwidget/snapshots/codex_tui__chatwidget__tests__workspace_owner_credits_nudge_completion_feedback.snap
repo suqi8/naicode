@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/status_and_layout.rs
 expression: "rendered_cases.join(\"\\n---\\n\")"
 ---
-• Workspace owner notified.
+• 已通知工作区所有者。
 
 ---
-• Workspace owner was already notified recently.
+• 最近已通知过工作区所有者。
 
 ---
-• Could not notify your workspace owner. Please try again.
+• 无法通知工作区所有者，请重试。

@@ -460,13 +460,13 @@ async fn assert_cancelled_queued_menu_drains_next_input(
 async fn queued_slash_menu_cancel_drains_next_input() {
     assert_cancelled_queued_menu_drains_next_input(
         "/model",
-        "Select Model",
+        "选择模型",
         KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE),
     )
     .await;
     assert_cancelled_queued_menu_drains_next_input(
         "/permissions   ",
-        "Update Model Permissions",
+        "更新模型权限",
         KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL),
     )
     .await;
@@ -489,7 +489,7 @@ async fn queued_settings_selection_applies_before_next_input() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Select Model and Effort"),
+        popup.contains("选择模型和推理级别"),
         "expected model menu to open; popup:\n{popup}"
     );
 
@@ -538,7 +538,7 @@ async fn queued_bare_rename_drains_next_input_after_name_update() {
     complete_turn_with_message(&mut chat, "turn-1", Some("done"));
 
     assert_eq!(chat.input_queue.queued_user_messages.len(), 1);
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Name thread"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("命名线程"));
     assert_matches!(op_rx.try_recv(), Err(TryRecvError::Empty));
 
     chat.handle_paste("Queued rename".to_string());
@@ -688,7 +688,7 @@ async fn queued_unknown_slash_reports_error_when_dequeued() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Unrecognized command '/does-not-exist'"),
+        rendered.contains(r#"无法识别的命令 "/does-not-exist""#),
         "expected delayed slash error, got {rendered:?}"
     );
     assert!(chat.input_queue.queued_user_messages.is_empty());
@@ -698,7 +698,7 @@ async fn queued_unknown_slash_reports_error_when_dequeued() {
     assert_matches!(drain, QueueDrain::Continue);
     assert_matches!(op_rx.try_recv(), Err(TryRecvError::Empty));
     assert!(drain_insert_history(&mut rx).iter().any(|lines| {
-        lines_to_single_string(lines).contains("Unrecognized command '/worktree'")
+        lines_to_single_string(lines).contains(r#"无法识别的命令 "/worktree""#)
     }));
 
     chat.set_local_worktree_operations(/*enabled*/ true);
@@ -707,7 +707,7 @@ async fn queued_unknown_slash_reports_error_when_dequeued() {
     let drain = chat.submit_queued_slash_prompt(UserMessage::from("/worktree").into());
     assert_matches!(drain, QueueDrain::Continue);
     assert!(drain_insert_history(&mut rx).iter().any(|lines| {
-        lines_to_single_string(lines).contains("Managed worktrees require a local Git repository.")
+        lines_to_single_string(lines).contains("托管工作树需要本地 Git 仓库。")
     }));
 }
 
@@ -945,7 +945,7 @@ async fn goal_control_slash_command_without_thread_shows_full_usage() {
     assert_eq!(cells.len(), 1, "expected goal usage message");
     insta::assert_snapshot!(
         lines_to_single_string(&cells[0]),
-        @"• Usage: /goal [<objective>|clear|edit|pause|resume] The session must start before you can change a goal."
+        @"• 用法：/goal [<目标>|clear|edit|pause|resume] 会话必须先启动，才能更改目标。"
     );
 }
 
@@ -1375,7 +1375,7 @@ async fn slash_rename_preserves_manual_edits_when_suggestion_arrives() {
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(popup.contains("My own title"));
     assert!(!popup.contains("Generated title"));
-    assert!(!popup.contains("Generating a title suggestion"));
+    assert!(!popup.contains("正在生成标题建议"));
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
 
@@ -1392,8 +1392,8 @@ async fn slash_rename_without_existing_thread_name_starts_empty() {
     chat.dispatch_command(SlashCommand::Rename);
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(popup.contains("Name thread"));
-    assert!(popup.contains("Type a name and press Enter"));
+    assert!(popup.contains("命名线程"));
+    assert!(popup.contains("输入名称并按 Enter"));
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
 
@@ -1415,7 +1415,7 @@ async fn usage_error_slash_command_is_available_from_local_recall() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Usage: /raw [on|off]"),
+        rendered.contains("用法：/raw [on|off]"),
         "expected usage message, got: {rendered:?}"
     );
     assert_eq!(recall_latest_after_clearing(&mut chat), "/raw maybe");
@@ -1453,7 +1453,7 @@ async fn signed_out_usage_command_with_args_reports_chatgpt_login_requirement() 
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Sign in with ChatGPT to use /usage."),
+        rendered.contains("当前登录方式不支持 /usage。"),
         "expected ChatGPT login requirement, got: {rendered:?}"
     );
     assert_eq!(recall_latest_after_clearing(&mut chat), "/usage weekly");
@@ -1547,7 +1547,7 @@ async fn unrecognized_slash_command_is_not_added_to_local_recall() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Unrecognized command '/does-not-exist'"),
+        rendered.contains(r#"无法识别的命令 "/does-not-exist""#),
         "expected unrecognized-command message, got: {rendered:?}"
     );
     assert_eq!(chat.bottom_pane.composer_text(), "/does-not-exist");
@@ -1568,7 +1568,7 @@ async fn unavailable_slash_command_is_available_from_local_recall() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("'/review' is disabled while a task is in progress."),
+        rendered.contains("任务进行中时，“/review” 已被禁用。"),
         "expected disabled-command message, got: {rendered:?}"
     );
     assert_eq!(recall_latest_after_clearing(&mut chat), "/review");
@@ -1587,7 +1587,7 @@ async fn no_op_stub_slash_command_is_available_from_local_recall() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Memory maintenance"),
+        rendered.contains("记忆维护"),
         "expected stub message, got: {rendered:?}"
     );
     assert_eq!(recall_latest_after_clearing(&mut chat), "/debug-m-drop");
@@ -1656,7 +1656,7 @@ async fn slash_copy_picker_uses_completed_commentary_during_active_turn() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE));
     assert_eq!(
         next_copy_selection(&mut rx),
-        (commentary.to_string(), "Whole response".to_string(),)
+        (commentary.to_string(), "完整回复".to_string(),)
     );
 }
 
@@ -1691,18 +1691,18 @@ async fn slash_copy_state_tracks_plan_item_completion() {
     let _ = drain_insert_history(&mut rx);
     chat.dispatch_command(SlashCommand::Copy);
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(popup.contains("Whole response"), "picker: {popup}");
-    assert!(popup.contains("sh code"), "picker: {popup}");
+    assert!(popup.contains("完整回复"), "picker: {popup}");
+    assert!(popup.contains("sh 代码"), "picker: {popup}");
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE));
     assert_eq!(
         next_copy_selection(&mut rx),
-        (plan_text, "Whole response".to_string())
+        (plan_text, "完整回复".to_string())
     );
     chat.dispatch_command(SlashCommand::Copy);
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('2'), KeyModifiers::NONE));
     assert_eq!(
         next_copy_selection(&mut rx),
-        ("just test  \r\n".to_string(), "sh code".to_string())
+        ("just test  \r\n".to_string(), "sh 代码".to_string())
     );
     chat.transcript.plan_delta_buffer = "  ```sh\n  echo hi  \n  ```\n".to_string();
     chat.on_plan_item_completed(String::new());
@@ -1715,7 +1715,7 @@ async fn slash_copy_state_tracks_plan_item_completion() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('2'), KeyModifiers::NONE));
     assert_eq!(
         next_copy_selection(&mut rx),
-        ("echo hi  \n".to_string(), "sh code".to_string())
+        ("echo hi  \n".to_string(), "sh 代码".to_string())
     );
 }
 
@@ -1736,23 +1736,23 @@ async fn slash_copy_picker_preserves_completed_source_whitespace_and_hides_direc
         (
             '1',
             "Intro\n\n```powershell\nWrite-Output value  \nWrite-Output done\t\n```\n\n> Keep **formatting**  \n> > Nested quote\n> hidden\n\n>",
-            "Whole response",
+            "完整回复",
         ),
         (
             '2',
             "Write-Output value  \r\nWrite-Output done\t\r\n",
-            "powershell code",
+            "powershell 代码",
         ),
         (
             '3',
             "Keep **formatting**  \r\n> Nested quote\r\nhidden \r\n",
-            "Blockquote",
+            "引用块",
         ),
     ] {
         chat.dispatch_command(SlashCommand::Copy);
         assert_eq!(
             render_bottom_popup(&chat, /*width*/ 100)
-                .matches("Blockquote")
+                .matches("引用块")
                 .count(),
             1
         );
@@ -1801,10 +1801,7 @@ async fn slash_copy_picker_defers_queued_input_until_selection_or_cancellation_s
             if close_key == KeyCode::Enter {
                 assert_eq!(
                     next_copy_selection(&mut rx),
-                    (
-                        "Previous response".to_string(),
-                        "Whole response".to_string()
-                    )
+                    ("Previous response".to_string(), "完整回复".to_string())
                 );
             } else {
                 assert_matches!(rx.try_recv(), Ok(AppEvent::SettingsSelectionClosed));
@@ -1843,13 +1840,13 @@ async fn slash_copy_picker_previews_whole_response_code_blocks_and_blockquotes()
 
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     for expected in [
-        "1. Whole response",
+        "1. 完整回复",
         "Overview",
-        "2. python code",
+        "2. python 代码",
         "print('first')",
-        "3. Blockquote",
+        "3. 引用块",
         "Important quote",
-        "4. sh code",
+        "4. sh 代码",
         "echo done",
     ] {
         assert!(popup.contains(expected), "expected {expected:?} in {popup}");
@@ -1880,7 +1877,7 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
     );
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     let (whole_status, label) = next_copy_selection(&mut rx);
-    assert_eq!(label, "Whole status");
+    assert_eq!(label, "完整状态");
     assert_chatwidget_snapshot!(
         "slash_copy_whole_status",
         whole_status
@@ -1888,11 +1885,11 @@ async fn slash_copy_picker_copies_status_fields_and_preserves_source_after_copyi
             .replace(crate::version::CODEX_CLI_VERSION, "VERSION"),
     );
     let expected = [
-        ("Whole status", whole_status.as_str()),
-        ("Model", "gpt-5.5"),
-        ("Directory", directory.as_str()),
-        ("Thread name", "Clipboard example"),
-        ("Session ID", session_id),
+        ("完整状态", whole_status.as_str()),
+        ("模型", "gpt-5.5"),
+        ("目录", directory.as_str()),
+        ("会话名称", "Clipboard example"),
+        ("会话 ID", session_id),
     ];
     for (index, (label, value)) in expected.into_iter().enumerate() {
         chat.dispatch_command(SlashCommand::Copy);
@@ -1921,14 +1918,14 @@ async fn slash_copy_status_omits_missing_fields_and_copies_full_directory() {
 
     chat.dispatch_command(SlashCommand::Copy);
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(popup.contains("2. Model"));
-    assert!(popup.contains("3. Directory"));
-    assert!(!popup.contains("Thread name"));
-    assert!(!popup.contains("Session ID"));
+    assert!(popup.contains("2. 模型"));
+    assert!(popup.contains("3. 目录"));
+    assert!(!popup.contains("会话名称"));
+    assert!(!popup.contains("会话 ID"));
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('3'), KeyModifiers::NONE));
     assert_eq!(
         next_copy_selection(&mut rx),
-        (directory, "Directory".to_string())
+        (directory, "目录".to_string())
     );
 }
 
@@ -1960,7 +1957,7 @@ async fn slash_copy_status_yields_to_later_turns_and_commands_even_after_refresh
         chat.dispatch_command(SlashCommand::Status);
         drain_insert_history(&mut rx);
         chat.dispatch_command(SlashCommand::Copy);
-        assert!(render_bottom_popup(&chat, /*width*/ 80).contains("1. Whole status"));
+        assert!(render_bottom_popup(&chat, /*width*/ 80).contains("1. 完整状态"));
         chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         drain_insert_history(&mut rx);
 
@@ -1993,7 +1990,7 @@ async fn slash_copy_status_yields_to_later_turns_and_commands_even_after_refresh
         };
         assert_eq!(
             next_copy_selection(&mut rx),
-            (expected.to_string(), "Whole response".to_string())
+            (expected.to_string(), "完整回复".to_string())
         );
     }
 }
@@ -2020,7 +2017,7 @@ async fn slash_copy_status_yields_to_queued_commands_after_queued_status() {
         chat.handle_key_event(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE));
         assert_eq!(
             next_copy_selection(&mut rx),
-            ("Original reply".to_string(), "Whole response".to_string())
+            ("Original reply".to_string(), "完整回复".to_string())
         );
     }
 }
@@ -2047,7 +2044,7 @@ async fn slash_copy_picker_waits_for_submission_after_typing_or_autocomplete() {
 
         assert_eq!(chat.bottom_pane.composer_text().trim(), "/copy");
         assert!(
-            !render_bottom_popup(&chat, /*width*/ 80).contains("Whole response"),
+            !render_bottom_popup(&chat, /*width*/ 80).contains("完整回复"),
             "preparing /copy must not open the picker"
         );
         assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
@@ -2056,7 +2053,7 @@ async fn slash_copy_picker_waits_for_submission_after_typing_or_autocomplete() {
 
         assert_matches!(rx.try_recv(), Ok(AppEvent::FollowTranscript));
         let popup = render_bottom_popup(&chat, /*width*/ 80);
-        assert!(popup.contains("Whole response"), "picker: {popup}");
+        assert!(popup.contains("完整回复"), "picker: {popup}");
         assert!(chat.bottom_pane.composer_text().is_empty());
         assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
     }
@@ -2071,13 +2068,13 @@ async fn slash_copy_picker_waits_for_submission_after_paste() {
     chat.handle_paste("/copy".to_string());
 
     assert_eq!(chat.bottom_pane.composer_text(), "/copy");
-    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("Whole response"));
+    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("完整回复"));
     assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
 
     assert_matches!(rx.try_recv(), Ok(AppEvent::FollowTranscript));
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Whole response"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("完整回复"));
     assert!(chat.bottom_pane.composer_text().is_empty());
     assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
 }
@@ -2093,7 +2090,7 @@ async fn slash_copy_picker_numeric_shortcuts_copy_whole_response_and_exact_code(
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE));
     assert_eq!(
         next_copy_selection(&mut rx),
-        (markdown.to_string(), "Whole response".to_string())
+        (markdown.to_string(), "完整回复".to_string())
     );
 
     chat.dispatch_command(SlashCommand::Copy);
@@ -2102,7 +2099,7 @@ async fn slash_copy_picker_numeric_shortcuts_copy_whole_response_and_exact_code(
         next_copy_selection(&mut rx),
         (
             "fn main() {\n    run();\n}\n".to_string(),
-            "rust code".to_string()
+            "rust 代码".to_string()
         )
     );
 }
@@ -2116,12 +2113,12 @@ async fn slash_copy_picker_renders_only_whole_responses_as_markdown() {
     let markdown = "**Intro**\n\n```text\n# literal *code*\n```\n\n> **Quote**\n";
     chat.transcript.last_agent_markdown = Some(markdown.to_string());
     for (key, expected) in [
-        ('1', (markdown, "Whole response", CopyFormat::Markdown)),
+        ('1', (markdown, "完整回复", CopyFormat::Markdown)),
         (
             '2',
-            ("# literal *code*\n", "text code", CopyFormat::PlainText),
+            ("# literal *code*\n", "text 代码", CopyFormat::PlainText),
         ),
-        ('3', ("**Quote**\n", "Blockquote", CopyFormat::PlainText)),
+        ('3', ("**Quote**\n", "引用块", CopyFormat::PlainText)),
     ] {
         chat.dispatch_command(SlashCommand::Copy);
         chat.handle_key_event(KeyEvent::new(KeyCode::Char(key), KeyModifiers::NONE));
@@ -2152,7 +2149,7 @@ async fn slash_copy_picker_preserves_nested_blockquote_markdown_and_code() {
         next_copy_selection(&mut rx),
         (
             "**outer**\n> _nested_\n```sh\nnested()\n```\n".to_string(),
-            "Blockquote".to_string()
+            "引用块".to_string()
         )
     );
 
@@ -2160,7 +2157,7 @@ async fn slash_copy_picker_preserves_nested_blockquote_markdown_and_code() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('3'), KeyModifiers::NONE));
     assert_eq!(
         next_copy_selection(&mut rx),
-        ("nested()\n".to_string(), "sh code".to_string())
+        ("nested()\n".to_string(), "sh 代码".to_string())
     );
 }
 
@@ -2187,7 +2184,7 @@ async fn slash_copy_picker_supports_arrow_navigation_enter_and_scrolling() {
 
     assert_eq!(
         next_copy_selection(&mut rx),
-        ("example_10()\n".to_string(), "sh code".to_string())
+        ("example_10()\n".to_string(), "sh 代码".to_string())
     );
 }
 
@@ -2216,15 +2213,15 @@ async fn slash_copy_picker_remains_available_from_parent_owned_threads() {
         .set_composer_text("/cop".to_string(), Vec::new(), Vec::new());
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE));
-    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("Whole response"));
+    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("完整回复"));
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     assert_matches!(rx.try_recv(), Ok(AppEvent::FollowTranscript));
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Whole response"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("完整回复"));
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE));
 
     assert_eq!(
         next_copy_selection(&mut rx),
-        ("Safe local copy".to_string(), "Whole response".to_string())
+        ("Safe local copy".to_string(), "完整回复".to_string())
     );
     assert!(
         op_rx.try_recv().is_err(),
@@ -2392,7 +2389,7 @@ async fn slash_copy_reports_when_no_agent_response_exists() {
     let rendered = lines_to_single_string(&cells[0]);
     assert_chatwidget_snapshot!("slash_copy_no_output_info_message", rendered);
     assert!(
-        rendered.contains("No agent response to copy"),
+        rendered.contains("没有可复制的智能体回复"),
         "expected no-output message, got {rendered:?}"
     );
 }
@@ -2442,7 +2439,7 @@ async fn copy_action_reports_when_no_agent_response_exists() {
     assert_eq!(cells.len(), 1, "expected one info message");
     let rendered = lines_to_single_string(&cells[0]);
     assert!(
-        rendered.contains("No agent response to copy"),
+        rendered.contains("没有可复制的智能体回复"),
         "expected no-output message, got {rendered:?}"
     );
 }
@@ -2519,8 +2516,8 @@ async fn slash_keymap_debug_opens_keypress_inspector() {
     chat.dispatch_command_with_args(SlashCommand::Keymap, "debug".to_string(), Vec::new());
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(popup.contains("Keypress Inspector"));
-    assert!(popup.contains("Waiting for a keypress"));
+    assert!(popup.contains("按键检查器"));
+    assert!(popup.contains("正在等待按键"));
     chat.handle_key_event(KeyEvent::new(KeyCode::F(4), KeyModifiers::NONE));
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(popup.contains("global.focus_activity"));
@@ -2565,7 +2562,7 @@ async fn slash_rc_arguments_direct_user_to_menu() {
     submit_composer_text(&mut chat, "/rc stop");
 
     let [cell]: [_; 1] = drain_insert_history(&mut rx).try_into().expect("one cell");
-    insta::assert_snapshot!(lines_to_single_string(&cell), @"■ Open /rc and choose Disable to turn off remote control.");
+    insta::assert_snapshot!(lines_to_single_string(&cell), @"■ 请打开 /rc 菜单来关闭远程控制。");
     assert!(op_rx.try_recv().is_err(), "expected no agent turn");
 }
 
@@ -2582,7 +2579,7 @@ async fn slash_keymap_invalid_args_show_usage() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Usage: /keymap [debug]"),
+        rendered.contains("用法：/keymap [debug]"),
         "expected usage message, got: {rendered:?}"
     );
     assert_eq!(recall_latest_after_clearing(&mut chat), "/keymap nope");
@@ -2660,7 +2657,7 @@ async fn copy_shortcut_can_be_remapped() {
     assert_eq!(cells.len(), 1, "expected one info message");
     let rendered = lines_to_single_string(&cells[0]);
     assert!(
-        rendered.contains("No agent response to copy"),
+        rendered.contains("没有可复制的智能体回复"),
         "expected remapped copy shortcut to run, got {rendered:?}"
     );
 }
@@ -2841,7 +2838,7 @@ async fn queued_menu_slash_keeps_agent_turn_complete_notification() {
         chat.pending_notification,
         Some(Notification::AgentTurnComplete { ref response }) if response == "Done"
     );
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Select Model"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("选择模型"));
     assert_matches!(op_rx.try_recv(), Err(TryRecvError::Empty));
 }
 
@@ -2856,7 +2853,7 @@ async fn slash_stop_submits_background_terminal_cleanup() {
     assert_eq!(cells.len(), 1, "expected cleanup confirmation message");
     let rendered = lines_to_single_string(&cells[0]);
     assert!(
-        rendered.contains("Stopping all background terminals."),
+        rendered.contains("正在停止所有后台终端。"),
         "expected cleanup confirmation, got {rendered:?}"
     );
 }
@@ -2950,7 +2947,7 @@ async fn slash_clear_is_disabled_while_task_running() {
         AppEvent::InsertHistoryCell(cell) => {
             let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
             assert!(
-                rendered.contains("'/clear' is disabled while a task is in progress."),
+                rendered.contains("任务进行中时，“/clear” 已被禁用。"),
                 "expected /clear task-running error, got {rendered:?}"
             );
         }
@@ -2986,7 +2983,7 @@ async fn slash_memory_maintenance_reports_stubbed_feature() {
         match event {
             AppEvent::InsertHistoryCell(cell) => {
                 let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
-                assert!(rendered.contains("Memory maintenance: Not available in TUI yet."));
+                assert!(rendered.contains("记忆维护：TUI 中尚不可用。"));
             }
             other => panic!("expected InsertHistoryCell error, got {other:?}"),
         }
@@ -3005,7 +3002,7 @@ async fn slash_mcp_requests_inventory_via_app_server() {
 
     chat.dispatch_command(SlashCommand::Mcp);
 
-    assert!(active_blob(&chat).contains("Loading MCP inventory"));
+    assert!(active_blob(&chat).contains("正在加载 MCP 清单"));
     assert_matches!(
         rx.try_recv(),
         Ok(AppEvent::FetchMcpInventory {
@@ -3025,7 +3022,7 @@ async fn slash_mcp_verbose_requests_full_inventory_via_app_server() {
     submit_composer_text(&mut chat, "/mcp verbose");
     assert_matches!(rx.try_recv(), Ok(AppEvent::FollowTranscript));
 
-    assert!(active_blob(&chat).contains("Loading MCP inventory"));
+    assert!(active_blob(&chat).contains("正在加载 MCP 清单"));
     assert_matches!(
         rx.try_recv(),
         Ok(AppEvent::FetchMcpInventory {
@@ -3076,7 +3073,7 @@ async fn slash_mcp_invalid_args_show_usage() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Usage: /mcp [verbose | login <name> [--environment <id>]]"),
+        rendered.contains("用法：/mcp [verbose | login <name> [--environment <id>]]"),
         "expected usage message, got: {rendered:?}"
     );
     assert_eq!(recall_latest_after_clearing(&mut chat), "/mcp full");
@@ -3090,7 +3087,7 @@ async fn slash_memories_opens_memory_menu() {
 
     chat.dispatch_command(SlashCommand::Memories);
 
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Use memories"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("使用记忆"));
     assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
     assert!(op_rx.try_recv().is_err(), "expected no core op to be sent");
 }
@@ -3247,8 +3244,8 @@ async fn slash_pets_in_tmux_shows_notice_and_preserves_draft() {
         .map(|lines| lines_to_single_string(lines))
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("Pets are unavailable in this tmux pane."));
-    assert!(rendered.contains("outside tmux"));
+    assert!(rendered.contains("此 tmux 窗格中无法使用宠物。"));
+    assert!(rendered.contains("在 tmux 之外运行 NaiCode"));
 
     chat.handle_key_event(KeyEvent::from(KeyCode::Esc));
     assert!(!chat.bottom_pane.has_active_view());
@@ -3266,17 +3263,14 @@ async fn slash_pets_with_arg_on_unsupported_terminal_shows_notice_without_select
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
 
     assert!(chat.bottom_pane.has_active_view());
-    assert!(
-        render_bottom_popup(&chat, /*width*/ 80)
-            .contains("Pets are unavailable in this tmux pane.")
-    );
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("此 tmux 窗格中无法使用宠物。"));
     let cells = drain_insert_history_transcript(&mut rx);
     let rendered = cells
         .iter()
         .map(|lines| lines_to_single_string(lines))
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("Pets are unavailable in this tmux pane."));
+    assert!(rendered.contains("此 tmux 窗格中无法使用宠物。"));
     assert_matches!(rx.try_recv(), Err(TryRecvError::Empty));
     assert_matches!(op_rx.try_recv(), Err(TryRecvError::Empty));
 
@@ -3295,18 +3289,15 @@ async fn slash_pets_on_unsupported_terminal_shows_terminal_warning() {
     chat.dispatch_command(SlashCommand::Pets);
 
     assert!(chat.bottom_pane.has_active_view());
-    assert!(
-        render_bottom_popup(&chat, /*width*/ 80)
-            .contains("Pets aren’t available in this terminal.")
-    );
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("此终端无法使用宠物。"));
     let cells = drain_insert_history_transcript(&mut rx);
     let rendered = cells
         .iter()
         .map(|lines| lines_to_single_string(lines))
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("Pets aren’t available in this terminal."));
-    assert!(rendered.contains("Kitty graphics or Sixel support"));
+    assert!(rendered.contains("此终端无法使用宠物。"));
+    assert!(rendered.contains("支持 Kitty 图形协议或 Sixel 的终端"));
 }
 
 #[tokio::test]
@@ -3318,15 +3309,17 @@ async fn slash_pets_on_old_iterm2_shows_upgrade_warning() {
     chat.dispatch_command(SlashCommand::Pets);
 
     assert!(chat.bottom_pane.has_active_view());
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Pets require iTerm2 3.6 or newer."));
+    assert!(
+        render_bottom_popup(&chat, /*width*/ 80).contains("宠物功能需要 iTerm2 3.6 或更高版本。")
+    );
     let cells = drain_insert_history_transcript(&mut rx);
     let rendered = cells
         .iter()
         .map(|lines| lines_to_single_string(lines))
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("Pets require iTerm2 3.6 or newer."));
-    assert!(rendered.contains("Upgrade iTerm2 to use terminal pets."));
+    assert!(rendered.contains("宠物功能需要 iTerm2 3.6 或更高版本。"));
+    assert!(rendered.contains("请升级 iTerm2 后再使用终端宠物。"));
 }
 
 #[tokio::test]
@@ -3409,10 +3402,10 @@ async fn slash_pwd_and_cwd_alias_display_current_working_directory_from_composer
         output.push(normalize_snapshot_paths(lines_to_single_string(&cell)));
     }
     insta::assert_snapshot!(output.join(""), @r"
-• Current working directory: /tmp/project
-• Current working directory: D:\workspace\remote
-■ Usage: /pwd
-");
+    • 当前工作目录：/tmp/project
+    • 当前工作目录：D:\workspace\remote
+    ■ 用法：/pwd
+    ");
 }
 
 #[tokio::test]
@@ -3495,10 +3488,10 @@ async fn slash_cd_rejects_pending_input_and_unsupported_session_ownership() {
         errors.push(lines_to_single_string(&cell.display_lines(/*width*/ 200)));
         assert!(rx.try_recv().is_err(), "{state}");
     }
-    insta::assert_snapshot!(format!("{}{}", errors[0], errors[3]), @r"
-■ The session must start before you can change its working directory.
-■ Changing directories requires an idle primary session without queued input.
-");
+    insta::assert_snapshot!(format!("{}{}", errors[0], errors[3]), @"
+    ■ 会话启动后才能更改其工作目录。
+    ■ 更改目录需要主会话处于空闲状态，且没有排队的输入。
+    ");
 }
 
 #[tokio::test]
@@ -3532,7 +3525,7 @@ async fn slash_rollout_handles_missing_path() {
     );
     let rendered = lines_to_single_string(&cells[0]);
     assert!(
-        rendered.contains("not available"),
+        rendered.contains("rollout 路径尚不可用"),
         "expected missing rollout path message: {rendered}"
     );
 }
@@ -3852,7 +3845,7 @@ async fn raw_slash_command_reports_usage_for_invalid_arg() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Usage: /raw [on|off]"),
+        rendered.contains("用法：/raw [on|off]"),
         "expected raw usage error, got {rendered:?}"
     );
 }

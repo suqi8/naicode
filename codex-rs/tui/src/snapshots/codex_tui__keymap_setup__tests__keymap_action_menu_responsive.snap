@@ -4,69 +4,62 @@ expression: snapshot
 ---
 48 columns:
 
-  Edit Shortcut
+  编辑快捷键
   Open Transcript · Global
-  Current ctrl-t · Default keymap
-  Config `tui.keymap.global.open_transcript`
-  Open the transcript overlay.
+  当前 ctrl-t · 默认键位映射
+  配置 `tui.keymap.global.open_transcript`
+  打开转录记录浮层。
 
 
-› 1. Replace binding
-  2. Add alternate binding
-  3. Use leader...
-  4. Replace with key chord
-  5. Add alternate key chord
-  –  Remove custom binding (disabled)
-  6. Back to shortcuts
+› 1. 替换绑定
+  2. 添加备用绑定
+  3. 使用 leader 键…
+  4. 替换为组合键
+  5. 添加备用组合键
+  –  移除自定义绑定 (已禁用)
+  6. 返回快捷键
 
-  Changes write the root `tui.keymap.*`
-  override.
-  enter select · esc back
+  更改会写入根级 `tui.keymap.*` 覆盖。
+  enter 选择 · esc 返回
 
 64 columns:
 
-  Edit Shortcut
+  编辑快捷键
   Open Transcript · Global
-  Current ctrl-t · Default keymap
-  Config `tui.keymap.global.open_transcript`
-  Open the transcript overlay.
+  当前 ctrl-t · 默认键位映射
+  配置 `tui.keymap.global.open_transcript`
+  打开转录记录浮层。
 
 
-› 1. Replace binding                   Capture a replacement key
-                                       for `ctrl-t`
-  2. Add alternate binding             Keep `ctrl-t` and add
-                                       another key
-  3. Use leader...                     Capture the key that
-                                       follows the configured
-                                       leader
-  4. Replace with key chord            Replace `ctrl-t` with a
-                                       two-stroke key chord
-  5. Add alternate key chord           Keep `ctrl-t` and add a
-                                       two-stroke key chord
-  –  Remove custom binding (disabled)  No custom root override
-                                       to remove
-  6. Back to shortcuts                 Return to the shortcut
-                                       list
+› 1. 替换绑定                 捕获一个按键来替换 `ctrl-t`
+  2. 添加备用绑定             保留 `ctrl-t` 并再添加一个按键
+  3. 使用 leader 键…          捕获紧跟在已配置 leader 键之后的按
+                              键
+  4. 替换为组合键             用两段式组合键替换 `ctrl-t`
+  5. 添加备用组合键           保留 `ctrl-t` 并添加一个两段式组合
+                              键
+  –  移除自定义绑定 (已禁用)  没有可移除的自定义根级覆盖
+  6. 返回快捷键               返回快捷键列表
 
-  Changes write the root `tui.keymap.*` override.
-  enter select · esc back
+  更改会写入根级 `tui.keymap.*` 覆盖。
+  enter 选择 · esc 返回
 
 96 columns:
 
-  Edit Shortcut
+  编辑快捷键
   Open Transcript · Global
-  Current ctrl-t · Default keymap
-  Config `tui.keymap.global.open_transcript`
-  Open the transcript overlay.
+  当前 ctrl-t · 默认键位映射
+  配置 `tui.keymap.global.open_transcript`
+  打开转录记录浮层。
 
 
-› 1. Replace binding                   Capture a replacement key for `ctrl-t`
-  2. Add alternate binding             Keep `ctrl-t` and add another key
-  3. Use leader...                     Capture the key that follows the configured leader
-  4. Replace with key chord            Replace `ctrl-t` with a two-stroke key chord
-  5. Add alternate key chord           Keep `ctrl-t` and add a two-stroke key chord
-  –  Remove custom binding (disabled)  No custom root override to remove
-  6. Back to shortcuts                 Return to the shortcut list
+› 1. 替换绑定                 捕获一个按键来替换 `ctrl-t`
+  2. 添加备用绑定             保留 `ctrl-t` 并再添加一个按键
+  3. 使用 leader 键…          捕获紧跟在已配置 leader 键之后的按键
+  4. 替换为组合键             用两段式组合键替换 `ctrl-t`
+  5. 添加备用组合键           保留 `ctrl-t` 并添加一个两段式组合键
+  –  移除自定义绑定 (已禁用)  没有可移除的自定义根级覆盖
+  6. 返回快捷键               返回快捷键列表
 
-  Changes write the root `tui.keymap.*` override.
-  enter select · esc back
+  更改会写入根级 `tui.keymap.*` 覆盖。
+  enter 选择 · esc 返回

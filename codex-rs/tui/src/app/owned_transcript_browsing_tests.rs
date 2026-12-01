@@ -244,7 +244,7 @@ async fn browsing_footer_adapts_to_width() -> Result<()> {
         buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
             &tui.terminal,
         ))
-        .contains("Retry history")
+        .contains("重新加载历史")
     );
     app.transcript_view.history = TranscriptHistoryState::Complete;
     app.cancel_transcript_browsing(&mut tui);

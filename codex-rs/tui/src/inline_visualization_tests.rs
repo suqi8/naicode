@@ -33,10 +33,7 @@ fn unterminated_visualization_preview_uses_the_stream_context() {
     );
     controller.push("::codex-inline-vis{file=\"chart.html\"}");
     let lines = crate::terminal_hyperlinks::visible_lines(controller.current_tail_lines());
-    assert_eq!(
-        line_text(&lines[0]),
-        "Open chart visualization in the browser"
-    );
+    assert_eq!(line_text(&lines[0]), "在浏览器中打开可视化内容 chart");
     assert_eq!(controller.queued_lines(), 0);
 }
 
@@ -74,18 +71,26 @@ fn buffer_to_text(buffer: &Buffer, width: u16) -> String {
         .content
         .chunks(usize::from(width))
         .map(|row| {
-            row.iter()
-                .map(|cell| {
-                    let symbol = cell.symbol();
-                    symbol
-                        .strip_prefix("\x1b]8;;")
-                        .and_then(|symbol| symbol.split_once('\x07'))
-                        .and_then(|(_, symbol)| symbol.strip_suffix("\x1b]8;;\x07"))
-                        .unwrap_or(symbol)
-                })
-                .collect::<String>()
-                .trim_end()
-                .to_string()
+            let mut line = String::new();
+            // Ratatui blanks the cells covered by a wide grapheme; skip them.
+            let mut skip = 0usize;
+            for cell in row {
+                let symbol = cell.symbol();
+                let visible = symbol
+                    .strip_prefix("\x1b]8;;")
+                    .and_then(|symbol| symbol.split_once('\x07'))
+                    .and_then(|(_, symbol)| symbol.strip_suffix("\x1b]8;;\x07"))
+                    .unwrap_or(symbol);
+                if skip > 0 {
+                    skip -= 1;
+                    if visible.is_empty() || visible == " " {
+                        continue;
+                    }
+                }
+                line.push_str(visible);
+                skip = unicode_width::UnicodeWidthStr::width(visible).saturating_sub(1);
+            }
+            line.trim_end().to_string()
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -103,7 +108,7 @@ fn rewrites_complete_directive_to_trusted_static_file_placeholder() {
     assert!(
         rewritten
             .markdown
-            .starts_with("Before\nOpen chart visualization in the browser  \n[")
+            .starts_with("Before\n在浏览器中打开可视化内容 chart  \n[")
     );
     assert!(rewritten.markdown.ends_with(")\nAfter"));
     assert_eq!(rewritten.trusted_file_links.len(), 1);
@@ -120,10 +125,7 @@ fn rewrites_complete_directive_to_trusted_static_file_placeholder() {
             .expect("file URL")
             .is_file()
     );
-    assert_eq!(
-        destination.display_label,
-        "Open chart visualization in the browser"
-    );
+    assert_eq!(destination.display_label, "在浏览器中打开可视化内容 chart");
     assert!(rewritten.markdown.contains(&format!(
         "  \n[{}](",
         destination.markdown_destination_label
@@ -171,7 +173,7 @@ fn unavailable_or_invalid_content_reference_has_explicit_fallback() {
         let reference = format!("\u{e200}visualize\u{e202}{payload}\u{e201}");
         assert_eq!(
             rewrite_inline_visualizations(&reference, Some(&context)).markdown,
-            "_Visualization unavailable on this device._"
+            "_此设备无法显示可视化内容。_"
         );
     }
 }
@@ -185,7 +187,7 @@ fn unavailable_artifact_has_explicit_fallback() {
     assert_eq!(
         rewrite_inline_visualizations("::codex-inline-vis{file=\"missing.html\"}", Some(&context),)
             .markdown,
-        "_Visualization unavailable on this device._"
+        "_此设备无法显示可视化内容。_"
     );
 }
 
@@ -200,7 +202,7 @@ fn rejects_parent_path_and_non_html_file() {
                 Some(&context),
             )
             .markdown,
-            "_Visualization unavailable on this device._"
+            "_此设备无法显示可视化内容。_"
         );
     }
 }
@@ -219,7 +221,7 @@ fn rejects_oversized_fragment() {
     assert_eq!(
         rewrite_inline_visualizations("::codex-inline-vis{file=\"chart.html\"}", Some(&context),)
             .markdown,
-        "_Visualization unavailable on this device._"
+        "_此设备无法显示可视化内容。_"
     );
 }
 
@@ -390,7 +392,7 @@ fn finalized_agent_cell_replays_visualization_link() {
     let title_span = lines
         .iter()
         .flat_map(|line| &line.line.spans)
-        .find(|span| span.content == "Open chart visualization in the browser")
+        .find(|span| span.content == "在浏览器中打开可视化内容 chart")
         .expect("visualization title span");
     assert_eq!(title_span.style, Style::new());
     let url_span = lines
@@ -466,7 +468,7 @@ fn transcript_overlay_remeasures_visualization_when_artifact_becomes_available()
 
     overlay.render(area, &mut buffer);
     let unavailable = buffer_to_text(&buffer, area.width);
-    assert!(unavailable.contains("Visualization unavailable on this device"));
+    assert!(unavailable.contains("此设备无法显示可视化内容"));
 
     fs::write(context.thread_dir.join("chart.html"), "<div>chart</div>")
         .expect("write visualization fragment");
@@ -478,7 +480,7 @@ fn transcript_overlay_remeasures_visualization_when_artifact_becomes_available()
     overlay.render(area, &mut buffer);
 
     let available = buffer_to_text(&buffer, area.width);
-    assert!(available.contains("Open chart visualization in the browser"));
+    assert!(available.contains("在浏览器中打开可视化内容 chart"));
     assert!(
         available.contains("file://"),
         "viewer URL was clipped: {available:?}"
@@ -546,11 +548,9 @@ fn streaming_hides_partial_directive_and_renders_completed_link() {
     );
     let cell = cell.expect("final streamed cell");
     let lines = cell.display_hyperlink_lines(/*width*/ 80);
-    assert!(
-        lines.iter().any(|line| {
-            line_text(&line.line).contains("Open chart visualization in the browser")
-        })
-    );
+    assert!(lines.iter().any(|line| {
+        line_text(&line.line).contains("在浏览器中打开可视化内容 chart")
+    }));
 }
 
 #[test]
@@ -570,7 +570,7 @@ fn visualization_link_uses_the_artifact_name() {
     assert!(
         rewritten
             .markdown
-            .starts_with("Open compound\\-interest\\-explorer visualization in the browser  \n[")
+            .starts_with("在浏览器中打开可视化内容 compound\\-interest\\-explorer  \n[")
     );
     assert_eq!(
         rewritten
@@ -579,7 +579,7 @@ fn visualization_link_uses_the_artifact_name() {
             .next()
             .expect("trusted destination")
             .display_label,
-        "Open compound-interest-explorer visualization in the browser"
+        "在浏览器中打开可视化内容 compound-interest-explorer"
     );
 }
 

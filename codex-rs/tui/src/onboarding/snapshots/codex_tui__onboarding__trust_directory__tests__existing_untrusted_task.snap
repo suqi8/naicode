@@ -3,15 +3,13 @@ source: tui/src/onboarding/trust_directory.rs
 expression: terminal.backend()
 ---
 
-  Folder access
+  文件夹访问权限
   /workspace/project                                                
 
-  This existing task may retain settings and history, including
-  project configuration or hooks loaded while it was trusted. To use
-  restricted settings, start a new task. The folder's trust setting
-  will not change.
+  此现有任务可能保留了设置和历史记录，包括受信任期间加载的项目配置或
+  钩子。如需使用受限设置，请开启新任务。该文件夹的信任设置不会改变。
 
-› 1. Open existing task                                               
-  2. Back to Agent Command Center
+› 1. 打开现有任务                                                     
+  2. 返回智能体指挥中心
 
-  enter continue · esc back
+  enter 继续 · esc 返回

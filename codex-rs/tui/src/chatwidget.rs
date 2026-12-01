@@ -1650,7 +1650,7 @@ impl ChatWidget {
 
     fn add_app_server_stub_message(&mut self, feature: &str) {
         warn!(feature, "stubbed unsupported TUI feature");
-        self.add_error_message(format!("{feature}: {TUI_STUB_MESSAGE}"));
+        self.add_error_message(format!("{feature}：{TUI_STUB_MESSAGE}"));
     }
 
     /// Begin the asynchronous MCP inventory flow: show a loading spinner and

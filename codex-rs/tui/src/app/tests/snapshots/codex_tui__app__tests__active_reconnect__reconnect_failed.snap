@@ -1,12 +1,12 @@
 ---
 source: tui/src/app/tests/active_reconnect_tests.rs
-expression: "format!(\"{error}\\n{}\", render_bottom_popup(&app.chat_widget, 80))"
+expression: "format!(\"{error}\\n{}\",\nsuper::disconnect::normalize_reconnect_status(&render_bottom_popup(&app.chat_widget,\n80)))"
 ---
-Automatic reconnect timed out while connecting to the server.
-• Reconnect failed — check the endpoint, then relaunch (<elapsed>)
+自动重连在连接服务器时超时。
+• 重新连接失败 — 请检查端点后重新启动 (0s)
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-5.6-Sol default · /tmp/project
-  ⌃c quit
+  GPT-5.6-Sol 默认 · /tmp/project
+  ⌃c 退出

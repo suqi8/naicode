@@ -3,43 +3,43 @@ source: tui/src/bottom_pane/multi_select_picker.rs
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 height=1
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消
 
 height=2
 
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消
 
 height=3
 
-  Type to search
-  space toggle · ←/→ reorder · enter save · esc cancel
+  输 入 以 搜 索
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消
 
 height=4
 
-  Type to search
+  输 入 以 搜 索
 › [ ] field-11
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消
 
 height=5
 
-  Type to search
+  输 入 以 搜 索
   [ ] field-10
 › [ ] field-11
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消
 
 height=6
 
-  Type to search
+  输 入 以 搜 索
 ↑
 › [ ] field-11
 
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消
 
 height=7
 
-  Type to search
+  输 入 以 搜 索
 ↑
   [ ] field-10
 › [ ] field-11
 
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消

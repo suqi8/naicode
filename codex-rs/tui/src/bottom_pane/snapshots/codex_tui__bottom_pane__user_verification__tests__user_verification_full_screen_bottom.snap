@@ -1,6 +1,5 @@
 ---
 source: tui/src/bottom_pane/user_verification_tests.rs
-assertion_line: 200
 expression: "format!(\"{buf:?}\")"
 ---
 Buffer {
@@ -15,8 +14,8 @@ Buffer {
         "Deployment details. Deployment details. ",
         "Final approval details.                 ",
         "───────────────────────────────── 100% ─",
-        " ↑/↓ to scroll · pgup/pgdn to page · hom",
-        " q close                                ",
+        " ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳", // hidden by multi-width symbols: [(6, " "), (8, " "), (23, " "), (25, " "), (39, " ")]
+        " q 关闭                                 ", // hidden by multi-width symbols: [(4, " "), (6, " ")]
         "                                        ",
     ],
     styles: [
@@ -25,12 +24,24 @@ Buffer {
         x: 0, y: 8, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 1, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 4, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 17, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 6, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 7, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 8, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 9, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 12, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 21, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 23, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 24, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 25, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 26, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 37, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 29, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
+        x: 37, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 39, y: 9, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
         x: 0, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
         x: 1, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD,
         x: 2, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
-        x: 8, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 4, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 5, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: DIM,
+        x: 6, y: 10, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }

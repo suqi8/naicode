@@ -2,10 +2,10 @@
 source: tui/src/analytics/summary_tests.rs
 expression: rendered
 ---
-" Usage · Business                                                                                   "
-"  1 Overview   2 Credits   3 Tokens   4 Plugins   5 Skills                                          "
+" 用量 · Business                                                                                    " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  1 概览   2 积分   3 Token   4 插件   5 技能                                                       " Hidden by multi-width symbols: [(5, " "), (7, " "), (14, " "), (16, " "), (33, " "), (35, " "), (42, " "), (44, " ")]
 " ────────────────────────────────────────────────────────────────────────────────────────────────── "
-" g Daily                                                                                            "
+" g 每日                                                                                             " Hidden by multi-width symbols: [(4, " "), (6, " ")]
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
@@ -17,28 +17,28 @@ expression: rendered
 "                                              Business                                              "
 "                                                                                                    "
 "          0                  —                  —                  —                  —             "
-"   Lifetime tokens      Peak tokens       Longest chat      Current streak     Longest streak       "
+"     累计 token       单日峰值 token        最长会话         当前连续天数       最长连续天数        " Hidden by multi-width symbols: [(6, " "), (8, " "), (23, " "), (25, " "), (27, " "), (29, " "), (45, " "), (47, " "), (49, " "), (51, " "), (62, " "), (64, " "), (66, " "), (68, " "), (70, " "), (72, " "), (81, " "), (83, " "), (85, " "), (87, " "), (89, " "), (91, " ")]
 "                                                                                                    "
-" Token activity                                                                                     "
-" Last 12 months                                                                                     "
+" Token 活动                                                                                         " Hidden by multi-width symbols: [(8, " "), (10, " ")]
+" 最近 12 个月                                                                                       " Hidden by multi-width symbols: [(2, " "), (4, " "), (10, " "), (12, " ")]
 "                                                                                                    "
-" Token activity history unavailable                                                                 "
+" Token 活动历史不可用                                                                               " Hidden by multi-width symbols: [(8, " "), (10, " "), (12, " "), (14, " "), (16, " "), (18, " "), (20, " ")]
 "                                                                                                    "
-" Activity insights                                  Most used plugins and skills                    "
+" 活动洞察                                           最常用的插件和技能                              " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (53, " "), (55, " "), (57, " "), (59, " "), (61, " "), (63, " "), (65, " "), (67, " "), (69, " ")]
 "                                                                                                    "
-" Fast Mode                                    0%    No reported plugins or skills.                  "
-" Most used reasoning                           —                                                    "
-" Skills explored                               —                                                    "
-" Total skills used                             —                                                    "
-" Total chats                                   0                                                    "
+" 快速模式                                     0%    暂无插件或技能使用记录。                        " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (53, " "), (55, " "), (57, " "), (59, " "), (61, " "), (63, " "), (65, " "), (67, " "), (69, " "), (71, " "), (73, " "), (75, " ")]
+" 最常用推理强度                                —                                                    " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " ")]
+" 用过的技能数                                  —                                                    " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " ")]
+" 技能使用总次数                                —                                                    " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " ")]
+" 会话总数                                      0                                                    " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " ")]
 "                                                                                                    "
-" Some profile statistics are unavailable.                                                           "
-"                                                                                                    "
-"                                                                                                    "
+" 部分个人统计不可用。                                                                               " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " "), (18, " "), (20, " ")]
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
 "                                                                                                    "
-" esc back                                                                                           "
-" tab/1–5 report · z dashboard · ? help · R refresh                                                  "
+"                                                                                                    "
+"                                                                                                    "
+" esc 返回                                                                                           " Hidden by multi-width symbols: [(6, " "), (8, " ")]
+" tab/1–5 报告 · z 仪表盘 · ? 帮助 · R 刷新                                                          " Hidden by multi-width symbols: [(10, " "), (12, " "), (19, " "), (21, " "), (23, " "), (30, " "), (32, " "), (39, " "), (41, " ")]

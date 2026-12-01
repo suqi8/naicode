@@ -11,12 +11,12 @@ expression: normalize_snapshot_paths(term.backend().vt100().screen().contents())
 
 
 
-• Working (0s • esc to interrupt)
+• 工作中 (0s • 按 esc 中断)
 
-• Messages to be submitted at end of turn
+• 将在本轮结束时提交的消息
   ↳ Steer submitted while /compact was running.
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-5.6-Sol default · /tmp/project
-  ? for shortcuts
+  GPT-5.6-Sol 默认 · /tmp/project
+  ? 查看快捷键

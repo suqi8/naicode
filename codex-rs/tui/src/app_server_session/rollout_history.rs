@@ -76,9 +76,7 @@ impl AppServerSession {
                 .await?;
             thread.turns = page.data.into_iter().rev().collect();
             self.history_pagination.remove(&thread_id);
-            history_notice = Some(
-                "仅显示最近 100 条提示和最终回复，中间消息和工具活动不可用。",
-            );
+            history_notice = Some("仅显示最近 100 条提示和最终回复，中间消息和工具活动不可用。");
         }
         let mut session = thread_session_state_from_thread_response(
             &thread.id,

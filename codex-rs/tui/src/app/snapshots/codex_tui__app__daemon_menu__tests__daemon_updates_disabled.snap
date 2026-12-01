@@ -2,12 +2,12 @@
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Daemon
-  Not connected to the local background server.
+  后台服务
+  未连接到本地后台服务。
   Daemon updates are disabled by managed policy (features.daemon_updates =
   false).
 
 
-›    Restart background server
+›    重启后台服务
 
-  enter select · esc back
+  enter 选择 · esc 返回

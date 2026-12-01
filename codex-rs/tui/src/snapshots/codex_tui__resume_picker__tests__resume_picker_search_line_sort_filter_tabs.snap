@@ -2,4 +2,4 @@
 source: tui/src/resume_picker.rs
 expression: terminal.backend().to_string()
 ---
-Filter:  Cwd  Repo  All    Status:  Active  Archived    Sort:  Updated  Created
+筛选： 当前目录  仓库  全部    状态： 活动  已归档    排序： 更新时间  创建时间

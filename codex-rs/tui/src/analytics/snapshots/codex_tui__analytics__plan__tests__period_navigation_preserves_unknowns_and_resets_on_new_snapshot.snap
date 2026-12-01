@@ -2,22 +2,20 @@
 source: tui/src/analytics/plan_tests.rs
 expression: "output.join(\"\\n\")"
 ---
-" Usage · Plus                                                                                                           "
-"  1 Overview   2 Usage   3 Plan   4 Messages   5 Plugins   6 Skills   7 Chats                                           "
+" 用量 · Plus                                                                                                            " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  1 概览   2 用量   3 限额   4 消息   5 插件   6 技能   7 会话                                                          " Hidden by multi-width symbols: [(5, " "), (7, " "), (14, " "), (16, " "), (23, " "), (25, " "), (32, " "), (34, " "), (41, " "), (43, " "), (50, " "), (52, " "), (59, " "), (61, " ")]
 " ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── "
-" g Feature · ←/→ 5-hour / Weekly                                                                                        "
+" g 功能 · ←/→ 5 小时 / 每周                                                                                             " Hidden by multi-width symbols: [(4, " "), (6, " "), (17, " "), (19, " "), (24, " "), (26, " ")]
 "                                                                                                                        "
-"   5-hour limits                                              › Weekly limits                                           "
+"   5 小时限额                                                 › 每周限额                                                " Hidden by multi-width symbols: [(6, " "), (8, " "), (10, " "), (12, " "), (65, " "), (67, " "), (69, " "), (71, " ")]
 "                                                                                                                        "
-" › Sep 2 10:00 – Sep 2 15:00 *                        125%    › Sep 1 00:00 – Sep 8 00:00 *               Not available "
-"   Some usage is unavailable; this period may be                Breakdown isn't available for this period               "
-" incomplete                                                                                                             "
-"   Tasks                                              125%                                                              "
-" Some periods aren't available yet                                                                                      "
-" Usage as of Sep 2 12:00 UTC · * current at last update                                                                 "
-" Available since Sep 1 00:00 UTC                                                                                        "
-" Amounts and period boundaries are approximate; recent activity may be delayed                                          "
-"                                                                                                                        "
+" › 9月2日 10:00 – 9月2日 15:00 *                      125%    › 9月1日 00:00 – 9月8日 00:00 *                    不可用 " Hidden by multi-width symbols: [(5, " "), (8, " "), (20, " "), (23, " "), (66, " "), (69, " "), (81, " "), (84, " "), (114, " "), (116, " "), (118, " ")]
+"   部分用量不可用，此周期的数据可能不完整                       此周期暂无明细                                          " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " "), (26, " "), (28, " "), (30, " "), (32, " "), (34, " "), (36, " "), (38, " "), (40, " "), (65, " "), (67, " "), (69, " "), (71, " "), (73, " "), (75, " "), (77, " ")]
+"   任务                                               125%                                                              " Hidden by multi-width symbols: [(4, " "), (6, " ")]
+" 部分周期暂不可用                                                                                                       " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " ")]
+" 用量截至 9月2日 12:00 UTC · * 表示上次更新时的当前周期                                                                 " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (12, " "), (15, " "), (32, " "), (34, " "), (36, " "), (38, " "), (40, " "), (42, " "), (44, " "), (46, " "), (48, " "), (50, " "), (52, " "), (54, " ")]
+" 数据起始于 9月1日 00:00 UTC                                                                                            " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (14, " "), (17, " ")]
+" 数值和周期边界均为近似值；近期活动可能有延迟                                                                           " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " "), (26, " "), (28, " "), (30, " "), (32, " "), (34, " "), (36, " "), (38, " "), (40, " "), (42, " "), (44, " ")]
 "                                                                                                                        "
 "                                                                                                                        "
 "                                                                                                                        "
@@ -30,36 +28,38 @@ expression: "output.join(\"\\n\")"
 "                                                                                                                        "
 "                                                                                                                        "
 "                                                                                                                        "
-" ↑/↓ period · enter details · esc back                                                                                  "
-" tab/1–7 report · z dashboard · ? help · R refresh                                                                      "
+"                                                                                                                        "
+"                                                                                                                        "
+" ↑/↓ 周期 · enter 详情 · esc 返回                                                                                       " Hidden by multi-width symbols: [(6, " "), (8, " "), (19, " "), (21, " "), (30, " "), (32, " ")]
+" tab/1–7 报告 · z 仪表盘 · ? 帮助 · R 刷新                                                                              " Hidden by multi-width symbols: [(10, " "), (12, " "), (19, " "), (21, " "), (23, " "), (30, " "), (32, " "), (39, " "), (41, " ")]
 
-" Usage · Plus                                             "
-"  Overview   Usage   Plan   Messages   Plugins          › "
+" 用量 · Plus                                              " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  概览   用量   限额   消息   插件   技能   会话          " Hidden by multi-width symbols: [(3, " "), (5, " "), (10, " "), (12, " "), (17, " "), (19, " "), (24, " "), (26, " "), (31, " "), (33, " "), (38, " "), (40, " "), (45, " "), (47, " ")]
 " ──────────────────────────────────────────────────────── "
-" g Feature                                                "
-" ←/→ 5-hour / Weekly                                      "
+" g 功能                                                   " Hidden by multi-width symbols: [(4, " "), (6, " ")]
+" ←/→ 5 小时 / 每周                                        " Hidden by multi-width symbols: [(8, " "), (10, " "), (15, " "), (17, " ")]
 "                                                          "
-"   5-hour limits                                          "
+"   5 小时限额                                             " Hidden by multi-width symbols: [(6, " "), (8, " "), (10, " "), (12, " ")]
 "                                                          "
-" › Sep 2 10:00 – Sep 2 15:00 *                       125% "
-"   Some usage is unavailable; this period may be          "
-" incomplete                                               "
-"   Tasks                                             125% "
+" › 9月2日 10:00 – 9月2日 15:00 *                     125% " Hidden by multi-width symbols: [(5, " "), (8, " "), (20, " "), (23, " ")]
+"   部分用量不可用，此周期的数据可能不完整                 " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " "), (26, " "), (28, " "), (30, " "), (32, " "), (34, " "), (36, " "), (38, " "), (40, " ")]
+"   任务                                              125% " Hidden by multi-width symbols: [(4, " "), (6, " ")]
 "                                                          "
-" › Weekly limits                                          "
+" › 每周限额                                               " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " ")]
 "                                                          "
-" › Sep 1 00:00 – Sep 8 00:00 *              Not available "
-"   Breakdown isn't available for this period              "
-" Some periods aren't available yet                        "
-" Usage as of Sep 2 12:00 UTC · * current at last update   "
-" Available since Sep 1 00:00 UTC                          "
-" Amounts and period boundaries are approximate; recent    "
-" activity may be delayed                                  "
+" › 9月1日 00:00 – 9月8日 00:00 *                   不可用 " Hidden by multi-width symbols: [(5, " "), (8, " "), (20, " "), (23, " "), (52, " "), (54, " "), (56, " ")]
+"   此周期暂无明细                                         " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " ")]
+" 部分周期暂不可用                                         " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " ")]
+" 用量截至 9月2日 12:00 UTC · * 表示上次更新时的当前周期   " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (12, " "), (15, " "), (32, " "), (34, " "), (36, " "), (38, " "), (40, " "), (42, " "), (44, " "), (46, " "), (48, " "), (50, " "), (52, " "), (54, " ")]
+" 数据起始于 9月1日 00:00 UTC                              " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (14, " "), (17, " ")]
+" 数值和周期边界均为近似值；近期活动可能有延迟             " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " "), (18, " "), (20, " "), (22, " "), (24, " "), (26, " "), (28, " "), (30, " "), (32, " "), (34, " "), (36, " "), (38, " "), (40, " "), (42, " "), (44, " ")]
 "                                                          "
 "                                                          "
 "                                                          "
 "                                                          "
 "                                                          "
 "                                                          "
-" ↑/↓ period · enter details · esc back                    "
-" tab report · z dashboard · ? help · R refresh            "
+"                                                          "
+"                                                          "
+" ↑/↓ 周期 · enter 详情 · esc 返回                         " Hidden by multi-width symbols: [(6, " "), (8, " "), (19, " "), (21, " "), (30, " "), (32, " ")]
+" tab 报告 · z 仪表盘 · ? 帮助 · R 刷新                    " Hidden by multi-width symbols: [(6, " "), (8, " "), (15, " "), (17, " "), (19, " "), (26, " "), (28, " "), (35, " "), (37, " ")]

@@ -3,16 +3,16 @@ source: tui/src/startup_hooks_review.rs
 expression: "render_lines(&view, 62)"
 ---
 
-  Hooks need review
-  2 hooks are new or changed.
-  Hooks can run outside the sandbox after you trust them.
-  Failed to trust hooks: config/batchWrite failed in TUI:
-  Invalid configuration: features.fast_mode=true is not
-  supported; allowed set [fast_mode=false]
+  钩 子 需 要 审 查
+  有  2 个 钩 子 是 新 增 或 已 变 更 的 。
+  信 任 钩 子 后 ， 它 们 可 以 在 沙 箱 之 外 运 行 。
+  信 任 钩 子 失 败 ： config/batchWrite failed in TUI: Invalid
+  configuration: features.fast_mode=true is not supported;
+  allowed set [fast_mode=false]
 
 
-› 1. Review hooks
-  2. Trust all and continue
-  3. Continue without trusting (hooks won't run)
+› 1. 审 查 钩 子
+  2. 全 部 信 任 并 继 续
+  3. 不 信 任 直 接 继 续 （ 钩 子 将 不 会 运 行 ）
 
-  enter confirm · esc skip
+  enter 确 认  · esc 跳 过

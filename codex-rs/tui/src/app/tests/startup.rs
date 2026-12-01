@@ -1414,10 +1414,7 @@ async fn startup_thread_started_submits_queued_startup_input() {
             _ => None,
         })
         .collect();
-    insta::assert_snapshot!(warnings.join("\n"), @r"
-    ⚠ Your ChatGPT model list doesn't include `unlisted-model`. Check the spelling
-      or use /model to choose another model.
-    ");
+    insta::assert_snapshot!(warnings.join("\n"), @"⚠ 当前模型列表中没有 `unlisted-model`。请检查拼写，或使用 /model 选择其他模型。");
     assert_eq!(app.chat_widget.current_model(), model);
     match next_user_turn_op(&mut op_rx) {
         Op::UserTurn { items, .. } => assert_eq!(
@@ -1517,7 +1514,7 @@ async fn remote_overview_startup_hides_disabled_older_server_notice() -> Result<
     app.local_settings.tui.show_server_version_notice = true;
     app.refresh_server_version_overview_notice("2.1.0");
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-    assert!(rendered.contains("服 务  v2.0.0 < NaiCode CLI v2.1.0"));
+    assert!(rendered.contains("服务 v2.0.0 < NaiCode CLI v2.1.0"));
     app.pending_server_version_notice =
         Some(crate::status::remote_connection::ServerVersionNotice {
             message: "Older service".to_string(),
@@ -1746,7 +1743,7 @@ async fn check_subagent_approval_routing(routing: ApprovalRouting) -> Result<()>
     assert_eq!(app.chat_widget.has_active_view(), owned_parent);
     if !owned_parent {
         let popup = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-        let approval = popup.lines().find(|line| line.contains("是 否 运 行"));
+        let approval = popup.lines().find(|line| line.contains("是否运行"));
         insta::assert_snapshot!(approval.unwrap_or_default(), @"");
     }
     Ok(())
@@ -1796,9 +1793,9 @@ async fn startup_thread_start_failure_returns_error() {
         .expect_err("startup thread failure should exit instead of leaving chat unconfigured");
 
     insta::assert_snapshot!(err.to_string(), @"
-    Failed to start a fresh session through the app server: boom
+    无法通过 app server 启动新会话：boom
 
-    Startup warnings:
+    启动警告：
     Skill manifest is invalid.
     ");
     assert!(!app.pending_startup_thread_start);

@@ -2,6 +2,6 @@
 source: tui/src/chatwidget/tests/composer_submission.rs
 expression: rendered
 ---
-■ This sub-agent is controlled by its parent. Direct input is disabled.
-■ This sub-agent is controlled by its parent. Direct input is disabled.
-■ This sub-agent is controlled by its parent. Direct input is disabled.
+■ 此子代理由其父代理控制，已禁用直接输入。
+■ 此子代理由其父代理控制，已禁用直接输入。
+■ 此子代理由其父代理控制，已禁用直接输入。

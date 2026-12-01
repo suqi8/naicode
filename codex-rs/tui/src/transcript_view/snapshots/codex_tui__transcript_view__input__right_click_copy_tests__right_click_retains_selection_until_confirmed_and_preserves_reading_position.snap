@@ -6,16 +6,16 @@ Err("clipboard unavailable")
 selected text
 second line
 third line
-                Copy failed · try again
+                      复制失败 · 请重试
 
 Ok(Unconfirmed)
 selected text
 second line
 third line
-Copy sent to terminal · paste to verify
+            已发送到终端 · 请粘贴以确认
 
 Ok(Confirmed)
 selected text
 second line
 third line
-      Copied 14 chars to host clipboard
+           已复制 14 个字符到主机剪贴板

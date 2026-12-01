@@ -92,7 +92,7 @@ async fn creation_attaches_to_original_task_and_survives_service_restart_scenari
         format!("{original}\n[mcp_servers.codex_tui]\nurl = 'http://127.0.0.1:1/mcp'\n"),
     )?;
     let error = Box::pin(server.start_thread(&config)).await.unwrap_err();
-    assert!(error.to_string().contains("owns the TUI tools namespace"));
+    assert!(error.to_string().contains("占用了 TUI 工具命名空间"));
     fs::write(config_path, original)?;
     let started = Box::pin(server.start_thread(&config)).await?;
     assert!(started.task_tools_available);

@@ -165,7 +165,7 @@ async fn capped_resize_reflow_prepends_transcript_notice_without_changing_transc
             .collect::<Vec<_>>()
             .join("\n"),
         @"
-    Earlier messages are available — press ⌃t to view the full transcript
+    更早的消息可查看——按 ⌃t 查看完整对话记录
     cell 8
 
     cell 9
@@ -194,9 +194,9 @@ async fn capped_resize_reflow_counts_wrapped_notice_rows() {
             .collect::<Vec<_>>()
             .join("\n"),
         @"
-    Earlier messages are
-    available — press ⌃t to view
-    the full transcript
+    更早的消息可查看——按 ⌃t 查看
+    完整对话记录
+
     cell 9
 
     cell 10
@@ -244,7 +244,7 @@ async fn paginated_resize_reflow_prepends_transcript_notice_for_unloaded_history
             .collect::<Vec<_>>()
             .join("\n"),
         @"
-    Earlier messages are available — press ⌃t to view the full transcript
+    更早的消息可查看——按 ⌃t 查看完整对话记录
     cell 0
 
     cell 1

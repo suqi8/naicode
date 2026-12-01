@@ -3,27 +3,27 @@ source: tui/src/app/agent_center_tests.rs
 expression: "screens.join(\"\\n\\n\")"
 ---
 Wide Command Center
-  Agent command center  Group: Pr…  │ Response row 22
-   All 1   Needs you 0           ›  │ Response row 23
+  智能体指挥中心  分组：项目  g     │ Response row 22
+   全部 1   待你处理 0           ›  │ Response row 23
   ────────────────────────────────  │ Response row 24
                                     │ Response row 25
-  Pinned  1                         │ Response row 26
+  已置顶  1                         │ Response row 26
   › ○ Investigate retry             │ Response row 27
-      Ready · retry-fix             │ Response row 28
+      就绪 · retry-fix              │ Response row 28
                                     │ Response row 29
-                                    │                ↓ Back to bottom · esc
+                                    │                   ↓ 回到底部 · esc
                                     │
                                     │ › Keep this draft
                                     │
-                                    │   gpt-test default · /tmp/project
-  ? help  esc back  ↑/↓ move  ent…  │
+                                    │   gpt-test 默认 · /tmp/project
+  ? 帮助  esc 返回  ↑/↓ 移动  ent…  │
 
 Narrow Command Center
-  Agent command center  Group: Project  g
-   All 1   Needs you 0   Working 0   Ready 1   ›
+  智能体指挥中心  分组：项目  g
+   全部 1   待你处理 0   运行中 0   就绪 1     ›
   ──────────────────────────────────────────────
-      Tasks
-  Pinned  1
+      任务
+  已置顶  1
   › ○ Investigate retry again
 
 
@@ -32,4 +32,4 @@ Narrow Command Center
 
 
 
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/reasoning_status_tests.rs
 expression: terminal.backend()
 ---
-"• Preparing evidence report (42s • esc to interrupt) · 1 background terminal ru…"
+"• Preparing evidence report (42s • 按 esc 中断) · 1 个后台终端正在运行 · /ps 查…" Hidden by multi-width symbols: [(36, " "), (43, " "), (45, " "), (53, " "), (55, " "), (57, " "), (59, " "), (61, " "), (63, " "), (65, " "), (67, " "), (69, " "), (78, " ")]

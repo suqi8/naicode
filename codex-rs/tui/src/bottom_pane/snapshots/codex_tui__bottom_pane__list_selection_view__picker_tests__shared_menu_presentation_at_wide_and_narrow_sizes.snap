@@ -1,6 +1,5 @@
 ---
 source: tui/src/bottom_pane/selection_picker_tests.rs
-assertion_line: 103
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 80x24
@@ -12,7 +11,7 @@ expression: "snapshots.join(\"\\n\\n\")"
 › 1. Recommended option                                 The description column
                                                         is visible when it fits.
   2. A long option label that still wraps at narrow wi… Additional details
-     Unavailable (disabled)                             This option needs a
+     Unavailable (已禁用)                               This option needs a
                                                         connected server.
 
 
@@ -27,7 +26,7 @@ expression: "snapshots.join(\"\\n\\n\")"
 
 
 
-  enter select · esc back
+  enter 选择 · esc 返回
 
 40x16
 
@@ -39,10 +38,10 @@ expression: "snapshots.join(\"\\n\\n\")"
 › 1. Recommended option
   2. A long option label that still
      wraps at narrow widths
-     Unavailable (disabled)
+     Unavailable (已禁用)
 
 
 
 
 
-  enter select · esc back
+  enter 选择 · esc 返回

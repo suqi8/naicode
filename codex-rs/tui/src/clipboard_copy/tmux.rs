@@ -15,8 +15,8 @@ use std::path::Path;
 pub(super) fn copy(text: &str) -> Result<(), String> {
     let executable = codex_utils_path::system_executable("tmux")
         .ok_or_else(|| "系统 PATH 中找不到 tmux".to_string())?;
-    let path = codex_utils_path::system_path()
-        .map_err(|error| format!("解析系统 PATH 失败：{error}"))?;
+    let path =
+        codex_utils_path::system_path().map_err(|error| format!("解析系统 PATH 失败：{error}"))?;
     let pane = std::env::var("TMUX_PANE")
         .map_err(|_| "tmux 剪贴板转发不可用：没有当前窗格".to_string())?;
     let client = clipboard_target(
@@ -105,9 +105,7 @@ fn clipboard_target(
         .filter(|(_, client)| !client.is_empty())
         .max_by_key(|(activity, _)| *activity)
         .map(|(_, client)| client.to_string())
-        .ok_or_else(|| {
-            "tmux 剪贴板转发不可用：没有已连接的客户端".to_string()
-        })?;
+        .ok_or_else(|| "tmux 剪贴板转发不可用：没有已连接的客户端".to_string())?;
     let tmux_info = tmux_info_fn(&client)?;
     if !tmux_info.lines().any(|line| {
         line.split_once("Ms: (string) ")

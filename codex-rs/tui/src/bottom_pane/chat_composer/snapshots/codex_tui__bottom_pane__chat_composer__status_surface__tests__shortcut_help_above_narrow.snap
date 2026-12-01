@@ -10,37 +10,37 @@ expression: text
 
 
 
-  Keyboard shortcuts
+  键盘快捷键
 
-  Compose
-  /        Commands
-  @        Mention files
-  !        Shell command
-  ⌃j       New line
-  ⌃v       Paste image
-  ⌃g       External editor
-  ⌃r       Search history
-  esc esc  Edit last message
+  输入
+  /        命令
+  @        提及文件
+  !        Shell 命令
+  ⌃j       换行
+  ⌃v       粘贴图片
+  ⌃g       外部编辑器
+  ⌃r       搜索历史
+  esc esc  编辑上一条消息
 
-  Session
-  tab      Send message
-  ⌥,       Less reasoning
-  ⌥.       More reasoning
-  ⌥← / ⌥→  Subagents (empty prompt)
-  f4       Inspect activity
-  ⌃c       Quit
+  会话
+  tab      发送消息
+  ⌥,       降低推理强度
+  ⌥.       提高推理强度
+  ⌥← / ⌥→  子代理（输入为空时）
+  f4       查看活动
+  ⌃c       退出
 
-  Transcript (open first)
-  ⌃t            Open transcript
-  f3            Find text
-  pgup / pgdn   Scroll
-  ⌃space        Start selection
-  ⌃home / ⌃end  Top / latest
-  ⇧⌥, / ⇧⌥.     Top / latest
+  会话记录（需先打开）
+  ⌃t            打开会话记录
+  f3            查找文本
+  pgup / pgdn   滚动
+  ⌃space        开始选择
+  ⌃home / ⌃end  顶部 / 最新
+  ⇧⌥, / ⇧⌥.     顶部 / 最新
 
-  /keymap customize
+  /keymap 自定义
 
 › Ask Codex
 
   MODEL · ~/project · Context 20% used
-  ? / esc close
+  ? / esc 关闭

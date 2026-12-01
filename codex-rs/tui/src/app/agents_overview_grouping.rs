@@ -155,9 +155,7 @@ impl App {
                 .apply()
                 .await
         {
-            self.add_agents_overview_error(format!(
-                "保存指挥中心分组设置失败：{err}"
-            ));
+            self.add_agents_overview_error(format!("保存指挥中心分组设置失败：{err}"));
         }
     }
 }

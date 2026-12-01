@@ -185,12 +185,12 @@ async fn warnings_hide_and_restore_draft_and_freeze_until_reopened() -> Result<(
     app_server.shutdown().await?;
     app.show_shutdown_feedback(&mut tui)?;
     assert!(!app.chat_widget.keymap_contexts().is_warnings());
-    let screen = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal)
-        .content
-        .iter()
-        .map(ratatui::buffer::Cell::symbol)
-        .collect::<String>();
-    assert!(screen.contains("Shutting down"));
+    let screen = crate::test_cell_text::cells_text(
+        crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal)
+            .content
+            .iter(),
+    );
+    assert!(screen.contains("正在关闭……"));
     Ok(())
 }
 
@@ -213,12 +213,8 @@ async fn warnings_badge_and_pages_work_with_terminal_scrollback() -> Result<()> 
     app.chat_widget.open_warnings(&app.transcript_cells);
     app.render_chat_widget_frame(&mut tui, size)?;
     let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
-    let screen = buffer
-        .content
-        .iter()
-        .map(ratatui::buffer::Cell::symbol)
-        .collect::<String>();
-    for text in ["Warnings", "Fallback diagnostic"] {
+    let screen = crate::test_cell_text::cells_text(buffer.content.iter());
+    for text in ["警告 · 第 1/1 条", "Fallback diagnostic"] {
         assert!(screen.contains(text));
     }
     assert!(!screen.contains("fallback draft"));
@@ -264,7 +260,7 @@ async fn warnings_changed_details_reappear_and_clear_resets_dismissal() -> Resul
     app.handle_event(&mut tui, &mut app_server, dismissal)
         .await?;
     app.chat_widget.open_warnings(&app.transcript_cells);
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Sign-in required"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("需要登录"));
     app.chat_widget.handle_key_event(KeyCode::F(2).into());
     let dismissal = std::iter::from_fn(|| events.try_recv().ok())
         .find(|event| matches!(event, AppEvent::UpdateWarnings { dismissed, .. } if !dismissed.is_empty()))
@@ -274,7 +270,7 @@ async fn warnings_changed_details_reappear_and_clear_resets_dismissal() -> Resul
     // Duplicate unchanged delivery must not restore the badge or page.
     app.insert_history_cell(&mut tui, Box::new(original.clone()));
     app.chat_widget.open_warnings(&app.transcript_cells);
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("No warnings"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("没有警告"));
     app.chat_widget.handle_key_event(KeyCode::Esc.into());
     app.reset_app_ui_state_after_clear();
     app.insert_history_cell(&mut tui, Box::new(original.clone()));

@@ -52,7 +52,7 @@ async fn backend_banner_presentation_and_cta_do_not_imply_recovery() {
         let initial = render_bottom_popup(&chat, /*width*/ 70);
         assert!(initial.contains("Selected model usage exhausted"));
         assert_eq!(
-            initial.contains("esc to dismiss"),
+            initial.contains("esc 关闭"),
             presentation == Some("dismissible")
         );
         chat.handle_key_event(KeyEvent::new(KeyCode::Char('1'), KeyModifiers::NONE));
@@ -113,10 +113,10 @@ async fn backend_banner_zero_actions_preserve_guidance_and_composer_input() {
             let rendered = render_bottom_popup(&chat, /*width*/ 70);
             assert!(rendered.contains("Selected model usage exhausted"));
             assert!(rendered.contains("switch to another model"));
-            assert!(!rendered.to_lowercase().contains("no matches"));
-            assert!(!rendered.contains("Press a number"));
+            assert!(!rendered.contains("无匹配"));
+            assert!(!rendered.contains("按数字键"));
             assert_eq!(
-                rendered.contains("esc to dismiss"),
+                rendered.contains("esc 关闭"),
                 presentation == Some("dismissible")
             );
             if presentation == Some("dismissible") {
@@ -211,7 +211,7 @@ async fn backend_banner_restores_only_programmatically_displaced_switch_prompt()
         chat.has_chatgpt_account = true;
         chat.on_rate_limit_snapshot(Some(snapshot(/*percent*/ 95.0)));
         chat.maybe_show_pending_rate_limit_prompt();
-        assert!(render_bottom_popup(&chat, /*width*/ 90).contains("Approaching rate limits"));
+        assert!(render_bottom_popup(&chat, /*width*/ 90).contains("即将达到速率限制"));
         if user_dismissed {
             chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         }
@@ -224,7 +224,7 @@ async fn backend_banner_restores_only_programmatically_displaced_switch_prompt()
         response.rate_limit_upsell = None;
         chat.update_backend_banner(&response);
         assert_eq!(
-            render_bottom_popup(&chat, /*width*/ 90).contains("Approaching rate limits"),
+            render_bottom_popup(&chat, /*width*/ 90).contains("即将达到速率限制"),
             !user_dismissed
         );
     }
@@ -314,7 +314,7 @@ async fn backend_banner_invalid_content_and_absence_restore_fallback() {
         chat.codex_rate_limit_reached_type =
             Some(RateLimitReachedType::WorkspaceMemberCreditsDepleted);
         chat.on_rate_limit_error(RateLimitErrorKind::Generic, "limit".into());
-        assert!(render_bottom_popup(&chat, /*width*/ 90).contains("workspace owner"));
+        assert!(render_bottom_popup(&chat, /*width*/ 90).contains("工作区所有者"));
     }
 }
 
@@ -412,10 +412,7 @@ async fn backend_banner_changed_remedy_keeps_fallback_until_applicable_replaceme
             chat.on_rolling_rate_limit_snapshot(cap);
         }
         chat.on_rate_limit_error(RateLimitErrorKind::UsageLimit, "Usage cap reached".into());
-        assert!(
-            render_bottom_popup(&chat, /*width*/ 90)
-                .contains("Request a limit increase from your owner")
-        );
+        assert!(render_bottom_popup(&chat, /*width*/ 90).contains("请向所有者申请提高上限"));
         response.rate_limit_upsell.as_mut().unwrap()["title"] =
             json!("Workspace spending cap reached");
         response.rate_limit_upsell.as_mut().unwrap()["ctas"] =
@@ -427,12 +424,9 @@ async fn backend_banner_changed_remedy_keeps_fallback_until_applicable_replaceme
             "{rendered}"
         );
         assert!(rendered.contains("Request more usage"));
-        assert!(!rendered.contains("Request a limit increase from your owner"));
+        assert!(!rendered.contains("请向所有者申请提高上限"));
         chat.set_model("test-model-b");
         chat.on_rate_limit_error(RateLimitErrorKind::UsageLimit, "Usage cap reached".into());
-        assert!(
-            render_bottom_popup(&chat, /*width*/ 90)
-                .contains("Request a limit increase from your owner")
-        );
+        assert!(render_bottom_popup(&chat, /*width*/ 90).contains("请向所有者申请提高上限"));
     }
 }

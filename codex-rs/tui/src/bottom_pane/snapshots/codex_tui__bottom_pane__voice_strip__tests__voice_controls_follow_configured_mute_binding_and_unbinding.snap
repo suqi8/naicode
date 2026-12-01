@@ -3,49 +3,49 @@ source: tui/src/bottom_pane/voice_strip_tests.rs
 expression: "layouts.join(\"\\n\\n\")"
 ---
 'f8', muted=false, width=80:
- voice ● listening                                      f8 mute     /voice stop
-   mic ▆▅▄▃▂▁  codex ▁▃▄▅▆█
+ 语音 ● listening                                     f8 静音       /voice stop
+   麦克风 ▆▅▄▃▂▁  codex ▁▃▄▅▆█
 
 'f8', muted=false, width=22:
- voice    /voice stop
-   mic ▃▂▁  codex ▅▆█
+ 语音     /voice stop
+   麦克风 ▁  codex █
 
 'f8', muted=true, width=80:
- voice ◌ muted                                          f8 unmute   /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▃▄▅▆█
+ 语音 ◌ muted                                         f8 取消静音   /voice stop
+   麦克风 ▁▁▁▁▁▁  codex ▁▃▄▅▆█
 
 'f8', muted=true, width=22:
- voice    /voice stop
-   mic ▁▁▁  codex ▅▆█
+ 语音     /voice stop
+   麦克风 ▁  codex █
 
 'ctrl-x m', muted=false, width=80:
- voice ● listening                                    ⌃x m mute     /voice stop
-   mic ▆▅▄▃▂▁  codex ▁▃▄▅▆█
+ 语音 ● listening                                   ⌃x m 静音       /voice stop
+   麦克风 ▆▅▄▃▂▁  codex ▁▃▄▅▆█
 
 'ctrl-x m', muted=false, width=22:
- voice    /voice stop
-   mic ▃▂▁  codex ▅▆█
+ 语音     /voice stop
+   麦克风 ▁  codex █
 
 'ctrl-x m', muted=true, width=80:
- voice ◌ muted                                        ⌃x m unmute   /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▃▄▅▆█
+ 语音 ◌ muted                                       ⌃x m 取消静音   /voice stop
+   麦克风 ▁▁▁▁▁▁  codex ▁▃▄▅▆█
 
 'ctrl-x m', muted=true, width=22:
- voice    /voice stop
-   mic ▁▁▁  codex ▅▆█
+ 语音     /voice stop
+   麦克风 ▁  codex █
 
 [], muted=false, width=80:
- voice ● listening                                    /voice mute   /voice stop
-   mic ▆▅▄▃▂▁  codex ▁▃▄▅▆█
+ 语音 ● listening                                     /voice mute   /voice stop
+   麦克风 ▆▅▄▃▂▁  codex ▁▃▄▅▆█
 
 [], muted=false, width=22:
- voice    /voice stop
-   mic ▃▂▁  codex ▅▆█
+ 语音     /voice stop
+   麦克风 ▁  codex █
 
 [], muted=true, width=80:
- voice ◌ muted                                        /voice mute   /voice stop
-   mic ▁▁▁▁▁▁  codex ▁▃▄▅▆█
+ 语音 ◌ muted                                         /voice mute   /voice stop
+   麦克风 ▁▁▁▁▁▁  codex ▁▃▄▅▆█
 
 [], muted=true, width=22:
- voice    /voice stop
-   mic ▁▁▁  codex ▅▆█
+ 语音     /voice stop
+   麦克风 ▁  codex █

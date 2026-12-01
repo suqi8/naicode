@@ -3,28 +3,28 @@ source: tui/src/inline_visualization_tests.rs
 expression: "format!(\"before:\\n{unavailable}\\n\\nafter:\\n{available}\")"
 ---
 before:
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
-• Visualization unavailable on this device.
+/ 会话记录/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+• 此设备无法显示可视化内容。
 
 
 
 
 
 
-⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
- q close · f3 find · esc browse prompts
+⌃space 选择
+ ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳转
+ q 关闭 · f3 查找 · esc 浏览提示词
 
 
 after:
-/ T R A N S C R I P T / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
-• Open chart visualization in the browser
+/ 会话记录/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /
+• 在浏览器中打开可视化内容 chart
   file://<viewer-path>
 
 • next message
 
 
 
-⌃space select
- ↑/↓ to scroll · pgup/pgdn to page · home/end to jump
- q close · f3 find · esc browse prompts
+⌃space 选择
+ ↑/↓ 滚动 · pgup/pgdn 翻页 · home/end 跳转
+ q 关闭 · f3 查找 · esc 浏览提示词

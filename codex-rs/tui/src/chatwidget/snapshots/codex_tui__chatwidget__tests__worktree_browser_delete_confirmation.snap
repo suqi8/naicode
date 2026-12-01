@@ -2,11 +2,11 @@
 source: tui/src/chatwidget/tests/worktree_picker_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-      Delete this worktree?
-› As  /repo/worktree
+      删除此工作树？
+› 让  /repo/worktree
 
   GP
-    › 1. Cancel
-      2. Delete worktree  Keeps thread history; may disrupt other sessions
+    › 1. 取消
+      2. 删除工作树  会保留会话历史；可能影响其他会话
 
-      enter select · esc back
+      enter 选择 · esc 返回

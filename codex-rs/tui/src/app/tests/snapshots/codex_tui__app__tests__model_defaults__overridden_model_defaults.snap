@@ -2,14 +2,10 @@
 source: tui/src/app/tests/model_defaults_tests.rs
 expression: messages
 ---
-⚠ Saved default model and reasoning effort, but a higher-priority configuration
-  layer overrides the saved value.
-• Model changed to gpt-5.5 high
-⚠ Saved Plan mode reasoning effort, but a higher-priority configuration layer
-  overrides the saved value.
-⚠ Saved default service tier, but a higher-priority configuration layer
-  overrides the saved value.
-• Service tier set to priority
-⚠ Saved default model and reasoning effort, but a higher-priority configuration
-  layer overrides the saved value.
-• Model changed to gpt-5.5 ultra for this conversation
+⚠ 已保存默认模型和推理强度，但更高优先级的配置层覆盖了保存的值。
+• 模型已切换为 gpt-5.5 high
+⚠ 已保存规划模式推理强度，但更高优先级的配置层覆盖了保存的值。
+⚠ 已保存默认服务层级，但更高优先级的配置层覆盖了保存的值。
+• 服务层级已设置为 priority
+⚠ 已保存默认模型和推理强度，但更高优先级的配置层覆盖了保存的值。
+• 本会话的模型已切换为 gpt-5.5 ultra

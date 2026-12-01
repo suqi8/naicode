@@ -3,8 +3,8 @@ source: tui/src/bottom_pane/chat_composer/snapshot_tests.rs
 expression: rows
 ---
                                                             
- voice ● listening                /voice mute   /voice stop 
+ 语 音  ● listening                 /voice mute   /voice stop 
                                                             
 › Ask Codex to do anything                                  
                                                             
-  ? for shortcuts                        100% context left
+  ? 查 看 快 捷 键                              剩 余 上 下 文  100%

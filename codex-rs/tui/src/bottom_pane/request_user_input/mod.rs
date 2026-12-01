@@ -1954,21 +1954,26 @@ mod tests {
 
         overlay.render_ui_at(area, &mut buf, now);
 
-        let rendered = snapshot_buffer(&buf);
-        let progress_line = rendered.lines().nth(1).expect("expected progress line");
-        let countdown = "auto-resolves in 1m 00s";
+        // Skip wide-glyph continuation cells so display widths map back to buffer columns.
+        let progress_line =
+            crate::test_cell_text::cells_text((0..area.width).map(|x| &buf[(x, 1)]));
+        let progress_line = progress_line.as_str();
+        let countdown = "1m 00s 后自动处理";
         let countdown_byte_idx = progress_line
             .find(countdown)
             .expect("expected countdown in progress line");
         let countdown_x = progress_line[..countdown_byte_idx].width();
-        for offset in 0..countdown.width() {
+        let mut offset = 0;
+        for ch in countdown.chars() {
+            // Continuation cells of wide glyphs carry no style of their own.
             assert_eq!(
                 buf[((countdown_x + offset) as u16, 1)].style().fg,
                 Some(Color::Red)
             );
+            offset += ch.to_string().width();
         }
         let prefix_byte_idx = progress_line
-            .find("Question")
+            .find("问题")
             .expect("expected question prefix in progress line");
         let prefix_x = progress_line[..prefix_byte_idx].width();
         assert_ne!(buf[(prefix_x as u16, 1)].style().fg, Some(Color::Red));
@@ -3794,14 +3799,14 @@ mod tests {
 
         insta::assert_snapshot!(snapshot, @"
 
-        Question 1/1 (1 unanswered)
+        问 题  1/1（ 1 个 未 回 答 ）
         Share details.
 
-        › Type your answer (optional)
+        › 输 入 你 的 回 答 （ 可 选 ）
 
 
 
-        ⌃x enter to submit answer | esc to interrupt
+        ⌃x enter 提 交 回 答  | esc 中 断
         ");
     }
 

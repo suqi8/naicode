@@ -211,7 +211,7 @@ async fn run_verification_rpc_scenario(scenario: RpcScenario) -> color_eyre::Res
                 &app.chat_widget,
                 /*width*/ 80
             )
-            .contains("正 在 等 待 验 证")
+            .contains("正在等待验证")
         );
         crate::app_server_session::ThreadParamsMode::Remote
     } else {
@@ -240,7 +240,7 @@ async fn run_verification_rpc_scenario(scenario: RpcScenario) -> color_eyre::Res
                 &app.chat_widget,
                 /*width*/ 80
             )
-            .contains("正 在 等 待 验 证")
+            .contains("正在等待验证")
         );
         let AppEvent::SubmitThreadOp { thread_id, op } =
             event_rx.recv().await.expect("cancel request")

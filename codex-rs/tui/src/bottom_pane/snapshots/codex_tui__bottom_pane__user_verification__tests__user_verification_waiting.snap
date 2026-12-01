@@ -1,11 +1,11 @@
 ---
 source: tui/src/bottom_pane/user_verification_tests.rs
-expression: "render_view_lines(&view, 80)"
+expression: "render_view_lines(&view, 80, view.desired_height(80))"
 ---
-Waiting for verification…
+正 在 等 待 验 证 …
 
-Server: deployments
+服 务 器 ： deployments
 
 Approve deploying the reviewed release?
 
-Press esc to cancel this request
+按  esc 取 消 此 请 求

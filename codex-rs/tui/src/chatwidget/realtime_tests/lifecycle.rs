@@ -19,7 +19,7 @@ async fn voice_cannot_start_in_a_side_conversation() {
     assert!(
         cell.display_lines(/*width*/ 80)
             .iter()
-            .any(|line| line.to_string().contains("side conversations"))
+            .any(|line| line.to_string().contains("侧边会话中无法使用语音模式"))
     );
     assert!(ops.try_recv().is_err());
     assert_eq!(
@@ -223,7 +223,7 @@ async fn voice_startup_failure_preserves_the_specific_error() {
             .map(|line| line.to_string())
             .collect::<Vec<_>>()
             .join("\n"),
-        @"■ Failed to start voice mode: voice package unavailable"
+        @"■ 启动语音模式失败：voice package unavailable"
     );
 }
 
@@ -465,7 +465,7 @@ async fn session_lock_stops_a_parked_call_and_ignores_its_late_notice_after_rest
     assert!(
         std::iter::from_fn(|| events.try_recv().ok()).any(|event| matches!(
             event, AppEvent::BackgroundVoiceError { thread_id: owner, message: reason }
-            if owner == thread_id && reason.contains("session locked")
+            if owner == thread_id && reason.contains("系统会话已锁定")
         ))
     );
 

@@ -2,13 +2,14 @@
 source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&picker, 100)"
 ---
-  Reasoning summary
-  Choose the reasoning summary style for new chats
+
+  推理摘要
+  为新对话选择推理摘要风格
 
 
-› 1. Auto (default) (current)
-  2. Concise
-  3. Detailed
-  4. None
+› 1. 自动（默认）（当前）
+  2. 简洁
+  3. 详细
+  4. 无
 
-  enter select · esc back
+  enter 选择 · esc 返回

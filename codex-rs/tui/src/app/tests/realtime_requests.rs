@@ -1448,11 +1448,7 @@ async fn rejected_realtime_speech_restores_the_delegated_final_answer() -> Resul
         }
     }
     assert_eq!(restored, 1);
-    assert!(
-        rendered
-            .iter()
-            .any(|line| line.contains("Voice conversation failed:"))
-    );
+    assert!(rendered.iter().any(|line| line.contains("语音对话失败：")));
     insta::assert_snapshot!(
         "rejected_realtime_speech",
         rendered
@@ -2056,7 +2052,7 @@ async fn embedded_voice_settings_follow_project_after_thread_switch() -> Result<
             /*width*/ 80,
         );
         assert!(
-            popup.contains(&format!("{} (current)", voice.wire_name())),
+            popup.contains(&format!("{}（当前）", voice.wire_name())),
             "{popup}"
         );
         crate::chatwidget::start_voice_attempt_for_test(
@@ -2145,7 +2141,7 @@ async fn remote_voice_catalog_success_and_failure() -> Result<()> {
             /*width*/ 80,
         );
         assert_eq!(popup.contains("1. maple"), expected_catalog);
-        assert!(!popup.contains("(current)"));
+        assert!(!popup.contains("（当前）"));
         assert!(!popup.contains("  3. spruce"));
         if expected_catalog {
             insta::assert_snapshot!("remote_voice_picker_server_default", popup);

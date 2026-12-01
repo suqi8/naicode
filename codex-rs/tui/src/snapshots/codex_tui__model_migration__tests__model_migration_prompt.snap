@@ -3,15 +3,14 @@ source: tui/src/model_migration.rs
 expression: terminal.backend()
 ---
 
-  Codex just got an upgrade. Introducing
-  gpt-5.1-codex-max.
+  NaiCode 刚刚完成升级。为你介绍 gpt-5.1-codex-max。
 
   Upgrade to gpt-5.2-codex for the latest and greatest
   agentic coding model.
 
-  You can continue using gpt-5.1-codex-mini if you prefer.
+  如果你愿意，也可以继续使用 gpt-5.1-codex-mini。
 
-› 1. Try new model                                          
-  2. Use existing model
+› 1. 试用新模型                                             
+  2. 使用现有模型
 
-  enter/esc confirm · ⌃c quit
+  enter/esc 确认 · ⌃c 退出

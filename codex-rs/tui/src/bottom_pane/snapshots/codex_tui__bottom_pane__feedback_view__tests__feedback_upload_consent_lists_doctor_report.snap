@@ -2,14 +2,14 @@
 source: tui/src/bottom_pane/feedback_view.rs
 expression: rendered
 ---
-Include logs and session history?
+附 带 日 志 和 会 话 历 史 ？
 
-Saving a ZIP does not submit feedback to OpenAI.
-Files may contain prompts, commands, and tool output:
+保 存 为  ZIP 不 会 向  OpenAI 提 交 反 馈 。
+文 件 中 可 能 包 含 提 示 词 、 命 令 和 工 具 输 出 ：
   • codex-logs.log
-  • client-logs.txt (if available)
+  • client-logs.txt（ 如 有 ）
   • codex-doctor-report.json
-  • codex-apps-tools-cache.json (if available)
-  • codex-app-directory-cache.json (if available)
+  • codex-apps-tools-cache.json（ 如 有 ）
+  • codex-app-directory-cache.json（ 如 有 ）
   • rollout.jsonl
   • auto-review-rollout.jsonl

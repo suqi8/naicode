@@ -63,11 +63,11 @@ pub(super) fn render(
 pub(super) fn text(buffer: &Buffer) -> String {
     (buffer.area.top()..buffer.area.bottom())
         .map(|y| {
-            (buffer.area.left()..buffer.area.right())
-                .map(|x| buffer[(x, y)].symbol())
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
+            crate::test_cell_text::cells_text(
+                (buffer.area.left()..buffer.area.right()).map(|x| &buffer[(x, y)]),
+            )
+            .trim_end()
+            .to_owned()
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -301,8 +301,8 @@ fn terminal_output_disclosure_follows_live_history_and_keymap() {
         &mut view, &cells, /*width*/ 72, /*height*/ 6,
     ));
     assert_eq!(live, committed);
-    let hint = " (⌃t to expand)";
-    assert!(live.contains(&format!("+ 5 lines{hint}")));
+    let hint = "（按 ⌃t 展开）";
+    assert!(live.contains(&format!("+ 5 行{hint}")));
     // Check where the hint is visible, so the copy/search exclusion cannot pass vacuously.
     assert!(
         !view
@@ -313,8 +313,8 @@ fn terminal_output_disclosure_follows_live_history_and_keymap() {
     );
     // Warm layouts must follow config changes, including chords and disabling the action.
     for (configured, expected) in [
-        (serde_json::json!("f12"), " (f12 to expand)"),
-        (serde_json::json!("ctrl-x t"), " (⌃x t to expand)"),
+        (serde_json::json!("f12"), "（按 f12 展开）"),
+        (serde_json::json!("ctrl-x t"), "（按 ⌃x t 展开）"),
         (serde_json::json!([]), ""),
     ] {
         let config = serde_json::from_value(serde_json::json!({
@@ -1060,7 +1060,7 @@ fn selected_latest_content_keeps_new_activity_visible() {
     cells.push(cell("new output"));
     render(&mut view, &cells, /*width*/ 24, /*height*/ 3);
     assert!(!view.is_following());
-    insta::assert_snapshot!(view.status_line_with_navigation("Enter/Ctrl+C copy · Esc clear selection", crate::motion::MotionMode::Reduced).to_string(), @"New activity · Enter/Ctrl+C copy · Esc clear selection");
+    insta::assert_snapshot!(view.status_line_with_navigation("Enter/Ctrl+C copy · Esc clear selection", crate::motion::MotionMode::Reduced).to_string(), @"有新动态 · Enter/Ctrl+C copy · Esc clear selection");
 }
 
 #[test]
@@ -1101,7 +1101,7 @@ fn live_reader_survives_commit_new_tail_resize_and_selection_then_rejoins_latest
     assert!(
         view.status_line_with_navigation("", crate::motion::MotionMode::Reduced)
             .to_string()
-            .contains("New activity")
+            .contains("有新动态")
     );
     view.begin_selection(&cells, /*column*/ 0, /*row*/ 0, /*clicks*/ 3);
     assert_eq!(view.selected_text(&cells), Some("live two\n".to_string()));
@@ -1418,10 +1418,10 @@ fn tool_disclosure_hides_output() {
     view.handle_key(KeyCode::F(4).into(), cells);
     view.handle_key(KeyCode::Enter.into(), cells);
     let expanded = parked_screen(&mut view, cells, /*active*/ None);
-    insta::assert_snapshot!(format!("{collapsed}\n{expanded}"), @r"
-        ▸ Image generation failed
-        ▾ Image generation failed
-          Image generation failed
+    insta::assert_snapshot!(format!("{collapsed}\n{expanded}"), @"
+    ▸ 图片生成失败
+    ▾ 图片生成失败
+      图片生成失败
     ");
 }
 
@@ -1464,7 +1464,7 @@ fn collapsing_tool_group_refills_viewport() {
     // Read down to the expanded group's details, then close it in place.
     view.scroll(&cells, /*rows*/ 2);
     let expanded = screen(&mut view);
-    assert!(expanded.contains("▾ 6 tool calls"), "{expanded}");
+    assert!(expanded.contains("▾ 6 个工具调用"), "{expanded}");
     view.handle_key(KeyCode::Enter.into(), &cells);
     let collapsed = screen(&mut view);
     assert_eq!(collapsed, initial);
@@ -1516,12 +1516,12 @@ fn tool_groups_expand_independently_inside_a_completed_turn() {
         /*elapsed_seconds*/ None, /*runtime_metrics*/ None,
     )));
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
-    insta::assert_snapshot!(turn_screen(&mut view, &cells).trim(), @r"
+    insta::assert_snapshot!(turn_screen(&mut view, &cells).trim(), @"
     › Check why the service writes a diagnostic to
       stderr each time it starts.
 
 
-    ▸ 3 previous messages
+    ▸ 之前的 3 条消息
 
     • The path is valid.
 
@@ -1615,13 +1615,13 @@ fn legacy_progress_stays_visible_until_a_final_answer() {
     );
     view.jump_to_latest();
     let active = turn_screen(&mut view, &cells);
-    insta::assert_snapshot!(active.trim(), @r"
+    insta::assert_snapshot!(active.trim(), @"
     › Check the fixture
 
 
     • Intermediate progress
 
-    • Searched the web for fixture
+    • 已搜索网页：fixture
     ");
     cells.push(completed("search-2", "docs"));
     view.sync_turn_details(&cells, /*enabled*/ true, /*active*/ None);
@@ -1725,17 +1725,17 @@ fn live_search_group_keeps_its_summary_in_the_parked_pane() {
     assert!(view.toggle_disclosure_at(cells, /*column*/ 4, /*row*/ 0));
     assert_eq!(
         parked_screen(&mut view, cells, /*active*/ None).trim(),
-        "⌕ Explored files"
+        "⌕ 已探索文件"
     );
     view.jump_to_latest();
     view.handle_key(KeyCode::F(4).into(), cells);
     view.handle_key(KeyCode::Enter.into(), cells);
-    assert!(parked_screen(&mut view, cells, /*active*/ None).contains("Searched for FIXME in src"));
-    insta::assert_snapshot!(format!("{first}\n{grouped}\n{opened}"), @r"
-        ⌕ Searching for TODO in src
-        ⌕ 2 tool calls · Searching for FIXME
-        ▾ 2 tool calls · Searching for FIXME
-          Searching for TODO in src
-          Searching for FIXME in src
+    assert!(parked_screen(&mut view, cells, /*active*/ None).contains("已搜索 src 中的 FIXME"));
+    insta::assert_snapshot!(format!("{first}\n{grouped}\n{opened}"), @"
+    ⌕ 正在搜索 src 中的 TODO
+    ⌕ 2 个工具调用 · 正在搜索 src 中的 F
+    ▾ 2 个工具调用 · 正在搜索 src 中的 F
+      正在搜索 src 中的 TODO
+      正在搜索 src 中的 FIXME
     ");
 }

@@ -42,11 +42,7 @@ impl UsageNoticeState {
         } else {
             format!("{}%", 100 - window.used_percent)
         };
-        let emphasis = if window.used_percent >= 95 {
-            "仅"
-        } else {
-            ""
-        };
+        let emphasis = if window.used_percent >= 95 { "仅" } else { "" };
         let summary = format!("⚠ {label} 限额：{emphasis}剩余 {remaining}");
         let reset = window
             .resets_at

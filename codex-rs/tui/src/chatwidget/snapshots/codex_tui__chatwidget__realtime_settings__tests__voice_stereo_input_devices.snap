@@ -2,13 +2,13 @@
 source: tui/src/chatwidget/realtime_settings_tests.rs
 expression: "render_bottom_popup(&chat, 80)"
 ---
-  Input device
-  Applies to your next voice conversation.
+  输入设备
+  将在下一次语音对话中生效。
 
 
-› 1. System default (current)
+› 1. 系统默认（当前）
   2. Audio interface
   3. Other device
-  4. Back
+  4. 返回
 
-  enter select · esc back
+  enter 选择 · esc 返回

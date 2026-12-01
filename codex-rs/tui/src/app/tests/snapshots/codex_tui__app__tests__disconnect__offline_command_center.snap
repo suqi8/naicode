@@ -2,11 +2,11 @@
 source: tui/src/app/tests/disconnect_tests.rs
 expression: searching
 ---
-  Agent command center  Group: Project  g
-   All 0   Needs you 0   Working 0   Ready 0   Inactive 0
+  智能体指挥中心  分组：项目  g
+   全部 0   待你处理 0   运行中 0   就绪 0   未活动 0
   ────────────────────────────────────────────────────────────────────────────────────────────────
-  Search › search query!                                  │
-  Reconnecting…                                           │
+  搜索 › search query!                                    │
+  正在重新连接…                                           │
                                                           │
                                                           │
                                                           │
@@ -25,4 +25,4 @@ expression: searching
                                                           │
                                                           │
                                                           │
-  Reconnecting — agent list is stale
+  正在重新连接，智能体列表可能已过期

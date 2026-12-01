@@ -47,7 +47,7 @@ async fn cloud_shell_command_reports_error_and_allows_next_prompt() -> Result<()
         _ = requests.recv() => panic!("Cloud shell command unexpectedly sent a request"),
     };
     assert!(matches!(result, AppRunControl::Continue));
-    assert_snapshot!(next_history_message(&mut events), @"■ Shell commands starting with ! are unavailable in Cloud conversations.");
+    assert_snapshot!(next_history_message(&mut events), @"■ 云端对话不支持以 ! 开头的 Shell 命令。");
     assert_eq!(app.active_thread_id, Some(thread_id));
 
     app.chat_widget
@@ -131,7 +131,7 @@ async fn unavailable_thread_routes_local_and_recovery_commands() -> Result<()> {
     app.handle_tui_event(&mut tui, &mut session, TuiEvent::Key(KeyCode::Enter.into()))
         .await?;
     let history = drain_history(&mut app, &mut tui, &mut session, &mut events).await?;
-    assert!(history.contains("Current working directory:"));
+    assert!(history.contains("当前工作目录："));
     assert_snapshot!(
         "unavailable_thread_local_command",
         history.replace(&app.config.cwd.display().to_string(), "/project")
@@ -142,7 +142,7 @@ async fn unavailable_thread_routes_local_and_recovery_commands() -> Result<()> {
     app.handle_tui_event(&mut tui, &mut session, TuiEvent::Key(KeyCode::Enter.into()))
         .await?;
     let history = drain_history(&mut app, &mut tui, &mut session, &mut events).await?;
-    assert!(history.contains("Model:"), "{history}");
+    assert!(history.contains("模型:"), "{history}");
     assert!(app.chat_widget.composer_is_empty());
     assert!(ops.try_recv().is_err());
 

@@ -2,8 +2,8 @@
 source: tui/src/transcript_view/input_tests.rs
 expression: picture
 ---
-• Started `/root/
-          ^^^^^^^
+• 已 启 动  `/root/
+         ^^^^^^^
 reviewer/
 ^^^^^^^^^
 verify_the_sidebar_lay

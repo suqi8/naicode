@@ -2,16 +2,17 @@
 source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&panel, 140)"
 ---
-  Configuration
-  Changes save automatically
 
-   Appearance   Notifications   Input   Sessions   Text selection
+  配置
+  更改会自动保存
 
-› Automatic recaps       [ ] Off              Prepare recaps while the terminal is unfocused
-  Session picker layout  Dense ›              Choose tighter rows or a roomier list when resuming and forking conversations
-  Resume directory       Ask ›                Choose which working directory to use when the current directory and saved session differ
-  Model providers        Choose ›             Choose the default provider for new chats on the connected server
-  Reasoning summary      Auto (default) ›     Choose the reasoning summary style for new chats on the connected server
-  Collapse turn details  [ ] Off              Summarize tool calls in the conversation
+   外观   通知   输入   会话   文本选择
 
-  left/right group · / search · enter toggle · esc clear search/close
+› 自动回顾        [ ] 关               终端未聚焦时提前准备回顾摘要
+  会话选择器布局  紧凑 ›               恢复和分叉对话时，选择紧凑的行或宽松的列表
+  恢复目录        每次询问 ›           当前目录与已保存会话的目录不同时，选择使用哪个工作目录
+  模型提供方      选择 ›               为所连服务器上的新对话选择默认提供方
+  推理摘要        自动（默认） ›       为所连服务器上的新对话选择推理摘要风格
+  折叠轮次详情    [ ] 关               在对话中汇总显示工具调用
+
+  left/right 切换分组 · / 搜索 · enter 切换 · esc 清除搜索/关闭

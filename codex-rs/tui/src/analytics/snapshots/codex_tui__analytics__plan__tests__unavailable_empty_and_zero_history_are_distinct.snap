@@ -1,31 +1,30 @@
 ---
 source: tui/src/analytics/plan_tests.rs
-assertion_line: 105
 expression: snapshot
 ---
-› 5-hour limits                                       Weekly limits
+› 5 小时限额                                          每周限额
 
-Limit history isn't available yet                   Limit history isn't available yet
+暂无限额历史                                        暂无限额历史
 
-› 5-hour limits                                       Weekly limits
+› 5 小时限额                                          每周限额
 
-No limit periods in this date range                 No limit periods in this date range
-Usage as of Sep 2 12:00 UTC · * current at last update
-Available since Sep 1 00:00 UTC
-Amounts and period boundaries are approximate; recent activity may be delayed
+此日期范围内没有限额周期                            此日期范围内没有限额周期
+用量截至 9月2日 12:00 UTC · * 表示上次更新时的当前周期
+数据起始于 9月1日 00:00 UTC
+数值和周期边界均为近似值；近期活动可能有延迟
 
-› 5-hour limits                                       Weekly limits
+› 5 小时限额                                          每周限额
 
-› Sep 2 10:00 – Sep 2 15:00 *                 0%    › Sep 1 00:00 – Sep 8 00:00 *      Not available
-Some periods aren't available yet
-Usage as of Sep 2 12:00 UTC · * current at last update
-Available since Sep 1 00:00 UTC
-Amounts and period boundaries are approximate; recent activity may be delayed
+› 9月2日 10:00 – 9月2日 15:00 *               0%    › 9月1日 00:00 – 9月8日 00:00 *           不可用
+部分周期暂不可用
+用量截至 9月2日 12:00 UTC · * 表示上次更新时的当前周期
+数据起始于 9月1日 00:00 UTC
+数值和周期边界均为近似值；近期活动可能有延迟
 
-› 5-hour limits                                       Weekly limits
+› 5 小时限额                                          每周限额
 
-› Sep 2 13:00 – Sep 2 15:00                 125%    › Sep 1 00:00 – Sep 8 00:00 *      Not available
-Some periods aren't available yet
-Usage as of Sep 2 12:00 UTC · * current at last update
-Available since Sep 1 00:00 UTC
-Amounts and period boundaries are approximate; recent activity may be delayed
+› 9月2日 13:00 – 9月2日 15:00               125%    › 9月1日 00:00 – 9月8日 00:00 *           不可用
+部分周期暂不可用
+用量截至 9月2日 12:00 UTC · * 表示上次更新时的当前周期
+数据起始于 9月1日 00:00 UTC
+数值和周期边界均为近似值；近期活动可能有延迟

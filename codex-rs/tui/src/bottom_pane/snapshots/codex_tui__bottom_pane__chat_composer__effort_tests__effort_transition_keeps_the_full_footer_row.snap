@@ -3,4 +3,4 @@ source: tui/src/bottom_pane/chat_composer_effort_tests.rs
 expression: "rows.join(\"\\n\")"
 ---
   gpt-5.4 high · feature-branch
-          Plan mode (⇧tab to cycle)
+  ? 查 看 快 捷 键  规 划 模 式  (⇧tab 切 换 )

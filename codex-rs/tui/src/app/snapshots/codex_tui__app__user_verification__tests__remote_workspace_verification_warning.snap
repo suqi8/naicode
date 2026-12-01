@@ -1,6 +1,5 @@
 ---
 source: tui/src/app/user_verification_tests.rs
-assertion_line: 273
 expression: rendered
 ---
-⚠ User verification is unavailable for remote workspaces.
+⚠ 远程工作区不支持用户验证。

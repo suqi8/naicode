@@ -221,9 +221,7 @@ pub(super) async fn prepare(
         }
     }
     if source.active_project.is_untrusted() {
-        color_eyre::eyre::bail!(
-            "`--worktree` 无法从被明确标记为不受信任的来源创建检出"
-        );
+        color_eyre::eyre::bail!("`--worktree` 无法从被明确标记为不受信任的来源创建检出");
     }
     let invocation_cwd = std::env::current_dir()?;
     for path in &mut overrides.additional_writable_roots {

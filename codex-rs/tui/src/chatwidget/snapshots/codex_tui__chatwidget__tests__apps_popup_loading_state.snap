@@ -2,10 +2,10 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: before
 ---
-  Apps
-  Loading installed and available apps...
+  应用
+  正在加载已安装和可用的应用…
 
 
-›    Loading apps...  This updates when the full list is ready
+›    正在加载应用…  完整列表就绪后会自动更新
 
-  enter select · esc back
+  enter 选择 · esc 返回

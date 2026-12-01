@@ -51,6 +51,6 @@ async fn command_drains_large_output_and_bounds_waiting() {
             Instant::now() + Duration::from_millis(/*millis*/ 20)
         )
         .await,
-        Err("clipboard read timed out".into())
+        Err("读取剪贴板超时".into())
     );
 }

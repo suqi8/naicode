@@ -5,8 +5,8 @@ expression: "normalize_snapshot_paths(format!(\"transcript:\\n{transcript}\\nfoo
 transcript:
 
 footer:
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  GPT-5.6-Sol default · /tmp/project · review-fix
-  ? for shortcuts
+  GPT-5.6-Sol 默认 · /tmp/project · review-fix
+  ? 查看快捷键
 title: review-fix | project

@@ -3,16 +3,16 @@ source: tui/src/config_panel/config_panel_tests.rs
 expression: "render(&panel, 100)"
 ---
 
-  Configuration
-  Changes save automatically
+  配置
+  更改会自动保存
 
-   Appearance   Notifications   Input   Sessions   Text selection
+   外观   通知   输入   会话   文本选择
 
-  Notifications         [ ] Off              Let your terminal notify you when a turn finishes or a…
-  Notify when           Unavailable          Turn on notifications to choose when they appear
-› Test notification     Send in 5s           Send in 5 seconds so you can switch apps before the no…
-
-
+  通知           [ ] 关               在轮次结束或需要审批时，由终端通知你
+  通知时机       不可用               开启通知后才能选择通知时机
+› 测试通知       5 秒后发送           5 秒后发送，方便你在通知出现前切换到其他应用
 
 
-  left/right group · / search · enter test · esc clear search/close
+
+
+  left/right 切换分组 · / 搜索 · enter 测试 · esc 清除搜索/关闭

@@ -4,7 +4,7 @@ expression: normalize_snapshot_paths(buffer_text(buffer))
 ---
 
 
-  Keyboard shortcuts  Base  ·  Tab: List
+  键盘快捷键  基础层  ·  Tab 查看列表
   ┌──────────────────────────────────────────────────────────────────────┐
   │ Esc     F1 F2 F3 F4   F5 F6 F7 F8  F9 F10 F11 F12   PrtSc ScrLk Pau  │
   │                                                                      │
@@ -20,9 +20,9 @@ expression: normalize_snapshot_paths(buffer_text(buffer))
   │ Ctrl Super Alt    Space    Alt  Super Menu Ctrl      ←     ↓    →    │
   │                                                                      │
   └──────────────────────────────────────────────────────────────────────┘
-  /keymap customize
+  /keymap 自定义
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-test default · /tmp/project
-  ? / esc close
+  gpt-test 默认 · /tmp/project
+  ? / esc 关闭

@@ -3,17 +3,17 @@ source: tui/src/bottom_pane/app_link_view.rs
 expression: "render_snapshot(&view, Rect::new(0, 0, 72, view.desired_height(72)))"
 ---
 
-  Action required
-  Server: payments (environment env-b)
+  需 要 操 作
+  服 务 器 ： payments（ 环 境  env-b）
 
   Review the payment details to continue.
 
   URL
   https://payments.example/checkout/123
 
-  Complete the requested action in your browser, then return here.
+  在 浏 览 器 中 完 成 请 求 的 操 作 ， 然 后 返 回 这 里 。
 
 
-› 1. Open link
-  2. Back
-  tab / ↑ ↓ move · enter select · esc close
+› 1. 打 开 链 接
+  2. 返 回
+  tab / ↑ ↓ 移 动  · enter 选 择  · esc 关 闭

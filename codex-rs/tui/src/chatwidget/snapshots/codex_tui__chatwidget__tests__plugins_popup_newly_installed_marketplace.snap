@@ -2,21 +2,21 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: popup
 ---
-  Plugins
-  Debug Marketplace installed successfully.
-  Select the plugins you want to use and press Enter to install or view details.
+  插件
+  Debug Marketplace 安装成功。
+  选择要使用的插件，按 Enter 安装或查看详情。
 
-   All Plugins   Installed (0)   OpenAI Curated   Workspace   Debug Marketplace   Add Marketplace
+   全部插件   已安装（0）   OpenAI 精选   工作区   Debug Marketplace   添加应用市场
 
-  Type to search plugins
+  输入以搜索插件
 
-› [-] Debug Plugin  Available   Press Enter to install or view plugin details
-
-
+› [-] Debug Plugin  可安装   按 Enter 安装或查看插件详情
 
 
 
 
 
 
-  ⌃u upgrade · ⌃r remove · tab toggle · ←/→ tabs · enter details · esc close
+
+
+  ⌃u 升级 · ⌃r 移除 · tab 开关 · ←/→ 切换标签 · enter 详情 · esc 关闭

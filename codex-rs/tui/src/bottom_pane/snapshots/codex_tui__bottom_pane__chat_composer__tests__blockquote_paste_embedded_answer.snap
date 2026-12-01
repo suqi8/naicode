@@ -1,6 +1,5 @@
 ---
 source: tui/src/bottom_pane/chat_composer.rs
-assertion_line: 5302
 expression: terminal.backend()
 ---
 "                                                            "
@@ -11,4 +10,4 @@ expression: terminal.backend()
 "  Next block                                                "
 "                                                            "
 "                                                            "
-"                                         100% context left  "
+"                                           剩余上下文 100%  " Hidden by multi-width symbols: [(44, " "), (46, " "), (48, " "), (50, " "), (52, " ")]

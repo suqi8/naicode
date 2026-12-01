@@ -3,11 +3,12 @@ source: tui/src/model_migration.rs
 expression: terminal.backend()
 ---
 
-  Codex just got an upgrade. Introducing gpt-5.1.
+  NaiCode 刚刚完成升级。为你介绍 gpt-5.1。
 
-  We recommend switching from gpt-5 to gpt-5.1.
+  建议从 gpt-5 切换到 gpt-5.1。
 
-  Broad world knowledge with strong general reasoning. Learn
-  more about gpt-5.1 at https://www.codex.com/models/gpt-5.1
+  Broad world knowledge with strong general reasoning.
+  想进一步了解 gpt-5.1，请访问
+  https://www.codex.com/models/gpt-5.1
 
-  enter/esc continue · ⌃c quit
+  enter/esc 继续 · ⌃c 退出

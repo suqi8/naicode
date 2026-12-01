@@ -2,17 +2,17 @@
 source: tui/src/chatwidget/tests/quick_dials_tests.rs
 expression: "render_bottom_popup(&chat, 100)"
 ---
-  Presets
+  预设
 
   1 · coding                                       5 · /skills simplify-code
   2 · /permissions workspace-write                 7 · Plan the requested change
   3 · Review the current changes and explain eve…  0 · /status
 
-  n · new   s · from settings   e · edit   d · delete   esc · close
+  n · 新建   s · 从当前设置   e · 编辑   d · 删除   esc · 关闭
 
-• Queued follow-up inputs
+• 排队的后续输入
   ↳ /model gpt-5.5 --reasoning=high --speed=fast
-    ⇧← edit last queued message
+    ⇧← 编辑最后一条排队消息
 
 › Review the current changes
   for safety

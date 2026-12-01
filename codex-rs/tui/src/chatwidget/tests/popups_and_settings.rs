@@ -71,7 +71,7 @@ async fn plugins_popup_loading_state_snapshot() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("Loading available plugins..."),
+        popup.contains("正在加载可用插件..."),
         "expected /plugins to open in a loading state before the marketplace arrives, got:\n{popup}"
     );
     assert_chatwidget_snapshot!("plugins_popup_loading_state", popup);
@@ -88,12 +88,12 @@ async fn marketplace_upgrade_loading_popup_snapshot() {
     let upgrade_lines = popup
         .lines()
         .map(str::trim)
-        .filter(|line| line.contains("Upgrading"))
+        .filter(|line| line.contains("正在升级"))
         .collect::<Vec<_>>()
         .join(" | ");
     insta::assert_snapshot!(
         upgrade_lines,
-        @"Upgrading debug marketplace... | ›    Upgrading debug marketplace...  This updates when marketplace upgrade completes"
+        @"正在升级 debug 应用市场... | ›    正在升级 debug 应用市场...  应用市场升级完成后会更新"
     );
 }
 
@@ -128,7 +128,7 @@ async fn marketplace_upgrade_failure_includes_backend_messages_snapshot() {
         .join("\n");
     insta::assert_snapshot!(
         rendered.trim(),
-        @"■ Failed to upgrade 2 marketplaces: debug: git ls-remote marketplace source failed with status 128: authentication failed; tools: failed to validate upgraded marketplace root: marketplace root does not contain a supported manifest"
+        @"■ 2 个市场升级失败：debug: git ls-remote marketplace source failed with status 128: authentication failed; tools: failed to validate upgraded marketplace root: marketplace root does not contain a supported manifest"
     );
 }
 
@@ -234,8 +234,7 @@ async fn plugins_popup_keeps_loaded_marketplace_state_with_load_errors() {
 
     let popup = render_loaded_plugins_popup(&mut chat, response);
     assert!(
-        popup.contains("No marketplace plugins available")
-            && !popup.contains("Marketplace unavailable"),
+        popup.contains("没有可用的应用市场插件") && !popup.contains("插件应用市场不可用"),
         "expected /plugins to keep the loaded marketplace state, got:\n{popup}"
     );
 }
@@ -277,7 +276,7 @@ async fn plugins_popup_truncates_long_descriptions_in_list_rows() {
         .expect("expected verbose plugin row in popup");
     insta::assert_snapshot!(
         verbose_row,
-        @"  [-] Verbose Plugin  Available · OpenAI Curated · This description k…"
+        @"  [-] Verbose Plugin  可安装 · OpenAI 精选 · This description keeps g…"
     );
     assert!(
         !popup
@@ -301,10 +300,10 @@ async fn plugins_popup_add_marketplace_tab_opens_prompt_and_submits_source() {
     let popup = select_plugins_tab_containing(
         &mut chat,
         /*width*/ 100,
-        "Add a marketplace from a Git repo or local root.",
+        "从 Git 仓库或本地根目录添加应用市场。",
     );
     assert!(
-        popup.contains("Add a marketplace from a Git repo or local root."),
+        popup.contains("从 Git 仓库或本地根目录添加应用市场。"),
         "expected Add marketplace tab, got:\n{popup}"
     );
 
@@ -317,7 +316,7 @@ async fn plugins_popup_add_marketplace_tab_opens_prompt_and_submits_source() {
     chat.open_marketplace_add_prompt();
     let prompt = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        prompt.contains("owner/repo, git URL, or local marketplace path"),
+        prompt.contains("owner/repo、git URL 或本地市场路径"),
         "expected marketplace source prompt, got:\n{prompt}"
     );
 
@@ -376,11 +375,11 @@ async fn plugins_popup_upgrades_user_configured_git_marketplace_from_marketplace
     );
 
     while rx.try_recv().is_ok() {}
-    let popup = select_plugins_tab_containing(&mut chat, /*width*/ 100, "Repo Marketplace.");
+    let popup = select_plugins_tab_containing(&mut chat, /*width*/ 100, "Repo Marketplace。");
     assert!(
-        popup.contains("Repo Marketplace.")
-            && popup.contains("⌃u upgrade")
-            && popup.contains("⌃r remove")
+        popup.contains("Repo Marketplace。")
+            && popup.contains("⌃u 升级")
+            && popup.contains("⌃r 移除")
             && popup.contains("Debug Plugin"),
         "expected upgradeable user-configured marketplace tab, got:\n{popup}"
     );
@@ -475,9 +474,9 @@ async fn marketplace_add_success_refreshes_to_new_marketplace_tab() {
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert_chatwidget_snapshot!("plugins_popup_newly_installed_marketplace", popup);
     assert!(
-        popup.contains("Debug Marketplace installed successfully.")
-            && popup.contains("⌃u upgrade")
-            && popup.contains("⌃r remove")
+        popup.contains("Debug Marketplace 安装成功。")
+            && popup.contains("⌃u 升级")
+            && popup.contains("⌃r 移除")
             && popup.contains("Debug Plugin"),
         "expected marketplace add refresh to switch to the new marketplace tab, got:\n{popup}"
     );
@@ -487,7 +486,7 @@ async fn marketplace_add_success_refreshes_to_new_marketplace_tab() {
     let reopened_popup = (0..8)
         .find_map(|_| {
             let popup = render_bottom_popup(&chat, /*width*/ 100);
-            if popup.contains("Installed 0 of 1 Debug Marketplace plugins.") {
+            if popup.contains("已安装 0/1 个 Debug Marketplace 插件。") {
                 Some(popup)
             } else {
                 chat.handle_key_event(KeyEvent::from(KeyCode::Right));
@@ -499,8 +498,8 @@ async fn marketplace_add_success_refreshes_to_new_marketplace_tab() {
             panic!("expected Debug Marketplace tab after reopening, got:\n{popup}");
         });
     assert!(
-        reopened_popup.contains("Installed 0 of 1 Debug Marketplace plugins.")
-            && !reopened_popup.contains("installed successfully"),
+        reopened_popup.contains("已安装 0/1 个 Debug Marketplace 插件。")
+            && !reopened_popup.contains("安装成功"),
         "expected reopening the marketplace tab later to use the normal header, got:\n{reopened_popup}"
     );
 }
@@ -539,11 +538,11 @@ async fn plugins_popup_removes_user_configured_marketplace_flow() {
     while rx.try_recv().is_ok() {}
 
     let repo_tab =
-        select_plugins_tab_containing(&mut chat, /*width*/ 100, "Repo Marketplace.");
+        select_plugins_tab_containing(&mut chat, /*width*/ 100, "Repo Marketplace。");
     assert!(
-        repo_tab.contains("Repo Marketplace.")
-            && repo_tab.contains("⌃u upgrade")
-            && repo_tab.contains("⌃r remove")
+        repo_tab.contains("Repo Marketplace。")
+            && repo_tab.contains("⌃u 升级")
+            && repo_tab.contains("⌃r 移除")
             && repo_tab.contains("Debug Plugin"),
         "expected removable user-configured marketplace tab, got:\n{repo_tab}"
     );
@@ -551,9 +550,9 @@ async fn plugins_popup_removes_user_configured_marketplace_flow() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('r'), KeyModifiers::CONTROL));
     let confirmation = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        confirmation.contains("Remove Repo Marketplace marketplace?")
-            && confirmation.contains("Remove marketplace")
-            && confirmation.contains("Back to plugins"),
+        confirmation.contains("移除应用市场 Repo Marketplace？")
+            && confirmation.contains("移除应用市场")
+            && confirmation.contains("返回插件列表"),
         "expected marketplace removal confirmation, got:\n{confirmation}"
     );
     assert_chatwidget_snapshot!(
@@ -585,8 +584,7 @@ async fn plugins_popup_removes_user_configured_marketplace_flow() {
     chat.open_marketplace_remove_loading_popup(&marketplace_display_name);
     let loading = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        loading.contains("Removing Repo Marketplace...")
-            && loading.contains("Removing marketplace..."),
+        loading.contains("正在移除 Repo Marketplace...") && loading.contains("正在移除应用市场..."),
         "expected marketplace removal loading state, got:\n{loading}"
     );
 
@@ -608,10 +606,10 @@ async fn plugins_popup_removes_user_configured_marketplace_flow() {
 
     let refreshed = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        refreshed.contains("Browse plugins from available marketplaces.")
+        refreshed.contains("浏览可用应用市场中的插件。")
             && !refreshed.contains("Repo Marketplace")
             && !refreshed.contains("Debug Plugin")
-            && !refreshed.contains("⌃r remove"),
+            && !refreshed.contains("⌃r 移除"),
         "expected refreshed plugin list without removed marketplace, got:\n{refreshed}"
     );
 }
@@ -752,9 +750,9 @@ async fn plugin_detail_popup_distinguishes_admin_installed_from_enabled() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("Installed by admin")
-            && !popup.contains("Uninstall plugin")
-            && !popup.contains("Data shared with this app is subject to the app's"),
+        popup.contains("由管理员安装")
+            && !popup.contains("卸载插件")
+            && !popup.contains("与此应用共享的数据受该应用的服务条款"),
         "expected admin-installed plugin details to block uninstall and hide the disclosure line, got:\n{popup}"
     );
     assert_chatwidget_snapshot!(
@@ -767,9 +765,9 @@ async fn plugin_detail_popup_distinguishes_admin_installed_from_enabled() {
     chat.on_plugin_detail_loaded(cwd.to_path_buf(), Ok(PluginReadResponse { plugin }));
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("Enabled by Admin")
-            && popup.contains("Install plugin")
-            && !popup.contains("Installed by admin"),
+        popup.contains("由管理员启用")
+            && popup.contains("安装插件")
+            && !popup.contains("由管理员安装"),
         "expected an unmaterialized default plugin to show its admin assignment and remain installable, got:\n{popup}"
     );
     insta::assert_snapshot!(
@@ -778,7 +776,7 @@ async fn plugin_detail_popup_distinguishes_admin_installed_from_enabled() {
             .find(|line| line.contains("Figma ·"))
             .expect("expected plugin detail header")
             .trim(),
-        @"Figma · Enabled by Admin · ChatGPT Marketplace"
+        @"Figma · 由管理员启用 · ChatGPT Marketplace"
     );
 }
 
@@ -809,8 +807,7 @@ async fn plugins_popup_remote_row_opens_remote_detail() {
         .find(|line| line.contains("Calendar"))
         .expect("expected remote plugin row");
     assert!(
-        remote_row.contains("Available")
-            && remote_row.contains("Press Enter to install or view plugin details"),
+        remote_row.contains("可安装") && remote_row.contains("按 Enter 安装或查看插件详情"),
         "expected remote plugin row to be viewable, got:\n{remote_row}"
     );
 
@@ -887,7 +884,7 @@ async fn plugin_detail_unmaterialized_default_uses_remote_install_path() {
     );
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("Install plugin") && popup.contains("Install this plugin now"),
+        popup.contains("安装插件") && popup.contains("立即安装此插件"),
         "expected remote detail to offer install, got:\n{popup}"
     );
 
@@ -1020,8 +1017,7 @@ async fn plugin_detail_remote_without_remote_id_disables_uninstall_action() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("This remote plugin did not provide an uninstall identity")
-            && !popup.contains("Remove this plugin now"),
+        popup.contains("此远程插件未提供卸载标识") && !popup.contains("立即移除此插件"),
         "expected missing remote ID to disable uninstall, got:\n{popup}"
     );
 
@@ -1109,15 +1105,14 @@ async fn plugin_detail_popup_shows_admin_disabled_status_snapshot() {
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     let status_row = popup
         .lines()
-        .find(|line| line.contains("Disabled by admin"))
+        .find(|line| line.contains("已被管理员禁用"))
         .expect("expected admin-disabled status row");
     insta::assert_snapshot!(
         status_row,
-        @"  Admin Blocked · Disabled by admin · ChatGPT Marketplace"
+        @"  Admin Blocked · 已被管理员禁用 · ChatGPT Marketplace"
     );
     assert!(
-        popup.contains("This plugin is disabled by your workspace admin")
-            && !popup.contains("Install this plugin now"),
+        popup.contains("此插件已被工作区管理员禁用") && !popup.contains("立即安装此插件"),
         "expected admin-disabled detail to block install, got:\n{popup}"
     );
 
@@ -1154,10 +1149,10 @@ async fn plugins_popup_admin_disabled_installed_plugin_has_no_toggle_hint() {
     assert_chatwidget_snapshot!("plugins_popup_admin_disabled_installed", popup);
     assert!(
         popup.contains("[!] Admin Blocked")
-            && popup.contains("Disabled")
-            && popup.contains("Press Enter to view plugin details")
-            && !popup.contains("Disabled by admin")
-            && !popup.contains("Tab to disable"),
+            && popup.contains("已禁用")
+            && popup.contains("按 Enter 查看插件详情")
+            && !popup.contains("已被管理员禁用")
+            && !popup.contains("按 Tab 禁用"),
         "expected admin-disabled installed row to omit toggle hint, got:\n{popup}"
     );
 
@@ -1200,8 +1195,8 @@ async fn plugins_popup_admin_disabled_available_plugin_has_view_only_hint() {
         .find(|line| line.contains("Admin Blocked"))
         .expect("expected admin-disabled plugin row");
     assert!(
-        admin_blocked_row.contains("Press Enter to view plugin details")
-            && !admin_blocked_row.contains("install or view"),
+        admin_blocked_row.contains("按 Enter 查看插件详情")
+            && !admin_blocked_row.contains("安装或查看"),
         "expected admin-disabled available plugin to stay view-only, got:\n{admin_blocked_row}"
     );
 }
@@ -1247,17 +1242,16 @@ async fn plugins_popup_remote_section_fallback_states_when_remote_plugin_disable
             plugins_test_curated_marketplace(Vec::new()),
         ])),
     );
-    let curated_loading_popup =
-        select_tab_containing(&mut chat, "Loading OpenAI Curated plugins...");
-    let workspace_loading_popup = select_tab_containing(&mut chat, "Loading Workspace plugins.");
-    let shared_loading_popup = select_tab_containing(&mut chat, "Loading Shared with me plugins.");
-    let _ = select_tab_containing(&mut chat, "Loading Workspace plugins.");
+    let curated_loading_popup = select_tab_containing(&mut chat, "正在加载 OpenAI 精选插件...");
+    let workspace_loading_popup = select_tab_containing(&mut chat, "正在加载 工作区 插件。");
+    let shared_loading_popup = select_tab_containing(&mut chat, "正在加载 与我共享 插件。");
+    let _ = select_tab_containing(&mut chat, "正在加载 工作区 插件。");
 
     chat.on_plugin_remote_sections_loaded(cwd.to_path_buf(), Vec::new(), Vec::new());
     let loaded_popup = render_bottom_popup(&chat, /*width*/ 100);
     assert_chatwidget_snapshot!("plugins_popup_empty_shared_section_hidden", loaded_popup);
     assert!(
-        !loaded_popup.contains("Shared with me"),
+        !loaded_popup.contains("与我共享"),
         "expected empty shared section to stay hidden, got:\n{loaded_popup}"
     );
 
@@ -1270,7 +1264,7 @@ async fn plugins_popup_remote_section_fallback_states_when_remote_plugin_disable
             message: "Sign in to ChatGPT to load workspace plugins.".to_string(),
         }],
     );
-    let workspace_error_popup = select_tab_containing(&mut chat, "Workspace unavailable.");
+    let workspace_error_popup = select_tab_containing(&mut chat, "Workspace 不可用。");
 
     let (mut remote_chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
     remote_chat.set_feature_enabled(Feature::Plugins, /*enabled*/ true);
@@ -1283,7 +1277,7 @@ async fn plugins_popup_remote_section_fallback_states_when_remote_plugin_disable
         ])),
     );
     let remote_curated_empty_popup =
-        select_tab_containing(&mut remote_chat, "No OpenAI Curated plugins available");
+        select_tab_containing(&mut remote_chat, "没有可用的 OpenAI 精选插件");
 
     insta::assert_snapshot!(
         [
@@ -1295,20 +1289,20 @@ async fn plugins_popup_remote_section_fallback_states_when_remote_plugin_disable
         ]
         .join("\n\n"),
         @r"
-    OpenAI Curated marketplace.
-    Loading OpenAI Curated plugins...  This updates when OpenAI Curated plugins finish loading
+    OpenAI 精选应用市场。
+    正在加载 OpenAI 精选插件...  OpenAI 精选插件加载完成后会更新
 
-    Loading Workspace plugins.
-    Loading Workspace plugins...  This updates when workspace plugins finish loading
+    正在加载 工作区 插件。
+    正在加载 工作区 插件...  工作区插件加载完成后会更新
 
-    Loading Shared with me plugins.
-    Loading Shared with me plugins...  This updates when shared plugins finish loading
+    正在加载 与我共享 插件。
+    正在加载 与我共享 插件...  共享插件加载完成后会更新
 
-    Workspace unavailable.
-    Workspace unavailable  Sign in to ChatGPT to load workspace plugins.
+    Workspace 不可用。
+    Workspace 不可用  Sign in to ChatGPT to load workspace plugins.
 
-    OpenAI Curated marketplace.
-    No OpenAI Curated plugins available  No OpenAI Curated plugins available
+    OpenAI 精选应用市场。
+    没有可用的 OpenAI 精选插件  没有可用的 OpenAI 精选插件
     "
     );
 }
@@ -1366,17 +1360,16 @@ async fn plugins_popup_remote_detail_tracks_physical_and_policy_install_state() 
         .find(|line| line.contains("Docs"))
         .expect("expected all-plugins row");
     assert!(
-        popup.contains("Installed 1 of 1 available plugins.")
-            && all_plugins_row.contains("Installed")
-            && !all_plugins_row.contains("Available"),
+        popup.contains("已安装 1/1 个可用插件。")
+            && all_plugins_row.contains("已安装")
+            && !all_plugins_row.contains("可安装"),
         "expected installed remote duplicate to win over local mapped share, got:\n{popup}"
     );
 
     chat.handle_key_event(KeyEvent::from(KeyCode::Right));
     let installed_popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        installed_popup.contains("Showing 1 installed plugins.")
-            && installed_popup.contains("Docs"),
+        installed_popup.contains("共 1 个已安装插件。") && installed_popup.contains("Docs"),
         "expected installed remote duplicate in the Installed tab, got:\n{installed_popup}"
     );
 
@@ -1427,15 +1420,15 @@ async fn plugins_popup_remote_detail_tracks_physical_and_policy_install_state() 
         ]),
     );
     assert!(
-        popup.contains("Installed 0 of 1 available plugins.") && popup.contains("Admin assigned"),
+        popup.contains("已安装 0/1 个可用插件。") && popup.contains("管理员指派"),
         "expected the unmaterialized admin-assigned remote duplicate to win without counting as installed, got:\n{popup}"
     );
 
     chat.handle_key_event(KeyEvent::from(KeyCode::Right));
     let installed_popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        installed_popup.contains("Showing 0 installed plugins.")
-            && installed_popup.contains("No installed plugins")
+        installed_popup.contains("共 0 个已安装插件。")
+            && installed_popup.contains("没有已安装的插件")
             && !installed_popup.contains("Docs"),
         "expected the unmaterialized admin-assigned plugin to stay out of the Installed tab, got:\n{installed_popup}"
     );
@@ -1596,11 +1589,11 @@ async fn plugins_popup_refreshes_installed_counts_after_install() {
     ])]);
     let before = render_loaded_plugins_popup(&mut chat, initial);
     assert!(
-        before.contains("Installed 1 of 2 available plugins."),
+        before.contains("已安装 1/2 个可用插件。"),
         "expected initial installed count before refresh, got:\n{before}"
     );
     assert!(
-        before.contains("Available"),
+        before.contains("可安装"),
         "expected pre-install popup copy before refresh, got:\n{before}"
     );
 
@@ -1629,11 +1622,11 @@ async fn plugins_popup_refreshes_installed_counts_after_install() {
 
     let after = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        after.contains("Installed 2 of 2 available plugins."),
+        after.contains("已安装 2/2 个可用插件。"),
         "expected /plugins to refresh installed counts after install, got:\n{after}"
     );
     assert!(
-        after.contains("Installed   Tab to disable; Enter view details"),
+        after.contains("已安装   按 Tab 禁用；按 Enter 查看详情"),
         "expected refreshed selected row copy to reflect the installed plugin state, got:\n{after}"
     );
 }
@@ -1713,7 +1706,7 @@ async fn plugins_popup_toggle_keys_preserve_search_and_selection() {
     assert!(
         popup.lines().any(|line| line.trim() == "dr")
             && popup.contains("› [*] Drive")
-            && popup.contains("Tab to disable"),
+            && popup.contains("按 Tab 禁用"),
         "expected the filtered plugin and search query to survive refresh, got:\n{popup}"
     );
 }
@@ -1743,9 +1736,9 @@ async fn plugins_popup_hides_tab_toggle_hint_when_tab_is_configured() {
 
     assert_chatwidget_snapshot!("plugins_popup_custom_tab_binding_hides_toggle_hint", popup);
     assert!(
-        popup.contains("Installed   Press Enter to view plugin details")
-            && !popup.contains("Tab to disable")
-            && !popup.contains("tab toggle"),
+        popup.contains("已安装   按 Enter 查看插件详情")
+            && !popup.contains("按 Tab 禁用")
+            && !popup.contains("tab 开关"),
         "expected configured Tab binding to hide unavailable toggle hints, got:\n{popup}"
     );
 }
@@ -1951,7 +1944,7 @@ async fn plugins_popup_installed_tab_filters_rows_and_clears_search() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("Installed plugins.") && popup.contains("Showing 1 installed plugins."),
+        popup.contains("已安装的插件。") && popup.contains("共 1 个已安装插件。"),
         "expected Installed tab header, got:\n{popup}"
     );
     assert!(
@@ -1998,7 +1991,7 @@ async fn plugins_popup_openai_curated_tab_omits_marketplace_in_rows() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("OpenAI Curated marketplace."),
+        popup.contains("OpenAI 精选应用市场。"),
         "expected OpenAI Curated tab header, got:\n{popup}"
     );
     assert!(
@@ -2006,7 +1999,7 @@ async fn plugins_popup_openai_curated_tab_omits_marketplace_in_rows() {
         "expected OpenAI Curated tab to show only official marketplace plugins, got:\n{popup}"
     );
     assert!(
-        !popup.contains("ChatGPT Marketplace ·"),
+        !popup.contains("OpenAI 精选 ·"),
         "expected marketplace-specific rows to omit marketplace labels, got:\n{popup}"
     );
 }
@@ -2060,7 +2053,7 @@ async fn plugins_popup_refresh_preserves_duplicate_marketplace_tab_by_path() {
 
     for _ in 0..10 {
         let popup = render_bottom_popup(&chat, /*width*/ 100);
-        if popup.contains("Duplicate Marketplace (2/2).")
+        if popup.contains("Duplicate Marketplace (2/2)。")
             && popup.contains("Repo Plugin")
             && !popup.contains("Home Plugin")
         {
@@ -2073,7 +2066,7 @@ async fn plugins_popup_refresh_preserves_duplicate_marketplace_tab_by_path() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 100);
     assert!(
-        popup.contains("Duplicate Marketplace (2/2)."),
+        popup.contains("Duplicate Marketplace (2/2)。"),
         "expected refresh to preserve the second duplicate marketplace tab, got:\n{popup}"
     );
     assert!(
@@ -2119,7 +2112,7 @@ async fn plugins_popup_search_no_matches_and_backspace_restores_results() {
         "expected popup to show the typed search query, got:\n{no_matches}"
     );
     assert!(
-        no_matches.contains("no matches"),
+        no_matches.contains("无匹配"),
         "expected popup to render the no-matches UX, got:\n{no_matches}"
     );
 
@@ -2133,7 +2126,7 @@ async fn plugins_popup_search_no_matches_and_backspace_restores_results() {
         "expected clearing the query to restore the plugin rows, got:\n{restored}"
     );
     assert!(
-        !restored.contains("no matches"),
+        !restored.contains("无匹配"),
         "did not expect the no-matches state after clearing the query, got:\n{restored}"
     );
 }
@@ -2189,7 +2182,7 @@ async fn apps_popup_stays_loading_until_final_snapshot_updates() {
 
     let before = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        before.contains("Loading installed and available apps..."),
+        before.contains("正在加载已安装和可用的应用…"),
         "expected /apps to stay in the loading state until the full list arrives, got:\n{before}"
     );
     assert_chatwidget_snapshot!("apps_popup_loading_state", before);
@@ -2238,7 +2231,7 @@ async fn apps_popup_stays_loading_until_final_snapshot_updates() {
 
     let after = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        after.contains("Installed 2 of 2 available apps."),
+        after.contains("已安装 2 个，共 2 个可用应用。"),
         "expected refreshed apps popup snapshot, got:\n{after}"
     );
     assert!(
@@ -2360,7 +2353,7 @@ async fn apps_notification_update_excludes_inaccessible_apps_from_mentions() {
             .expect("valid plugin installation response")),
         );
         let auth_popup = render_bottom_popup(&chat, /*width*/ 80);
-        assert!(auth_popup.contains("Already installed") && auth_popup.contains("Continue"));
+        assert!(auth_popup.contains("本次会话中已安装。") && auth_popup.contains("继续"));
         if app_id == "arabica_uae" {
             let snapshot = normalize_snapshot_paths(format!(
                 "{popup}\n\n--- plugin authentication ---\n{auth_popup}"
@@ -2526,7 +2519,7 @@ async fn apps_refresh_failure_keeps_existing_full_snapshot() {
     chat.add_connectors_output();
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Installed 1 of 2 available apps."),
+        popup.contains("已安装 1 个，共 2 个可用应用。"),
         "expected previous full snapshot to be preserved, got:\n{popup}"
     );
 }
@@ -2810,7 +2803,7 @@ async fn apps_popup_keeps_existing_full_snapshot_while_partial_refresh_loads() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Installed 1 of 2 available apps."),
+        popup.contains("已安装 1 个，共 2 个可用应用。"),
         "expected popup to keep the last full snapshot while partial refresh loads, got:\n{popup}"
     );
     assert!(
@@ -2831,7 +2824,7 @@ async fn apps_popup_replaces_loading_state_after_initial_refresh_failure() {
     chat.bottom_pane.set_connectors_enabled(/*enabled*/ true);
 
     chat.add_connectors_output();
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Loading apps..."));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("正在加载应用…"));
     assert_matches!(rx.try_recv(), Ok(AppEvent::FetchConnectorsList { .. }));
     assert_matches!(
         rx.try_recv(),
@@ -2844,9 +2837,9 @@ async fn apps_popup_replaces_loading_state_after_initial_refresh_failure() {
     );
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(!popup.contains("Loading apps..."), "{popup}");
+    assert!(!popup.contains("正在加载应用…"), "{popup}");
     assert!(!popup.contains("403 Forbidden"), "{popup}");
-    assert!(popup.contains("Failed to load apps."), "{popup}");
+    assert!(popup.contains("加载应用失败。"), "{popup}");
     assert_chatwidget_snapshot!("apps_popup_error_state", popup);
 
     chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
@@ -2857,7 +2850,7 @@ async fn apps_popup_replaces_loading_state_after_initial_refresh_failure() {
         })
     );
     chat.refresh_connectors(/*force_refetch*/ true);
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Loading apps..."));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("正在加载应用…"));
 }
 
 #[tokio::test]
@@ -2896,7 +2889,7 @@ async fn apps_refresh_failure_without_full_snapshot_falls_back_to_installed_apps
     chat.add_connectors_output();
     let loading_popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        loading_popup.contains("Loading installed and available apps..."),
+        loading_popup.contains("正在加载已安装和可用的应用…"),
         "expected /apps to keep showing loading before the final result, got:\n{loading_popup}"
     );
 
@@ -2912,11 +2905,11 @@ async fn apps_refresh_failure_without_full_snapshot_falls_back_to_installed_apps
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Installed 1 of 1 available apps."),
+        popup.contains("已安装 1 个，共 1 个可用应用。"),
         "expected /apps to fall back to the installed apps snapshot, got:\n{popup}"
     );
     assert!(
-        popup.contains("Installed · Press Enter to open the app page"),
+        popup.contains("已安装 · 按 Enter 打开应用页面"),
         "expected the fallback popup to behave like the installed apps view, got:\n{popup}"
     );
 }
@@ -2957,11 +2950,11 @@ async fn apps_popup_shows_disabled_status_for_installed_but_disabled_apps() {
     chat.add_connectors_output();
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Installed · Disabled · Press Enter to open the app page"),
+        popup.contains("已安装 · 已禁用 · 按 Enter 打开应用页面"),
         "expected selected app description to include disabled status, got:\n{popup}"
     );
     assert!(
-        popup.contains("enable/disable this app"),
+        popup.contains("启用/禁用此应用"),
         "expected selected app description to mention enable/disable action, got:\n{popup}"
     );
 }
@@ -3036,7 +3029,7 @@ async fn apps_refresh_preserves_toggled_enabled_state() {
     chat.add_connectors_output();
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Installed · Disabled · Press Enter to open the app page"),
+        popup.contains("已安装 · 已禁用 · 按 Enter 打开应用页面"),
         "expected disabled status to persist after reload, got:\n{popup}"
     );
 }
@@ -3077,11 +3070,11 @@ async fn apps_popup_for_not_installed_app_uses_install_only_selected_description
     chat.add_connectors_output();
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Can be installed · Press Enter to open the app page to install"),
+        popup.contains("可安装 · 按 Enter 打开应用页面以安装"),
         "expected selected app description to be install-only for not-installed apps, got:\n{popup}"
     );
     assert!(
-        !popup.contains("enable/disable this app"),
+        !popup.contains("启用/禁用此应用"),
         "did not expect enable/disable text for not-installed apps, got:\n{popup}"
     );
 }
@@ -3297,7 +3290,7 @@ async fn memories_reset_confirmation_snapshot() {
     assert_chatwidget_snapshot!("memories_reset_confirmation", popup);
 
     chat.handle_key_event(KeyEvent::from(KeyCode::Esc));
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Choose how Codex uses"));
+    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("选择 NaiCode 如何使用"));
     chat.handle_key_event(KeyEvent::from(KeyCode::Esc));
     assert!(chat.no_modal_or_popup_active());
 }
@@ -3627,7 +3620,7 @@ async fn model_picker_refresh_dismisses_empty_choices() {
         insta::allow_duplicates! {
             insta::assert_snapshot!(
                 lines_to_single_string(&cell.display_lines(/*width*/ 80)),
-                @"• No additional models are available right now."
+                @"• 当前没有其他可用模型。"
             );
         }
     }
@@ -4090,7 +4083,7 @@ async fn reasoning_up_shortcuts_reach_max_in_default_and_plan_modes() {
 #[tokio::test]
 async fn reasoning_up_shortcut_does_not_silently_enter_ultra() {
     for (model, model_path) in [
-        ("gpt-5.5", "All models → gpt-5.5"),
+        ("gpt-5.5", "全部模型 → gpt-5.5"),
         ("codex-auto-test", "codex-auto-test"),
     ] {
         let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(Some("gpt-5.5")).await;
@@ -4132,7 +4125,7 @@ async fn reasoning_up_shortcut_does_not_silently_enter_ultra() {
         insta::allow_duplicates! {
             insta::assert_snapshot!(
                 messages.join("").replace(model_path, "<model path>"),
-                @"• Ultra is available under /model → <model path> → More reasoning…"
+                @"• 「极限」推理强度可在 /model → <model path> → 更多推理… 中选择"
             );
         }
     }
@@ -4186,8 +4179,8 @@ async fn reasoning_popup_shows_extra_high_with_space() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 120);
     assert!(
-        popup.contains("Extra high"),
-        "expected popup to include 'Extra high'; popup: {popup}"
+        popup.contains("超高"),
+        "expected popup to include '超高'; popup: {popup}"
     );
     assert!(
         !popup.contains("Extrahigh"),
@@ -4228,7 +4221,7 @@ async fn single_reasoning_option_skips_selection() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        !popup.contains("Select Reasoning Level"),
+        !popup.contains("选择推理级别"),
         "expected reasoning selection popup to be skipped"
     );
 
@@ -4332,9 +4325,9 @@ async fn feedback_stops_before_collecting_a_note_when_no_destination_is_availabl
     assert!(chat.bottom_pane.no_modal_or_popup_active());
     let messages = lines_to_single_string(&drain_insert_history(&mut rx).concat());
     insta::assert_snapshot!(messages.trim(), @"
-    • Feedback is unavailable in Cloud threads.
+    • 云端会话线程中无法使用反馈。
 
-    • Feedback uploads are disabled, and saving a ZIP requires a local app server.
+    • 反馈上传已禁用，且保存 ZIP 需要本地应用服务器。
     ");
 }
 
@@ -4392,13 +4385,13 @@ async fn reasoning_popup_escape_returns_to_model_popup() {
     chat.open_reasoning_popup(preset);
 
     let before_escape = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(before_escape.contains("Select Reasoning Level"));
+    assert!(before_escape.contains("选择推理级别"));
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
 
     let after_escape = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(after_escape.contains("Select Model"));
-    assert!(!after_escape.contains("Select Reasoning Level"));
+    assert!(after_escape.contains("选择模型"));
+    assert!(!after_escape.contains("选择推理级别"));
 }
 
 #[tokio::test]

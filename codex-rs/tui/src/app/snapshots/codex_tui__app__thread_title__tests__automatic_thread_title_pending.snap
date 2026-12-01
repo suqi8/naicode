@@ -4,7 +4,7 @@ expression: "normalize_snapshot_paths(format!(\"terminal title: {}\\nfooter:\\n{
 ---
 terminal title: Fix the login timeout | project
 footer:
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-5.2 default · /tmp/project · Fix the login timeout
-  ← for agents · ? for shortcuts
+  gpt-5.2 默认 · /tmp/project · Fix the login timeout
+  ← 查看代理 · ? 查看快捷键

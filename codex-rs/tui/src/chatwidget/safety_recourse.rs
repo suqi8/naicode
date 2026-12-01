@@ -38,9 +38,7 @@ pub(super) fn on_metadata(chat: &mut ChatWidget, notification: TurnModerationMet
         pending.result = result;
         chat.clear_safety_buffering();
         chat.bottom_pane.ensure_status_indicator();
-        chat.set_status_header(
-            "我无法协助处理此请求，正在准备替代建议…".into(),
-        );
+        chat.set_status_header("我无法协助处理此请求，正在准备替代建议…".into());
     }
 }
 
@@ -139,9 +137,7 @@ pub(super) fn render_failure(
     if !items.is_empty() {
         chat.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some(VIEW_ID),
-            title: Some(
-                "你可以选择一个改写版本，带着之前的上下文开始新对话：".into(),
-            ),
+            title: Some("你可以选择一个改写版本，带着之前的上下文开始新对话：".into()),
             items,
             ..SelectionViewParams::picker()
         });

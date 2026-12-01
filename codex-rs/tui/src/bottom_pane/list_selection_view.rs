@@ -2119,16 +2119,9 @@ mod tests {
 
         let lines: Vec<String> = (0..area.height)
             .map(|row| {
-                let mut line = String::new();
-                for col in 0..area.width {
-                    let symbol = buf[(area.x + col, area.y + row)].symbol();
-                    if symbol.is_empty() {
-                        line.push(' ');
-                    } else {
-                        line.push_str(symbol);
-                    }
-                }
-                line
+                crate::test_cell_text::cells_text(
+                    (0..area.width).map(|col| &buf[(area.x + col, area.y + row)]),
+                )
             })
             .collect();
         lines.join("\n")
@@ -2213,7 +2206,7 @@ mod tests {
         let view = new_view(params, tx);
 
         let rendered = render_lines_in_area(&view, /*width*/ 94, /*height*/ 35);
-        assert!(rendered.contains("Move up/down to live preview themes"));
+        assert!(rendered.contains("上下移动即可实时预览主题"));
     }
 
     #[test]

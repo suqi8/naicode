@@ -2,33 +2,33 @@
 source: tui/src/analytics/consumer_refresh_tests.rs
 expression: "screen(&mut view, 110, 30)"
 ---
-" Usage · Plus                                                                                                 "
-"  1 Overview   2 Usage   3 Messages   4 Plugins   5 Skills   6 Chats                                          "
+" 用量 · Plus                                                                                                  " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  1 概览   2 用量   3 消息   4 插件   5 技能   6 会话                                                         " Hidden by multi-width symbols: [(5, " "), (7, " "), (14, " "), (16, " "), (23, " "), (25, " "), (32, " "), (34, " "), (41, " "), (43, " "), (50, " "), (52, " ")]
 " ──────────────────────────────────────────────────────────────────────────────────────────────────────────── "
-" s sort: Weekly %                                                                                             "
+" s 排序：每周 %                                                                                               " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " "), (12, " ")]
 "                                                                                                              "
-" Usage estimates · active in past 30 days · sorted by Weekly %                                                "
-" Recorded usage / current full limit · may exceed 100%                                                        "
-" Partial ranking · 1 partial · 2 unavailable                                                                  "
+" 用量估算 · 最近 30 天活跃 · 排序：每周 %                                                                     " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (13, " "), (15, " "), (21, " "), (23, " "), (25, " "), (30, " "), (32, " "), (34, " "), (36, " "), (38, " ")]
+" 已记录用量 / 当前完整限额 · 可能超过 100%                                                                    " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (15, " "), (17, " "), (19, " "), (21, " "), (23, " "), (25, " "), (30, " "), (32, " "), (34, " "), (36, " ")]
+" 排名不完整 · 1 个部分数据 · 2 个不可用                                                                       " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (10, " "), (17, " "), (19, " "), (21, " "), (23, " "), (25, " "), (32, " "), (34, " "), (36, " "), (38, " ")]
 "                                                                                                              "
-"   Chat                                                                  Weekly %  5-hour %  Balance credits  "
-" › Refunded task · partial                                                 125.0%      0.0%        -0.000004  "
+"   会话                                                                          每周 %  5 小时 %   余额积分  " Hidden by multi-width symbols: [(4, " "), (6, " "), (82, " "), (84, " "), (92, " "), (94, " "), (101, " "), (103, " "), (105, " "), (107, " ")]
+" › Refunded task · 部分数据                                                      125.0%      0.0%  -0.000004  " Hidden by multi-width symbols: [(20, " "), (22, " "), (24, " "), (26, " ")]
 " ───────────────────────────────────────────────────────────────────────────────────────────────────────────  "
 "   Refunded task                                                                                              "
-"   Weekly %                                                                                           125.0%  "
-"   5-hour %                                                                                             0.0%  "
-"   Balance credits                                                                                 -0.000004  "
+"   每周 %                                                                                             125.0%  " Hidden by multi-width symbols: [(4, " "), (6, " ")]
+"   5 小时 %                                                                                             0.0%  " Hidden by multi-width symbols: [(6, " "), (8, " ")]
+"   余额积分                                                                                        -0.000004  " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " ")]
 "                                                                                                              "
-"   Model / effort / speed                                                                           Weekly %  "
+"   模型 / 推理强度 / 速度                                                                             每周 %  " Hidden by multi-width symbols: [(4, " "), (6, " "), (11, " "), (13, " "), (15, " "), (17, " "), (22, " "), (24, " "), (103, " "), (105, " ")]
 "   gpt-5.5                                                                                                 —  "
 "     high · fast · codex                                                                                      "
 "                                                                                                              "
-"   Plan-covered task                                                        12.1%         —             0.00  "
-"   Chat usage unavailable                                                       —         —                —  "
-"   Chat usage unavailable                                                       —         —                —  "
+"   Plan-covered task                                                              12.1%         —       0.00  "
+"   会话用量不可用                                                                     —         —          —  " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " ")]
+"   会话用量不可用                                                                     —         —          —  " Hidden by multi-width symbols: [(4, " "), (6, " "), (8, " "), (10, " "), (12, " "), (14, " "), (16, " ")]
 "                                                                                                              "
-" Showing 1–4 of 4 chats                                                                                       "
-" Local chats · includes discovered descendants · excludes archived roots                                      "
+" 显示第 1–4 个，共 4 个会话                                                                                   " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (13, " "), (15, " "), (17, " "), (22, " "), (24, " "), (26, " ")]
+" 本地会话 · 含已发现的子会话 · 不含已归档的根会话                                                             " Hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (13, " "), (15, " "), (17, " "), (19, " "), (21, " "), (23, " "), (25, " "), (27, " "), (32, " "), (34, " "), (36, " "), (38, " "), (40, " "), (42, " "), (44, " "), (46, " "), (48, " ")]
 "                                                                                                              "
-" ↑/↓ row · enter details · esc back                                                                           "
-" tab/1–6 report · z dashboard · ? help · R refresh                                                            "
+" ↑/↓ 行 · enter 详情 · esc 返回                                                                               " Hidden by multi-width symbols: [(6, " "), (17, " "), (19, " "), (28, " "), (30, " ")]
+" tab/1–6 报告 · z 仪表盘 · ? 帮助 · R 刷新                                                                    " Hidden by multi-width symbols: [(10, " "), (12, " "), (19, " "), (21, " "), (23, " "), (30, " "), (32, " "), (39, " "), (41, " ")]

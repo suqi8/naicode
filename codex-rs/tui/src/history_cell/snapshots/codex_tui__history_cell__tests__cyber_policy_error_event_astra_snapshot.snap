@@ -2,8 +2,7 @@
 source: tui/src/history_cell/tests.rs
 expression: rendered
 ---
-ⓘ This content can’t be shown
-  Daybreak isn’t available for Astra. Some cybersecurity requests may still be
-  limited.
-  Learn more: https://help.openai.com/en/articles/20001258-openai-daybreak-
+ⓘ 无法显示此内容
+  Daybreak 不适用于 Astra，部分网络安全请求可能仍会受限。
+  了解更多: https://help.openai.com/en/articles/20001258-openai-daybreak-
   trusted-access-for-cyber-overview#reduced-refusals-behavior-by-model

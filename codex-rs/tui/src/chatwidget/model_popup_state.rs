@@ -10,7 +10,8 @@ use super::*;
 impl ChatWidget {
     pub(crate) fn model_picker_unavailable(&self) -> Option<String> {
         match self.model_catalog.provider_write.try_lock() {
-            Ok(changed) => changed.then(|| "模型列表可能已过期。请重启 app server 和 TUI 以刷新 /model。".into()),
+            Ok(changed) => changed
+                .then(|| "模型列表可能已过期。请重启 app server 和 TUI 以刷新 /model。".into()),
             Err(_) => Some("正在保存默认提供方，保存完成后再试 /model。".into()),
         }
     }

@@ -1,51 +1,50 @@
 ---
 source: tui/src/startup_draft_tests.rs
-assertion_line: 144
 expression: "snapshots.join(\"\\n---\\n\")"
 ---
 empty (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  ? for shortcuts
+  ? 查看快捷键
 ---
 configured (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
      workspace
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  ? for shortcuts
+  ? 查看快捷键
 ---
 resuming (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
-  Resuming session…
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
+  正在恢复会话…
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  ? for shortcuts
+  ? 查看快捷键
 ---
 forking (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
-  Forking session…
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
+  正在分叉会话…
 
 › draft while loading
 
 ---
 multiline (48 columns):
 
-  >_ OpenAI Codex (v<VERSION>)
-     loading
+  ▰▰ NAICODE ▰▰  酸奶中转站 v<VERSION>
+     加载中
 
 
 › first startup line
@@ -54,8 +53,8 @@ multiline (48 columns):
 ---
 narrow (18 columns):
 
-  >_ OpenAI Codex…
-     loading
+  ▰▰ NAICODE ▰▰  …
+     加载中
 
 
 › first startup

@@ -16,16 +16,7 @@ use std::sync::RwLock;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
-const REASONING_ORDER: [&str; 8] = [
-    "无",
-    "极简",
-    "低",
-    "中",
-    "高",
-    "超高",
-    "最高",
-    "极限",
-];
+const REASONING_ORDER: [&str; 8] = ["无", "极简", "低", "中", "高", "超高", "最高", "极限"];
 const SPEED_ORDER: [&str; 3] = ["快速", "极速", "标准"];
 const MODELS_LABEL: &str = "  模型";
 const REASONING_LABEL: &str = "  推理";

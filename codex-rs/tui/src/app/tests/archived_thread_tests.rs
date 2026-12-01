@@ -279,10 +279,10 @@ async fn unarchived_child_writer_conflict_preserves_retry_notice_and_draft() -> 
         ),
     );
     insta::assert_snapshot!(render_bottom_popup(&app.chat_widget, /*width*/ 100), @"
-      🔒   This conversation is open in another app                                          r to retry
-          Close it there and press R to continue here.
+    🔒  此会话已在另一个应用中打开                                                            r 重试
+        请在那边关闭后，按 R 在此继续。
 
-       r retry   f fork   ←/esc command center   ⌃c/q exit   ⌃t transcript
+     r 重试   f 分叉   ←/esc 指挥中心   ⌃c/q 退出   ⌃t 转录记录
     ");
     app_server.shutdown().await?;
     Ok(())

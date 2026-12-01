@@ -3,6 +3,6 @@ source: tui/src/bottom_pane/chat_composer/status_surface_tests.rs
 expression: "frames.join(\"\\n---\\n\")"
 ---
   codex-internal  feat/statusline  Build 1042  128 tests passed  Deploy ready
-  ? for shortcuts             Plan mode (⇧tab to cycle) · ⚠ 2 warnings · f2 to view
+  ? 查 看 快 捷 键                           规 划 模 式  (⇧tab 切 换 ) · ⚠ 2 条 警 告  · f2 查 看
 ---
-  ? for shortcuts             Plan mode (⇧tab to cycle) · ⚠ 2 warnings · f2 to view
+  ? 查 看 快 捷 键                           规 划 模 式  (⇧tab 切 换 ) · ⚠ 2 条 警 告  · f2 查 看

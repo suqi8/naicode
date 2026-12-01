@@ -213,9 +213,7 @@ pub(crate) async fn read_remote_project_trust(
 ) -> Result<Option<RemoteProjectTrust>> {
     let cwd_string = cwd
         .to_str()
-        .ok_or_else(|| {
-            color_eyre::eyre::eyre!("无法检查文件夹信任：目录路径不是有效的 UTF-8")
-        })?
+        .ok_or_else(|| color_eyre::eyre::eyre!("无法检查文件夹信任：目录路径不是有效的 UTF-8"))?
         .to_owned();
     let cwd = match LegacyAppPathString::from_string(cwd_string.clone()).to_inferred_path_uri() {
         Some(cwd) => cwd,

@@ -683,9 +683,7 @@ impl App {
             self.reject_unsupported_app_server_request(
                 super::app_server_requests::UnsupportedAppServerRequest {
                     request_id: request.id().clone(),
-                    message:
-                        "临时结构化会话无法请求工具或用户交互。"
-                            .to_string(),
+                    message: "临时结构化会话无法请求工具或用户交互。".to_string(),
                 },
                 &buffered_request,
             )

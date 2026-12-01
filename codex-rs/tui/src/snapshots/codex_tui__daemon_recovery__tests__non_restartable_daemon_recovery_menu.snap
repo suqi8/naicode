@@ -3,11 +3,10 @@ source: tui/src/daemon_recovery_tests.rs
 expression: text
 ---
 
-  Cannot use the background server
+  无 法 使 用 后 台 服 务 器
   code-mode host fallback policy requires embedded mode
 
 
-  1. Run without daemon this time
-     Restart with these settings (disabled)  Restart cannot resolve this compatibility
-                                             check.
-› 2. Cancel
+  1. 本 次 不 使 用 后 台 服 务 器 运 行
+     按 这 些 设 置 重 启  (已 禁 用 )   重 启 无 法 解 决 此 兼 容 性 问 题 。
+› 2. 取 消

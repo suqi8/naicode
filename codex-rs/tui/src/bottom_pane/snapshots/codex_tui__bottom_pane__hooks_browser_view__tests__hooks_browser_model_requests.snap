@@ -3,19 +3,19 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: "render_lines(&view, 112)"
 ---
                                                                                                                 
-  Hooks                                                                                                         
-  Lifecycle hooks from config and enabled plugins.                                                              
+  钩子                                                                                                            
+  来自配置和已启用插件的生命周期钩子。                                                                                            
                                                                                                                 
-  Event                 Installed   Active      Description                                                     
+  事件                  已安装      已启用      描述                                                                      
 ↑                                                                                                               
-  SessionEnd            0           0           Right before a session ends                                     
-  UserPromptSubmit      0           0           When the user submits a prompt                                  
-  SubagentStart         0           0           When a subagent is created                                      
-  SubagentStop          0           0           Right before a subagent ends its turn                           
-  Stop                  0           0           Right before Codex ends its turn                                
-  Interrupt             0           0           Right before an interrupted turn is aborted                     
-  PreModelRequest       0           0           Before a model request                                          
-› PostModelRequest      0           0           After a model request, including failures                       
+  SessionEnd            0           0           会话结束前                                                           
+  UserPromptSubmit      0           0           用户提交提示词时                                                        
+  SubagentStart         0           0           创建子代理时                                                          
+  SubagentStop          0           0           子代理结束其回合前                                                       
+  Stop                  0           0           NaiCode 结束其回合前                                                  
+  Interrupt             0           0           被中断的回合中止前                                                       
+  PreModelRequest       0           0           模型请求前                                                           
+› PostModelRequest      0           0           模型请求后（含失败）                                                      
                                                                                                                 
                                                                                                                 
-  enter details · esc close
+  enter 详情 · esc 关闭

@@ -3,19 +3,19 @@ source: tui/src/bottom_pane/status_line_setup.rs
 expression: "render_lines(&view,\n100).lines().map(str::trim_end).collect::<Vec<_>>().join(\"\\n\")"
 ---
 
-  Configure Status Line
-  Select which items to display in the status line.
+  配 置 状 态 栏
+  选 择 要 在 状 态 栏 中 显 示 的 项 目 。
 
-  Type to search
+  输 入 以 搜 索
 
-› [x] Use theme colors      Apply colors from the active /theme
+› [x] 使 用 主 题 颜 色           应 用 当 前  /theme 的 颜 色
   ───────────────────────
-  [x] hostname              Current machine hostname (omitted when unavailable)
-  [x] current-dir           Current working directory
-  [ ] model                 Current model name
-  [ ] model-with-reasoning  Current model name with reasoning level
-  [ ] reasoning             Current reasoning level
-  [ ] project-name          Project name (omitted when unavailable)
+  [x] hostname              当 前 机 器 主 机 名 （ 不 可 用 时 省 略 ）
+  [x] current-dir           当 前 工 作 目 录
+  [ ] model                 当 前 模 型 名 称
+  [ ] model-with-reasoning  带 推 理 级 别 的 当 前 模 型 名 称
+  [ ] reasoning             当 前 推 理 级 别
+  [ ] project-name          项 目 名 称 （ 不 可 用 时 省 略 ）
 ↓
   ssh-build-01.example.com · ~/codex-rs
-  space toggle · ←/→ reorder · enter save · esc cancel
+  space 切 换  · ←/→ 排 序  · enter 保 存  · esc 取 消

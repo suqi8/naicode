@@ -3,73 +3,73 @@ source: tui/src/bottom_pane/feedback_note_view_tests.rs
 expression: "rendered.join(\"\\n\\n\")"
 ---
 40x12 initial
-▌ Tell us more (bug)
+▌ 告诉我们更多（缺陷）
 ▌
-▌ Feedback sent to OpenAI may be used to
-▌ improve our models and products
-▌ By submitting feedback, you agree that
-▌ OpenAI can use your feedback for
-▌ safety purposes and internal model
-▌ training, as explained in more detail
+▌ 发送给 OpenAI 的反馈可能会被用于改进其
+▌ 模型和产品
+▌ 提交反馈即表示你同意 OpenAI 将你的反馈
+▌ 用于安全目的和内部模型训练，详见此处。
+▌ 请勿分享受 NDA 约束的保密信息，或受法
+▌ 律特权保护、人事相关及敏感的个人信息。
 ▌
 ▌ A visible note.
-pgup/pgdn scroll disclosure
-⌃s save · enter send · esc cancel
+pgup/pgdn 滚动查看说明
+⌃s 保存 · enter 发送 · esc 取消
 
 40x12 scrolled
-▌ safety purposes and internal model
-▌ training, as explained in more detail
-▌ here. Please avoid sharing tented
-▌ information under NDA, or privileged,
-▌ HR-related, or sensitive personal
-▌ information.
-▌ You can also save feedback to a ZIP
-▌ file, which is not sent to OpenAI.
+▌ 发送给 OpenAI 的反馈可能会被用于改进其
+▌ 模型和产品
+▌ 提交反馈即表示你同意 OpenAI 将你的反馈
+▌ 用于安全目的和内部模型训练，详见此处。
+▌ 请勿分享受 NDA 约束的保密信息，或受法
+▌ 律特权保护、人事相关及敏感的个人信息。
+▌ 你也可以将反馈保存为 ZIP 文件，该文件
+▌ 不会发送给 OpenAI。
 ▌
 ▌ A visible note.
-pgup/pgdn scroll disclosure
-⌃s save · enter send · esc cancel
+pgup/pgdn 滚动查看说明
+⌃s 保存 · enter 发送 · esc 取消
 
 40x12 restored
-▌ Tell us more (bug)
+▌ 告诉我们更多（缺陷）
 ▌
-▌ Feedback sent to OpenAI may be used to
-▌ improve our models and products
-▌ By submitting feedback, you agree that
-▌ OpenAI can use your feedback for
-▌ safety purposes and internal model
-▌ training, as explained in more detail
+▌ 发送给 OpenAI 的反馈可能会被用于改进其
+▌ 模型和产品
+▌ 提交反馈即表示你同意 OpenAI 将你的反馈
+▌ 用于安全目的和内部模型训练，详见此处。
+▌ 请勿分享受 NDA 约束的保密信息，或受法
+▌ 律特权保护、人事相关及敏感的个人信息。
 ▌
 ▌ A visible note.
-pgup/pgdn scroll disclosure
-⌃s save · enter send · esc cancel
+pgup/pgdn 滚动查看说明
+⌃s 保存 · enter 发送 · esc 取消
 
 80x8 initial
-▌ Tell us more (bug)
+▌ 告诉我们更多（缺陷）
 ▌
-▌ Feedback sent to OpenAI may be used to improve our models and products
-▌ By submitting feedback, you agree that OpenAI can use your feedback for safety
+▌ 发送给 OpenAI 的反馈可能会被用于改进其模型和产品
+▌ 提交反馈即表示你同意 OpenAI 将你的反馈用于安全目的和内部模型训练，详见此处。请
 ▌
 ▌ A visible note.
-pgup/pgdn scroll disclosure
-⌃s save ZIP · enter send to OpenAI · esc cancel
+pgup/pgdn 滚动查看说明
+⌃s 保存 ZIP · enter 发送给 OpenAI · esc 取消
 
 80x8 scrolled
-▌ purposes and internal model training, as explained in more detail here. Please
-▌ avoid sharing tented information under NDA, or privileged, HR-related, or
-▌ sensitive personal information.
-▌ You can also save feedback to a ZIP file, which is not sent to OpenAI.
+▌ 发送给 OpenAI 的反馈可能会被用于改进其模型和产品
+▌ 提交反馈即表示你同意 OpenAI 将你的反馈用于安全目的和内部模型训练，详见此处。请
+▌ 勿分享受 NDA 约束的保密信息，或受法律特权保护、人事相关及敏感的个人信息。
+▌ 你也可以将反馈保存为 ZIP 文件，该文件不会发送给 OpenAI。
 ▌
 ▌ A visible note.
-pgup/pgdn scroll disclosure
-⌃s save ZIP · enter send to OpenAI · esc cancel
+pgup/pgdn 滚动查看说明
+⌃s 保存 ZIP · enter 发送给 OpenAI · esc 取消
 
 80x8 restored
-▌ Tell us more (bug)
+▌ 告诉我们更多（缺陷）
 ▌
-▌ Feedback sent to OpenAI may be used to improve our models and products
-▌ By submitting feedback, you agree that OpenAI can use your feedback for safety
+▌ 发送给 OpenAI 的反馈可能会被用于改进其模型和产品
+▌ 提交反馈即表示你同意 OpenAI 将你的反馈用于安全目的和内部模型训练，详见此处。请
 ▌
 ▌ A visible note.
-pgup/pgdn scroll disclosure
-⌃s save ZIP · enter send to OpenAI · esc cancel
+pgup/pgdn 滚动查看说明
+⌃s 保存 ZIP · enter 发送给 OpenAI · esc 取消

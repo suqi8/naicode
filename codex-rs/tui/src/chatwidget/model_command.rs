@@ -109,10 +109,7 @@ fn resolve_service_tier(
             )
             .collect::<Vec<_>>()
             .join(", ");
-        format!(
-            "{} 不支持速度 '{speed}'。可用：{available}。",
-            model.model
-        )
+        format!("{} 不支持速度 '{speed}'。可用：{available}。", model.model)
     })
 }
 
@@ -122,10 +119,7 @@ fn resolve_model_command(chat: &ChatWidget, args: &str) -> Result<ModelCommand, 
         return Err("会话仍在启动中，请稍后再试 /model。".into());
     }
     if chat.restrict_model_picker_to_luna_reserve() {
-        return Err(
-            "使用 Reserve 时无法指定模型参数。请使用 /model 调整推理强度。"
-                .into(),
-        );
+        return Err("使用 Reserve 时无法指定模型参数。请使用 /model 调整推理强度。".into());
     }
     if let Some(message) = chat.model_picker_unavailable() {
         return Err(message);

@@ -3,13 +3,13 @@ source: tui/src/keymap_setup.rs
 expression: "render_picker(params, 120)"
 ---
 
-  Keymap
-  Inline editor movement and editing shortcuts.
-  17 actions.
+  快捷键
+  行内编辑器的移动与编辑快捷键。
+  17 个操作。
 
-   All   Common   Customized (0)   Unbound (5)   App   Composer   Editor   Vim   Navigation   Agents   Approval      ›
+   全部   常用   已自定义 (0)   未绑定 (5)   应用   输入框   编辑器   Vim   导航   智能体   审批   调试
 
-  Type to search shortcuts
+  输入以搜索快捷键
 
 › Editor         Insert Newline           ctrl-j, ctrl-m, enter, shift-enter, alt-enter
   Editor         Move Left                left, ctrl-b
@@ -25,7 +25,7 @@ expression: "render_picker(params, 120)"
   Editor         Delete Backward Word     alt-backspace, ctrl-backspace, ctrl-shift-backspace, ctrl-w, ctrl-alt-h
   Editor         Delete Forward Word      alt-delete, ctrl-delete, ctrl-shift-delete, alt-d
   Editor         Kill Line Start          ctrl-u, super-backspace
-  Editor       - Kill Whole Line          unbound
+  Editor       - Kill Whole Line          未绑定
   Editor         Kill Line End            ctrl-k
   Editor         Yank                     ctrl-y
 
@@ -36,4 +36,4 @@ expression: "render_picker(params, 120)"
 
 
 
-  left/right group · enter edit shortcut · * custom · - unbound · esc close
+  left/right 分组 · enter 编辑快捷键 · * 自定义 · - 未绑定 · esc 关闭

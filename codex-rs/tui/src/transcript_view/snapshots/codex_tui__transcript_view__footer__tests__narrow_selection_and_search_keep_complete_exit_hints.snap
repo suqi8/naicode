@@ -2,11 +2,11 @@
 source: tui/src/transcript_view/footer_tests.rs
 expression: "snapshots.join(\"\\n\")"
 ---
-search=false, 12 columns: esc clear
-search=false, 20 columns: enter copy+↓ · esc
-search=false, 32 columns: enter copy & follow · esc clear
-search=false, 80 columns: ⌃c copy · enter copy & follow · esc clear
-search=true, 12 columns: esc cancel
-search=true, 20 columns: enter accept · esc
-search=true, 32 columns: enter accept · esc cancel
-search=true, 80 columns: enter accept · ⌃p older · ⌃n newer · full transcript · esc cancel
+search=false, 12 columns: esc 清除
+search=false, 20 columns: enter 复制+↓ · esc
+search=false, 32 columns: enter 复制并跟随 · esc 清除
+search=false, 80 columns: ⌃c 复制 · enter 复制并跟随 · esc 清除
+search=true, 12 columns: esc 取消
+search=true, 20 columns: enter 确认 · esc
+search=true, 32 columns: enter 确认 · esc 取消
+search=true, 80 columns: enter 确认 · ⌃p 较早 · ⌃n 较新 · 完整转录记录 · esc 取消

@@ -109,51 +109,48 @@ async fn picker_side_worktree_fork_and_cd_run_on_the_production_stack() -> Resul
     )?;
     terminal.wait_for_startup()?;
     terminal.wait_for_screen("STACK_SAVED_HISTORY")?;
-    terminal.wait_for_screen("Worked for")?;
-    terminal.wait_for_screen("Ask Codex to do anything")?;
+    terminal.wait_for_screen("耗时 ")?;
+    terminal.wait_for_screen("让 NaiCode 帮你做任何事")?;
 
     // Starting and closing a side conversation both rebuild the displayed chat widget.
     // Repeat through the real event loop, whose dev-build frames share the production stack.
     for attempt in 1..=3 {
         submit(&mut terminal, "/side")?;
-        terminal.wait_for_screen("Side from main thread")?;
+        terminal.wait_for_screen("侧边对话 来自主会话")?;
         terminal.ensure_running()?;
         terminal.write_input(b"\x03")?;
         terminal.wait_for_screen("STACK_SAVED_HISTORY")?;
-        terminal.wait_for_screen("Ask Codex to do anything")?;
+        terminal.wait_for_screen("让 NaiCode 帮你做任何事")?;
         terminal.ensure_running()?;
 
         let draft = format!("SIDE_STACK_DRAFT_{attempt}");
         terminal.write_input(draft.as_bytes())?;
         terminal.wait_for_screen(&draft)?;
         terminal.write_input(b"\x15")?;
-        terminal.wait_for_screen("Ask Codex to do anything")?;
+        terminal.wait_for_screen("让 NaiCode 帮你做任何事")?;
     }
 
     submit(&mut terminal, "/resume")?;
-    terminal.wait_for_screen("Resume a previous session")?;
+    terminal.wait_for_screen("恢复此前的会话")?;
     terminal.ensure_running()?;
     terminal.write_input(b"\x1b")?;
-    terminal.wait_for_screen("Ask Codex to do anything")?;
+    terminal.wait_for_screen("让 NaiCode 帮你做任何事")?;
 
     submit(&mut terminal, "/worktree")?;
-    terminal.wait_for_screen("Continue current conversation")?;
+    terminal.wait_for_screen("继续当前会话")?;
     terminal.write_input(b"1")?;
     let forked = wait_for_owned_worktrees(&mut terminal, &worktrees, &root, /*count*/ 1)?;
     // The header changes before the queued history replay has finished attaching.
     // Wait for the transition acknowledgement before submitting another command.
-    terminal.wait_for_screen(&format!(
-        "Working directory changed to: {}",
-        forked[0].root.display()
-    ))?;
+    terminal.wait_for_screen(&format!("工作目录已切换到：{}", forked[0].root.display()))?;
     terminal.ensure_running()?;
 
     submit(&mut terminal, &format!("/cd {}", root.display()))?;
-    terminal.wait_for_screen(&format!("Working directory changed to: {}", root.display()))?;
+    terminal.wait_for_screen(&format!("工作目录已切换到：{}", root.display()))?;
     terminal.ensure_running()?;
 
     submit(&mut terminal, "/worktree")?;
-    terminal.wait_for_screen("Start new conversation")?;
+    terminal.wait_for_screen("开始新会话")?;
     terminal.write_input(b"2")?;
     let created = wait_for_owned_worktrees(&mut terminal, &worktrees, &root, /*count*/ 2)?;
     ensure!(
@@ -169,10 +166,7 @@ async fn picker_side_worktree_fork_and_cd_run_on_the_production_stack() -> Resul
         worktrees.owner(&forked[0].root)? != worktrees.owner(&second.root)?,
         "new worktree reused the forked thread owner"
     );
-    terminal.wait_for_screen(&format!(
-        "Working directory changed to: {}",
-        second.root.display()
-    ))?;
+    terminal.wait_for_screen(&format!("工作目录已切换到：{}", second.root.display()))?;
     terminal.ensure_running()?;
     Ok(())
 }
@@ -184,7 +178,7 @@ fn submit(terminal: &mut PtyCodex, input: &str) -> Result<()> {
     terminal.wait_for_screen(input)?;
     // Thread startup can keep the composer in queue mode after the history is visible.
     let deadline = Instant::now() + Duration::from_secs(/*secs*/ 30);
-    while terminal.screen_contains("tab to queue message") {
+    while terminal.screen_contains("tab 加入消息队列") {
         ensure!(
             Instant::now() < deadline,
             "composer remained busy before {input:?}"

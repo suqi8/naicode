@@ -143,9 +143,7 @@ pub(super) async fn run_session_queue_action_with_app_server(
 
 async fn resume_if_unloaded(app_server: &mut AppServerSession, thread_id: ThreadId) -> Result<()> {
     if app_server.uses_embedded_app_server() {
-        return Err(eyre!(
-            "请启动本地后台服务，或用 --remote 指定服务器"
-        ));
+        return Err(eyre!("请启动本地后台服务，或用 --remote 指定服务器"));
     }
     // Only decode the status: remote thread metadata can contain paths from another OS.
     #[derive(Deserialize)]

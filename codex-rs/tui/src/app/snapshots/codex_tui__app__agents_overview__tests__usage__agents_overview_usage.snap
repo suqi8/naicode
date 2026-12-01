@@ -2,27 +2,27 @@
 source: tui/src/app/agents_overview_usage_tests.rs
 expression: "render_bottom_popup(&app.chat_widget,\n96).replace(&format!(\"{project}  2\"),\n&group).replace(&project, \"/tmp/project\").replace(\"fwd del\", \"del\")"
 ---
-  Agent command center  Group: Project  g
-   All 2   Needs you 1   Working 0   Ready 1   Inactive 0                      tab/⇧tab filter
+  智能体指挥中心  分组：项目  g
+   全部 2   待你处理 1   运行中 0   就绪 1   未活动 0                            tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                           │ Task details
+      任务                                            │ 任务详情
   /tmp/project  2                                     │
   › ● Review parser                                   │ Review parser
-    ○ Other task                                      │ ● Needs input
+    ○ Other task                                      │ ● 待你处理
                                                       │
-                                                      │ Model: Unknown
-                                                      │ Reasoning: Unknown
+                                                      │ 模型：未知
+                                                      │ 推理：未知
                                                       │
-                                                      │ Project
+                                                      │ 项目
                                                       │ /tmp/project
-                                                      │ Tokens: 13K in · 4K out
-                                                      │ Est. usage: 5 credits · ~$0.20
+                                                      │ Token：输入 13K · 输出 4K
+                                                      │ 预估用量：5 积分 · ~$0.20
                                                       │
                                                       │ Needs attention
                                                       │ Which dependency version should I use?
                                                       │ Open task to review.
                                                       │
-                                                      │ Prompt
+                                                      │ 提示词
                                                       │ Review parser
                                                       │
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

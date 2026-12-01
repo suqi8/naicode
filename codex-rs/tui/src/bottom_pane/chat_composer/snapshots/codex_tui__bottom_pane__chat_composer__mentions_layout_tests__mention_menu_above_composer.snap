@@ -2,23 +2,23 @@
 source: tui/src/bottom_pane/chat_composer/mentions_layout_tests.rs
 expression: buffer_text(&buffer)
 ---
-  Mentions
-  Files, directories, plugins, skills and tasks
+  提 及
+  文 件 、 目 录 、 插 件 、 技 能 和 任 务
 
-   All Results   Filesystem Only   Plugins
+   全 部 结 果    仅 文 件 系 统    插 件
 
-  Type to search mentions
+  输 入 以 搜 索 要 提 及 的 内 容
 
-› Plugin00  Plugin description 00                                         Plugin
-  Plugin01  Plugin description 01                                         Plugin
-  Plugin02  Plugin description 02                                         Plugin
-  Plugin03  Plugin description 03                                         Plugin
-  Plugin04  Plugin description 04                                         Plugin
-  Plugin05  Plugin description 05                                         Plugin
-  Plugin06  Plugin description 06                                         Plugin
-  Plugin07  Plugin description 07                                         Plugin
+› Plugin00  Plugin description 00                                           插 件
+  Plugin01  Plugin description 01                                           插 件
+  Plugin02  Plugin description 02                                           插 件
+  Plugin03  Plugin description 03                                           插 件
+  Plugin04  Plugin description 04                                           插 件
+  Plugin05  Plugin description 05                                           插 件
+  Plugin06  Plugin description 06                                           插 件
+  Plugin07  Plugin description 07                                           插 件
 ↓
-  enter/tab insert · esc close · ↑/↓ select · ←/→ filter
+  enter/tab 插 入  · esc 关 闭  · ↑/↓ 选 择  · ←/→ 筛 选
 
 › @
 

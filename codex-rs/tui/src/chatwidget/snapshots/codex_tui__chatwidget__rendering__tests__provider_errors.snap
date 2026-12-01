@@ -3,49 +3,47 @@ source: tui/src/chatwidget/rendering_tests.rs
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 provider_error_local_80
-  🔒   Model provider unavailable
-      This chat uses model provider “old-provider”, which is no longer
-      configured. Restore this provider’s configuration to continue.
+  🔒  Model provider unavailable
+      此对话使用的模型提供方“old-provider”已不再配置。请恢复该提供方的配置后继
+      续。
 
-  c continue in new chat · n start fresh · ← command center · esc other chats
+  c 在新会话中继续 · n 重新开始 · ← 指挥中心 · esc 其他会话
 
 provider_error_mismatch_local_80
-  🔒   Continue in a new chat
-      This chat uses Team Gateway, but Codex now uses Amazon Bedrock Runtime,
-      so this chat is read-only.
+  🔒  在新会话中继续
+      此对话使用 Team Gateway，但 Codex 现在使用 Amazon Bedrock Runtime，因此
+      此对话为只读。
 
-  c continue in new chat · n start fresh · ← command center · esc other chats
+  c 在新会话中继续 · n 重新开始 · ← 指挥中心 · esc 其他会话
 
 provider_error_mismatch_local_40
-  🔒   Continue in a new chat
-      This chat uses Team Gateway, but
-      Codex now uses Amazon Bedrock
-      Runtime, so this chat is read-
-      only.
+  🔒  在新会话中继续
+      此对话使用 Team Gateway，但
+      Codex 现在使用 Amazon Bedrock
+      Runtime，因此此对话为只读。
 
-  c continue in new chat · n start fresh
-  · ← command center · esc other chats
+  c 在新会话中继续 · n 重新开始 · ← 指挥
+  中心 · esc 其他会话
 
 provider_error_mismatch_remote_80
-  🔒   Continue in a new chat
-      This chat uses Team Gateway, but Codex now uses Amazon Bedrock Runtime,
-      so this chat is read-only.
-      Configuration on ws://devbox.example.com:4500/
+  🔒  在新会话中继续
+      此对话使用 Team Gateway，但 Codex 现在使用 Amazon Bedrock Runtime，因此
+      此对话为只读。
+      ws://devbox.example.com:4500/ 上的配置
 
-  c continue in new chat · n start fresh · ← command center · esc other chats
+  c 在新会话中继续 · n 重新开始 · ← 指挥中心 · esc 其他会话
 
 provider_error_policy_provider_local_80
-  🔒   Model provider blocked by policy
-      This chat uses model provider “OpenAI”, but your organization requires
-      “Amazon Bedrock”. Contact your administrator or start a new chat using
-      the required provider.
+  🔒  Model provider blocked by policy
+      此对话使用模型提供方“OpenAI”，但你的组织要求使用“Amazon Bedrock”。请联系
+      管理员，或使用指定的提供方开始新对话。
 
-  c continue in new chat · n start fresh · ← command center · esc other chats
+  c 在新会话中继续 · n 重新开始 · ← 指挥中心 · esc 其他会话
 
 provider_error_policy_settings_local_80
-  🔒   Model provider blocked by policy
+  🔒  Model provider blocked by policy
       This chat’s model provider settings no longer match your organization’s
       requirements. Contact your administrator or start a new chat using the
       current provider settings.
 
-  c continue in new chat · n start fresh · ← command center · esc other chats
+  c 在新会话中继续 · n 重新开始 · ← 指挥中心 · esc 其他会话

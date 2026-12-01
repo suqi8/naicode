@@ -204,7 +204,7 @@ async fn settings_picker_save_failures_reveal_their_errors() -> Result<()> {
             older 4
             older 5
 
-            ■ 保存主题失败：TOML parse error at line 1, column 8
+            ■ 保 存 主 题 失 败 ： TOML parse error at line 1, column 8
               |
             1 | [broken
               |        ^
@@ -468,7 +468,7 @@ async fn copy_shortcut_reveals_its_feedback_without_changing_the_draft() -> Resu
     insta::assert_snapshot!(visible, @"
     older 5
 
-    ■ 没有可复制的智能体回复
+    ■ 没 有 可 复 制 的 智 能 体 回 复
     ");
     tui.set_owned_screen(/*owned*/ false)?;
     server.shutdown().await?;

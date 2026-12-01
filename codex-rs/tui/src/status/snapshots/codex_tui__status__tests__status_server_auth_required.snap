@@ -4,16 +4,16 @@ expression: rendered
 ---
 /status
 
-  >_ OpenAI Codex (v0.0.0)
+  ▰▰ NAICODE ▰▰  酸奶中转站 v1.3.8102
 
-  Visit https://chatgpt.com/settings/usage for up-to-date
-  information on rate limits and credits
+  访问 https://closedai.kylenqaq.com 查看酸奶中转站的
+  余额、用量与充值
 
-  Model:           gpt-5.6-sol (reasoning none, summaries auto)
-  Model provider:  server-openai
-  Directory:       [[workspace]]
-  Permissions:     Custom (workspace with network access, Ask for approval)
-  Agents.md:       <none>
+  模型:        gpt-5.6-sol (推理 none, 推理摘要 auto)
+  模型提供方:  server-openai
+  目录:        /workspace/tests
+  权限:        自定义（工作区，可联网，请求批准）
+  Agents.md:   <none>
 
-  Token usage:     0 total  (0 input + 0 output)
-  Limits:          data not available yet
+  令牌用量:    0 总计  (0 输入 + 0 输出)
+  用量限制:    数据尚不可用

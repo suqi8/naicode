@@ -20,9 +20,7 @@ impl ChatWidget {
             } => {
                 let provider = provider_name(model_provider);
                 let current = provider_name(current_model_provider);
-                format!(
-                    "此对话使用 {provider}，但 Codex 现在使用 {current}，因此此对话为只读。"
-                )
+                format!("此对话使用 {provider}，但 Codex 现在使用 {current}，因此此对话为只读。")
             }
             ModelProviderError::ModelProviderNotConfigured { model_provider } => {
                 let provider = provider_name(model_provider);

@@ -22,7 +22,7 @@ pub(in crate::transcript_view) struct BlockRange {
 impl BlockRange {
     pub(in crate::transcript_view) fn label(&self) -> &'static str {
         if self.heading.is_some() {
-            "section"
+            "章节"
         } else {
             self.kind.label()
         }

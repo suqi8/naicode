@@ -569,7 +569,7 @@ fn expired_text_read_rejects_backlog_and_discards_late_completion() {
     worker.poll();
     assert_eq!(
         worker.take_text_result(),
-        Some(Err("clipboard read timed out".into()))
+        Some(Err("读取剪贴板超时".into()))
     );
     assert!(
         worker
@@ -593,7 +593,7 @@ fn expired_text_read_rejects_backlog_and_discards_late_completion() {
     ));
     assert_eq!(
         worker.take_text_result(),
-        Some(Err("clipboard read timed out".into()))
+        Some(Err("读取剪贴板超时".into()))
     );
 }
 
@@ -832,9 +832,6 @@ fn cancelling_owners_after_poll_drops_deferred_work_without_releasing_worker_ear
         panic!("selection must reach the worker");
     };
     drop(selection);
-    assert_eq!(
-        setup.begin_delivery(),
-        Err("selection ended before clipboard delivery".into())
-    );
+    assert_eq!(setup.begin_delivery(), Err("写入剪贴板前选择已结束".into()));
     drop(outgoing);
 }

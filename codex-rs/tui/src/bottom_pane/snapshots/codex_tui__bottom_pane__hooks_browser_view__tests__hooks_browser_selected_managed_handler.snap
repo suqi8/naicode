@@ -3,19 +3,19 @@ source: tui/src/bottom_pane/hooks_browser_view.rs
 expression: "render_lines(&view, 112)"
 ---
                                                                                                                 
-  PreToolUse hooks                                                                                              
-  Turn hooks on or off. Your changes are saved automatically.                                                   
+  PreToolUse 钩子                                                                                                 
+  开启或关闭钩子。你的更改会自动保存。                                                                                            
                                                                                                                 
-  [x]  1  Unnamed hook                                                                                          
-› [x]  2  Unnamed hook                                                                                          
+  [x]  1  未命名钩子                                                                                                 
+› [x]  2  未命名钩子                                                                                                 
                                                                                                                 
-  Event     PreToolUse                                                                                          
-  Matcher   Bash                                                                                                
-  Source    Admin config                                                                                        
-  Command   /enterprise/hooks/pre-tool-use-2.sh                                                                 
-  Mode      Sync                                                                                                
-  Timeout   30s                                                                                                 
-  Trust     Managed                                                                                             
+  事件      PreToolUse                                                                                            
+  匹配器    Bash                                                                                                   
+  来源      管理员配置                                                                                                 
+  命令      /enterprise/hooks/pre-tool-use-2.sh                                                                   
+  模式      同步                                                                                                    
+  超时      30s                                                                                                   
+  信任      受管                                                                                                    
                                                                                                                 
                                                                                                                 
-  Managed (always on) · esc back
+  受管（始终开启） · esc 返回

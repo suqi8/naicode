@@ -72,7 +72,7 @@ async fn keypress_inspector_distinguishes_ctrl_alt_c_from_ctrl_c() -> Result<()>
         let screen =
             crate::chatwidget::tests::render_bottom_popup(&app.chat_widget, /*width*/ 80);
         assert!(
-            screen.contains(&format!("Config key: {expected}")),
+            screen.contains(&format!("配置键名：{expected}")),
             "{screen}"
         );
         app.chat_widget

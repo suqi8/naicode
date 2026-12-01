@@ -2,7 +2,6 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: "&warnings[0]"
 ---
-⚠ Ultra reasoning may proactively use multiple agents. This session is
-  configured for 8 concurrent threads with up to 7 subagents which can increase
-  usage quickly. Consider setting
-  features.multi_agent_v2.max_concurrent_threads_per_session below 8.
+⚠ 极限推理可能会主动使用多个智能体。当前会话配置为 8 个并发线程，最多 7 个子智能
+  体，这会使用量快速增长。可考虑将
+  features.multi_agent_v2.max_concurrent_threads_per_session 设置为低于 8。

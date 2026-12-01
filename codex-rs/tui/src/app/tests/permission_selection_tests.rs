@@ -69,7 +69,7 @@ proxy_url = "http://127.0.0.1:43128"
             .requested_permission_profiles
             .contains_key(&thread_id)
     );
-    insta::assert_snapshot!(next_history_message(&mut events).replace(profile_id, "<PROFILE>"), @"• Permission selection requested: <PROFILE>");
+    insta::assert_snapshot!(next_history_message(&mut events).replace(profile_id, "<PROFILE>"), @"• 已请求切换权限：<PROFILE>");
     // Another permissions menu and prompt are queued as this selection closes.
     app.chat_widget
         .set_queue_autosend_suppressed(/*suppressed*/ true);

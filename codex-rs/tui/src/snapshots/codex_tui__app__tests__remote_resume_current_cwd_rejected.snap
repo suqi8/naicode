@@ -2,4 +2,4 @@
 source: tui/src/app/tests.rs
 expression: rendered
 ---
-■ `tui.resume_cwd = "current"` requires `--cd` when using a remote workspace
+■ 使用远程工作区时，`tui.resume_cwd = "current"` 需要同时指定 `--cd`

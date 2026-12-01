@@ -195,7 +195,7 @@ async fn remote_mcp_startup_reports_terminal_only_failures_and_cancellations() -
         .into_iter()
         .map(|entry| format!("{}\n{}", entry.source, entry.details))
         .collect::<Vec<_>>();
-    insta::assert_snapshot!(warnings.join("\n\n"), @r"
+    insta::assert_snapshot!(warnings.join("\n\n"), @"
     MCP · deferred
     Session expired
 
@@ -203,14 +203,14 @@ async fn remote_mcp_startup_reports_terminal_only_failures_and_cancellations() -
 
     MCP 启动未完成（失败：deferred、eager）
 
-    Sign-in required.
+    需要登录。
 
     MCP · eager
     Session expired
 
     MCP 启动未完成（失败：deferred、eager）
 
-    Sign-in required.
+    需要登录。
 
     MCP · other
     MCP 启动被中断。以下服务器未初始化：other

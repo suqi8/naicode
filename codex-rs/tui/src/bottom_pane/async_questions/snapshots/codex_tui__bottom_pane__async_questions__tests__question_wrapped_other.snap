@@ -12,5 +12,5 @@ expression: buffer_text(&buffer)
        wraps across several option
        rows
 
-  enter submit   ⌃] skip
-  ⇧→ main prompt
+  enter 提 交    ⌃] 跳 过
+  ⇧→ 返 回 主 输 入 框

@@ -1,6 +1,5 @@
 ---
 source: tui/src/bottom_pane/chat_composer/warning_notice_tests.rs
-assertion_line: 105
 expression: styled
 ---
 Buffer {
@@ -10,18 +9,25 @@ Buffer {
         "› keep this draft                                                               ",
         "                                                                                ",
         "  MODEL · ~/project                                                             ",
-        "                                                      ⚠ 3 warnings · f2 to view ",
+        "                                                           ⚠ 3 条警告 · f2 查看 ", // hidden by multi-width symbols: [(64, " "), (66, " "), (68, " "), (76, " "), (78, " ")]
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Rgb(44, 44, 44), underline: Reset, modifier: NONE,
         x: 0, y: 1, fg: Reset, bg: Rgb(44, 44, 44), underline: Reset, modifier: BOLD,
         x: 1, y: 1, fg: Reset, bg: Rgb(44, 44, 44), underline: Reset, modifier: NONE,
         x: 0, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-        x: 54, y: 4, fg: Rgb(139, 139, 139), bg: Reset, underline: Reset, modifier: NONE,
-        x: 56, y: 4, fg: Rgb(196, 167, 103), bg: Reset, underline: Reset, modifier: NONE,
-        x: 66, y: 4, fg: Rgb(139, 139, 139), bg: Reset, underline: Reset, modifier: NONE,
-        x: 69, y: 4, fg: Rgb(222, 222, 222), bg: Reset, underline: Reset, modifier: BOLD,
-        x: 71, y: 4, fg: Rgb(139, 139, 139), bg: Reset, underline: Reset, modifier: NONE,
-        x: 79, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 59, y: 4, fg: Rgb(139, 139, 139), bg: Reset, underline: Reset, modifier: NONE,
+        x: 61, y: 4, fg: Rgb(196, 167, 103), bg: Reset, underline: Reset, modifier: NONE,
+        x: 64, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 65, y: 4, fg: Rgb(196, 167, 103), bg: Reset, underline: Reset, modifier: NONE,
+        x: 66, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 67, y: 4, fg: Rgb(196, 167, 103), bg: Reset, underline: Reset, modifier: NONE,
+        x: 68, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 69, y: 4, fg: Rgb(139, 139, 139), bg: Reset, underline: Reset, modifier: NONE,
+        x: 72, y: 4, fg: Rgb(222, 222, 222), bg: Reset, underline: Reset, modifier: BOLD,
+        x: 74, y: 4, fg: Rgb(139, 139, 139), bg: Reset, underline: Reset, modifier: NONE,
+        x: 76, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 77, y: 4, fg: Rgb(139, 139, 139), bg: Reset, underline: Reset, modifier: NONE,
+        x: 78, y: 4, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }

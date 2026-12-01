@@ -2,4 +2,4 @@
 source: tui/src/chatwidget/tests/history_replay.rs
 expression: combined
 ---
-• Conversation reverted to this point. File changes are unchanged.
+• 对话已回退到此处。文件改动保持不变。

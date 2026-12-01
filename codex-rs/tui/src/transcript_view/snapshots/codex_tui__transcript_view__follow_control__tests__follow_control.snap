@@ -1,6 +1,5 @@
 ---
 source: tui/src/transcript_view/follow_control_tests.rs
-assertion_line: 212
 expression: "snapshots.join(\"\\n\\n\")"
 ---
 paused
@@ -10,7 +9,7 @@ Buffer {
         "one                                                                             ",
         "two                                                                             ",
         "three                                                                           ",
-        "                             ↓ Back to bottom · esc                             ",
+        "                                ↓ 回到底部 · esc                                ", // hidden by multi-width symbols: [(35, " "), (37, " "), (39, " "), (41, " ")]
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
@@ -24,7 +23,7 @@ Buffer {
         "one                                                                             ",
         "two                                                                             ",
         "three                                                                           ",
-        "                     New activity · ↓ Back to bottom · esc                      ",
+        "                          有新动态 · ↓ 回到底部 · esc                           ", // hidden by multi-width symbols: [(27, " "), (29, " "), (31, " "), (33, " "), (40, " "), (42, " "), (44, " "), (46, " ")]
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
@@ -38,12 +37,12 @@ Buffer {
         "one                                                                             ",
         "two                                                                             ",
         "three                                                                           ",
-        "                     New activity · ↓ Back to bottom · esc                      ",
+        "                          有新动态 · ↓ 回到底部 · esc                           ", // hidden by multi-width symbols: [(27, " "), (29, " "), (31, " "), (33, " "), (40, " "), (42, " "), (44, " "), (46, " ")]
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
-        x: 20, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD | REVERSED,
-        x: 59, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
+        x: 25, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: BOLD | REVERSED,
+        x: 54, y: 3, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,
     ]
 }
 
@@ -54,7 +53,7 @@ Buffer {
         "one                 ",
         "two                 ",
         "three               ",
-        "   New · ↓ Bottom   ",
+        " 有新动态 · ↓ 底部  ", // hidden by multi-width symbols: [(2, " "), (4, " "), (6, " "), (8, " "), (15, " "), (17, " ")]
     ],
     styles: [
         x: 0, y: 0, fg: Reset, bg: Reset, underline: Reset, modifier: NONE,

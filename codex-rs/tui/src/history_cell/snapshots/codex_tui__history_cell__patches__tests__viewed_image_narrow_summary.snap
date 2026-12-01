@@ -1,5 +1,5 @@
 ---
 source: tui/src/history_cell/patches_tests.rs
-expression: "cell.display_lines(32)[0].to_string()"
+expression: "compact[0].line.to_string()"
 ---
-• Viewed image very-long-screen…
+• 已查看图片 very-long-screensh…

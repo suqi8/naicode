@@ -448,7 +448,7 @@ async fn check_thread_title_generation(scenario: TitleScenario) -> color_eyre::R
         app.chat_widget.apply_external_edit("/rename".to_string());
         app.chat_widget
             .handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
-        assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Generating"));
+        assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("正在生成标题建议"));
     }
 
     enum TitleDriveEvent {
@@ -564,7 +564,7 @@ async fn check_thread_title_generation(scenario: TitleScenario) -> color_eyre::R
     } else {
         let popup = render_bottom_popup(&app.chat_widget, /*width*/ 80);
         assert!(popup.contains("Fix login timeout"));
-        assert!(!popup.contains("正 在 生 成 标 题 建 议"));
+        assert!(!popup.contains("正在生成标题建议"));
         assert_eq!(
             app_server
                 .thread_read(thread_id, /*include_turns*/ false)
@@ -702,7 +702,7 @@ async fn cloud_manual_rename_can_retry_after_an_in_flight_automatic_write() -> c
         .expect_err("manual rename must report that the write is still in flight");
     assert_eq!(
         error.to_string(),
-        "An automatic title is still being saved. Try renaming the thread again."
+        "自动标题仍在保存中，请重新尝试重命名会话。"
     );
     assert!(
         requests.try_recv().is_err(),

@@ -2,8 +2,8 @@
 source: tui/src/keymap_setup.rs
 expression: "render_debug(&view, 80)"
 ---
-Keypress Inspector
-Press any key to see what Codex receives. Esc is inspected; Ctrl+C closes.
-Tip: Codex can only inspect keys your terminal sends.
+按键检查器
+按任意键查看 NaiCode 收到的内容；Esc 也会检测，Ctrl+C 关闭。
+提示：NaiCode 只能检测终端实际发送的按键。
 
-Waiting for a keypress...
+正在等待按键……

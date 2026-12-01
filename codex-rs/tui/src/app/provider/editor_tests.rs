@@ -61,7 +61,7 @@ async fn clearing_configured_url_keeps_the_form_open_until_corrected() {
         chat.handle_key_event(key.into());
     }
     assert!(rx.try_recv().is_err());
-    assert!(render_bottom_popup(chat, /*width*/ 72).contains("请 填 写  Base URL。"));
+    assert!(render_bottom_popup(chat, /*width*/ 72).contains("请填写 Base URL。"));
     for _ in 0..2 {
         let back = KeyEvent::new(KeyCode::Tab, KeyModifiers::SHIFT);
         chat.handle_key_event(back);
@@ -128,18 +128,18 @@ async fn entering_a_key_for_a_legacy_gateway_prompts_for_its_address() {
     chat.handle_paste("TEAM_KEY".into());
     chat.handle_key_event(KeyCode::Tab.into());
     chat.handle_key_event(KeyCode::Enter.into());
-    insta::assert_snapshot!(render_bottom_popup(chat, /*width*/ 72), @r"
-    Edit Team
+    insta::assert_snapshot!(render_bottom_popup(chat, /*width*/ 72), @"
+    编辑 Team
 
-      Name*  Team
+      名称*  Team
       Base URL*  https://gateway.example/v1
-      API key variable  $TEAM_KEY
-    › Save
-    Enter a base URL to use this API key variable.
+      API 密钥变量  $TEAM_KEY
+    › 保存
+    使用此 API 密钥变量前请先填写 Base URL。
 
-    * Required
-    Enter the environment variable name on the app server.
-    tab move · enter next/save · esc back
+    * 必填
+    填写应用服务器上的环境变量名。
+    tab 切换 · enter 下一项/保存 · esc 返回
     ");
 }
 

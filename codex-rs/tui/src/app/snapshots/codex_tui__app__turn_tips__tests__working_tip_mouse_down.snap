@@ -1,7 +1,6 @@
 ---
 source: tui/src/app/turn_tips_tests.rs
-assertion_line: 422
-expression: screen
+expression: "crate::chatwidget::tests::helpers::normalize_working_snapshot(screen)"
 ---
 Response row 0
 Response row 1
@@ -19,11 +18,11 @@ Response row 9
 
 
 
-• Working (0s • esc to interrupt)
-  └ Tip: Try /help.
+• 工作中 (0s • 按 esc 中断)
+  └ 提示： Try /help.
 
 
-› Ask Codex to do anything
+› 让 NaiCode 帮你做任何事
 
-  gpt-test default · /tmp/project
-  ? for shortcuts
+  gpt-test 默认 · /tmp/project
+  ? 查看快捷键

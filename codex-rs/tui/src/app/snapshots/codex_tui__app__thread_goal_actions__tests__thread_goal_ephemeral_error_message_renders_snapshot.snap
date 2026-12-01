@@ -4,6 +4,6 @@ expression: terminal.backend()
 ---
 
 
-■ Goals need a saved session. This session is temporary.
-Run `codex` to start a saved session, or `codex resume` / `/resume` to
-reopen one.
+■ 目标需要已保存的会话。当前会话是临时会话。
+请运行 `naicode` 开始一个已保存的会话，或运行 `naicode resume` / `/
+resume` 重新打开一个会话。

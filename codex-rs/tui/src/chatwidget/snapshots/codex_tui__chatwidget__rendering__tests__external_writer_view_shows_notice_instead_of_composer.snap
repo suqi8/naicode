@@ -4,8 +4,8 @@ expression: "rows.iter().map(|row| row.trim_end()).collect::<Vec<_>>().join(\"\\
 ---
 
 
-  🔒   This conversation is open in another app  r to retry
-      Close it there and press R to continue here.
+  🔒   此 会 话 已 在 另 一 个 应 用 中 打 开                     r 重 试
+      请 在 那 边 关 闭 后 ， 按  R 在 此 继 续 。
 
-   r retry   f fork   ←/esc command center   ⌃c/q exit   ⌃t
-  transcript
+   r 重 试    f 分 叉    ←/esc 指 挥 中 心    ⌃c/q 退 出    ⌃t 转 录 记
+  录

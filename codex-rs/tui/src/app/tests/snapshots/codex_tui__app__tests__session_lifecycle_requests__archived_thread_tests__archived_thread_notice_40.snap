@@ -2,10 +2,8 @@
 source: tui/src/app/tests/archived_thread_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, width)"
 ---
-  This thread was archived
-  u to unarchive
-  Press U to unarchive this thread and
-  continue here.
+  此会话已归档              u 取消归档
+  按 U 取消归档此会话并在此继续。
 
-   u unarchive   ←/esc command center
-  ⌃c/q exit   ⌃t transcript
+   u 取消归档   ←/esc 指挥中心   ⌃c/q 退
+  出   ⌃t 转录记录

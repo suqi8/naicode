@@ -2,13 +2,13 @@
 source: tui/src/analytics_tests.rs
 expression: output
 ---
-" Usage · Enterprise                                                                                 "
-"  1 Overview   2 Credits   3 Tokens   4 Plugins   5 Skills   6 Chats                                "
+" 用量 · Enterprise                                                                                  " Hidden by multi-width symbols: [(2, " "), (4, " ")]
+"  1 概览   2 积分   3 Token   4 插件   5 技能   6 会话                                              " Hidden by multi-width symbols: [(5, " "), (7, " "), (14, " "), (16, " "), (33, " "), (35, " "), (42, " "), (44, " "), (51, " "), (53, " ")]
 " ────────────────────────────────────────────────────────────────────────────────────────────────── "
-" r 7d/30d · Aug 27–Sep 2, 2026                                                                      "
+" r 7天/30天 · 2026年8月27日–9月2日                                                                  " Hidden by multi-width symbols: [(5, " "), (10, " "), (19, " "), (22, " "), (26, " "), (30, " "), (33, " ")]
 "                                                                                                    "
 "                                                                                                    "
-" 367.00 credits                                                                                     "
+" 367.00 积分                                                                                        " Hidden by multi-width symbols: [(9, " "), (11, " ")]
 "                                                                                                    "
 "   150                                                                     109.00                   "
 "                                                  85.00        75.00      ▅▅▅▅▅▅▅▅                  "
@@ -23,14 +23,14 @@ expression: output
 "  -150                                                                                              "
 "                                                                                                    "
 "                                                                                           ▲        "
-"          Aug 27       Aug 28       Aug 29       Aug 30       Aug 31        Sep 1        Sep 2      "
+"          8月27日      8月28日      8月29日      8月30日      8月31日      9月1日       9月2日      " Hidden by multi-width symbols: [(12, " "), (16, " "), (25, " "), (29, " "), (38, " "), (42, " "), (51, " "), (55, " "), (64, " "), (68, " "), (77, " "), (80, " "), (90, " "), (93, " ")]
 "                                                                                                    "
 " ────────────────────────────────────────────────────────                                           "
-" Sep 2 · -0.000004 credits                                                                          "
-" Product                                          Credits                                           "
+" 9月2日 · -0.000004 积分                                                                            " Hidden by multi-width symbols: [(3, " "), (6, " "), (21, " "), (23, " ")]
+" 产品                                                积分                                           " Hidden by multi-width symbols: [(2, " "), (4, " "), (54, " "), (56, " ")]
 " ● CLI                                          -0.000004                                           "
 " ● Desktop app                                       0.00                                           "
 " ● IDE extension                                     0.00                                           "
 " ● Web                                               0.00                                           "
-" ←/→ day · enter details · esc back                                                                 "
-" tab/1–6 report · z dashboard · ? help · R refresh                                                  "
+" ←/→ 日期 · enter 详情 · esc 返回                                                                   " Hidden by multi-width symbols: [(6, " "), (8, " "), (19, " "), (21, " "), (30, " "), (32, " ")]
+" tab/1–6 报告 · z 仪表盘 · ? 帮助 · R 刷新                                                          " Hidden by multi-width symbols: [(10, " "), (12, " "), (19, " "), (21, " "), (23, " "), (30, " "), (32, " "), (39, " "), (41, " ")]

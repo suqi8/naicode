@@ -114,8 +114,7 @@ impl ChatWidget {
             } else {
                 crate::text_formatting::truncate_text(&preview, /*max_graphemes*/ 80)
             };
-            let notice =
-                format!("无法确认“{preview}”是否已发送，未重新发送。");
+            let notice = format!("无法确认“{preview}”是否已发送，未重新发送。");
             self.add_info_message(notice, /*hint*/ None);
         }
         self.turn_lifecycle.restore_running(running, Instant::now());

@@ -263,11 +263,12 @@ async fn command_start_before_message_completion_does_not_duplicate_preamble() -
             .collect::<Vec<_>>()
             .join("\n");
         insta::allow_duplicates! {
-            insta::assert_snapshot!(transcript_snapshot, @r"
+            insta::assert_snapshot!(transcript_snapshot, @"
+
             • I’ll inspect the relevant streaming path first.
-            • Ran echo fixture-output
+            • 已运行 echo fixture-output
             • Finished.
-              Worked for [duration] • [completion time]
+              耗时 [duration] • [completion time]
             ");
         }
     }

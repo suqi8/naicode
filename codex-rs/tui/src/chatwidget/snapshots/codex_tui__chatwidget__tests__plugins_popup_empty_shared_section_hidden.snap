@@ -2,21 +2,21 @@
 source: tui/src/chatwidget/tests/popups_and_settings.rs
 expression: loaded_popup
 ---
-  Plugins
-  Workspace.
-  This section loaded successfully.
+  插件
+  工作区。
+  此分区已加载完成。
 
-   All Plugins   Installed (0)   OpenAI Curated   Workspace   Add Marketplace
+   全部插件   已安装（0）   OpenAI 精选   工作区   添加应用市场
 
-  Type to search plugins
+  输入以搜索插件
 
-› No workspace plugins available  No workspace directory plugins are available
-
-
+› 没有可用的工作区插件  工作区目录中没有可用的插件
 
 
 
 
 
 
-  ←/→ tabs · enter details · tab toggle · esc close
+
+
+  ←/→ 切换标签 · enter 详情 · tab 开关 · esc 关闭

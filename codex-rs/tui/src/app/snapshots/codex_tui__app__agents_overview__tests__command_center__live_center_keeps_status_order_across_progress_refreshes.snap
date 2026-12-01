@@ -3,41 +3,41 @@ source: tui/src/app/agent_center_tests.rs
 expression: "format!(\"Initial display:\\n{before}\\n\\nAfter subagents fail under Alpha and Ready task:\\n{after}\")"
 ---
 Initial display:
-  Agent command center  Group: Status  g
-   All 5   Needs you 1   Working 3   Ready 1   Inactive 0                          tab/⇧tab filter
+  智能体指挥中心  分组：状态  g
+   全部 5   待你处理 1   运行中 3   就绪 1   未活动 0                                tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                               │ Task details
-  Needs input  1                                          │
+      任务                                                │ 任务详情
+  待你处理  1                                             │
     ! Needs input                                         │ Alpha
-                                                          │ ● Working
-  Working  3                                              │
-    ● Bravo                                               │ Model: Unknown
-    ● Charlie                                             │ Reasoning: Unknown
+                                                          │ ● 运行中
+  运行中  3                                               │
+    ● Bravo                                               │ 模型：未知
+    ● Charlie                                             │ 推理：未知
   › ● Alpha                                               │
-                                                          │ Project
-  Ready  1                                                │ /tmp/project
+                                                          │ 项目
+  就绪  1                                                 │ /tmp/project
     ○ Ready task                                          │
-                                                          │ Prompt
+                                                          │ 提示词
                                                           │ Alpha
                                                           │
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建
 
 After subagents fail under Alpha and Ready task:
-  Agent command center  Group: Status  g
-   All 5   Needs you 1   Working 3   Ready 1   Inactive 0                          tab/⇧tab filter
+  智能体指挥中心  分组：状态  g
+   全部 5   待你处理 1   运行中 3   就绪 1   未活动 0                                tab/⇧tab 筛选
   ────────────────────────────────────────────────────────────────────────────────────────────────
-      Tasks                                               │ Task details
-  Needs input  1                                          │
+      任务                                                │ 任务详情
+  待你处理  1                                             │
     ! Needs input                                         │ Alpha
-                                                          │ ● Working
-  Working  3                                              │
-    ● 📌  Charlie                                          │ Model: Unknown
-  › ● Alpha                                               │ Reasoning: Unknown
+                                                          │ ● 运行中
+  运行中  3                                               │
+    ● 📌 Charlie                                          │ 模型：未知
+  › ● Alpha                                               │ 推理：未知
     ● Bravo                                               │
-                                                          │ Project
-  Ready  1                                                │ /tmp/project
-    ○ 📌  Ready task                                       │
-                                                          │ Prompt
+                                                          │ 项目
+  就绪  1                                                 │ /tmp/project
+    ○ 📌 Ready task                                       │
+                                                          │ 提示词
                                                           │ Progress update 3
                                                           │
-  ? help  esc back  ↑/↓ move  enter open  n new
+  ? 帮助  esc 返回  ↑/↓ 移动  enter 打开  n 新建

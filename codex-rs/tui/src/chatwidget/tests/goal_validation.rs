@@ -125,7 +125,7 @@ async fn goal_slash_command_preserves_large_pasted_objective() {
     chat.handle_paste(objective.clone());
 
     assert!(
-        chat.bottom_pane.composer_text().contains("[Pasted Content"),
+        chat.bottom_pane.composer_text().contains("[已粘贴 "),
         "expected large paste placeholder in composer"
     );
     submit_current_composer(&mut chat);
@@ -162,7 +162,7 @@ async fn goal_slash_command_emits_only_inserted_paste_text_element() {
     let thread_id = ThreadId::new();
     chat.thread_id = Some(thread_id);
     let paste = "x".repeat(1_001);
-    let placeholder = format!("[Pasted Content {} chars]", paste.chars().count());
+    let placeholder = format!("[已粘贴 {} 个字符]", paste.chars().count());
     chat.bottom_pane.set_composer_text(
         format!("/goal keep literal {placeholder} and "),
         Vec::new(),

@@ -2,12 +2,12 @@
 source: tui/src/app/daemon_menu_tests.rs
 expression: "render_bottom_popup(&app.chat_widget, 80)"
 ---
-  Daemon
-  Running daemon: v0.153.0
+  后台服务
+  运行中的后台服务：v0.153.0
 
 
-› 1. Install latest public stable
-  2. Use this CLI build
-  3. Restart background server
+› 1. 安装最新公开稳定版
+  2. 使用当前 CLI 构建
+  3. 重启后台服务
 
-  enter select · esc back
+  enter 选择 · esc 返回

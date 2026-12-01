@@ -154,10 +154,7 @@ mod tests {
 
     fn row_containing(buf: &Buffer, needle: &str) -> Option<u16> {
         (0..buf.area.height).find(|&y| {
-            let mut row = String::new();
-            for x in 0..buf.area.width {
-                row.push_str(buf[(x, y)].symbol());
-            }
+            let row = crate::test_cell_text::cells_text((0..buf.area.width).map(|x| &buf[(x, y)]));
             row.contains(needle)
         })
     }
@@ -173,11 +170,11 @@ mod tests {
         let mut buf = Buffer::empty(area);
         (&widget).render_ref(area, &mut buf);
 
-        let welcome_row = row_containing(&buf, "Welcome");
+        let welcome_row = row_containing(&buf, "欢迎使用");
         assert_eq!(welcome_row, Some(ANIMATION_HEIGHT + 1));
         widget.set_focused(/*focused*/ false);
         (&widget).render_ref(area, &mut buf);
-        assert_eq!(row_containing(&buf, "Welcome"), welcome_row);
+        assert_eq!(row_containing(&buf, "欢迎使用"), welcome_row);
     }
 
     #[test]
@@ -191,7 +188,7 @@ mod tests {
         let mut buf = Buffer::empty(area);
         (&widget).render_ref(area, &mut buf);
 
-        let welcome_row = row_containing(&buf, "Welcome");
+        let welcome_row = row_containing(&buf, "欢迎使用");
         assert_eq!(welcome_row, Some(0));
     }
 

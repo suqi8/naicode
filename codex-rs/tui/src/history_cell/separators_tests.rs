@@ -148,9 +148,9 @@ fn completion_wraps_metadata_and_preserves_unwrapped_raw_text() {
     let lines = cell.display_lines(/*width*/ 24);
     let rendered = lines.iter().map(ToString::to_string).collect::<Vec<_>>();
 
-    insta::assert_snapshot!(rendered.join("\n"), @r"
-    耗时 2m 5s • 2000年9月
-    6日 2:32 PM • 本地工
+    insta::assert_snapshot!(rendered.join("\n"), @"
+    耗时 2m 5s • 2000年9
+    月6日 2:32 PM • 本地工
     具：3 次调用（2.5s）
     ");
     insta::assert_snapshot!(cell.raw_lines()[0].to_string(), @"耗时 2m 5s • 2000年9月6日 2:32 PM • 本地工具：3 次调用（2.5s）");
@@ -175,15 +175,19 @@ fn completion_renders_with_dim_default_colors() {
     let mut buffer = Buffer::empty(area);
     cell.render(area, &mut buffer);
     let text_width = cell.display_lines(area.width)[0].width();
-    let styles = (0..text_width)
-        .map(|x| {
-            let rendered = &buffer[(x as u16, 0)];
-            (rendered.fg, rendered.bg, rendered.modifier)
-        })
-        .collect::<Vec<_>>();
+    // Wide (CJK) graphemes occupy two cells; ratatui resets the continuation cell, so only
+    // inspect the leading cell of each grapheme.
+    let mut styles = Vec::new();
+    let mut x = 0usize;
+    while x < text_width {
+        let rendered = &buffer[(x as u16, 0)];
+        styles.push((rendered.fg, rendered.bg, rendered.modifier));
+        x += unicode_width::UnicodeWidthStr::width(rendered.symbol()).max(1);
+    }
+    assert!(!styles.is_empty());
     assert_eq!(
         styles,
-        vec![(Color::Reset, Color::Reset, Modifier::DIM); text_width]
+        vec![(Color::Reset, Color::Reset, Modifier::DIM); styles.len()]
     );
 }
 
