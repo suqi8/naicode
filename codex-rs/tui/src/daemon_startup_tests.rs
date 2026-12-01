@@ -205,10 +205,7 @@ async fn daemon_feature_compatibility_respects_required_and_optional_attachment(
             let restartable = scenario != "unsupported RPC";
             if allow_embedded_fallback && !restartable {
                 let warning = result?.expect("optional attachment should fall back");
-                assert_eq!(
-                    warning,
-                    format!("未使用共享后台服务器运行：{reason}。")
-                );
+                assert_eq!(warning, format!("未使用共享后台服务器运行：{reason}。"));
             } else {
                 let error = result.unwrap_err();
                 assert_eq!(error.restart_features.is_some(), restartable);
@@ -410,15 +407,11 @@ fn daemon_eligibility_preserves_launch_options_and_explains_exclusions() {
 fn daemon_exclusion_warning_snapshot() {
     use crate::history_cell::HistoryCell;
     let cell = crate::history_cell::StartupWarningsCell::new(vec![
-        "未使用共享后台服务器运行：--strict-config 需要嵌入模式。"
-            .into(),
-        format!(
-            "未使用共享后台服务器运行：{} 需要嵌入模式。",
-            daemon_startup::WSL_DRVFS_EXCLUSION
-        ),
-        format!(
-            "未使用共享后台服务器运行：{} 需要嵌入模式。",
-            daemon_startup::GATEWAY_SIGN_IN_EXCLUSION
+        daemon_startup::exclusion_warning("--strict-config"),
+        daemon_startup::exclusion_warning(daemon_startup::WSL_DRVFS_EXCLUSION),
+        daemon_startup::exclusion_warning(daemon_startup::GATEWAY_SIGN_IN_EXCLUSION),
+        daemon_startup::exclusion_warning(
+            daemon_startup::DaemonExclusion::WindowsDetachRestricted.label(),
         ),
     ]);
     let text = cell
