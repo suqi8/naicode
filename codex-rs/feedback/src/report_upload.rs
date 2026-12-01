@@ -4,7 +4,6 @@ use std::time::Duration;
 use anyhow::Context;
 use anyhow::Result;
 use anyhow::anyhow;
-use codex_http_client::ClientRouteClass;
 use codex_http_client::HttpClientFactory;
 use codex_http_client::RouteAwareClientPool;
 use codex_protocol::protocol::SessionSource;
@@ -16,11 +15,11 @@ use sentry::protocol::EnvelopeItem;
 use sentry::types::Dsn;
 use sentry::types::Uuid;
 
+use crate::FEEDBACK_UPLOAD_DISABLED_MESSAGE;
 use crate::FeedbackAttachment;
 use crate::FeedbackSnapshot;
 use crate::MAX_DECODED_UPLOAD_BYTES;
 use crate::MAX_EVENT_BYTES;
-use crate::SENTRY_DSN;
 use crate::upload;
 
 // Background parts must tolerate slow links without inheriting the interactive
@@ -48,16 +47,9 @@ pub struct FeedbackTransport {
 }
 
 impl FeedbackTransport {
-    pub fn new(http_client_factory: HttpClientFactory) -> Result<Self> {
-        Ok(Self {
-            client_pool: RouteAwareClientPool::new_without_redirects_or_request_logging(
-                http_client_factory,
-                ClientRouteClass::Other,
-            ),
-            dsn: SENTRY_DSN
-                .parse()
-                .map_err(|_| anyhow!("invalid feedback DSN"))?,
-        })
+    /// 上游用它把报告发到 OpenAI 的 Sentry。NaiCode 不上传反馈，始终返回错误。
+    pub fn new(_http_client_factory: HttpClientFactory) -> Result<Self> {
+        Err(anyhow!(FEEDBACK_UPLOAD_DISABLED_MESSAGE))
     }
 
     /// Make one attempt. Callers own retry decisions and must retain the same bytes.

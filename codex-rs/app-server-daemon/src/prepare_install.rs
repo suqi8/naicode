@@ -159,11 +159,7 @@ async fn prepare_from_package(
     let version = manifest.version.to_string();
     let target = platform_target()?;
     let mut metadata: serde_json::Value = serde_json::from_slice(&manifest_bytes)?;
-    let entrypoint = if cfg!(windows) {
-        "bin/codex.exe"
-    } else {
-        "bin/codex"
-    };
+    let entrypoint = codex_install_context::PACKAGE_ENTRYPOINT;
     let source_entrypoint = metadata["entrypoint"].as_str().unwrap_or_default();
     let winget = cfg!(windows)
         && metadata["layoutVersion"] == 1
@@ -258,7 +254,9 @@ async fn prepare_from_package(
             (staged_exe, Path::new(entrypoint)),
             (
                 Path::new(CODE_MODE_HOST_EXECUTABLE_NAME),
-                Path::new("bin").join(CODE_MODE_HOST_EXECUTABLE_NAME).as_path(),
+                Path::new("bin")
+                    .join(CODE_MODE_HOST_EXECUTABLE_NAME)
+                    .as_path(),
             ),
         ] {
             windows::publish_release(&stage.path().join(from), &stage.path().join(to)).await?;
@@ -313,8 +311,17 @@ async fn prepare_from_package(
         );
     } else {
         #[cfg(unix)]
-        if !stage.path().join("codex").exists() {
-            std::os::unix::fs::symlink("bin/codex", stage.path().join("codex"))?;
+        if !stage
+            .path()
+            .join(codex_install_context::PACKAGE_ENTRYPOINT_ALIAS)
+            .exists()
+        {
+            std::os::unix::fs::symlink(
+                codex_install_context::PACKAGE_ENTRYPOINT,
+                stage
+                    .path()
+                    .join(codex_install_context::PACKAGE_ENTRYPOINT_ALIAS),
+            )?;
         }
         #[cfg(windows)]
         windows::publish_release(stage.path(), &release).await?;
@@ -443,8 +450,9 @@ fn package_tree(
         let relative = path.strip_prefix(root)?;
         // The Unix installer adds this alias outside the package layout.
         if cfg!(unix)
-            && relative == Path::new("codex")
-            && std::fs::read_link(&path).ok().as_deref() == Some(Path::new("bin/codex"))
+            && relative == Path::new(codex_install_context::PACKAGE_ENTRYPOINT_ALIAS)
+            && std::fs::read_link(&path).ok().as_deref()
+                == Some(Path::new(codex_install_context::PACKAGE_ENTRYPOINT))
         {
             continue;
         }
@@ -511,23 +519,14 @@ fn stable_version(value: &str) -> Option<semver::Version> {
 fn validate_package(root: &Path, entrypoint: &str) -> Result<()> {
     let code_mode_host = Path::new(entrypoint).with_file_name(CODE_MODE_HOST_EXECUTABLE_NAME);
     let code_mode_host = code_mode_host.to_string_lossy();
-    let mut names = vec![
-        "codex-package.json",
-        entrypoint,
-        code_mode_host.as_ref(),
-        if cfg!(windows) {
-            "codex-path/rg.exe"
-        } else {
-            "codex-path/rg"
-        },
-    ];
+    // NaiCode 发布包不带上游打包的 codex-path/rg 和 Linux 的 codex-resources/bwrap
+    // （运行时会回落到系统里的 rg / bwrap），所以这里不把它们当必需文件。
+    let mut names = vec!["codex-package.json", entrypoint, code_mode_host.as_ref()];
     if cfg!(windows) {
         names.extend([
             "codex-resources/naicode-command-runner.exe",
             "codex-resources/naicode-windows-sandbox-setup.exe",
         ]);
-    } else if cfg!(target_os = "linux") {
-        names.push("codex-resources/bwrap");
     }
     for name in names {
         if !root.join(name).is_file() {

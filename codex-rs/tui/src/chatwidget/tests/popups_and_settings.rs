@@ -4332,9 +4332,9 @@ async fn feedback_stops_before_collecting_a_note_when_no_destination_is_availabl
     assert!(chat.bottom_pane.no_modal_or_popup_active());
     let messages = lines_to_single_string(&drain_insert_history(&mut rx).concat());
     insta::assert_snapshot!(messages.trim(), @"
-    • Feedback is unavailable in Cloud threads.
+    • 云端会话线程中无法使用反馈。
 
-    • Feedback uploads are disabled, and saving a ZIP requires a local app server.
+    • 远程会话里没法保存反馈 ZIP。请到 https://github.com/suqi8/naicode/issues 提 issue。
     ");
 }
 

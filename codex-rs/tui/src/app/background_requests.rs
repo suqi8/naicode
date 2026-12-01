@@ -696,7 +696,10 @@ impl App {
             Ok(FeedbackReceipt::Saved { path }) => {
                 self.chat_widget
                     .add_to_history(history_cell::new_info_event(
-                        format!("反馈 ZIP 已保存到 {path}"),
+                        format!(
+                            "反馈 ZIP 已保存到 {path}。可以到 {} 提 issue 并附上这个文件。",
+                            codex_feedback::NAICODE_ISSUES_URL
+                        ),
                         /*hint*/ None,
                     ))
             }

@@ -404,7 +404,14 @@ impl FeedbackNoteView {
             IntroContent::DisclosureOnly => Vec::new(),
         };
         match self.upload_audience {
-            None => lines.push("反馈上传已停用。".dim().into()),
+            None => lines.push(
+                format!(
+                    "NaiCode 不上传反馈。保存 ZIP 后，可以到 {} 提 issue 并附上。",
+                    codex_feedback::NAICODE_ISSUES_URL
+                )
+                .dim()
+                .into(),
+            ),
             Some(FeedbackAudience::OpenAiEmployee) => {
                 lines.push(
                     "发送给 OpenAI 的反馈可能会被用于改进其模型和产品"
