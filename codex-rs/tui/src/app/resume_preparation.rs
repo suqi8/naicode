@@ -191,18 +191,14 @@ impl App {
                         (thread, true)
                     }
                     Err(read_err) => {
-                        self.add_session_picker_error(format!(
-                            "无法加载对话历史：{read_err}"
-                        ));
+                        self.add_session_picker_error(format!("无法加载对话历史：{read_err}"));
                         return Err(AppRunControl::Continue);
                     }
                 }
             }
             Err(err) => {
                 let path_display = target_session.display_label();
-                self.add_session_picker_error(format!(
-                    "无法从 {path_display} 恢复会话：{err}"
-                ));
+                self.add_session_picker_error(format!("无法从 {path_display} 恢复会话：{err}"));
                 return Err(AppRunControl::Continue);
             }
         };

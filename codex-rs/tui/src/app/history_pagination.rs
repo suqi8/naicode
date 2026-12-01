@@ -183,10 +183,8 @@ impl App {
             && !self.scrollback_has_older_history
         {
             self.cancel_transcript_browsing(tui);
-            self.chat_widget.add_info_message(
-                "没有可编辑的上一条消息。".to_string(),
-                /*hint*/ None,
-            );
+            self.chat_widget
+                .add_info_message("没有可编辑的上一条消息。".to_string(), /*hint*/ None);
         }
 
         if tui.is_owned_screen() {

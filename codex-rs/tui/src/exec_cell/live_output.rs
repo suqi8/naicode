@@ -146,9 +146,7 @@ impl LiveCommandOutput {
                 self.head
                     .iter()
                     .map(|line| Cow::Borrowed(line.as_str()))
-                    .chain((omitted > 0).then(|| {
-                        Cow::Owned(format!("… +{omitted} 行"))
-                    }))
+                    .chain((omitted > 0).then(|| Cow::Owned(format!("… +{omitted} 行"))))
                     .chain(self.tail.iter().map(|line| Cow::Borrowed(line.as_str())))
                     .chain(
                         self.has_partial_line
@@ -223,8 +221,8 @@ impl LiveCommandOutputLine {
 
     /// Renders the retained line, closing truncated ANSI sequences before the omission marker.
     fn render(&self) -> String {
-        let omission_marker = (self.omitted_bytes > 0)
-            .then(|| format!("... 已省略 {} 字节 ...", self.omitted_bytes));
+        let omission_marker =
+            (self.omitted_bytes > 0).then(|| format!("... 已省略 {} 字节 ...", self.omitted_bytes));
         let mut line = String::with_capacity(
             self.head
                 .len()

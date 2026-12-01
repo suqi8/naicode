@@ -156,9 +156,7 @@ fn recovery_view(
         header.push(Paragraph::new(
             "这些设置会持久保存，可能导致其他客户端的功能被禁用。重启可能会中断进行中或排队中的工作。"
         ).wrap(Wrap { trim: false }));
-        header.push(Line::from(
-            "重启后将使用以下共享功能设置：",
-        ));
+        header.push(Line::from("重启后将使用以下共享功能设置："));
         let mut remaining = features.iter();
         for (name, enabled) in remaining.by_ref().take(3) {
             header.push(Line::from(format!("  {name} = {enabled}").dim()));

@@ -69,8 +69,7 @@ const PERSONAL_MARKETPLACE_RELATIVE_PATH: &str = ".agents/plugins/marketplace.js
 const REMOTE_LOADING_TAB_ID_PREFIX: &str = "remote-loading:";
 const REMOTE_EMPTY_TAB_ID_PREFIX: &str = "remote-empty:";
 const REMOTE_ERROR_TAB_ID_PREFIX: &str = "remote-error:";
-const OPENAI_CURATED_LOADING_DESCRIPTION: &str =
-    "OpenAI 精选插件加载完成后会更新";
+const OPENAI_CURATED_LOADING_DESCRIPTION: &str = "OpenAI 精选插件加载完成后会更新";
 const WORKSPACE_SECTION_TAB_ORDER: u8 = 0;
 const SHARED_WITH_ME_SECTION_TAB_ORDER: u8 = 1;
 const SHARED_WITH_ME_LINK_SECTION_TAB_ORDER: u8 = 2;
@@ -369,9 +368,7 @@ impl ChatWidget {
             )),
             items: vec![SelectionItem {
                 name: "正在添加应用市场...".to_string(),
-                description: Some(
-                    "应用市场安装完成后会更新".to_string(),
-                ),
+                description: Some("应用市场安装完成后会更新".to_string()),
                 is_disabled: true,
                 ..Default::default()
             }],
@@ -411,12 +408,8 @@ impl ChatWidget {
             items: vec![
                 SelectionItem {
                     name: "移除应用市场".to_string(),
-                    description: Some(
-                        "从可用插件列表中移除此应用市场".to_string(),
-                    ),
-                    selected_description: Some(
-                        "从可用插件列表中移除此应用市场".to_string(),
-                    ),
+                    description: Some("从可用插件列表中移除此应用市场".to_string()),
+                    selected_description: Some("从可用插件列表中移除此应用市场".to_string()),
                     actions: vec![Box::new(move |tx| {
                         tx.send(AppEvent::OpenMarketplaceRemoveLoading {
                             marketplace_display_name: marketplace_display_name.clone(),
@@ -794,10 +787,7 @@ impl ChatWidget {
             {
                 ("OpenAI 精选不可用", section_error.message.as_str())
             } else {
-                (
-                    "没有可用的 OpenAI 精选插件",
-                    "没有可用的 OpenAI 精选插件",
-                )
+                ("没有可用的 OpenAI 精选插件", "没有可用的 OpenAI 精选插件")
             };
         let mut curated_items = self.plugin_selection_items(
             curated_entries,
@@ -886,15 +876,12 @@ impl ChatWidget {
             let header = if self.newly_installed_marketplace_tab_id.as_deref() == Some(&tab_id) {
                 plugins_header(
                     format!("{label} 安装成功。"),
-                    "选择要使用的插件，按 Enter 安装或查看详情。"
-                        .to_string(),
+                    "选择要使用的插件，按 Enter 安装或查看详情。".to_string(),
                 )
             } else {
                 plugins_header(
                     format!("{label}。"),
-                    format!(
-                        "已安装 {marketplace_installed}/{marketplace_total} 个 {label} 插件。"
-                    ),
+                    format!("已安装 {marketplace_installed}/{marketplace_total} 个 {label} 插件。"),
                 )
             };
             additional_tabs.push((
@@ -951,9 +938,7 @@ impl ChatWidget {
             ),
             items: vec![SelectionItem {
                 name: "添加应用市场".to_string(),
-                description: Some(
-                    "输入 owner/repo、Git URL 或本地应用市场路径".to_string(),
-                ),
+                description: Some("输入 owner/repo、Git URL 或本地应用市场路径".to_string()),
                 selected_description: Some("按 Enter 输入应用市场来源".to_string()),
                 actions: vec![Box::new(|tx| {
                     tx.send(AppEvent::OpenMarketplaceAddPrompt);
@@ -1027,9 +1012,7 @@ impl ChatWidget {
             if plugin.summary.install_policy == PluginInstallPolicy::InstalledByDefault {
                 items.push(SelectionItem {
                     name: "由管理员安装".to_string(),
-                    description: Some(
-                        "此插件由工作区管理员安装".to_string(),
-                    ),
+                    description: Some("此插件由工作区管理员安装".to_string()),
                     is_disabled: true,
                     ..Default::default()
                 });
@@ -1055,9 +1038,7 @@ impl ChatWidget {
             } else {
                 items.push(SelectionItem {
                     name: "卸载插件".to_string(),
-                    description: Some(
-                        "此远程插件未提供卸载标识".to_string(),
-                    ),
+                    description: Some("此远程插件未提供卸载标识".to_string()),
                     is_disabled: true,
                     ..Default::default()
                 });
@@ -1072,9 +1053,7 @@ impl ChatWidget {
         } else if plugin.summary.install_policy == PluginInstallPolicy::NotAvailable {
             items.push(SelectionItem {
                 name: "安装插件".to_string(),
-                description: Some(
-                    "无法从此应用市场安装此插件".to_string(),
-                ),
+                description: Some("无法从此应用市场安装此插件".to_string()),
                 is_disabled: true,
                 ..Default::default()
             });
@@ -1750,10 +1729,7 @@ fn remote_section_empty_tab(
     SelectionTab {
         id: format!("{REMOTE_EMPTY_TAB_ID_PREFIX}{id}"),
         label: label.to_string(),
-        header: plugins_header(
-            format!("{label}。"),
-            "此分区已加载完成。".to_string(),
-        ),
+        header: plugins_header(format!("{label}。"), "此分区已加载完成。".to_string()),
         items: vec![SelectionItem {
             name: item_name.to_string(),
             description: Some(item_description.to_string()),

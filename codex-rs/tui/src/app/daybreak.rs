@@ -22,9 +22,8 @@ impl App {
             && (!self.chat_widget.daybreak_account_eligible()
                 || !crate::daybreak::available(&self.chat_widget.model_catalog().models))
         {
-            self.chat_widget.add_error_message(
-                "无法确认此账号是否可用 Daybreak。".into(),
-            );
+            self.chat_widget
+                .add_error_message("无法确认此账号是否可用 Daybreak。".into());
             return false;
         }
         match app_server
@@ -47,17 +46,15 @@ impl App {
                         })
                         .await;
                 if let Err(error) = response {
-                    self.chat_widget.add_error_message(format!(
-                        "为此会话保存 Daybreak 设置失败：{error}"
-                    ));
+                    self.chat_widget
+                        .add_error_message(format!("为此会话保存 Daybreak 设置失败：{error}"));
                     return false;
                 }
             }
             Ok(_) => {}
             Err(error) => {
-                self.chat_widget.add_error_message(format!(
-                    "读取会话以保存 Daybreak 设置失败：{error}"
-                ));
+                self.chat_widget
+                    .add_error_message(format!("读取会话以保存 Daybreak 设置失败：{error}"));
                 return false;
             }
         }
@@ -79,11 +76,7 @@ impl App {
             serde_json::json!(enabled),
         )];
         match self
-            .persist_model_defaults(
-                app_server.request_handle(),
-                edits,
-                "默认 Daybreak 偏好",
-            )
+            .persist_model_defaults(app_server.request_handle(), edits, "默认 Daybreak 偏好")
             .await
         {
             Ok(()) => match crate::config_update::read_effective_config(
@@ -104,13 +97,13 @@ impl App {
                         .and_then(serde_json::Value::as_bool)
                         .unwrap_or(false)
                 }
-                Err(error) => self.chat_widget.add_error_message(format!(
-                    "读取默认 Daybreak 偏好失败：{error}"
-                )),
+                Err(error) => self
+                    .chat_widget
+                    .add_error_message(format!("读取默认 Daybreak 偏好失败：{error}")),
             },
-            Err(error) => self.chat_widget.add_error_message(format!(
-                "保存默认 Daybreak 偏好失败：{error}"
-            )),
+            Err(error) => self
+                .chat_widget
+                .add_error_message(format!("保存默认 Daybreak 偏好失败：{error}")),
         }
         self.chat_widget.add_info_message(
             format!(

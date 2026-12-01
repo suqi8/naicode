@@ -176,10 +176,9 @@ impl ConfigEditor {
             }
             .to_string(),
             Self::CopyOnSelect => match tui.copy_on_select {
-                CopyOnSelect::Auto => format!(
-                    "自动 · {}",
-                    if status.copy_on_select { "开" } else { "关" }
-                ),
+                CopyOnSelect::Auto => {
+                    format!("自动 · {}", if status.copy_on_select { "开" } else { "关" })
+                }
                 CopyOnSelect::Always => "开".to_string(),
                 CopyOnSelect::Never => "关".to_string(),
             },

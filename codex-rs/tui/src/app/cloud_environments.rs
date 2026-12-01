@@ -23,10 +23,7 @@ pub(super) fn cloud_environment_picker(
 ) -> SelectionViewParams {
     let (environments, subtitle) = match result {
         Ok(environments) => (environments, None),
-        Err(error) => (
-            Vec::new(),
-            Some(format!("{error}。你仍可使用默认环境。")),
-        ),
+        Err(error) => (Vec::new(), Some(format!("{error}。你仍可使用默认环境。"))),
     };
     let choices = std::iter::once((
         "默认".to_string(),

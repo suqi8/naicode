@@ -425,9 +425,7 @@ impl ChatWidget {
                 && self.current_model() != LUNA_RESERVE_MODEL
             {
                 content.title = "已达到用量上限".to_string();
-                content.description =
-                    "套餐内用量已用完，请选择下方选项继续。"
-                        .to_string();
+                content.description = "套餐内用量已用完，请选择下方选项继续。".to_string();
             }
             content
         });

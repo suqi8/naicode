@@ -657,9 +657,7 @@ impl App {
             .map(ThreadEventChannel::attachment);
         interrupt_for_close(app_server, thread_id, turn_id, attachment)
             .await
-            .map_err(|err| {
-                format!("关闭侧边对话 {thread_id} 失败；它仍处于打开状态：{err}")
-            })
+            .map_err(|err| format!("关闭侧边对话 {thread_id} 失败；它仍处于打开状态：{err}"))
     }
 
     async fn keep_side_thread_visible_after_cleanup_failure(
@@ -945,8 +943,7 @@ impl App {
                 let forked = fork.thread;
                 let child_thread_id = forked.session.thread_id;
                 if let Err(err) = fork.boundary {
-                    let message =
-                        format!("准备侧边对话 {child_thread_id} 失败：{err}");
+                    let message = format!("准备侧边对话 {child_thread_id} 失败：{err}");
                     let discarded = self.discard_side_thread(app_server, child_thread_id).await;
                     if let Some(pending) = self
                         .sidebars
@@ -1045,9 +1042,8 @@ impl App {
                         );
                     }
                     self.restore_side_user_message(user_message.take());
-                    self.chat_widget.add_error_message(format!(
-                        "切换到侧边对话 {child_thread_id} 失败：{err}"
-                    ));
+                    self.chat_widget
+                        .add_error_message(format!("切换到侧边对话 {child_thread_id} 失败：{err}"));
                     return;
                 }
                 if self.active_thread_id == Some(child_thread_id) {

@@ -263,12 +263,16 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some(SAFETY_BUFFERING_PROMPT_VIEW_ID),
             header: Box::new(SafetyBufferingHeader(vec![
-                    "停止本次尝试并重试？".bold().into(),
-                    Line::default(),
-                    "这会停止当前尝试，并在新线程中重试。已经做出的文件改动或其他操作会保留。".dim().into(),
-                    Line::default(),
-                    format!("你的消息将改用 {model_name} 重新发送，它在复杂任务上的能力可能较弱。").dim().into(),
-                ])),
+                "停止本次尝试并重试？".bold().into(),
+                Line::default(),
+                "这会停止当前尝试，并在新线程中重试。已经做出的文件改动或其他操作会保留。"
+                    .dim()
+                    .into(),
+                Line::default(),
+                format!("你的消息将改用 {model_name} 重新发送，它在复杂任务上的能力可能较弱。")
+                    .dim()
+                    .into(),
+            ])),
             footer_hint: Some(Line::default()),
             items: vec![
                 SelectionItem {

@@ -101,8 +101,7 @@ async fn save_feedback_zip(
     codex_home: Option<&AppServerPath>,
     params: FeedbackUploadParams,
 ) -> Result<FeedbackReceipt> {
-    let home = codex_home
-        .ok_or_else(|| eyre!("app server 未报告其 NaiCode 主目录"))?;
+    let home = codex_home.ok_or_else(|| eyre!("app server 未报告其 NaiCode 主目录"))?;
     let directory = home.join(FEEDBACK_DIR);
     fs.fs_create_directory_all_path(&directory)
         .await

@@ -763,8 +763,7 @@ async fn reconnect_allows_slow_hydration_but_bounds_a_stalled_server() -> Result
                 assert!(notice.contains("按 U 取消归档"));
             } else {
                 let history = drain_history(&mut app, &mut tui, &mut session, &mut events).await?;
-                let history =
-                    &history[history.find("• 此对话不可用").unwrap()..];
+                let history = &history[history.find("• 此对话不可用").unwrap()..];
                 assert_snapshot!(
                     "unavailable_conversation",
                     format!(

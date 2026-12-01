@@ -1630,8 +1630,7 @@ mod tests {
             PluginRemoteSectionError {
                 section_id: "shared-with-me".to_string(),
                 label: "与我共享".to_string(),
-                message: "请为本次 NaiCode 会话启用插件共享以加载共享插件"
-                    .to_string(),
+                message: "请为本次 NaiCode 会话启用插件共享以加载共享插件".to_string(),
             }
         );
     }

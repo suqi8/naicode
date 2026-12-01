@@ -276,9 +276,7 @@ async fn execute(
                 async {
                     super::side::interrupt_for_close(&mut view, target, turn, attachment)
                         .await
-                        .map_err(|err| {
-                            format!("中断侧边对话 {target} 失败：{err}")
-                        })?;
+                        .map_err(|err| format!("中断侧边对话 {target} 失败：{err}"))?;
                     view.thread_unsubscribe(target)
                         .await
                         .map_err(|err| format!("关闭侧边对话 {target} 失败：{err}"))

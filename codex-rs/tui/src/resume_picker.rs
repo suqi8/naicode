@@ -1935,8 +1935,7 @@ impl PickerState {
                 }
                 self.pagination.next_cursor = next_cursor;
                 self.continue_search_if_needed();
-                self.inline_error =
-                    Some("有一个后端加载失败。请重新打开选择器重试。".into());
+                self.inline_error = Some("有一个后端加载失败。请重新打开选择器重试。".into());
                 self.request_frame();
             }
             BackgroundEvent::Page {
@@ -4202,12 +4201,7 @@ fn render_empty_state_line(state: &PickerState) -> Line<'static> {
 
     if state.pagination.is_loading() {
         if state.all_rows.is_empty() && state.pagination.num_scanned_files == 0 {
-            return vec![
-                "正在加载会话…"
-                    .set_style(secondary_text_style())
-                    .italic(),
-            ]
-            .into();
+            return vec!["正在加载会话…".set_style(secondary_text_style()).italic()].into();
         }
         return vec![
             "正在加载更早的会话…"

@@ -701,10 +701,7 @@ async fn startup_session_cwd_without_metadata_is_rejected() -> color_eyre::Resul
     .await
     .expect_err("session cwd should require saved metadata");
 
-    assert_eq!(
-        error.to_string(),
-        "无法确定所选会话记录的工作目录"
-    );
+    assert_eq!(error.to_string(), "无法确定所选会话记录的工作目录");
     Ok(())
 }
 

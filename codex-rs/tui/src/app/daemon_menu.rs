@@ -59,9 +59,7 @@ impl App {
             self.app_server_target,
             AppServerTarget::Remote { .. } | AppServerTarget::Cloud
         ) {
-            Some(
-                "请在该服务所在的主机上管理它。远程连接无法使用本地后台服务更新。",
-            )
+            Some("请在该服务所在的主机上管理它。远程连接无法使用本地后台服务更新。")
         } else if self.daemon_cli_executable.is_none() {
             Some("请运行 NaiCode CLI，才能在此菜单中管理后台服务。")
         } else {
@@ -84,10 +82,7 @@ impl App {
             .is_some()
         });
         let mut items: Vec<SelectionItem> = [
-            (
-                DaemonUpdateSource::PublicStable,
-                "安装最新公开稳定版",
-            ),
+            (DaemonUpdateSource::PublicStable, "安装最新公开稳定版"),
             (DaemonUpdateSource::ThisCli, "使用当前 CLI 构建"),
         ]
         .into_iter()
@@ -120,10 +115,7 @@ impl App {
                 .remote_connection
                 .as_ref()
                 .filter(|connection| connection.is_local_daemon && !connection.is_managed_daemon)
-                .map(|_| {
-                    "NaiCode 尚未确认由其管理此服务。请在启动它的位置重启。"
-                        .to_string()
-                }),
+                .map(|_| "NaiCode 尚未确认由其管理此服务。请在启动它的位置重启。".to_string()),
             actions: vec![Box::new(|tx| tx.send(AppEvent::ConfirmDaemonRestart))],
             dismiss_on_select: true,
             ..Default::default()
@@ -180,12 +172,20 @@ impl App {
             return;
         }
         let mut explanation = match source {
-            DaemonUpdateSource::PublicStable => "安装最新的公开稳定版。恢复正式版更新，并保留你的自动更新设置。".to_string(),
+            DaemonUpdateSource::PublicStable => {
+                "安装最新的公开稳定版。恢复正式版更新，并保留你的自动更新设置。".to_string()
+            }
             DaemonUpdateSource::ThisCli => {
                 let version = codex_install_context::InstallContext::current()
                     .package_manifest()
-                    .map_or_else(|| CODEX_CLI_VERSION.to_string(), |manifest| manifest.version.to_string());
-                format!("使用来自 {} 的当前 CLI 安装包 v{version}。将复制完整安装包，并固定版本以免被自动更新。", executable.display())
+                    .map_or_else(
+                        || CODEX_CLI_VERSION.to_string(),
+                        |manifest| manifest.version.to_string(),
+                    );
+                format!(
+                    "使用来自 {} 的当前 CLI 安装包 v{version}。将复制完整安装包，并固定版本以免被自动更新。",
+                    executable.display()
+                )
             }
         };
         explanation.push_str("\n这可能会重启后台服务，并中断正在进行或排队的工作。\nNaiCode 将退出并在此终端中执行更新，完成后请重新启动。");

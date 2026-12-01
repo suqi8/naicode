@@ -21,9 +21,7 @@ impl ChatWidget {
 
     pub(super) fn request_working_directory_change(&mut self, path: &str) {
         if !self.is_session_configured() {
-            self.add_error_message(
-                "会话启动后才能更改其工作目录。".to_string(),
-            );
+            self.add_error_message("会话启动后才能更改其工作目录。".to_string());
             return;
         }
 
@@ -31,8 +29,7 @@ impl ChatWidget {
             return;
         };
         if !self.can_change_working_directory(thread_id) {
-            let message =
-                "更改目录需要主会话处于空闲状态，且没有排队的输入。";
+            let message = "更改目录需要主会话处于空闲状态，且没有排队的输入。";
             self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
                 history_cell::new_error_event(message.to_string()),
             )));

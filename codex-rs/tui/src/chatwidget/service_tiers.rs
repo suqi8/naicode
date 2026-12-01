@@ -60,9 +60,7 @@ impl ChatWidget {
                     tier: command.id,
                 });
             } else {
-                self.add_error_message(
-                    "请先打开 Cloud 会话，再选择速度。".into(),
-                );
+                self.add_error_message("请先打开 Cloud 会话，再选择速度。".into());
             }
             return;
         }

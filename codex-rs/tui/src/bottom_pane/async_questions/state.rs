@@ -123,10 +123,8 @@ impl AsyncQuestions {
         // Only model-authored content that has been painted may become user authorization.
         let index = self.selected_option_index().unwrap_or(0);
         if !self.focus_is_notes() && !self.option_fully_seen(index) {
-            self.composer.show_footer_flash(
-                "请滚动读完整个选项".into(),
-                Duration::from_secs(5),
-            );
+            self.composer
+                .show_footer_flash("请滚动读完整个选项".into(), Duration::from_secs(5));
             return;
         }
         let text = if self.focus_is_notes() {
@@ -143,10 +141,8 @@ impl AsyncQuestions {
             .into_text()
             .unwrap_or_default();
         if reply.chars().count() > codex_protocol::user_input::MAX_USER_INPUT_TEXT_CHARS {
-            self.composer.show_footer_flash(
-                "回答过长，请缩短后再发送".into(),
-                Duration::from_secs(5),
-            );
+            self.composer
+                .show_footer_flash("回答过长，请缩短后再发送".into(), Duration::from_secs(5));
         } else {
             self.submission = Some(QuestionSubmission::Submit(reply));
         }

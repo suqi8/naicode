@@ -100,9 +100,7 @@ impl ExperimentalFeaturesView {
 
     fn header(&self, width: u16) -> impl Renderable {
         let mut header = ColumnRenderable::new();
-        header.push(
-            Paragraph::new(Line::from("实验性功能".bold())).wrap(Wrap { trim: false }),
-        );
+        header.push(Paragraph::new(Line::from("实验性功能".bold())).wrap(Wrap { trim: false }));
         for text in [
             "已勾选的功能在配置中处于开启状态。部分实验性功能仅在新任务中或重启 NaiCode 服务后生效。",
             self.discovery_status.as_str(),
@@ -234,10 +232,9 @@ impl BottomPaneView for ExperimentalFeaturesView {
             let result = match receiver.try_recv() {
                 Ok(result) => result,
                 Err(oneshot::error::TryRecvError::Empty) => return false,
-                Err(oneshot::error::TryRecvError::Closed) => Err(
-                    "保存被中断。请重新打开 /experimental 查看已配置的值。"
-                        .to_string(),
-                ),
+                Err(oneshot::error::TryRecvError::Closed) => {
+                    Err("保存被中断。请重新打开 /experimental 查看已配置的值。".to_string())
+                }
             };
             self.write_rx = None;
             match result {
@@ -272,9 +269,7 @@ impl BottomPaneView for ExperimentalFeaturesView {
         let result = match receiver.try_recv() {
             Ok(result) => result,
             Err(oneshot::error::TryRecvError::Empty) => return false,
-            Err(oneshot::error::TryRecvError::Closed) => {
-                Err("实验功能发现被中断".to_string())
-            }
+            Err(oneshot::error::TryRecvError::Closed) => Err("实验功能发现被中断".to_string()),
         };
         self.catalog_rx = None;
         match result {

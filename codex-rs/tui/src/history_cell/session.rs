@@ -68,7 +68,9 @@ pub(crate) fn codex_title(version: &str) -> Vec<Span<'static>> {
     vec![
         Span::styled(
             "▰▰ NAICODE ▰▰",
-            Style::default().fg(product_palette::current().accent).bold(),
+            Style::default()
+                .fg(product_palette::current().accent)
+                .bold(),
         ),
         "  ".into(),
         "酸奶中转站".fg(accent_color()).bold(),
@@ -419,7 +421,9 @@ impl HistoryCell for SessionHeaderHistoryCell {
         let width = usize::from(width);
         let mut lines = vec![Line::default()];
         if self.logo_art && width >= NAICODE_ART_WIDTH + 2 {
-            let logo_style = Style::default().fg(product_palette::current().accent).bold();
+            let logo_style = Style::default()
+                .fg(product_palette::current().accent)
+                .bold();
             lines.extend(
                 NAICODE_ART
                     .iter()

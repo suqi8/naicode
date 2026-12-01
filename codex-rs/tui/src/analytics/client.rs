@@ -163,9 +163,8 @@ impl Live {
             } else {
                 grouping
             };
-        let route =
-            route(report, grouping, session.backend.account().plan_type)
-                .ok_or_else(|| "此账户类型不支持该积分明细。".to_string())?;
+        let route = route(report, grouping, session.backend.account().plan_type)
+            .ok_or_else(|| "此账户类型不支持该积分明细。".to_string())?;
         // Credit events have no range parameters. Other grouping changes reuse the same payload.
         let key = if route == AnalyticsReport::Credits {
             (route, String::new(), String::new())

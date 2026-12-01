@@ -302,10 +302,7 @@ impl HistoryCell for PlanUpdateCell {
             ));
         }
         if self.plan.is_empty() {
-            lines.push(clipped_line(
-                Line::from("  └ （未提供步骤）".dim()),
-                width,
-            ));
+            lines.push(clipped_line(Line::from("  └ （未提供步骤）".dim()), width));
         }
         lines
     }

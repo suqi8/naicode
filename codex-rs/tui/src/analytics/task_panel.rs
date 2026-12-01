@@ -168,12 +168,9 @@ impl AnalyticsView {
         };
         let metric = self.task_metric();
         let mut lines = wrap(vec![
-            format!(
-                "用量估算 · 最近 30 天活跃 · 排序：{}",
-                METRICS[metric]
-            )
-            .set_style(secondary_style())
-            .into(),
+            format!("用量估算 · 最近 30 天活跃 · 排序：{}", METRICS[metric])
+                .set_style(secondary_style())
+                .into(),
             if metric == 2 {
                 "从余额扣除的积分 · 含调整项"
             } else {
@@ -345,9 +342,7 @@ impl AnalyticsView {
                             }
                         }
                     } else {
-                        row.push(
-                            "  任务用量不可用。".set_style(secondary_style()).into(),
-                        );
+                        row.push("  任务用量不可用。".set_style(secondary_style()).into());
                     }
                     row.push(Line::default());
                 }

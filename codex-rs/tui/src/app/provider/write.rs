@@ -112,8 +112,7 @@ impl Write {
                     .await
                     .map_err(|error| match error {
                         TypedRequestError::Server { .. } if rpc::unsupported_method(&error) => {
-                            "请更新所连接的应用服务器以更改默认模型提供方。"
-                                .into()
+                            "请更新所连接的应用服务器以更改默认模型提供方。".into()
                         }
                         TypedRequestError::Server { .. } => {
                             format!("无法保存提供方：{error}")

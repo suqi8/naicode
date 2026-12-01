@@ -100,13 +100,8 @@ impl App {
             self.sync_active_thread_service_tier_to_cached_session()
                 .await;
             let (prefix, suffix) = match switch.reason {
-                AutomaticModelSwitchReason::UsageLimit => {
-                    ("由于用量限制，已自动切换到", "。")
-                }
-                AutomaticModelSwitchReason::UsageRecovered => (
-                    "常规用量已恢复，已自动切回",
-                    "。",
-                ),
+                AutomaticModelSwitchReason::UsageLimit => ("由于用量限制，已自动切换到", "。"),
+                AutomaticModelSwitchReason::UsageRecovered => ("常规用量已恢复，已自动切回", "。"),
             };
             let mut message = format!("{prefix} {}", model_display_name(&target.model));
             if let Some(label) = Self::reasoning_label_for(&target.model, Some(&effort)) {

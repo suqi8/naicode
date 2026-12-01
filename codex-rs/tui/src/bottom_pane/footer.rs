@@ -135,10 +135,7 @@ impl FooterKeyHints {
 impl CollaborationModeIndicator {
     fn label(self, show_cycle_hint: bool) -> String {
         let suffix = if show_cycle_hint {
-            format!(
-                " ({} 切换)",
-                key_hint::shift(KeyCode::Tab).display_label()
-            )
+            format!(" ({} 切换)", key_hint::shift(KeyCode::Tab).display_label())
         } else {
             String::new()
         };

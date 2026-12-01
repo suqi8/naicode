@@ -2471,21 +2471,13 @@ mod tests {
         let tip_texts = tips.iter().map(ToString::to_string).collect::<Vec<_>>();
         assert_eq!(
             tip_texts,
-            vec![
-                "tab 添加备注",
-                "enter 提交回答",
-                "←/→ 切换问题",
-                "esc 中断",
-            ]
+            vec!["tab 添加备注", "enter 提交回答", "←/→ 切换问题", "esc 中断",]
         );
 
         overlay.handle_key_event(KeyEvent::from(KeyCode::Tab));
         let tips = overlay.footer_tips();
         let tip_texts = tips.iter().map(ToString::to_string).collect::<Vec<_>>();
-        assert_eq!(
-            tip_texts,
-            vec!["tab 或 esc 清除备注", "enter 提交回答",]
-        );
+        assert_eq!(tip_texts, vec!["tab 或 esc 清除备注", "enter 提交回答",]);
     }
 
     #[test]
@@ -2510,11 +2502,7 @@ mod tests {
         let tip_texts = tips.iter().map(ToString::to_string).collect::<Vec<_>>();
         assert_eq!(
             tip_texts,
-            vec![
-                "enter 全部提交",
-                "⌃p / ⌃n 切换问题",
-                "esc 中断",
-            ]
+            vec!["enter 全部提交", "⌃p / ⌃n 切换问题", "esc 中断",]
         );
     }
 
@@ -2601,11 +2589,7 @@ mod tests {
         let tip_texts = tips.iter().map(ToString::to_string).collect::<Vec<_>>();
         assert_eq!(
             tip_texts,
-            vec![
-                "tab 或 esc 清除备注",
-                "enter 提交回答",
-                "f12 中断",
-            ]
+            vec!["tab 或 esc 清除备注", "enter 提交回答", "f12 中断",]
         );
 
         overlay.handle_key_event(KeyEvent::from(KeyCode::F(12)));

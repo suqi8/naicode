@@ -101,10 +101,7 @@ impl AnalyticsView {
                 "Tab / {} · 下一个 / 上一个报告",
                 crate::key_hint::shift(crossterm::event::KeyCode::Tab).display_label()
             ),
-            format!(
-                "1–{} · 直接打开对应报告",
-                self.visible_sections().len()
-            ),
+            format!("1–{} · 直接打开对应报告", self.visible_sections().len()),
             format!(
                 "{} / {} · 选择图表日期或限额窗口",
                 self.hint(ListAction::MoveLeft),
@@ -115,10 +112,7 @@ impl AnalyticsView {
                 self.hint(ListAction::MoveUp),
                 self.hint(ListAction::MoveDown)
             ),
-            format!(
-                "{} · 展开或收起详情",
-                self.hint(ListAction::Accept)
-            ),
+            format!("{} · 展开或收起详情", self.hint(ListAction::Accept)),
             format!(
                 "{} / {} · 滚动报告",
                 self.hint(ListAction::PageUp),

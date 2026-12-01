@@ -777,10 +777,7 @@ fn fullscreen_plan_indicator_keeps_the_cycle_hint_when_it_fits() {
         );
     }
     let (empty_wide, _) = render(&composer, /*width*/ 100, /*footer*/ None);
-    assert!(
-        empty_wide.contains("规划模式 (⇧tab 切换)"),
-        "{empty_wide}"
-    );
+    assert!(empty_wide.contains("规划模式 (⇧tab 切换)"), "{empty_wide}");
 
     composer.set_input_enabled(/*enabled*/ false, /*placeholder*/ None);
     let (read_only, _) = render(&composer, /*width*/ 100, /*footer*/ None);
@@ -884,10 +881,7 @@ fn oversized_goal_yields_to_an_eligible_whole_hint_with_status_disabled() {
     let (text, _) = render(&composer, /*width*/ 16, /*footer*/ None);
     assert_eq!(text.lines().last().map(str::trim), Some("? 查看快捷键"));
     let (text, _) = render(&composer, /*width*/ 20, /*footer*/ None);
-    assert_eq!(
-        text.lines().last().map(str::trim),
-        Some("剩余上下文 100%")
-    );
+    assert_eq!(text.lines().last().map(str::trim), Some("剩余上下文 100%"));
 
     composer.set_context_window_hidden(/*hidden*/ true);
     composer.set_goal_status_indicator(Some(GoalStatusIndicator::Paused));
@@ -1017,7 +1011,8 @@ fn shortcut_help_keeps_input_and_close_hint_visible_when_height_is_tiny() {
                     (surface.height, footer.height, footer.bottom()),
                     (3, 1, area.bottom())
                 );
-                let last_row = cells_text((area.x..area.right()).map(|x| &buf[(x, area.bottom() - 1)]));
+                let last_row =
+                    cells_text((area.x..area.right()).map(|x| &buf[(x, area.bottom() - 1)]));
                 assert_eq!(last_row.trim(), "? / esc 关闭");
             }
         }

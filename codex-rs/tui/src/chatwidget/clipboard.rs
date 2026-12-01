@@ -88,9 +88,7 @@ impl ChatWidget {
 
     pub(crate) fn show_paste_pending(&mut self) {
         self.bottom_pane.show_footer_flash(
-            "粘贴尚未完成，发送前请检查草稿。"
-                .dim()
-                .into(),
+            "粘贴尚未完成，发送前请检查草稿。".dim().into(),
             Duration::from_secs(/*secs*/ 3),
         );
     }

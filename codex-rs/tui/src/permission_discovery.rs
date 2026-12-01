@@ -138,9 +138,7 @@ pub(crate) fn fetch(
                 let Some(next) = cursor.as_ref() else {
                     let mut ids = HashSet::new();
                     if !profiles.iter().all(|profile| ids.insert(&profile.id)) {
-                        return Err(
-                            "服务器返回了重复的权限配置。".to_string()
-                        );
+                        return Err("服务器返回了重复的权限配置。".to_string());
                     }
                     return Ok(PermissionDiscovery {
                         profiles,
@@ -151,16 +149,11 @@ pub(crate) fn fetch(
                     break;
                 }
             }
-            Err(
-                "获取权限配置超出分页上限。请重新运行 /permissions。"
-                    .to_string(),
-            )
+            Err("获取权限配置超出分页上限。请重新运行 /permissions。".to_string())
         };
         let result = tokio::time::timeout(Duration::from_secs(10), request)
             .await
-            .unwrap_or_else(|_| {
-                Err("获取权限配置超时。请重新运行 /permissions。".to_string())
-            });
+            .unwrap_or_else(|_| Err("获取权限配置超时。请重新运行 /permissions。".to_string()));
         tx.send(AppEvent::PermissionProfilesLoaded { request_id, result });
     });
 }

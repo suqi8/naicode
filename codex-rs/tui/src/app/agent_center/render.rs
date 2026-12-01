@@ -228,12 +228,8 @@ impl Renderable for AgentsOverviewView {
             })
             .or_else(|| {
                 state.removal.map(|action| match action {
-                    AgentsOverviewAction::Archive => {
-                        "正在归档任务…  仍可继续浏览。".to_owned()
-                    }
-                    AgentsOverviewAction::Delete => {
-                        "正在删除任务…  仍可继续浏览。".to_owned()
-                    }
+                    AgentsOverviewAction::Archive => "正在归档任务…  仍可继续浏览。".to_owned(),
+                    AgentsOverviewAction::Delete => "正在删除任务…  仍可继续浏览。".to_owned(),
                 })
             })
             .or_else(|| {

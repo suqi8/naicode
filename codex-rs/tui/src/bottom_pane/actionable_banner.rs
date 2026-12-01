@@ -202,9 +202,7 @@ impl BottomPane {
             let hint = match (dismissal, has_actions) {
                 (BannerDismissal::Persistent, true) => "按数字键选择",
                 (BannerDismissal::Persistent, false) => "",
-                (BannerDismissal::Dismissible, true) => {
-                    "按数字键选择 · esc 关闭 · 直接输入以继续"
-                }
+                (BannerDismissal::Dismissible, true) => "按数字键选择 · esc 关闭 · 直接输入以继续",
                 (BannerDismissal::Dismissible, false) => "esc 关闭 · 直接输入以继续",
             };
             let hint: Line<'static> = hint.dim().into();

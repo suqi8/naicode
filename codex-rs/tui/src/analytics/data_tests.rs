@@ -52,10 +52,7 @@ async fn panicking_loads_request_a_frame_and_report_interruption() {
         .unwrap()
         .unwrap();
     load.poll();
-    assert_eq!(
-        load.message(),
-        Some("请求中断，按 R 重试。")
-    );
+    assert_eq!(load.message(), Some("请求中断，按 R 重试。"));
 }
 
 #[test]
@@ -68,10 +65,7 @@ fn rpc_errors_do_not_expose_server_diagnostics() {
             data: Some(serde_json::json!({"credential": "secret"})),
         },
     };
-    assert_eq!(
-        super::error(error),
-        "无法加载统计数据，按 R 重试。"
-    );
+    assert_eq!(super::error(error), "无法加载统计数据，按 R 重试。");
 }
 
 #[tokio::test(start_paused = true)]

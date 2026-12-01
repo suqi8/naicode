@@ -246,8 +246,7 @@ impl CommandPopup {
                     match_indices: indices.map(|v| v.into_iter().map(|i| i + 1).collect()),
                     description: Some(description),
                     is_disabled: unavailable,
-                    disabled_reason: unavailable
-                        .then(|| "侧边对话中不可用".to_string()),
+                    disabled_reason: unavailable.then(|| "侧边对话中不可用".to_string()),
                     ..Default::default()
                 }
             })

@@ -95,9 +95,7 @@ pub(crate) async fn resolve_cwd_for_resume_or_fork(
     }
     let Some(history_cwd) = history_cwd else {
         if matches!(cwd_context.mode, Some(ResumeCwdMode::Session)) {
-            color_eyre::eyre::bail!(
-                "无法确定所选会话记录的工作目录"
-            );
+            color_eyre::eyre::bail!("无法确定所选会话记录的工作目录");
         }
         return Ok(ResolveCwdOutcome::Continue(None));
     };
@@ -231,10 +229,7 @@ mod tests {
         .await
         .expect_err("session mode should reject unavailable metadata");
 
-        assert_eq!(
-            error.to_string(),
-            "无法确定所选会话记录的工作目录"
-        );
+        assert_eq!(error.to_string(), "无法确定所选会话记录的工作目录");
         Ok(())
     }
 }

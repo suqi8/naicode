@@ -16,8 +16,7 @@ use codex_features::Feature;
 use std::time::Duration;
 
 const OPERATION_TIMEOUT: Duration = Duration::from_secs(/*secs*/ 30);
-const ADMIN_UPDATE_GUIDANCE: &str =
-    "请联系管理员更新后台服务器，以使用持久远程控制。";
+const ADMIN_UPDATE_GUIDANCE: &str = "请联系管理员更新后台服务器，以使用持久远程控制。";
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Action {
@@ -82,7 +81,9 @@ fn menu(
         allow_input_when_disconnected: true,
         subtitle: Some(match status {
             None => unavailable.into(),
-            Some(_) if retry_disable => "远程控制当前已关闭，但重启后可能恢复。请选择「停用」以保存该偏好。".into(),
+            Some(_) if retry_disable => {
+                "远程控制当前已关闭，但重启后可能恢复。请选择「停用」以保存该偏好。".into()
+            }
             Some(_) => "仅作用于本地会话，不影响云端会话。".into(),
         }),
         items: [
@@ -172,10 +173,8 @@ pub(super) fn handle(app: &mut App, backends: &BackendSessions, event: AppEvent)
         .filter(|(session, _)| requested_owner.is_none_or(|owner| session.backend_id() == owner))
     else {
         if matches!(action, Action::Menu) {
-            app.chat_widget.show_selection_view(menu(
-                /*connection*/ None,
-                "远程控制需要本地后台服务器",
-            ));
+            app.chat_widget
+                .show_selection_view(menu(/*connection*/ None, "远程控制需要本地后台服务器"));
         } else {
             app.chat_widget
                 .add_error_message("远程控制需要本地后台服务器。".into());
@@ -183,9 +182,8 @@ pub(super) fn handle(app: &mut App, backends: &BackendSessions, event: AppEvent)
         return;
     };
     if app.remote_control_pending {
-        app.chat_widget.add_error_message(
-            "已有远程控制操作正在进行，请在其完成后重试。".into(),
-        );
+        app.chat_widget
+            .add_error_message("已有远程控制操作正在进行，请在其完成后重试。".into());
         return;
     }
     app.remote_control_pending = true;
@@ -239,9 +237,9 @@ async fn bounded(action: Action, operation: impl std::future::Future<Output = Ou
         .await
         .unwrap_or_else(|_| match action {
             Action::Menu => Outcome::Error("读取远程控制状态超时，请重试。".into()),
-            Action::Enable | Action::Disable | Action::AddDevice => Outcome::Error(
-                "远程控制操作超时，结果未知；请重新打开 /rc 查看状态。".into(),
-            ),
+            Action::Enable | Action::Disable | Action::AddDevice => {
+                Outcome::Error("远程控制操作超时，结果未知；请重新打开 /rc 查看状态。".into())
+            }
         })
 }
 
@@ -252,9 +250,7 @@ async fn verified_daemon_session(
 ) -> Result<(AppServerSession, std::path::PathBuf), String> {
     let status = codex_app_server_daemon::run(codex_app_server_daemon::LifecycleCommand::Version)
         .await
-        .map_err(|_| {
-            "NaiCode 无法确认本地后台服务器由其管理。".to_string()
-        })?;
+        .map_err(|_| "NaiCode 无法确认本地后台服务器由其管理。".to_string())?;
     let Some(protected) =
         codex_app_server_client::verified_local_daemon_socket(&status.socket_path)
             .ok()
@@ -274,9 +270,7 @@ async fn verified_daemon_session(
     };
     let client = crate::app_server_connection::connect(&target)
         .await
-        .map_err(|err| {
-            format!("无法连接已验证的本地后台服务器：{err}")
-        })?;
+        .map_err(|err| format!("无法连接已验证的本地后台服务器：{err}"))?;
     let session = AppServerSession::new(
         backend_id,
         client,
@@ -345,9 +339,9 @@ async fn run(mut session: AppServerSession, action: Action) -> Outcome {
     let status = handle.request_typed::<Status>(request).await;
     match (action, status) {
         (Action::Menu | Action::Enable, Ok(response)) => Outcome::Menu(response.status, None),
-        (Action::Disable, Ok(_)) => Outcome::Info(
-            "已为本地会话停用远程控制，云端会话不受影响。".into(),
-        ),
+        (Action::Disable, Ok(_)) => {
+            Outcome::Info("已为本地会话停用远程控制，云端会话不受影响。".into())
+        }
         (Action::Menu, Err(codex_app_server_client::TypedRequestError::Server { source, .. }))
             if source.message == "remote control is disabled by managed requirements" =>
         {

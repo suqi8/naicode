@@ -293,7 +293,11 @@ fn render_waiting(
         "".into(),
         Line::from(vec![
             "  ".into(),
-            prompt.verification_uri_complete.as_str().cyan().underlined(),
+            prompt
+                .verification_uri_complete
+                .as_str()
+                .cyan()
+                .underlined(),
         ]),
     ];
     // 复制链接的结果（成功/失败）复用 error 字段显示在链接下方。

@@ -133,15 +133,13 @@ impl App {
                         /*hint*/ None,
                     );
                 } else {
-                    self.chat_widget.add_error_message(
-                        "音频设置已保存，但被其他配置层覆盖。"
-                            .to_string(),
-                    );
+                    self.chat_widget
+                        .add_error_message("音频设置已保存，但被其他配置层覆盖。".to_string());
                 }
             }
-            Err(error) => self.chat_widget.add_error_message(format!(
-                "音频设置已保存，但无法读取生效的设置：{error}"
-            )),
+            Err(error) => self
+                .chat_widget
+                .add_error_message(format!("音频设置已保存，但无法读取生效的设置：{error}")),
         }
     }
 
@@ -167,10 +165,8 @@ impl App {
             tx.send(AppEvent::RealtimeDevicesListed {
                 origin,
                 kind,
-                result: result.map_err(|_| {
-                    "无法列出音频设备。请检查音频设备和语音组件包。"
-                        .to_owned()
-                }),
+                result: result
+                    .map_err(|_| "无法列出音频设备。请检查音频设备和语音组件包。".to_owned()),
             });
         });
     }
@@ -240,10 +236,19 @@ impl App {
         {
             Ok(response) => {
                 let effective = crate::config_update::read_effective_config_if_supported(
-                    app_server.request_handle(), &self.chat_widget.config_ref().cwd,
-                ).await.and_then(|config| match config.as_ref() {
+                    app_server.request_handle(),
+                    &self.chat_widget.config_ref().cwd,
+                )
+                .await
+                .and_then(|config| match config.as_ref() {
                     Some(config) => configured_voice(&config.config),
-                    None if response.status == codex_app_server_protocol::WriteStatus::OkOverridden => Err(color_eyre::eyre::eyre!("已保存的音色被覆盖，但此服务器无法读取生效的设置")),
+                    None if response.status
+                        == codex_app_server_protocol::WriteStatus::OkOverridden =>
+                    {
+                        Err(color_eyre::eyre::eyre!(
+                            "已保存的音色被覆盖，但此服务器无法读取生效的设置"
+                        ))
+                    }
                     None => Ok(Some(voice)),
                 });
                 match effective {
@@ -259,7 +264,9 @@ impl App {
                             ));
                         }
                     }
-                    Err(error) => self.chat_widget.add_error_message(format!("音色偏好已保存，但无法读取生效的设置：{error}")),
+                    Err(error) => self.chat_widget.add_error_message(format!(
+                        "音色偏好已保存，但无法读取生效的设置：{error}"
+                    )),
                 }
             }
             Err(error) => self

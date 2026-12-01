@@ -128,9 +128,7 @@ impl AnalyticsView {
                     lines.push(row);
                     if self.zoomed && self.plan.expanded[window].as_ref() == Some(&period.id) {
                         if !period.complete {
-                            lines.push(
-                                "  部分用量不可用，此周期的数据可能不完整".dim().into(),
-                            );
+                            lines.push("  部分用量不可用，此周期的数据可能不完整".dim().into());
                         }
                         if let Some(breakdown) = period.breakdowns.as_ref().and_then(|groups| {
                             groups.iter().find(|group| group.dimension == dimension)
@@ -239,9 +237,7 @@ impl AnalyticsView {
                 );
             }
             if *approximate {
-                lines.push(
-                    "数值和周期边界均为近似值；近期活动可能有延迟".dim().into(),
-                );
+                lines.push("数值和周期边界均为近似值；近期活动可能有延迟".dim().into());
             }
         }
         (lines, selection)

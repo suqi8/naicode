@@ -54,11 +54,7 @@ impl AnalyticsView {
         };
         if history.data.is_empty() {
             return plot::Chart {
-                lines: vec![
-                    "此时间范围内没有数据。"
-                        .set_style(secondary_style())
-                        .into(),
-                ],
+                lines: vec!["此时间范围内没有数据。".set_style(secondary_style()).into()],
                 bands: 0,
             };
         }

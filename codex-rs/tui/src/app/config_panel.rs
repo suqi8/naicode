@@ -17,9 +17,7 @@ impl App {
     ) {
         let result = tokio::time::timeout(std::time::Duration::from_secs(5), async {
             if self.reconnect.offline {
-                color_eyre::eyre::bail!(
-                    "请重新连接 app server 后再更改推理摘要"
-                );
+                color_eyre::eyre::bail!("请重新连接 app server 后再更改推理摘要");
             }
             let handle = server.request_handle();
             if let Some(summary) = requested {
@@ -47,9 +45,7 @@ impl App {
             let effective = crate::config_update::read_effective_config_if_supported(handle, cwd)
                 .await?
                 .ok_or_else(|| {
-                    color_eyre::eyre::eyre!(
-                        "请更新已连接的 app server 后再更改推理摘要"
-                    )
+                    color_eyre::eyre::eyre!("请更新已连接的 app server 后再更改推理摘要")
                 })?;
             let mut summary = effective.config.model_reasoning_summary;
             if matches!(
@@ -87,10 +83,7 @@ impl App {
                 self.chat_widget.refresh_config_panel(notice);
             }
             Err(error) => {
-                let error = format!(
-                    "无法确认推理摘要设置：{}",
-                    format_config_error(&error)
-                );
+                let error = format!("无法确认推理摘要设置：{}", format_config_error(&error));
                 self.chat_widget.config_panel_reasoning_summary = None;
                 let updated = self
                     .chat_widget
@@ -114,10 +107,9 @@ impl App {
                 .await;
         if let Err(error) = result {
             self.chat_widget
-                .refresh_config_panel(/*notice*/ Some(format!(
-                    "无法保存：{}",
-                    format_config_error(&error)
-                )));
+                .refresh_config_panel(
+                    /*notice*/ Some(format!("无法保存：{}", format_config_error(&error))),
+                );
             return;
         }
 
@@ -233,9 +225,8 @@ impl App {
 impl App {
     pub(super) fn schedule_config_notification_test(&mut self) {
         if self.config_notification_test_pending.is_some() {
-            self.chat_widget.refresh_config_panel(/*notice*/ Some(
-                "测试已安排 · 请切换到其他应用".into(),
-            ));
+            self.chat_widget
+                .refresh_config_panel(/*notice*/ Some("测试已安排 · 请切换到其他应用".into()));
             return;
         }
         self.config_notification_test_generation = self

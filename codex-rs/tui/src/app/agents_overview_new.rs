@@ -181,9 +181,7 @@ impl App {
                         "在进行中的轮次完成或被取消之前，新会话已暂停。默认关闭等待时间最长为一分钟。",
                     );
                     if !matches!(self.app_server_target, AppServerTarget::Embedded) {
-                        message.push_str(
-                            "如果后台服务重新启动，NaiCode 会自动重新连接。",
-                        );
+                        message.push_str("如果后台服务重新启动，NaiCode 会自动重新连接。");
                     }
                     (Some("NaiCode 后台服务正在关闭"), message)
                 } else {
@@ -208,9 +206,7 @@ impl App {
                 &started.session.cwd.to_path_buf(),
                 &checkout.cwd,
             ) {
-                Err(anyhow::anyhow!(
-                    "服务端未应用工作树目录。"
-                ))
+                Err(anyhow::anyhow!("服务端未应用工作树目录。"))
             } else {
                 manager.bind_thread(&checkout.root, &thread_id.to_string())
             };
@@ -268,9 +264,7 @@ impl App {
             &self.app_server_target,
             self.environment_manager.as_ref(),
         ) {
-            self.add_agents_overview_error(
-                "托管工作树需要本地工作树支持。".to_string(),
-            );
+            self.add_agents_overview_error("托管工作树需要本地工作树支持。".to_string());
             return;
         }
         let Some((config, _)) = self
@@ -285,10 +279,7 @@ impl App {
             return;
         };
         let setup = async {
-            anyhow::ensure!(
-                !config.active_project.is_untrusted(),
-                "源项目未被信任。"
-            );
+            anyhow::ensure!(!config.active_project.is_untrusted(), "源项目未被信任。");
             let host = crate::legacy_core::config::load_config_toml_with_layer_stack(
                 &self.config.codex_home,
                 /*cwd*/ None,

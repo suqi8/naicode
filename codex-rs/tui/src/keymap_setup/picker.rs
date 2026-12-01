@@ -279,11 +279,7 @@ fn build_keymap_picker_params_for_action(
             id: tab.id.to_string(),
             label: tab.label.to_string(),
             header: keymap_header(tab.description.to_string(), action_count_line(count)),
-            items: keymap_selection_items(
-                tab_rows,
-                "该分组内无快捷键",
-                "该分组内没有可配置的操作",
-            ),
+            items: keymap_selection_items(tab_rows, "该分组内无快捷键", "该分组内没有可配置的操作"),
         });
     }
     tabs.push(keymap_debug_tab());
@@ -319,9 +315,7 @@ fn keymap_debug_tab() -> SelectionTab {
         ),
         items: vec![SelectionItem {
             name: "Inspect keypresses".to_string(),
-            description: Some(
-                "按 Enter 开始，然后按任意键查看（Ctrl+C 退出）".to_string(),
-            ),
+            description: Some("按 Enter 开始，然后按任意键查看（Ctrl+C 退出）".to_string()),
             selected_description: Some(
                 "打开实时检查器，显示检测到的按键、配置键名以及匹配的操作".to_string(),
             ),

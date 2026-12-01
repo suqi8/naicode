@@ -378,8 +378,7 @@ pub(crate) fn resume_directory(
                     && matches!(
                         current_availability,
                         ResumeCurrentAvailability::RequiresCwdOverride
-                    )
-                {
+                    ) {
                     Some("远程会话需要指定 --cd".to_string())
                 } else {
                     None
@@ -496,7 +495,8 @@ fn setting_item(
         }
     };
     // Pad by display width so CJK value labels keep the description column aligned.
-    let value_padding = " ".repeat(20usize.saturating_sub(UnicodeWidthStr::width(value_label.as_str())));
+    let value_padding =
+        " ".repeat(20usize.saturating_sub(UnicodeWidthStr::width(value_label.as_str())));
     SelectionItem {
         name: setting.label.to_string(),
         category_tag: Some(format!("{value_label}{value_padding}")),

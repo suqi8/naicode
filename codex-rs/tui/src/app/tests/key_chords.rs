@@ -387,9 +387,7 @@ async fn config_editor_chord_preserves_physical_completion_key_until_release() -
         handoff,
         crate::config_panel::ResumeCurrentAvailability::Available,
     );
-    assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("配置终端标题")
-    );
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("配置终端标题"));
     let repeat = KeyEvent::new_with_kind(KeyCode::Enter, KeyModifiers::NONE, KeyEventKind::Repeat);
     app.handle_tui_event(&mut tui, &mut app_server, TuiEvent::Key(repeat))
         .await?;

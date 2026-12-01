@@ -128,7 +128,10 @@ async fn document_preview_scenario() -> Result<()> {
         .collect();
     let directory = dir.path().canonicalize()?;
     assert!(
-        pane_text.contains(&format!("找 不 到 文 件guide.md位 于  {}", directory.display())),
+        pane_text.contains(&format!(
+            "找 不 到 文 件guide.md位 于  {}",
+            directory.display()
+        )),
         "{error}"
     );
 

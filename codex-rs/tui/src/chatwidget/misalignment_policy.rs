@@ -36,7 +36,8 @@ pub(crate) enum MisalignmentTurnSource {
 }
 
 const MISALIGNMENT_POLICY_TITLE: &str = "出于预防已停止会话";
-const MISALIGNMENT_POLICY_DESCRIPTION: &str = "我们无法确认智能体在安全行事并遵循你的指示。如需继续工作，请新建或恢复其他会话。";
+const MISALIGNMENT_POLICY_DESCRIPTION: &str =
+    "我们无法确认智能体在安全行事并遵循你的指示。如需继续工作，请新建或恢复其他会话。";
 
 impl ChatWidget {
     pub(crate) fn has_misalignment_policy_violation(&self) -> bool {
@@ -167,10 +168,18 @@ impl ChatWidget {
             view_id: Some(PRECAUTION_VIEW),
             header: Box::new(
                 Paragraph::new(vec![
-                    Line::from(if review.is_some() { "出于预防已暂停会话" } else { MISALIGNMENT_POLICY_TITLE }).bold(),
+                    Line::from(if review.is_some() {
+                        "出于预防已暂停会话"
+                    } else {
+                        MISALIGNMENT_POLICY_TITLE
+                    })
+                    .bold(),
                     Line::from(if review.is_some() {
                         "我们无法确认智能体正确理解了你的指示。请先查看检测结果，再决定是否继续。"
-                    } else { MISALIGNMENT_POLICY_DESCRIPTION }).dim(),
+                    } else {
+                        MISALIGNMENT_POLICY_DESCRIPTION
+                    })
+                    .dim(),
                 ])
                 .wrap(Wrap { trim: false }),
             ),

@@ -10,11 +10,7 @@ use crate::bottom_pane::popup_consts::picker_hint_line_for_keymap;
 impl ChatWidget {
     pub(crate) fn show_tui_mode_picker(&mut self) {
         let items = [
-            (
-                false,
-                "原生滚动",
-                "使用终端原生的复制、粘贴和回滚",
-            ),
+            (false, "原生滚动", "使用终端原生的复制、粘贴和回滚"),
             (true, "全屏", "在 NaiCode 的全屏视图内滚动"),
         ]
         .into_iter()

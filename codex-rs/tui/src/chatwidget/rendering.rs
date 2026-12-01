@@ -104,9 +104,7 @@ impl BlockedThreadNotice<'_> {
                     .as_ref()
                     .filter(|remote| !remote.is_local_daemon)
                 {
-                    description.push(Line::from(
-                        format!("{} 上的配置", remote.address).dim(),
-                    ));
+                    description.push(Line::from(format!("{} 上的配置", remote.address).dim()));
                 }
                 lines.extend(adaptive_wrap_lines(
                     &description,
@@ -122,9 +120,7 @@ impl BlockedThreadNotice<'_> {
 
     fn read_only_card_lines(reason: ReadOnlyThread, width: u16) -> Vec<Line<'static>> {
         let (prefix, title, indent) = match reason {
-            ReadOnlyThread::ExternalWriter => {
-                ("🔒  ", "此会话已在另一个应用中打开", "    ")
-            }
+            ReadOnlyThread::ExternalWriter => ("🔒  ", "此会话已在另一个应用中打开", "    "),
             ReadOnlyThread::Archived => ("", "此会话已归档", ""),
         };
         let title: Line<'static> = vec![prefix.into(), title.bold()].into();
@@ -345,11 +341,11 @@ impl ChatWidget {
         mut options: crate::bottom_pane::ComposerRenderOptions<'a>,
     ) -> RenderableItem<'a> {
         if self.fork_in_progress {
-            RenderableItem::Owned(Box::new(
-                Paragraph::new("正在分叉会话…".dim()).inset(Insets::tlbr(
+            RenderableItem::Owned(Box::new(Paragraph::new("正在分叉会话…".dim()).inset(
+                Insets::tlbr(
                     /*top*/ 1, /*left*/ 2, /*bottom*/ 1, /*right*/ 2,
-                )),
-            ))
+                ),
+            )))
         } else if let Some(view) = self.blocked_thread_view()
             && !self.bottom_pane.has_active_view()
         {

@@ -5429,9 +5429,7 @@ model_reasoning_effort = "low"
         })
         .find(|message| message.contains("无法分叉到此工作树"))
         .expect("fork refusal");
-    let (_, with_path) = error
-        .split_once("已在 ")
-        .expect("checkout marker");
+    let (_, with_path) = error.split_once("已在 ").expect("checkout marker");
     let (path, _) = with_path
         .split_once(" 创建了一个未使用的检出")
         .expect("cleanup marker");

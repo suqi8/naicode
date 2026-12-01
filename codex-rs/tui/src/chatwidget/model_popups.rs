@@ -99,10 +99,10 @@ impl ChatWidget {
             header.push(Line::from(subtitle.dim()));
         }
         if let Some(selection) = &self.cloud_picker_selection {
-            let effort = selection
-                .effort
-                .as_ref()
-                .map_or_else(|| "服务端默认强度".to_string(), Self::reasoning_effort_label);
+            let effort = selection.effort.as_ref().map_or_else(
+                || "服务端默认强度".to_string(),
+                Self::reasoning_effort_label,
+            );
             header.push(
                 format!("后续轮次将使用：{} · {effort}", selection.model)
                     .dim()
@@ -455,9 +455,8 @@ impl ChatWidget {
         } else {
             "内置 Plan 默认值".to_string()
         };
-        let all_modes_description = format!(
-            "设置全局默认推理级别和 Plan 模式覆盖值，替换当前的{plan_reasoning_source}"
-        );
+        let all_modes_description =
+            format!("设置全局默认推理级别和 Plan 模式覆盖值，替换当前的{plan_reasoning_source}");
         let subtitle = format!("选择在何处应用{reasoning_phrase}。");
         let warning = effort
             .as_ref()
@@ -613,7 +612,6 @@ impl ChatWidget {
         });
         self.request_redraw();
     }
-
 
     /// Open a popup to choose the standard reasoning effort for the given model.
     ///

@@ -131,10 +131,7 @@ async fn experimental_features_rpc_paginates_thread_config_and_bounds_bad_server
                     "tui-experimental-features",
                     tx,
                 );
-                assert_eq!(
-                    rx.await.unwrap(),
-                    Err("实验功能请求失败".to_string())
-                );
+                assert_eq!(rx.await.unwrap(), Err("实验功能请求失败".to_string()));
             }
         }
         client.shutdown().await.unwrap();

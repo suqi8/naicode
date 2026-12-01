@@ -21,9 +21,7 @@ pub(super) enum SessionCollection {
 
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum AmbiguousSessionName {
-    #[error(
-        "有多个会话匹配“{name}”（包括 {first_id} 和 {second_id}）；请改用会话 UUID 指定。"
-    )]
+    #[error("有多个会话匹配“{name}”（包括 {first_id} 和 {second_id}）；请改用会话 UUID 指定。")]
     Multiple {
         name: String,
         first_id: String,

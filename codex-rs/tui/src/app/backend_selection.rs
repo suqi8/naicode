@@ -484,9 +484,9 @@ impl App {
                             .insert(user.clone(), key.clone());
                     }
                 }
-                Err(error) => self.chat_widget.add_error_message(format!(
-                    "已切换，但无法保存此项目的默认设置：{error}"
-                )),
+                Err(error) => self
+                    .chat_widget
+                    .add_error_message(format!("已切换，但无法保存此项目的默认设置：{error}")),
             }
         }
         tui.frame_requester().schedule_frame();
@@ -611,21 +611,15 @@ impl App {
             if let Some(thread_id) = self.current_displayed_thread_id()
                 && self.active_turn_id_for_thread(thread_id).await.is_some()
             {
-                self.add_session_picker_error(
-                    "请等待当前轮次完成后再切换。".into(),
-                );
+                self.add_session_picker_error("请等待当前轮次完成后再切换。".into());
                 return Ok(AppRunControl::Continue);
             }
             let Some(settings) = backends.settings.get(&owner).cloned() else {
-                self.add_session_picker_error(
-                    "连接设置不可用。请重新打开会话选择器。".into(),
-                );
+                self.add_session_picker_error("连接设置不可用。请重新打开会话选择器。".into());
                 return Ok(AppRunControl::Continue);
             };
             let Some(destination_slot) = backends.listening_slot(owner) else {
-                self.add_session_picker_error(
-                    "此对话的连接不可用。请重新打开会话选择器。".into(),
-                );
+                self.add_session_picker_error("此对话的连接不可用。请重新打开会话选择器。".into());
                 return Ok(AppRunControl::Continue);
             };
             let destination = backends.session_at_mut(destination_slot);

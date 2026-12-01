@@ -272,9 +272,7 @@ fn list(
     };
     let note = match client_override {
         Some(id) => format!("此客户端的启动设置为新会话指定了 {id}。"),
-        None if !page.can_change_default => {
-            "默认提供方由服务器配置固定。".into()
-        }
+        None if !page.can_change_default => "默认提供方由服务器配置固定。".into(),
         None => "使用 /new 以所选提供方开始新会话。".into(),
     };
     let (dismiss, dismissed) = watch::channel(());

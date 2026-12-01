@@ -354,10 +354,7 @@ impl Renderable for FeedbackNoteView {
                         send.to_owned(),
                     ));
                 }
-                actions.push((
-                    key_hint::plain(KeyCode::Esc).display_label(),
-                    "取消".into(),
-                ));
+                actions.push((key_hint::plain(KeyCode::Esc).display_label(), "取消".into()));
                 super::footer::footer_hint_items_line(&actions)
             };
             let mut hints = action_line("保存 ZIP", "发送给 OpenAI");
@@ -417,7 +414,8 @@ impl FeedbackNoteView {
                 lines.push(Line::from(vec![
                     "提交反馈即表示你同意 OpenAI 将你的反馈用于安全目的和内部模型训练，详见".dim(),
                     "此处".fg(crate::style::accent_color()).underlined(),
-                    "。请勿分享受 NDA 约束的保密信息，或受法律特权保护、人事相关及敏感的个人信息。".dim(),
+                    "。请勿分享受 NDA 约束的保密信息，或受法律特权保护、人事相关及敏感的个人信息。"
+                        .dim(),
                 ]));
             }
             Some(FeedbackAudience::External) => lines.push(Line::from(vec![

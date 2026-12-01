@@ -661,8 +661,7 @@ impl App {
         #[cfg(any(target_os = "windows", test))]
         if interrupted_windows_setup {
             self.chat_widget.add_error_message(
-                "Windows 沙箱设置已中断。使用 Agent 模式前请重启 NaiCode。"
-                    .to_string(),
+                "Windows 沙箱设置已中断。使用 Agent 模式前请重启 NaiCode。".to_string(),
             );
         }
         // Only accept fresh task-tool calls once this connection and its event queue are adopted.

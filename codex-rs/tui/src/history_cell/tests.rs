@@ -466,7 +466,10 @@ fn empty_mcp_output_preserves_docs_hyperlink() {
     // Wide CJK glyphs leave reset continuation cells, so check the ASCII runs around the link.
     let modifiers = (0..30).map(|x| buf[(x, 5)].modifier).collect::<Vec<_>>();
     assert_eq!(&modifiers[..4], &[Modifier::DIM; 4]);
-    assert_eq!(&modifiers[11..15], &[Modifier::DIM | Modifier::UNDERLINED; 4]);
+    assert_eq!(
+        &modifiers[11..15],
+        &[Modifier::DIM | Modifier::UNDERLINED; 4]
+    );
     let linked_text = area
         .positions()
         .filter_map(|position| {

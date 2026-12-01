@@ -16,8 +16,9 @@ fn render_buffer(area: Rect, buf: &Buffer) -> String {
             let mut line = String::new();
             let mut col = 0;
             while col < area.width {
-                let symbol =
-                    crate::terminal_hyperlinks::strip_osc8(buf[(area.x + col, area.y + row)].symbol());
+                let symbol = crate::terminal_hyperlinks::strip_osc8(
+                    buf[(area.x + col, area.y + row)].symbol(),
+                );
                 // A wide glyph covers the next cell too; skip it so CJK text reads naturally.
                 col += u16::try_from(crate::width::display_width(&symbol).max(1)).unwrap_or(1);
                 if symbol.is_empty() {
@@ -188,8 +189,7 @@ fn feedback_disclosure_keeps_editor_visible_in_four_rows() {
         view.handle_key_event(KeyEvent::from(KeyCode::PageDown));
         buf = Buffer::empty(area);
         view.render(area, &mut buf);
-        saw_sensitive_information_notice |=
-            render_buffer(area, &buf).contains("个人信息。");
+        saw_sensitive_information_notice |= render_buffer(area, &buf).contains("个人信息。");
     }
     let scrolled = render_buffer(area, &buf);
     assert!(saw_sensitive_information_notice);

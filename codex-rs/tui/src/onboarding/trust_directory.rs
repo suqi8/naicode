@@ -140,12 +140,10 @@ impl WidgetRef for &TrustDirectoryWidget {
 
         #[allow(clippy::disallowed_methods)]
         let git_root_warning = (!self.restricted && self.cwd != self.trust_target).then(|| {
-            Paragraph::new(
-                "注意：你正处于某个 Git 项目的子目录中。信任操作将应用于仓库根目录：",
-            )
-            .yellow()
-            .wrap(Wrap { trim: true })
-            .inset(Insets::vh(/*v*/ 0, /*h*/ 2))
+            Paragraph::new("注意：你正处于某个 Git 项目的子目录中。信任操作将应用于仓库根目录：")
+                .yellow()
+                .wrap(Wrap { trim: true })
+                .inset(Insets::vh(/*v*/ 0, /*h*/ 2))
         });
         let reserved_height = children
             .iter()

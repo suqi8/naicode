@@ -156,9 +156,7 @@ const SAFETY_ACCESS_BLOCK_LEARN_MORE_URL: &str = "https://help.openai.com/en/art
 pub(crate) fn new_safety_access_block_event() -> SafetyAccessBlockCell {
     SafetyAccessBlockCell {
         title: SAFETY_ACCESS_BLOCK_TITLE,
-        explanation: Some(
-            "对于涉及生物研究以及可能带来安全风险的应用，我们会格外谨慎。".into(),
-        ),
+        explanation: Some("对于涉及生物研究以及可能带来安全风险的应用，我们会格外谨慎。".into()),
         body: "符合条件的研究人员可以申请可信访问权限。",
         actions: &[
             (

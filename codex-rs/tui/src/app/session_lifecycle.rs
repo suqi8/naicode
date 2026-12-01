@@ -754,9 +754,7 @@ impl App {
                 .refresh_agent_picker_thread_liveness(app_server, thread_id)
                 .await)
         {
-            self.add_agents_overview_error(format!(
-                "代理线程 {thread_id} 已不可用。"
-            ));
+            self.add_agents_overview_error(format!("代理线程 {thread_id} 已不可用。"));
             return Ok(());
         }
         let mode = if self.should_attach_live_thread_for_selection(thread_id)
@@ -878,9 +876,7 @@ impl App {
         // Refreshing can merge restored turns into the store, so recap progress must be read only
         // after the refresh while the activated thread channel is still retained.
         let Some(channel) = self.thread_event_channels.get(&thread_id) else {
-            self.add_agents_overview_error(format!(
-                "代理线程 {thread_id} 已不可用。"
-            ));
+            self.add_agents_overview_error(format!("代理线程 {thread_id} 已不可用。"));
             return Ok(());
         };
         let recap_progress = {
@@ -977,9 +973,7 @@ impl App {
         {
             self.chat_widget.pause_unavailable_thread();
             let message = if attached_replay_only {
-                format!(
-                    "代理线程 {thread_id} 无法实时恢复，正在回放已保存的记录。"
-                )
+                format!("代理线程 {thread_id} 无法实时恢复，正在回放已保存的记录。")
             } else {
                 format!("代理线程 {thread_id} 已关闭，正在回放已保存的记录。")
             };
@@ -1306,9 +1300,10 @@ impl App {
                         .iter()
                         .any(|preset| preset.model == model)
                 {
-                    self.chat_widget.add_to_history(history_cell::new_visible_warning_event(format!(
-                        "当前模型列表中没有 `{model}`。请检查拼写，或使用 /model 选择其他模型。"
-                    )));
+                    self.chat_widget
+                        .add_to_history(history_cell::new_visible_warning_event(format!(
+                            "当前模型列表中没有 `{model}`。请检查拼写，或使用 /model 选择其他模型。"
+                        )));
                 }
                 if let Some(notice) = self.pending_server_version_notice.take() {
                     self.chat_widget.add_server_version_warning(notice);
@@ -1435,9 +1430,8 @@ impl App {
         app_server: &mut AppServerSession,
     ) {
         if self.reconnect.offline {
-            self.chat_widget.add_error_message(
-                "请重新连接 app server 后再创建自定义状态栏。".into(),
-            );
+            self.chat_widget
+                .add_error_message("请重新连接 app server 后再创建自定义状态栏。".into());
             return;
         }
         let previous_thread_id = self.chat_widget.thread_id();
@@ -1474,9 +1468,7 @@ impl App {
                         && skill.name == "create-statusline"
                 })
             {
-                draft.text =
-                    "使用 $create-statusline 帮我构建并启用一个自定义状态栏。"
-                        .into();
+                draft.text = "使用 $create-statusline 帮我构建并启用一个自定义状态栏。".into();
                 draft.mention_bindings.push(MentionBinding {
                     sigil: '$',
                     mention: skill.name.clone(),
@@ -1665,17 +1657,15 @@ impl App {
                 self.chat_widget.maybe_send_next_queued_input();
             }
             self.agents_overview.blank_sessions.remove(&thread_id);
-            self.chat_widget.add_error_message(format!(
-                "连接到新的 app-server 会话失败：{err}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("连接到新的 app-server 会话失败：{err}"));
         } else {
             if let Some(err) = name_error {
                 self.chat_widget.add_error_message(err);
             }
             if let Some(err) = account_error {
-                self.chat_widget.add_error_message(format!(
-                    "无法加载此对话的账号信息：{err}"
-                ));
+                self.chat_widget
+                    .add_error_message(format!("无法加载此对话的账号信息：{err}"));
             }
         }
     }

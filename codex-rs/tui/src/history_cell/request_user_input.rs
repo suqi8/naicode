@@ -44,12 +44,8 @@ impl HistoryCell for RequestUserInputResultCell {
                 Some(answer) => answer.answers.is_empty(),
                 None => true,
             };
-            let mut question_lines = wrap_with_prefix(
-                &question.question,
-                width,
-                "  • ".into(),
-                Style::default(),
-            );
+            let mut question_lines =
+                wrap_with_prefix(&question.question, width, "  • ".into(), Style::default());
             if answer_missing && let Some(last) = question_lines.last_mut() {
                 let suffix = "（未回答）";
                 last.line.spans.push(suffix.dim());
@@ -179,8 +175,7 @@ fn wrap_with_prefix(
     style: Style,
 ) -> Vec<HyperlinkLine> {
     let label = initial_prefix.content.trim_start_matches(' ').to_owned();
-    let subsequent_prefix =
-        Span::styled(" ".repeat(initial_prefix.width()), initial_prefix.style);
+    let subsequent_prefix = Span::styled(" ".repeat(initial_prefix.width()), initial_prefix.style);
     let line = HyperlinkLine::new(Line::from(Span::from(text.to_string()).set_style(style)));
     let opts = RtOptions::new(width.max(1))
         .initial_indent(Line::from(vec![initial_prefix]))

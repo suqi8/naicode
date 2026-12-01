@@ -24,7 +24,10 @@ enum RelayRoutingView {
     /// 切换请求进行中，开关暂不可用。
     Updating(RelayRouting),
     /// 切换失败，继续展示切换前的状态。
-    UpdateFailed { routing: RelayRouting, error: String },
+    UpdateFailed {
+        routing: RelayRouting,
+        error: String,
+    },
 }
 
 /// 构造 `/relay` 弹窗：自动分组开关、当前分组、自动分组依次尝试的分组，
@@ -32,16 +35,18 @@ enum RelayRoutingView {
 fn relay_routing_popup_params(view: &RelayRoutingView) -> SelectionViewParams {
     let (routing, status): (Option<&RelayRouting>, Option<Line<'static>>) = match view {
         RelayRoutingView::Loading => (None, Some("正在获取路由状态…".dim().into())),
-        RelayRoutingView::LoadFailed(error) => {
-            (None, Some(format!("获取路由状态失败：{error}").red().into()))
-        }
+        RelayRoutingView::LoadFailed(error) => (
+            None,
+            Some(format!("获取路由状态失败：{error}").red().into()),
+        ),
         RelayRoutingView::Ready(routing) => (Some(routing), None),
         RelayRoutingView::Updating(routing) => {
             (Some(routing), Some("正在切换自动分组…".dim().into()))
         }
-        RelayRoutingView::UpdateFailed { routing, error } => {
-            (Some(routing), Some(format!("切换失败：{error}").red().into()))
-        }
+        RelayRoutingView::UpdateFailed { routing, error } => (
+            Some(routing),
+            Some(format!("切换失败：{error}").red().into()),
+        ),
     };
 
     let mut header = ColumnRenderable::new();

@@ -44,17 +44,14 @@ impl App {
                 .chat_widget
                 .can_change_working_directory(pending.source_thread_id)
         {
-            return self.working_directory_error(
-                "切换目录需要主会话处于空闲状态且没有排队的输入。",
-            );
+            return self
+                .working_directory_error("切换目录需要主会话处于空闲状态且没有排队的输入。");
         }
         if crate::uses_remote_workspace_or_environment(
             &self.app_server_target,
             self.environment_manager.as_ref(),
         ) {
-            return self.working_directory_error(
-                "远程工作区或远程执行环境不支持切换目录。",
-            );
+            return self.working_directory_error("远程工作区或远程执行环境不支持切换目录。");
         }
         self.change_working_directory(tui, app_server, pending.destination)
             .await;
@@ -160,9 +157,7 @@ impl App {
             return;
         };
         if self.pending_server_profiles.contains_key(&thread_id) {
-            return self.working_directory_error(
-                "请等待权限更新完成后再切换目录。",
-            );
+            return self.working_directory_error("请等待权限更新完成后再切换目录。");
         }
         if self.app_server_target.thread_params_mode()
             == crate::app_server_session::ThreadParamsMode::Remote
@@ -173,9 +168,7 @@ impl App {
                 .active_permission_profile()
                 .is_some_and(|profile| !profile.id.starts_with(':'))
         {
-            return self.working_directory_error(
-                "使用命名配置文件时不支持切换目录。",
-            );
+            return self.working_directory_error("使用命名配置文件时不支持切换目录。");
         }
         let selected_profile = self
             .agents_overview
@@ -186,9 +179,7 @@ impl App {
             .as_ref()
             .is_some_and(|profile| !profile.profile_id.starts_with(':'))
         {
-            return self.working_directory_error(
-                "命名配置文件尚未确认，不支持切换目录。",
-            );
+            return self.working_directory_error("命名配置文件尚未确认，不支持切换目录。");
         }
         let cells = &self.transcript_cells;
         if cells.iter().any(|cell| cell.as_any().is::<LoadingCell>()) {
@@ -336,8 +327,7 @@ impl App {
                 }
                 Ok(None) => {}
                 Err(error) => {
-                    return self
-                        .working_directory_error(format!("无法读取默认设置：{error:#}"));
+                    return self.working_directory_error(format!("无法读取默认设置：{error:#}"));
                 }
             }
         }
@@ -443,8 +433,7 @@ impl App {
                 }
                 Ok(_) => {}
                 Err(error) => {
-                    return self
-                        .working_directory_error(format!("无法检查任务状态：{error}"));
+                    return self.working_directory_error(format!("无法检查任务状态：{error}"));
                 }
             }
         }
@@ -530,9 +519,7 @@ impl App {
             if preserve_history {
                 let _ = app_server.thread_archive(replacement_id).await;
             }
-            return self.working_directory_error(format!(
-                "无法登记托管工作树的归属：{error}"
-            ));
+            return self.working_directory_error(format!("无法登记托管工作树的归属：{error}"));
         }
         let name_error = if let Some(name) = managed_worktree
             .as_ref()

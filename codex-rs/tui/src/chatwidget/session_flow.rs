@@ -417,11 +417,8 @@ impl ChatWidget {
     }
 
     pub(crate) fn emit_prompt_edit_thread_event(&mut self) {
-        let line: Line<'static> = vec![
-            "• ".dim(),
-            "对话已回退到此处。文件改动保持不变。".into(),
-        ]
-        .into();
+        let line: Line<'static> =
+            vec!["• ".dim(), "对话已回退到此处。文件改动保持不变。".into()].into();
         self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
             PlainHistoryCell::new(vec![line]),
         )));

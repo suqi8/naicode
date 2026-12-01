@@ -845,7 +845,8 @@ impl MultiSelectPickerBuilder {
                 )));
                 spans.push(" 排序".dim());
             }
-            for (action, label) in [(ListAction::Accept, "保存"), (ListAction::Cancel, "取消")] {
+            for (action, label) in [(ListAction::Accept, "保存"), (ListAction::Cancel, "取消")]
+            {
                 if let Some(hint) = self.keymap.primary_hint(action) {
                     spans.push(" · ".dim());
                     spans.extend(hint.spans());

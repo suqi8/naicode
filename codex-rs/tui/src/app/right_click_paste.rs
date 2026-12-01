@@ -65,9 +65,7 @@ impl PasteEnvironment {
             return Err("粘贴由 VS Code 处理；请使用其终端的粘贴命令");
         }
         if mode == RightClickPaste::Auto && self.wsl && self.vscode == VscodeDetection::Unknown {
-            return Err(
-                "自动模式无法识别此 WSL 终端；请改为开启，或使用终端自带的粘贴命令",
-            );
+            return Err("自动模式无法识别此 WSL 终端；请改为开启，或使用终端自带的粘贴命令");
         }
         match mode {
             RightClickPaste::Off => Ok(false),

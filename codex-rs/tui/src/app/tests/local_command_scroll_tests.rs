@@ -376,10 +376,7 @@ async fn local_command_and_inline_error_reveal_their_history_output() -> Result<
     tui.set_owned_screen(/*owned*/ true)?;
 
     for (command, output) in [
-        (
-            "/model",
-            "启动完成前无法选择模型。",
-        ),
+        ("/model", "启动完成前无法选择模型。"),
         ("/status", "/status"),
         ("/keymap invalid", "用法：/keymap [debug]"),
     ] {

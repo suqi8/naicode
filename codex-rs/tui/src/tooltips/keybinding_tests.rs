@@ -105,8 +105,7 @@ fn subsequent_tips_reflect_remapped_bindings() {
             serde_json::from_value(json!({ "global": { "open_transcript": configured } })).unwrap();
         let keymap = RuntimeKeymap::from_config(&config).unwrap();
         assert_eq!(
-            resolved_tooltips(Some(&keymap))
-                .find(|tip| tip.ends_with(" 打开完整会话记录。")),
+            resolved_tooltips(Some(&keymap)).find(|tip| tip.ends_with(" 打开完整会话记录。")),
             label.map(|label| format!("按 `` {label} `` 打开完整会话记录。"))
         );
     }

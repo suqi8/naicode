@@ -58,16 +58,10 @@ pub(super) fn build_header(request: &ApplyPatchApprovalRequest) -> Box<dyn Rende
     destinations.sort();
     destinations.dedup();
     if destinations.is_empty() {
-        header.push(Line::from(vec![
-            "目标文件：".into(),
-            "不可用".bold(),
-        ]));
+        header.push(Line::from(vec!["目标文件：".into(), "不可用".bold()]));
     }
     for destination in destinations {
-        header.push(Line::from_iter([
-            "目标文件：".into(),
-            destination.bold(),
-        ]));
+        header.push(Line::from_iter(["目标文件：".into(), destination.bold()]));
     }
     Box::new(HyperlinkText::new(header))
 }

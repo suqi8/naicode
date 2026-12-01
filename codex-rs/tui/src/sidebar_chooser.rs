@@ -753,17 +753,11 @@ pub(crate) fn paint(
     }
     if let Some(y) = rows.chats_header {
         let total = tabs.choices.len();
-        paint(
-            y,
-            Line::from(format!("侧边对话  {total}")).style(secondary),
-        );
+        paint(y, Line::from(format!("侧边对话  {total}")).style(secondary));
     }
     if let Some(y) = rows.agents_header {
         let total = tabs.agents.len();
-        paint(
-            y,
-            Line::from(format!("子代理  {total}")).style(secondary),
-        );
+        paint(y, Line::from(format!("子代理  {total}")).style(secondary));
     }
     if let Some(y) = rows.files_header
         && (top + CHOOSER_BODY_START..top + CHOOSER_BODY_START + rows.height).contains(&y)

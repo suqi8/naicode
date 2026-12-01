@@ -181,10 +181,7 @@ impl ChatWidget {
             return false;
         }
         if !self.is_session_configured() {
-            self.add_info_message(
-                "启动完成后才能使用预设。".into(),
-                /*hint*/ None,
-            );
+            self.add_info_message("启动完成后才能使用预设。".into(), /*hint*/ None);
             return false;
         }
         true
@@ -342,10 +339,7 @@ impl ChatWidget {
                     .quick_dials
                     .contains_key(&slot.to_string())
             })
-            .map_or_else(
-                || "新建预设".to_string(),
-                |slot| format!("编辑预设 {slot}"),
-            );
+            .map_or_else(|| "新建预设".to_string(), |slot| format!("编辑预设 {slot}"));
         let submit_label = if slot.is_some() {
             "检查改动"
         } else {
@@ -393,13 +387,14 @@ impl ChatWidget {
                     AskForApproval::UnlessTrusted => "untrusted".to_string(),
                     AskForApproval::OnRequest => "on-request".to_string(),
                     AskForApproval::Never => "never".to_string(),
-                    granular @ AskForApproval::Granular { .. } => serde_json::to_string(&granular)
-                        .map_err(|_| "无法重新调用该审批策略。")?,
+                    granular @ AskForApproval::Granular { .. } => {
+                        serde_json::to_string(&granular).map_err(|_| "无法重新调用该审批策略。")?
+                    }
                 };
-                let profile_id = shlex::try_quote(&profile.id)
-                    .map_err(|_| "无法重新调用该权限档案名称。")?;
-                let approval_policy = shlex::try_quote(&approval_policy)
-                    .map_err(|_| "无法重新调用该审批策略。")?;
+                let profile_id =
+                    shlex::try_quote(&profile.id).map_err(|_| "无法重新调用该权限档案名称。")?;
+                let approval_policy =
+                    shlex::try_quote(&approval_policy).map_err(|_| "无法重新调用该审批策略。")?;
                 let input = format!(
                     "/permissions {profile_id} --approval-policy={approval_policy} --reviewer={}",
                     self.config.approvals_reviewer
@@ -408,9 +403,7 @@ impl ChatWidget {
                 dial.validate()?;
                 Ok(dial)
             })
-            .unwrap_or(Err(
-                "请先用 /permissions 选择一个具名权限档案。",
-            ));
+            .unwrap_or(Err("请先用 /permissions 选择一个具名权限档案。"));
         let terminal_title = self.current_terminal_title_quick_dial();
         let status_line = self.current_status_line_quick_dial();
         let items = [

@@ -247,10 +247,7 @@ fn selection_view_params(
 
     let mut hints = Vec::new();
     if !trusting_all {
-        for (action, label) in [
-            (ListAction::Accept, "确认"),
-            (ListAction::Cancel, "跳过"),
-        ] {
+        for (action, label) in [(ListAction::Accept, "确认"), (ListAction::Cancel, "跳过")] {
             if let Some(hint) = keymap.list.primary_hint(action) {
                 if !hints.is_empty() {
                     hints.push(" · ".dim());
