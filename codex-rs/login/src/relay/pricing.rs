@@ -214,7 +214,7 @@ impl RelayPricing {
                             .and_then(|price| price.group_ratio.clone())
                     })
                     .collect();
-                let ratio = top_ratio.clone().or_else(|| model_ratios.first().cloned());
+                let ratio = top_ratio.or_else(|| model_ratios.first().cloned());
                 let ratio_conflict = model_ratios
                     .iter()
                     .any(|model_ratio| ratio.as_ref() != Some(model_ratio));
