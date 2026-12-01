@@ -193,7 +193,7 @@ async fn plan_implementation_clear_context_requires_default_mode_and_plan() {
 
     assert_eq!(
         params.items[1].description.as_deref(),
-        Some("Fresh thread with this plan")
+        Some("用此计划开启新线程")
     );
 
     let params = plan_implementation::selection_view_params(
@@ -203,7 +203,7 @@ async fn plan_implementation_clear_context_requires_default_mode_and_plan() {
     );
     assert_eq!(
         params.items[1].description.as_deref(),
-        Some("Start a fresh thread (current context: 89% used)")
+        Some("开启新线程（当前上下文：89% used）")
     );
 }
 
@@ -426,10 +426,12 @@ async fn plan_mode_reasoning_override_is_marked_current_in_reasoning_popup() {
     let preset = get_available_model(&chat, "gpt-5.5");
     chat.open_reasoning_popup(preset);
 
-    let popup = render_bottom_popup(&chat, /*width*/ 100);
-    assert!(popup.contains("Low (current)"));
+    let popup: String = render_bottom_popup(&chat, /*width*/ 100)
+        .split_whitespace()
+        .collect();
+    assert!(popup.contains("低(current)"));
     assert!(
-        !popup.contains("High (current)"),
+        !popup.contains("高(current)"),
         "expected Plan override to drive current reasoning label, got: {popup}"
     );
 }
@@ -507,7 +509,7 @@ fn plan_mode_prompt_notification_uses_dedicated_type_name() {
     ])));
     assert_eq!(
         notification.display(),
-        format!("Plan mode prompt: {PLAN_IMPLEMENTATION_TITLE}")
+        format!("Plan 模式提示：{PLAN_IMPLEMENTATION_TITLE}")
     );
 }
 
@@ -626,17 +628,14 @@ async fn plan_reasoning_scope_popup_mentions_selected_reasoning() {
         Some(ReasoningEffortConfig::Medium),
     );
 
-    let popup = render_bottom_popup(&chat, /*width*/ 100);
-    assert!(popup.contains("Choose where to apply medium reasoning."));
-    assert!(popup.contains("Always use medium reasoning in Plan mode"));
-    assert!(popup.contains("Apply to Plan mode override"));
-    assert!(popup.contains("Apply to global default and Plan mode override"));
-    assert!(
-        popup
-            .split_whitespace()
-            .collect::<String>()
-            .contains("user-chosenPlanoverride(low)")
-    );
+    let popup: String = render_bottom_popup(&chat, /*width*/ 100)
+        .split_whitespace()
+        .collect();
+    assert!(popup.contains("选择在何处应用中推理。"));
+    assert!(popup.contains("在Plan模式下始终使用中推理"));
+    assert!(popup.contains("仅应用于Plan模式覆盖"));
+    assert!(popup.contains("应用于全局默认与Plan模式覆盖"));
+    assert!(popup.contains("用户设定的Plan覆盖值（低）"));
 }
 
 #[tokio::test]
@@ -652,7 +651,7 @@ async fn plan_reasoning_scope_popup_mentions_built_in_plan_default_when_no_overr
         popup
             .split_whitespace()
             .collect::<String>()
-            .contains("built-inPlandefault(medium)")
+            .contains("内置Plan默认值（中）")
     );
 }
 
@@ -702,7 +701,7 @@ async fn submit_user_message_with_mode_errors_when_mode_changes_during_running_t
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Cannot switch collaboration mode while a turn is running."),
+        rendered.contains("回合运行期间无法切换协作模式。"),
         "expected running-turn error message, got: {rendered:?}"
     );
 }
@@ -724,7 +723,7 @@ async fn submit_user_message_blocks_when_thread_model_is_unavailable() {
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        rendered.contains("Thread model is unavailable."),
+        rendered.contains("线程模型不可用。"),
         "expected unavailable-model error, got: {rendered:?}"
     );
 }
@@ -1090,7 +1089,10 @@ async fn plan_implementation_popup_skips_when_rate_limit_prompt_pending() {
 
     let popup = render_bottom_popup(&chat, /*width*/ 80);
     assert!(
-        popup.contains("Approaching rate limits"),
+        popup
+            .split_whitespace()
+            .collect::<String>()
+            .contains("即将达到速率限制"),
         "expected rate limit popup, got {popup:?}"
     );
     assert!(
@@ -1358,7 +1360,7 @@ async fn mode_switch_surfaces_model_change_notification_when_effective_model_cha
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        plan_messages.contains("Model changed to gpt-5.6-luna medium for Plan mode."),
+        plan_messages.contains("已将模型切换为 gpt-5.6-luna medium（用于 Plan 模式）。"),
         "expected Plan-mode model switch notice, got: {plan_messages:?}"
     );
 
@@ -1372,7 +1374,7 @@ async fn mode_switch_surfaces_model_change_notification_when_effective_model_cha
         .collect::<Vec<_>>()
         .join("\n");
     let expected_default_message =
-        format!("Model changed to {default_model} default for Default mode.");
+        format!("已将模型切换为 {default_model} 默认（用于 Default 模式）。");
     assert!(
         default_messages.contains(&expected_default_message),
         "expected Default-mode model switch notice, got: {default_messages:?}"
@@ -1395,7 +1397,7 @@ async fn mode_switch_surfaces_reasoning_change_notification_when_model_stays_sam
         .collect::<Vec<_>>()
         .join("\n");
     assert!(
-        plan_messages.contains("Model changed to gpt-5.6-terra medium for Plan mode."),
+        plan_messages.contains("已将模型切换为 gpt-5.6-terra medium（用于 Plan 模式）。"),
         "expected reasoning-change notice in Plan mode, got: {plan_messages:?}"
     );
 }
@@ -1763,7 +1765,7 @@ async fn plan_update_renders_history_cell() {
     assert!(!cells.is_empty(), "expected plan update cell to be sent");
     let blob = lines_to_single_string(cells.last().unwrap());
     assert!(
-        blob.contains("Updated Plan"),
+        blob.contains("更新计划"),
         "missing plan header: {blob:?}"
     );
     assert!(blob.contains("Explore codebase"));

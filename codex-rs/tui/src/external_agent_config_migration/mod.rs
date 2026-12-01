@@ -46,10 +46,10 @@ enum ActionMenuOption {
 impl ActionMenuOption {
     fn label(self) -> &'static str {
         match self {
-            Self::Proceed => "Import selected",
-            Self::Customize => "Customize selection",
-            Self::Skip => "Cancel",
-            Self::Back => "Review selection",
+            Self::Proceed => "导入所选项",
+            Self::Customize => "自定义选择",
+            Self::Skip => "取消",
+            Self::Back => "查看所选项",
         }
     }
 }
@@ -318,7 +318,7 @@ impl ExternalAgentConfigMigrationScreen {
                     .len()
                     .saturating_sub(plugin_names.len());
                 if hidden_plugin_count > 0 {
-                    plugin_names.push(format!("+{hidden_plugin_count} more"));
+                    plugin_names.push(format!("另有 {hidden_plugin_count} 个"));
                 }
                 Line::from(format!(
                     "      • {}: {}",
@@ -330,7 +330,7 @@ impl ExternalAgentConfigMigrationScreen {
         let hidden_marketplace_count = plugin_groups.len().saturating_sub(lines.len());
         if hidden_marketplace_count > 0 {
             lines.push(Line::from(format!(
-                "      • +{hidden_marketplace_count} more marketplaces"
+                "      • 另有 {hidden_marketplace_count} 个市场"
             )));
         }
         lines
@@ -589,11 +589,8 @@ impl ExternalAgentConfigMigrationScreen {
 
     fn section_title(cwd: Option<&std::path::Path>) -> Line<'static> {
         match cwd {
-            Some(cwd) => Line::from(vec![
-                "Current project: ".bold(),
-                cwd.display().to_string().dim(),
-            ]),
-            None => Line::from("Home".bold()),
+            Some(cwd) => Line::from(vec!["当前项目：".bold(), cwd.display().to_string().dim()]),
+            None => Line::from("主目录".bold()),
         }
     }
 
@@ -635,9 +632,9 @@ impl ExternalAgentConfigMigrationScreen {
                         item_idx: None,
                         kind: RenderLineKind::ItemDetail,
                         line: Line::from(if count_summary.is_empty() {
-                            "      Importing: none".to_string()
+                            "      导入内容：无".to_string()
                         } else {
-                            format!("      Importing: {count_summary}")
+                            format!("      导入内容：{count_summary}")
                         }),
                     },
                 ]
@@ -729,6 +726,7 @@ mod tests {
     use pretty_assertions::assert_eq;
     use ratatui::layout::Rect;
     use std::path::PathBuf;
+    use unicode_width::UnicodeWidthStr;
 
     fn sample_plugin_details() -> codex_app_server_protocol::MigrationDetails {
         codex_app_server_protocol::MigrationDetails {
@@ -965,13 +963,20 @@ mod tests {
                             ' '
                         };
                     let expected = format!("{marker} {}. {}", idx + 1, action.label());
+                    // Skip the continuation cells after wide (CJK) glyphs so labels compare
+                    // as rendered text instead of picking up padding between characters.
+                    let row_text = |y: u16| {
+                        let mut text = String::new();
+                        let mut x = 0;
+                        while x < width {
+                            let symbol = buf[(x, y)].symbol();
+                            text.push_str(symbol);
+                            x += u16::try_from(UnicodeWidthStr::width(symbol).max(1)).unwrap_or(1);
+                        }
+                        text
+                    };
                     let y = (0..area.height)
-                        .find(|&y| {
-                            (0..width)
-                                .map(|x| buf[(x, y)].symbol())
-                                .collect::<String>()
-                                .contains(&expected)
-                        })
+                        .find(|&y| row_text(y).contains(&expected))
                         .expect("action remains on one row");
                     action_rows.push(y);
                     assert_eq!(

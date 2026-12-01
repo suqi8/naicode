@@ -13,6 +13,8 @@ use crate::session::turn_context::TurnContext;
 use codex_client::RetryOperation;
 use codex_features::Feature;
 use codex_http_client::RetryAfter;
+use codex_login::RefreshTokenError;
+use codex_protocol::auth::AuthMode;
 use codex_protocol::error::CodexErr;
 use codex_protocol::error::CodexErrorDetails;
 use codex_protocol::protocol::EventMsg;
@@ -47,6 +49,9 @@ pub(crate) struct ResponsesStreamRetryState {
     retries: u64,
     connection_retries: u64,
     connection_retry_delay: Duration,
+    /// relay OAuth 凭据在本次请求循环里已经刷新过一次；再遇到鉴权错误就按普通错误处理，
+    /// 避免服务端持续拒绝时「刷新 → 重试 → 刷新」无限循环。
+    relay_auth_refreshed: bool,
 }
 
 impl Default for ResponsesStreamRetryState {
@@ -55,6 +60,7 @@ impl Default for ResponsesStreamRetryState {
             retries: 0,
             connection_retries: 0,
             connection_retry_delay: INITIAL_CONNECTION_RETRY_DELAY,
+            relay_auth_refreshed: false,
         }
     }
 }
@@ -104,6 +110,27 @@ pub(crate) async fn handle_response_stream_error(
         return Err(err);
     };
     let retry_after = err.retry_after();
+
+    // 中转站 relay OAuth 的 access token 过期/吊销时，先刷新再重试，且不占用重试预算；
+    // 每个请求循环只刷新一次。
+    if !retry_state.relay_auth_refreshed
+        && is_relay_auth_stream_error(&err)
+        && let Some(auth_manager) = client_session.auth_manager()
+        && auth_manager.get_api_auth_mode() == Some(AuthMode::RelayOAuthTokens)
+    {
+        auth_manager
+            .refresh_token()
+            .await
+            .map_err(|error| match error {
+                RefreshTokenError::Permanent(failed) => CodexErr::RefreshTokenFailed(failed),
+                RefreshTokenError::Transient(error) => CodexErr::Io(error),
+                RefreshTokenError::Policy(error) => CodexErr::Fatal(error.to_string()),
+            })?;
+        client_session.reset_transport_after_auth_refresh();
+        retry_state.relay_auth_refreshed = true;
+        retry_state.retries = 0;
+        return Ok(());
+    }
 
     if turn_context
         .config
@@ -192,6 +219,16 @@ pub(crate) async fn handle_response_stream_error(
             retry_at: retry_after.map(RetryAfter::deadline),
         });
     Err(err)
+}
+
+fn is_relay_auth_stream_error(err: &CodexErr) -> bool {
+    let message = err.to_string().to_ascii_lowercase();
+    message.contains("access token 已过期")
+        || message.contains("access token expired")
+        || message.contains("access_token_expired")
+        || message.contains("session_revoked")
+        || message.contains("invalid token")
+        || message.contains("invalid_token")
 }
 
 fn log_retry(

@@ -34,7 +34,7 @@ use fields::provider_fields;
 
 const LOADING_VIEW: &str = "model_provider_loading";
 pub(super) const LIST_VIEW: &str = "model_provider_list";
-pub(crate) const CREATE_CUSTOM_PROVIDER: &str = "Create a custom provider or gateway";
+pub(crate) const CREATE_CUSTOM_PROVIDER: &str = "创建自定义提供方或网关";
 
 #[derive(Debug)]
 pub(crate) enum Event {
@@ -74,7 +74,7 @@ pub(crate) struct Catalog {
 
 fn back() -> SelectionItem {
     SelectionItem {
-        name: "Back".into(),
+        name: "返回".into(),
         dismiss_on_select: true,
         ..Default::default()
     }
@@ -95,7 +95,7 @@ pub(crate) fn loading() -> (SelectionViewParams, Event) {
 }
 
 fn loading_with_notice(notice: Option<String>) -> (SelectionViewParams, Event) {
-    let (view, dismissed) = progress(LOADING_VIEW, "Loading model providers…");
+    let (view, dismissed) = progress(LOADING_VIEW, "正在加载模型提供方…");
     (view, Event::Load { dismissed, notice })
 }
 
@@ -127,7 +127,7 @@ pub(super) fn handle(app: &mut App, tui: &mut Tui, server: &AppServerSession, ev
             let offline = app.reconnect.offline;
             tokio::spawn(async move {
                 let result = if offline {
-                    Err("Reconnect to the app server to browse model providers.".into())
+                    Err("请重新连接应用服务器以浏览模型提供方。".into())
                 } else {
                     tokio::select! {
                         _ = dismissed.changed() => return,
@@ -161,7 +161,7 @@ pub(super) fn handle(app: &mut App, tui: &mut Tui, server: &AppServerSession, ev
                     &app.keymap.list,
                     notice,
                 ),
-                Err(error) => load_error("Model providers", error),
+                Err(error) => load_error("模型提供方", error),
             };
             chat.replace_selection_view_if_present(LOADING_VIEW, view);
         }
@@ -178,14 +178,14 @@ pub(super) fn handle(app: &mut App, tui: &mut Tui, server: &AppServerSession, ev
                 let provider = &catalog.page.data[index];
                 let mut pager = StaticOverlay::with_title(
                     details(provider),
-                    "Model provider details".into(),
+                    "模型提供方详情".into(),
                     app.keymap.pager.clone(),
                 );
                 if provider.can_edit && !matches!(provider.settings, ProviderSettings::OpenAi) {
                     let tx = app.app_event_tx.clone();
                     pager.action = Some(PagerAction {
                         key: key_hint::plain(KeyCode::Enter),
-                        label: "Edit configuration",
+                        label: "编辑配置",
                         run: Box::new(move || {
                             tx.send(AppEvent::Provider(Event::Edit {
                                 catalog,
@@ -262,20 +262,20 @@ fn list(
     keymap: &ListKeymap,
     notice: Option<String>,
 ) -> SelectionViewParams {
-    let current_label = current.unwrap_or("No active chat");
+    let current_label = current.unwrap_or("无活动会话");
     let page = &catalog.page;
     let can_select = page.can_change_default && client_override.is_none();
     let default_label = if client_override.is_some() {
-        "Server default"
+        "服务器默认"
     } else {
-        "Default for new chats"
+        "新会话默认"
     };
     let note = match client_override {
-        Some(id) => format!("This client's launch settings select {id} for new chats."),
+        Some(id) => format!("此客户端的启动设置为新会话指定了 {id}。"),
         None if !page.can_change_default => {
-            "The server configuration fixes the default provider.".into()
+            "默认提供方由服务器配置固定。".into()
         }
-        None => "Use /new to start a chat with the selected provider.".into(),
+        None => "使用 /new 以所选提供方开始新会话。".into(),
     };
     let (dismiss, dismissed) = watch::channel(());
     let mut items: Vec<_> = page
@@ -337,9 +337,9 @@ fn list(
     });
     SelectionViewParams {
         view_id: Some(LIST_VIEW),
-        title: Some("Model providers".into()),
+        title: Some("模型提供方".into()),
         subtitle: Some(format!(
-            "Current chat: {current_label} · {default_label}: {}",
+            "当前会话：{current_label} · {default_label}：{}",
             page.default_provider_id
         )),
         footer_note: Some(notice.unwrap_or(note).into()),
@@ -372,12 +372,12 @@ fn edit_view(
 
 fn provider_hint(keymap: &ListKeymap, select: bool) -> Line<'static> {
     let keys = [
-        (keymap.primary_hint(ListAction::Accept), " details"),
+        (keymap.primary_hint(ListAction::Accept), " 详情"),
         (
             select.then(|| key_hint::plain(KeyCode::Char(' ')).into()),
-            " set default",
+            " 设为默认",
         ),
-        (keymap.primary_hint(ListAction::Cancel), " back"),
+        (keymap.primary_hint(ListAction::Cancel), " 返回"),
     ];
     let mut hints = Vec::new();
     for (key, label) in keys {
@@ -400,16 +400,16 @@ fn details(provider: &ModelProviderSummary) -> Vec<Line<'static>> {
             value.to_owned().into(),
         ]));
     };
-    field("Provider ID", &provider.id);
+    field("提供方 ID", &provider.id);
     if matches!(provider.settings, ProviderSettings::OpenAi) {
-        field("Type", "Built-in OpenAI provider");
+        field("类型", "内置 OpenAI 提供方");
     }
     for (kind, value) in provider_fields(provider) {
         let absent = match kind {
-            Field::Url | Field::ManagedUrl => "Not reported",
-            Field::ExternalAuth => "Managed externally",
-            Field::Variable => "None",
-            _ => "Not set",
+            Field::Url | Field::ManagedUrl => "未报告",
+            Field::ExternalAuth => "由外部管理",
+            Field::Variable => "无",
+            _ => "未设置",
         };
         field(kind.label(), value.unwrap_or(absent));
     }

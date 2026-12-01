@@ -134,8 +134,8 @@ fn handle_cloud_switch_event(
 
 fn show_cloud_switch_hint(app: &mut App, progress: CloudSwitchProgress) {
     let (label, action) = match progress {
-        CloudSwitchProgress::Connecting(_) => ("Connecting to Cloud…", ""),
-        CloudSwitchProgress::Failed => ("Cloud conversation did not open", "draft kept"),
+        CloudSwitchProgress::Connecting(_) => ("正在连接 Cloud…", ""),
+        CloudSwitchProgress::Failed => ("Cloud 对话未能打开", "草稿已保留"),
     };
     app.chat_widget
         .set_footer_hint_override(Some(vec![(label.into(), action.into())]));

@@ -261,7 +261,7 @@ pub(crate) fn tool_call_history_cell(
                 resume_end(
                     receiver_thread_id,
                     state,
-                    "Agent resume failed",
+                    "智能体恢复失败",
                     &mut agent_metadata,
                 )
             }
@@ -287,7 +287,7 @@ pub(crate) fn tool_call_history_cell(
     }
     .map(|cell| match (tool, status) {
         (CollabAgentTool::ResumeAgent, CollabAgentToolCallStatus::Failed) => {
-            cell.with_tool_label("Failed to resume agent".into())
+            cell.with_tool_label("恢复智能体失败".into())
         }
         _ => cell.with_tool_header(/*count*/ 1),
     })
@@ -330,10 +330,10 @@ pub(crate) fn sub_agent_activity_history_cell(
         return None;
     };
     let prefix = match kind {
-        SubAgentActivityKind::Started => "Started",
-        SubAgentActivityKind::Interacted => "Interacted with",
-        SubAgentActivityKind::Interrupted => "Interrupted",
-        SubAgentActivityKind::Completed => "Completed",
+        SubAgentActivityKind::Started => "已启动",
+        SubAgentActivityKind::Interacted => "已交互",
+        SubAgentActivityKind::Interrupted => "已中断",
+        SubAgentActivityKind::Completed => "已完成",
     };
     let mut title = title_text(format!("{prefix} "));
     push_agent_label(
@@ -361,11 +361,11 @@ fn spawn_end(
 ) -> WebHyperlinkHistoryCell {
     let title = match new_thread_id {
         Some(thread_id) => title_with_agent(
-            "Spawned",
+            "已启动",
             agent_label(thread_id, &agent_metadata(thread_id)),
             spawn_request,
         ),
-        None => title_text("Agent spawn failed"),
+        None => title_text("智能体启动失败"),
     };
 
     let mut details = Vec::new();
@@ -381,7 +381,7 @@ fn interaction_end(
     agent_metadata: &mut impl FnMut(ThreadId) -> AgentMetadata,
 ) -> WebHyperlinkHistoryCell {
     let title = title_with_agent(
-        "Sent input to",
+        "已发送输入给",
         agent_label(receiver_thread_id, &agent_metadata(receiver_thread_id)),
         /*spawn_request*/ None,
     );
@@ -405,12 +405,12 @@ fn waiting_begin(
 
     let title = match receiver_agents.as_slice() {
         [(thread_id, metadata)] => title_with_agent(
-            "Waiting for",
+            "正在等待",
             agent_label(*thread_id, metadata),
             /*spawn_request*/ None,
         ),
-        [] => title_text("Waiting for agents"),
-        _ => title_text(format!("Waiting for {} agents", receiver_agents.len())),
+        [] => title_text("正在等待智能体"),
+        _ => title_text(format!("正在等待 {} 个智能体", receiver_agents.len())),
     };
 
     let details = if receiver_agents.len() > 1 {
@@ -431,7 +431,7 @@ fn waiting_end(
     agent_metadata: &mut impl FnMut(ThreadId) -> AgentMetadata,
 ) -> WebHyperlinkHistoryCell {
     let details = wait_complete_lines(receiver_thread_ids, agents_states, agent_metadata);
-    collab_event(title_text("Finished waiting"), details)
+    collab_event(title_text("等待完成"), details)
 }
 
 fn close_end(
@@ -440,7 +440,7 @@ fn close_end(
 ) -> WebHyperlinkHistoryCell {
     collab_event(
         title_with_agent(
-            "Closed",
+            "已关闭",
             agent_label(receiver_thread_id, &agent_metadata(receiver_thread_id)),
             /*spawn_request*/ None,
         ),
@@ -454,7 +454,7 @@ fn resume_begin(
 ) -> WebHyperlinkHistoryCell {
     collab_event(
         title_with_agent(
-            "Resuming",
+            "正在恢复",
             agent_label(receiver_thread_id, &agent_metadata(receiver_thread_id)),
             /*spawn_request*/ None,
         ),
@@ -470,7 +470,7 @@ fn resume_end(
 ) -> WebHyperlinkHistoryCell {
     collab_event(
         title_with_agent(
-            "Resumed",
+            "已恢复",
             agent_label(receiver_thread_id, &agent_metadata(receiver_thread_id)),
             /*spawn_request*/ None,
         ),
@@ -526,7 +526,7 @@ fn append_agent(line: &mut HyperlinkLine, agent: AgentLabel<'_>) {
     } else if let Some(id) = agent.thread_id {
         Span::from(id.to_string())
     } else {
-        Span::from("agent")
+        Span::from("智能体")
     };
     push_agent_label(line, name.fg(accent_color()), agent.thread_id);
     if let Some(role) = agent.role.map(str::trim).filter(|r| !r.is_empty()) {
@@ -594,7 +594,7 @@ fn wait_complete_lines(
     entries.extend(extras);
 
     if entries.is_empty() {
-        vec!["No agents completed yet".into()]
+        vec!["暂无智能体完成".into()]
     } else {
         entries
             .into_iter()
@@ -632,13 +632,13 @@ fn status_summary_line(status: Option<&CollabAgentState>, fallback_error: &str) 
 
 fn status_summary_spans(status: &CollabAgentState) -> Vec<Span<'static>> {
     match status.status {
-        CollabAgentStatus::PendingInit => vec![Span::from("Pending init").fg(accent_color())],
-        CollabAgentStatus::Running => vec![Span::from("Running").fg(accent_color()).bold()],
+        CollabAgentStatus::PendingInit => vec![Span::from("等待初始化").fg(accent_color())],
+        CollabAgentStatus::Running => vec![Span::from("运行中").fg(accent_color()).bold()],
         // Allow `.yellow()`
         #[allow(clippy::disallowed_methods)]
-        CollabAgentStatus::Interrupted => vec![Span::from("Interrupted").yellow()],
+        CollabAgentStatus::Interrupted => vec![Span::from("已中断").yellow()],
         CollabAgentStatus::Completed => {
-            let mut spans = vec![Span::from("Completed").green()];
+            let mut spans = vec![Span::from("已完成").green()];
             if let Some(message) = status.message.as_ref() {
                 let message_preview = truncate_text(
                     &message.split_whitespace().collect::<Vec<_>>().join(" "),
@@ -652,15 +652,15 @@ fn status_summary_spans(status: &CollabAgentState) -> Vec<Span<'static>> {
             spans
         }
         CollabAgentStatus::Errored => {
-            error_summary_spans(status.message.as_deref().unwrap_or("Agent errored"))
+            error_summary_spans(status.message.as_deref().unwrap_or("智能体出错"))
         }
-        CollabAgentStatus::Shutdown => vec![Span::from("Shutdown")],
-        CollabAgentStatus::NotFound => vec![Span::from("Not found").red()],
+        CollabAgentStatus::Shutdown => vec![Span::from("已关闭")],
+        CollabAgentStatus::NotFound => vec![Span::from("未找到").red()],
     }
 }
 
 fn error_summary_spans(error: &str) -> Vec<Span<'static>> {
-    let mut spans = vec![Span::from("Error").red()];
+    let mut spans = vec![Span::from("错误").red()];
     let error_preview = truncate_text(
         &error.split_whitespace().collect::<Vec<_>>().join(" "),
         COLLAB_AGENT_ERROR_PREVIEW_GRAPHEMES,
@@ -944,7 +944,7 @@ mod tests {
         let cell = resume_cell(Completed, CollabAgentStatus::Interrupted);
         assert_snapshot!("collab_resume_interrupted", cell_to_text(&cell));
         let missing = resume_cell(Failed, CollabAgentStatus::NotFound);
-        assert_eq!(missing.tool_call_labels(), ["Failed to resume agent"]);
+        assert_eq!(missing.tool_call_labels(), ["恢复智能体失败"]);
     }
 
     fn resume_cell(

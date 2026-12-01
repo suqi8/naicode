@@ -270,6 +270,12 @@ pub(crate) trait HistoryCell: std::fmt::Debug + Send + Sync + Any {
         Vec::new()
     }
 
+    /// Whether the newest entry of `tool_call_labels` is a search, so collapsed tool summaries
+    /// can mark it without inspecting localized display text.
+    fn last_tool_call_is_search(&self) -> bool {
+        false
+    }
+
     /// Stable, namespaced member identities used to retain disclosure across grouping and replay.
     /// Empty identities indicate ordinary content without a local disclosure control.
     fn activity_ids(&self) -> Vec<String> {

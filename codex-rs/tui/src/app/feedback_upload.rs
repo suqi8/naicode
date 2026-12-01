@@ -82,10 +82,10 @@ pub(super) async fn deliver_feedback(
             .map(|response| FeedbackReceipt::Uploaded {
                 thread_id: response.thread_id,
             })
-            .wrap_err("Failed to upload feedback"),
+            .wrap_err("上传反馈失败"),
         FeedbackDestination::LocalZip => save_feedback_zip(&fs, codex_home.as_ref(), params)
             .await
-            .wrap_err("Failed to save feedback ZIP"),
+            .wrap_err("保存反馈 ZIP 失败"),
     };
 
     if let Some(directory) = staging_dir
@@ -102,11 +102,11 @@ async fn save_feedback_zip(
     params: FeedbackUploadParams,
 ) -> Result<FeedbackReceipt> {
     let home = codex_home
-        .ok_or_else(|| eyre!("The app server did not report its Codex home directory"))?;
+        .ok_or_else(|| eyre!("app server 未报告其 NaiCode 主目录"))?;
     let directory = home.join(FEEDBACK_DIR);
     fs.fs_create_directory_all_path(&directory)
         .await
-        .wrap_err_with(|| format!("Could not create the feedback directory at {directory}"))?;
+        .wrap_err_with(|| format!("无法在 {directory} 创建反馈目录"))?;
     let id = Uuid::new_v4();
     let timestamp = chrono::Utc::now().format("%Y-%m-%dT%H-%M-%SZ");
     let suffix = id.as_fields().0;
@@ -125,7 +125,7 @@ async fn save_feedback_zip(
             TypedRequestError::Server { source, .. }
                 if is_method_unsupported(source, "feedback/save") =>
             {
-                eyre!("Update the Codex server to save a feedback ZIP")
+                eyre!("请更新 NaiCode 服务端后再保存反馈 ZIP")
             }
             _ => color_eyre::Report::from(err),
         })?;

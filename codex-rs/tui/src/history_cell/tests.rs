@@ -441,14 +441,14 @@ fn empty_mcp_output_preserves_docs_hyperlink() {
     insta::assert_snapshot!(render_lines(&cell.display_lines(/*width*/ 80)).join("\n"), @r"
     /mcp
 
-    🔌  MCP Tools
+    🔌  MCP 工具
 
-      • No MCP servers configured.
-        See the MCP docs to configure them.
+      • 未配置任何 MCP 服务器。
+        请查看 MCP 文档 进行配置。
     ");
 
     let expected_link = vec![crate::terminal_hyperlinks::TerminalHyperlink::web(
-        /*columns*/ 12..20,
+        /*columns*/ 11..19,
         destination.to_string(),
     )];
     assert_eq!(
@@ -463,15 +463,10 @@ fn empty_mcp_output_preserves_docs_hyperlink() {
     let area = Rect::new(0, 0, 80, 6);
     let mut buf = Buffer::empty(area);
     cell.render(area, &mut buf);
-    assert_eq!(
-        (0..39).map(|x| buf[(x, 5)].modifier).collect::<Vec<_>>(),
-        [
-            vec![Modifier::DIM; 12],
-            vec![Modifier::DIM | Modifier::UNDERLINED; 8],
-            vec![Modifier::DIM; 19],
-        ]
-        .concat()
-    );
+    // Wide CJK glyphs leave reset continuation cells, so check the ASCII runs around the link.
+    let modifiers = (0..30).map(|x| buf[(x, 5)].modifier).collect::<Vec<_>>();
+    assert_eq!(&modifiers[..4], &[Modifier::DIM; 4]);
+    assert_eq!(&modifiers[11..15], &[Modifier::DIM | Modifier::UNDERLINED; 4]);
     let linked_text = area
         .positions()
         .filter_map(|position| {
@@ -481,7 +476,7 @@ fn empty_mcp_output_preserves_docs_hyperlink() {
                 .then(|| crate::terminal_hyperlinks::strip_osc8(symbol))
         })
         .collect::<String>();
-    assert_eq!(linked_text, "MCP docs");
+    assert_eq!(linked_text, "MCP 文档");
 }
 
 #[test]
@@ -527,7 +522,7 @@ fn structured_tool_cell_renders_raw_plain_text_without_prefix_or_style() {
 
     let lines = cell.raw_lines();
     let rendered = render_lines(&lines);
-    assert!(rendered[0].starts_with("Called search.find_docs("));
+    assert!(rendered[0].starts_with("已调用 search.find_docs("));
     assert_eq!(rendered[1..], ["alpha".to_string(), "beta".to_string()]);
     assert_unstyled_lines(&lines);
 }
@@ -615,7 +610,7 @@ fn raw_mode_toggle_transcript_snapshot() {
 fn image_generation_call_renders_saved_path() {
     let saved_path = test_path_buf("/tmp/generated-image.png").abs();
     let expected_saved_path = format!(
-        "  └ Saved to: {}",
+        "  └ 已保存至：{}",
         Url::from_file_path(saved_path.as_path()).expect("test path should convert to file URL")
     );
     let cell = new_image_generation_call(
@@ -628,7 +623,7 @@ fn image_generation_call_renders_saved_path() {
     assert_eq!(
         render_lines(&cell.display_lines(/*width*/ 80)),
         vec![
-            "• Generated Image:".to_string(),
+            "• 已生成图片：".to_string(),
             "  └ A tiny blue square".to_string(),
             expected_saved_path,
         ],
@@ -682,7 +677,7 @@ fn unified_exec_interaction_cell_retains_detailed_input() {
     let cell = new_unified_exec_interaction(Some("cat".to_string()), input);
     let lines = render_lines(&cell.transcript_lines(/*width*/ 80));
     insta::assert_snapshot!(lines.join("\n"), @"
-    ↳ Interacted with background terminal · cat
+    ↳ 已与后台终端交互 · cat
       └ line 1
         line 2
         line 3
@@ -706,7 +701,7 @@ fn unified_exec_interaction_cell_retains_detailed_input() {
 fn unified_exec_interaction_cell_retains_detailed_wait() {
     let cell = new_unified_exec_interaction(/*command_display*/ None, String::new());
     let lines = render_transcript(&cell);
-    assert_eq!(lines, vec!["• Waited for background terminal"]);
+    assert_eq!(lines, vec!["• 已等待后台终端"]);
 }
 
 #[test]
@@ -745,14 +740,14 @@ fn final_message_separator_preserves_runtime_metrics_for_short_turns() {
     let rendered = render_lines(&cell.display_lines(/*width*/ 600));
 
     assert_eq!(rendered.len(), 1);
-    assert!(rendered[0].starts_with("  Worked for 12s • Local tools:"));
-    assert!(rendered[0].contains("Local tools: 3 calls (2.5s)"));
-    assert!(rendered[0].contains("Inference: 2 calls (1.2s)"));
-    assert!(rendered[0].contains("WebSocket: 1 events send (700ms)"));
-    assert!(rendered[0].contains("Streams: 6 events (900ms)"));
-    assert!(rendered[0].contains("4 events received (1.2s)"));
-    assert!(rendered[0].contains("Responses API overhead: 650ms"));
-    assert!(rendered[0].contains("Responses API inference: 1.9s"));
+    assert!(rendered[0].starts_with("  耗时 12s • 本地工具："));
+    assert!(rendered[0].contains("本地工具：3 次调用（2.5s）"));
+    assert!(rendered[0].contains("推理：2 次调用（1.2s）"));
+    assert!(rendered[0].contains("WebSocket：发送 1 个事件（700ms）"));
+    assert!(rendered[0].contains("流：6 个事件（900ms）"));
+    assert!(rendered[0].contains("接收 4 个事件（1.2s）"));
+    assert!(rendered[0].contains("Responses API 开销：650ms"));
+    assert!(rendered[0].contains("Responses API 推理：1.9s"));
     assert!(rendered[0].contains("TTFT: 410ms (iapi) 460ms (service)"));
     assert!(rendered[0].contains("TBT: 1.2s (iapi) 1.2s (service)"));
 }
@@ -774,7 +769,7 @@ fn final_message_separator_includes_worked_label_after_one_minute() {
     let rendered = render_lines(&cell.display_lines(/*width*/ 200));
 
     assert_eq!(rendered.len(), 1);
-    assert!(rendered[0].contains("Worked for"));
+    assert!(rendered[0].contains("耗时"));
 }
 
 #[test]
@@ -846,7 +841,7 @@ async fn session_info_preserves_styled_tooltip_links() {
     );
     let tip_start = lines
         .iter()
-        .position(|line| line.line.to_string().starts_with("  Tip:"))
+        .position(|line| line.line.to_string().starts_with("  提示："))
         .unwrap();
     let tip_lines = &lines[tip_start..];
     let command = tip_lines
@@ -860,12 +855,20 @@ async fn session_info_preserves_styled_tooltip_links() {
         let text = line.line.to_string();
         rendered.push(text.clone());
         for link in &line.hyperlinks {
-            // This ASCII fixture makes byte offsets equal to terminal columns.
+            // The tip label is full-width, so map terminal columns back to characters.
+            let linked = text
+                .chars()
+                .scan(/*initial_state*/ 0, |column, ch| {
+                    let start = *column;
+                    *column += crate::width::display_width(ch.encode_utf8(&mut [0; 4]));
+                    Some((start, ch))
+                })
+                .filter(|(start, _)| link.columns.contains(start))
+                .map(|(_, ch)| ch)
+                .collect::<String>();
             rendered.push(format!(
-                "    link {:?}: {} -> {}",
-                link.columns,
-                &text[link.columns.clone()],
-                link.destination,
+                "    link {:?}: {linked} -> {}",
+                link.columns, link.destination,
             ));
         }
     }
@@ -890,9 +893,9 @@ async fn session_info_first_event_respects_tooltip_preference() {
         );
 
         let rendered = render_transcript(&cell).join("\n");
-        assert_eq!(rendered.contains("To get started"), show_tooltips);
+        assert_eq!(rendered.contains("开始前"), show_tooltips);
         assert!(!rendered.contains("Model just became available"));
-        assert!(!rendered.contains("model changed:"));
+        assert!(!rendered.contains("模型已更改："));
     }
 }
 
@@ -1404,7 +1407,7 @@ fn unified_exec_interaction_details_wrap_long_input() {
         })
         .collect::<String>();
     assert!(
-        first_row.contains("Interacted with"),
+        first_row.contains("↳"),
         "expected first rendered row to keep the header visible, got: {first_row:?}"
     );
 }
@@ -1426,18 +1429,8 @@ fn web_search_history_cell_snapshot() {
 }
 
 #[test]
-fn standalone_unix_update_available_history_cell_snapshot() {
-    let cell =
-        UpdateAvailableHistoryCell::new("9.9.9".to_string(), Some(UpdateAction::StandaloneUnix));
-    let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
-
-    insta::assert_snapshot!(rendered);
-}
-
-#[test]
-fn standalone_windows_update_available_history_cell_snapshot() {
-    let cell =
-        UpdateAvailableHistoryCell::new("9.9.9".to_string(), Some(UpdateAction::StandaloneWindows));
+fn manual_install_update_available_history_cell_snapshot() {
+    let cell = UpdateAvailableHistoryCell::new("9.9.9".to_string(), /*update_action*/ None);
     let rendered = render_lines(&cell.display_lines(/*width*/ 110)).join("\n");
 
     insta::assert_snapshot!(rendered);
@@ -1475,7 +1468,7 @@ fn web_search_history_cell_truncates() {
 
     assert_eq!(
         rendered,
-        vec!["• Searched the web for example search query with several generi…".to_string(),]
+        vec!["• 已搜索网页：example search query with several generic words t…".to_string(),]
     );
 }
 
@@ -1492,10 +1485,7 @@ fn web_search_history_cell_short_query_does_not_wrap() {
     );
     let rendered = render_lines(&cell.display_lines(/*width*/ 64));
 
-    assert_eq!(
-        rendered,
-        vec!["• Searched the web for short query".to_string()]
-    );
+    assert_eq!(rendered, vec!["• 已搜索网页：short query".to_string()]);
 }
 
 #[test]
@@ -1578,7 +1568,7 @@ fn code_mode_tool_call_uses_title_and_preserves_full_transcript() {
         +1 line (⌃t to view transcript)
 
     transcript:
-    • Called node_repl.js({"title":"Inspect Spotify workspace","code":"await tools.exec_command({ cmd: 'git status' })"})
+    • 已调用 node_repl.js({"title":"Inspect Spotify workspace","code":"await tools.exec_command({ cmd: 'git status' })"})
       └ Script completed
         Wall time 0.1 seconds
         Output:
@@ -1620,7 +1610,7 @@ fn code_mode_tool_call_preserves_failure_details() {
         permission denied
 
     transcript:
-    • Called node_repl.js({"title":"Inspect workspace","code":"throw Error('denied')"})
+    • 已调用 node_repl.js({"title":"Inspect workspace","code":"throw Error('denied')"})
       └ Script failed
         Output:
         permission denied
@@ -1642,7 +1632,7 @@ fn mcp_inventory_loading_without_animations_is_stable() {
     let second = render_lines(&cell.display_lines(/*width*/ 80));
 
     assert_eq!(first, second);
-    assert_eq!(first, vec!["• Loading MCP inventory…".to_string()]);
+    assert_eq!(first, vec!["• 正在加载 MCP 清单…".to_string()]);
 }
 
 #[test]
@@ -1650,7 +1640,7 @@ fn thread_recap_loading_without_animations_snapshot() {
     let cell = ThreadRecapLoadingCell::new(/*animations_enabled*/ false);
     let rendered = render_lines(&cell.display_lines(/*width*/ 80)).join("\n");
 
-    insta::assert_snapshot!(rendered, @"• Generating conversation recap…");
+    insta::assert_snapshot!(rendered, @"• 正在生成对话回顾…");
 }
 
 #[test]
@@ -1905,6 +1895,48 @@ fn completed_mcp_tool_call_multiple_outputs_inline_snapshot() {
     let rendered = render_lines(&cell.display_lines(/*width*/ 120)).join("\n");
 
     insta::assert_snapshot!(rendered);
+}
+
+#[test]
+fn session_header_wide_uses_exact_naicode_art() {
+    let cell = SessionHeaderHistoryCell::new(
+        "gpt-5".to_string(),
+        /*reasoning_effort*/ None,
+        std::env::temp_dir(),
+        "test",
+    );
+
+    let lines = render_lines(&cell.display_lines(/*width*/ 100));
+    assert_eq!(lines[0], "");
+    for (line, art) in lines[1..=NAICODE_ART.len()].iter().zip(NAICODE_ART) {
+        assert_eq!(line, &format!("  {art}"));
+    }
+    assert!(!lines.iter().any(|line| line.contains("酸奶中转站")));
+}
+
+#[test]
+fn session_header_narrow_or_resumed_uses_brand_title() {
+    let narrow = SessionHeaderHistoryCell::new(
+        "gpt-5".to_string(),
+        /*reasoning_effort*/ None,
+        std::env::temp_dir(),
+        "test",
+    );
+    let resumed = SessionHeaderHistoryCell::new(
+        "gpt-5".to_string(),
+        /*reasoning_effort*/ None,
+        std::env::temp_dir(),
+        "test",
+    )
+    .with_logo_art(/*logo_art*/ false);
+
+    for rendered in [
+        render_lines(&narrow.display_lines(/*width*/ 80)),
+        render_lines(&resumed.display_lines(/*width*/ 100)),
+    ] {
+        assert_eq!(rendered[1], "  ▰▰ NAICODE ▰▰  酸奶中转站 vtest");
+        assert!(!rendered.iter().any(|line| line.contains(NAICODE_ART[1])));
+    }
 }
 
 #[test]

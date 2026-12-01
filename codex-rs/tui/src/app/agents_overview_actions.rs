@@ -183,8 +183,8 @@ impl App {
             }
             Err(error) => {
                 self.add_agents_overview_error(format!(
-                    "Failed to {} task: {error}",
-                    if pinned { "pin" } else { "unpin" }
+                    "{}任务失败：{error}",
+                    if pinned { "置顶" } else { "取消置顶" }
                 ));
             }
         }
@@ -216,26 +216,26 @@ impl App {
             .lines()
             .next()
             .filter(|name| !name.is_empty())
-            .unwrap_or("Untitled task");
+            .unwrap_or("未命名任务");
         let (title, description, label) = match action {
             AgentsOverviewAction::Archive
                 if self.app_server_target == crate::AppServerTarget::Cloud =>
             {
                 (
-                    format!("Archive “{name}”?"),
-                    "This stops any running work in this task and archives it. Child agents stay unchanged. Its history can be restored from the resume picker.",
-                    "Archive task",
+                    format!("归档“{name}”？"),
+                    "这会停止此任务中所有正在运行的工作并将其归档，子代理保持不变。之后可在会话恢复选择器中恢复其历史记录。",
+                    "归档任务",
                 )
             }
             AgentsOverviewAction::Archive => (
-                format!("Archive “{name}”?"),
-                "This stops any running work in this task and its child agents, then archives them. Their history can be restored from the resume picker.",
-                "Archive task and child agents",
+                format!("归档“{name}”？"),
+                "这会停止此任务及其子代理中所有正在运行的工作，然后将它们归档。之后可在会话恢复选择器中恢复其历史记录。",
+                "归档任务及子代理",
             ),
             AgentsOverviewAction::Delete => (
-                format!("Permanently delete “{name}”?"),
-                "Tasks with saved side chats stay intact. Otherwise, deleting this task stops its running work and permanently deletes its history and its child agents’ history.",
-                "Permanently delete task and child agents",
+                format!("永久删除“{name}”？"),
+                "包含已保存旁支对话的任务会保持不变。否则，删除此任务会停止其正在运行的工作，并永久删除它及其子代理的历史记录。",
+                "永久删除任务及子代理",
             ),
         };
         self.chat_widget.show_selection_view(SelectionViewParams {
@@ -245,7 +245,7 @@ impl App {
             ])),
             items: vec![
                 SelectionItem {
-                    name: "Cancel".to_string(),
+                    name: "取消".to_string(),
                     dismiss_on_select: true,
                     ..Default::default()
                 },
@@ -439,16 +439,16 @@ impl App {
         }
         if let Err(error) = result {
             let verb = match action {
-                AgentsOverviewAction::Archive => "archive",
-                AgentsOverviewAction::Delete => "delete",
+                AgentsOverviewAction::Archive => "归档",
+                AgentsOverviewAction::Delete => "删除",
             };
             let mut header = vec![
-                format!("Could not {verb} task").red().bold().into(),
+                format!("无法{verb}任务").red().bold().into(),
                 format!("{error:#}").red().into(),
             ];
             if attempted {
                 header.push(
-                    "Work may have stopped. Resume the task to continue, or retry the action."
+                    "工作可能已停止。请恢复任务以继续，或重试此操作。"
                         .dim()
                         .into(),
                 );
@@ -456,7 +456,7 @@ impl App {
             self.chat_widget.show_selection_view(SelectionViewParams {
                 header: Box::new(LifecycleHeader(header)),
                 items: vec![SelectionItem {
-                    name: "Back to agents".to_string(),
+                    name: "返回智能体列表".to_string(),
                     dismiss_on_select: true,
                     ..Default::default()
                 }],

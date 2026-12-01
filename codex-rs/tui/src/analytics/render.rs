@@ -107,8 +107,8 @@ impl AnalyticsView {
             .ready()
             .map(|plan| crate::subscription::SubscriptionDisplay::Analytics.label(*plan));
         let heading = Line::from(vec![
-            plan.map(|plan| format!("Usage · {plan}"))
-                .unwrap_or_else(|| "Usage".into())
+            plan.map(|plan| format!("用量 · {plan}"))
+                .unwrap_or_else(|| "用量".into())
                 .bold(),
             account
                 .map(|account| format!(" · {account}"))
@@ -157,7 +157,7 @@ impl AnalyticsView {
             let message = self
                 .account
                 .message()
-                .unwrap_or("Analytics is not available for this account type.");
+                .unwrap_or("此账户类型不支持用量统计。");
             (
                 textwrap::wrap(message, width)
                     .into_iter()

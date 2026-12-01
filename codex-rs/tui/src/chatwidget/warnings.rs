@@ -98,7 +98,7 @@ impl super::ChatWidget {
         let state = &mut self.warning_display_state;
         state.discovery = details.map(|details| WarningEntry {
             id: WarningId::StatuslineDiscovery(scan),
-            source: "Status line provider discovery".into(),
+            source: "状态栏提供方发现".into(),
             details,
         });
         state.synced_cells = None;

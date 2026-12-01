@@ -58,8 +58,8 @@ impl MigrationMenuOption {
 
     fn label(self) -> &'static str {
         match self {
-            Self::TryNewModel => "Try new model",
-            Self::UseExistingModel => "Use existing model",
+            Self::TryNewModel => "试用新模型",
+            Self::UseExistingModel => "使用现有模型",
         }
     }
 }
@@ -89,7 +89,7 @@ pub(crate) fn migration_copy_for_models(
     }
 
     let heading_text = Span::from(format!(
-        "Codex just got an upgrade. Introducing {target_display_name}."
+        "NaiCode 刚刚完成升级。为你介绍 {target_display_name}。"
     ))
     .bold();
     let description_line: Line<'static>;
@@ -101,7 +101,7 @@ pub(crate) fn migration_copy_for_models(
             .map(Line::from)
             .unwrap_or_else(|| {
                 Line::from(format!(
-                    "{target_display_name} is recommended for better performance and reliability."
+                    "推荐使用 {target_display_name}，可获得更好的性能与稳定性。"
                 ))
             });
     }
@@ -109,14 +109,14 @@ pub(crate) fn migration_copy_for_models(
     let mut content = vec![];
     if migration_copy.is_none() {
         content.push(Line::from(format!(
-            "We recommend switching from {current_model} to {target_model}."
+            "建议从 {current_model} 切换到 {target_model}。"
         )));
         content.push(Line::from(""));
     }
 
     if let Some(model_link) = model_link {
         content.push(Line::from(vec![
-            format!("{description_line} Learn more about {target_display_name} at ").into(),
+            format!("{description_line} 想进一步了解 {target_display_name}，请访问 ").into(),
             model_link.fg(crate::style::accent_color()).underlined(),
         ]));
         content.push(Line::from(""));
@@ -127,7 +127,7 @@ pub(crate) fn migration_copy_for_models(
 
     if can_opt_out {
         content.push(Line::from(format!(
-            "You can continue using {current_model} if you prefer."
+            "如果你愿意，也可以继续使用 {current_model}。"
         )));
     }
 
@@ -297,12 +297,12 @@ impl WidgetRef for &ModelMigrationScreen {
             key_hint::plain(KeyCode::Esc).display_label()
         ));
         hints.push(if self.copy.can_opt_out {
-            " confirm · ".dim()
+            " 确认 · ".dim()
         } else {
-            " continue · ".dim()
+            " 继续 · ".dim()
         });
         hints.push(key_hint::ctrl(KeyCode::Char('c')).into());
-        hints.push(" quit".dim());
+        hints.push(" 退出".dim());
         column.push(
             /*flex*/ 0,
             Paragraph::new(Line::from(hints))
@@ -597,8 +597,8 @@ mod tests {
             .draw(|frame| frame.render_widget_ref(&screen, frame.area()))
             .expect("render resized model migration picker");
         let rendered = terminal.backend().to_string();
-        assert!(rendered.contains("› 2. Use existing model"));
-        assert!(rendered.contains("enter/esc confirm"));
+        assert!(rendered.contains("› 2. 使用现有模型"));
+        assert!(rendered.contains("enter/esc 确认"));
         assert!(!screen.is_done());
         assert_snapshot!(format!("model_picker_selected_{width}x{height}"), rendered);
         screen.handle_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));

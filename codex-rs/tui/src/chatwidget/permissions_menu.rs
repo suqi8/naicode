@@ -7,13 +7,9 @@ use codex_protocol::models::BUILT_IN_PERMISSION_PROFILE_WORKSPACE;
 
 pub(super) fn permission_preset_description(preset: &ApprovalPreset) -> &'static str {
     match preset.id {
-        "read-only" => "Read workspace files, with approval required for edits or internet access",
-        "auto" => {
-            "Read and edit workspace files and run commands, with approval required for internet access or edits outside the workspace"
-        }
-        "full-access" => {
-            "Use with caution: Codex can edit files outside this workspace and access the internet without approval"
-        }
+        "read-only" => "可读取工作区文件，编辑或联网需要批准",
+        "auto" => "可读写工作区文件并运行命令，联网或编辑工作区以外的文件需要批准",
+        "full-access" => "请谨慎使用：NaiCode 无需批准即可编辑工作区以外的文件并访问互联网",
         _ => preset.description,
     }
 }
@@ -60,8 +56,7 @@ impl ChatWidget {
         let reviewer = match profile_id {
             ":approve-for-me" if !self.config.features.enabled(Feature::GuardianApproval) => {
                 self.add_error_message(
-                    "Approve for me is unavailable. Run `/permissions` to see available profiles."
-                        .into(),
+                    "「自动批准」不可用。运行 `/permissions` 查看可用的权限档案。".into(),
                 );
                 return false;
             }
@@ -78,7 +73,7 @@ impl ChatWidget {
             .find(|profile| profile.id == profile_id)
         else {
             self.add_error_message(format!(
-                "Unknown permission profile `{profile_id}`. Run `/permissions` to see available profiles."
+                "未知的权限档案 `{profile_id}`。运行 `/permissions` 查看可用的权限档案。"
             ));
             return false;
         };
@@ -95,8 +90,7 @@ impl ChatWidget {
             && !self.config.features.enabled(Feature::GuardianApproval)
         {
             self.add_error_message(
-                "Approve for me is unavailable. Run `/permissions` to see available profiles."
-                    .into(),
+                "「自动批准」不可用。运行 `/permissions` 查看可用的权限档案。".into(),
             );
             return false;
         }
@@ -105,9 +99,7 @@ impl ChatWidget {
             approval_policy,
             approvals_reviewer.map(Into::into),
         ) {
-            self.add_error_message(format!(
-                "Permission profile `{profile_id}` is unavailable: {reason}."
-            ));
+            self.add_error_message(format!("权限档案 `{profile_id}` 不可用：{reason}。"));
             return false;
         }
         let display_label = preset.as_ref().map_or(profile.id.as_str(), |preset| {
@@ -153,21 +145,15 @@ impl ChatWidget {
             .map(|profile| profile.id);
         let presets = builtin_approval_presets();
         let Some(read_only) = presets.iter().find(|preset| preset.id == "read-only") else {
-            self.add_error_message(
-                "Internal error: missing the 'read-only' approval preset.".to_string(),
-            );
+            self.add_error_message("内部错误：缺少 'read-only' 审批预设。".to_string());
             return;
         };
         let Some(default) = presets.iter().find(|preset| preset.id == "auto") else {
-            self.add_error_message(
-                "Internal error: missing the 'auto' approval preset.".to_string(),
-            );
+            self.add_error_message("内部错误：缺少 'auto' 审批预设。".to_string());
             return;
         };
         let Some(full_access) = presets.iter().find(|preset| preset.id == "full-access") else {
-            self.add_error_message(
-                "Internal error: missing the 'full-access' approval preset.".to_string(),
-            );
+            self.add_error_message("内部错误：缺少 'full-access' 审批预设。".to_string());
             return;
         };
         let mut items = vec![self.builtin_permission_mode_selection_item(
@@ -216,7 +202,7 @@ impl ChatWidget {
                         profile
                             .description
                             .as_deref()
-                            .unwrap_or("Configured permission profile"),
+                            .unwrap_or("已配置的权限档案"),
                         active_profile_id.as_deref(),
                         discovery.disabled_reason(
                             &profile.id,
@@ -237,19 +223,19 @@ impl ChatWidget {
             items.push(Self::permission_profile_selection_item(
                 id,
                 id,
-                "Current permission profile",
+                "当前权限档案",
                 Some(id),
-                Some("Not available on this server".to_string()),
+                Some("此服务器上不可用".to_string()),
             ));
         }
         self.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some(super::permission_discovery::VIEW_ID),
             items,
-            title: Some("Update Model Permissions".to_string()),
+            title: Some("更新模型权限".to_string()),
             subtitle: discovery
                 .profiles
                 .is_empty()
-                .then(|| "No permission profiles returned by the server.".to_string()),
+                .then(|| "服务器未返回任何权限档案。".to_string()),
             ..SelectionViewParams::picker()
         });
     }

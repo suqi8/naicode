@@ -20,6 +20,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::mpsc::unbounded_channel;
+use unicode_width::UnicodeWidthStr;
 
 fn capture_view() -> (KeymapCaptureView, UnboundedReceiver<AppEvent>) {
     let (tx, rx) = unbounded_channel();
@@ -50,11 +51,15 @@ fn capture_lines_at_width(view: &KeymapCaptureView, width: u16) -> String {
     view.render(area, &mut buf);
     (0..area.height)
         .map(|y| {
-            (0..area.width)
-                .map(|x| buf[(x, y)].symbol())
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
+            // Skip the continuation cells after wide (CJK) glyphs so rows read as rendered text.
+            let mut row = String::new();
+            let mut x = 0;
+            while x < area.width {
+                let symbol = buf[(x, y)].symbol();
+                row.push_str(symbol);
+                x += u16::try_from(UnicodeWidthStr::width(symbol).max(1)).unwrap_or(1);
+            }
+            row.trim_end().to_owned()
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -65,19 +70,19 @@ fn chord_capture_instruction_snapshots() {
     let (mut view, _rx) = capture_view();
 
     insta::assert_snapshot!(capture_lines_at_width(&view, /*width*/ 80), @r"
-    Remap Shortcut
-    Action: Jump Top  list.jump_top
-    Current: home
-    Press the first key, then the second. Esc cancels.
+    重新映射快捷键
+    操作：Jump Top  list.jump_top
+    当前：home
+    先按第一个键，再按第二个键。按 Esc 取消。
     ");
 
     view.handle_key_event(ctrl_key(KeyCode::Char('x')));
 
     insta::assert_snapshot!(capture_lines_at_width(&view, /*width*/ 80), @r"
-    Remap Shortcut
-    Action: Jump Top  list.jump_top
-    Current: home
-    First key: ctrl-x. Press the second key. Esc cancels.
+    重新映射快捷键
+    操作：Jump Top  list.jump_top
+    当前：home
+    第一个键：ctrl-x。请按第二个键。按 Esc 取消。
     ");
 }
 
@@ -87,13 +92,13 @@ fn chord_capture_instructions_wrap_to_narrow_panes() {
 
     insta::assert_snapshot!(capture_lines_at_width(&view, /*width*/ 24), @"
 
-    Remap Shortcut
-    Action: Jump Top
+    重新映射快捷键
+    操作：Jump Top
     list.jump_top
-    Current: home
-    Press the first key,
-    then the second. Esc
-    cancels.
+    当前：home
+    先按第一个键，再按第
+    二个键。按 Esc 取
+    消。
     ");
     assert_eq!(view.desired_height(/*width*/ 24), 9);
 
@@ -104,16 +109,15 @@ fn chord_capture_instructions_wrap_to_narrow_panes() {
 
     insta::assert_snapshot!(capture_lines_at_width(&view, /*width*/ 24), @"
 
-    Remap Shortcut
-    Action: Jump Top
+    重新映射快捷键
+    操作：Jump Top
     list.jump_top
-    Current: home
-    First key: ctrl-
-    alt-shift-f24. Press
-    the second key. Esc
-    cancels.
+    当前：home
+    第一个键：ctrl-alt-
+    shift-f24。请按第二
+    个键。按 Esc 取消。
     ");
-    assert_eq!(view.desired_height(/*width*/ 24), 10);
+    assert_eq!(view.desired_height(/*width*/ 24), 9);
 }
 
 #[test]
@@ -251,7 +255,7 @@ fn replacing_one_list_binding_with_chord_preserves_other_alternatives() {
         KeymapEditOutcome::Updated {
             keymap_config: Box::new(expected_keymap),
             bindings: expected_bindings,
-            message: "Replaced `home` with `ctrl-x ctrl-h` for `list.jump_top`.".to_string(),
+            message: "已为 `list.jump_top` 将 `home` 替换为 `ctrl-x ctrl-h`。".to_string(),
         }
     );
 }

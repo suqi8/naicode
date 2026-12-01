@@ -116,6 +116,6 @@ async fn tui_mode_picker_failed_save_preserves_the_preference() -> anyhow::Resul
             );
         }
     }
-    assert!(messages.join("\n").contains("Failed to save TUI mode"));
+    assert!(messages.join("\n").contains("保存 TUI 模式失败"));
     Ok(())
 }

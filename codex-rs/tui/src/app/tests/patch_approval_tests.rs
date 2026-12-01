@@ -181,7 +181,7 @@ async fn active_patch_approval_pager_preserves_changes_and_accepts_once() -> Res
         sidebar::PaneFocus::Sidebar,
     );
     let narrow = Size::new(/*width*/ 80, /*height*/ 24);
-    assert!(side_frame(&mut app, &mut tui, narrow)?.contains("Open in sidebar"));
+    assert!(side_frame(&mut app, &mut tui, narrow)?.contains("在 侧 边 栏 中 打 开"));
     drain_pending_patch(&mut app, &mut tui).await?;
     app.handle_tui_event(
         &mut tui,
@@ -190,7 +190,7 @@ async fn active_patch_approval_pager_preserves_changes_and_accepts_once() -> Res
     )
     .await?;
     assert!(app.chat_widget.has_active_modal());
-    assert!(!side_frame(&mut app, &mut tui, narrow)?.contains("Open in sidebar"));
+    assert!(!side_frame(&mut app, &mut tui, narrow)?.contains("在 侧 边 栏 中 打 开"));
     while let Ok(event) = rx.try_recv() {
         if let AppEvent::InsertHistoryCell(cell) = event {
             app.insert_history_cell(&mut tui, cell);

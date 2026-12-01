@@ -3,10 +3,12 @@ use std::path::PathBuf;
 use ratatui::style::Style;
 use ratatui::style::Styled;
 use ratatui::text::Span;
+use unicode_width::UnicodeWidthStr;
 
 use crate::thread_label::ThreadLabelStyle;
 
-const TAG_WIDTH: usize = "Plugin".len();
+/// Display columns reserved for the tag; every label is two CJK characters wide.
+const TAG_WIDTH: usize = 4;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Selection {
@@ -39,16 +41,19 @@ impl MentionType {
             Self::File => base_style.cyan(),
             Self::Directory => base_style,
         };
-        format!("{:<width$}", self.label(), width = TAG_WIDTH).set_style(style)
+        // `format!` padding counts chars, not columns, so pad CJK labels by display width.
+        let label = self.label();
+        let padding = " ".repeat(TAG_WIDTH.saturating_sub(label.width()));
+        format!("{label}{padding}").set_style(style)
     }
 
     fn label(self) -> &'static str {
         match self {
-            Self::Plugin => "Plugin",
-            Self::Skill => "Skill",
-            Self::Task => "Task",
-            Self::File => "File",
-            Self::Directory => "Dir",
+            Self::Plugin => "插件",
+            Self::Skill => "技能",
+            Self::Task => "任务",
+            Self::File => "文件",
+            Self::Directory => "目录",
         }
     }
 }

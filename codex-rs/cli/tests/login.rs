@@ -3,14 +3,13 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 
-use anyhow::Context;
 use anyhow::Result;
 use app_test_support::ChatGptAuthFixture;
 use app_test_support::write_chatgpt_auth;
 use codex_config::types::AuthCredentialsStoreMode;
 use codex_login::AuthKeyringBackendKind;
-use codex_login::CLIENT_ID;
 use codex_login::CODEX_ACCESS_TOKEN_ENV_VAR;
+use codex_login::RELAY_BASE_URL_OVERRIDE_ENV_VAR;
 use codex_login::REVOKE_TOKEN_URL_OVERRIDE_ENV_VAR;
 use codex_login::login_with_bedrock_access_keys;
 use codex_protocol::shell_environment::OPENAI_FEDERATION_RULE_ID_ENV_VAR;
@@ -109,8 +108,8 @@ fn login_with_api_key_reads_stdin_and_writes_auth_json() -> Result<()> {
         .assert()
         .success();
     insta::assert_snapshot!(String::from_utf8_lossy(&login.get_output().stderr), @r"
-    Reading API key from stdin...
-    API key saved. Authentication is checked when you send a request.
+    正在从标准输入读取 API Key...
+    API Key 已保存。鉴权会在发送请求时进行校验。
     ");
 
     let auth = read_auth_json(codex_home.path())?;
@@ -126,19 +125,9 @@ fn login_with_api_key_reads_stdin_and_writes_auth_json() -> Result<()> {
         .assert()
         .success();
     insta::assert_snapshot!(String::from_utf8_lossy(&status.get_output().stderr), @r"
-    API key configured - ***
-    Authentication is checked when you send a request.
+    已配置 API Key：***
+    鉴权会在发送请求时进行校验。
     ");
-
-    for args in [vec!["login"], vec!["login", "--device-auth"]] {
-        codex_command(codex_home.path())?
-            .args(["-c", "forced_login_method=\"api\""])
-            .args(args)
-            .assert()
-            .failure()
-            .stderr(contains("ChatGPT login is disabled"));
-        assert_eq!(read_auth_json(codex_home.path())?, auth);
-    }
 
     Ok(())
 }
@@ -158,7 +147,7 @@ fn api_key_auth_commands_work_when_log_dir_is_unavailable() -> Result<()> {
         .write_stdin("sk-test\n")
         .assert()
         .success()
-        .stderr(contains("Warning: failed to create login log directory"));
+        .stderr(contains("警告：无法创建登录日志目录"));
     assert_eq!(
         read_auth_json(codex_home.path())?["OPENAI_API_KEY"],
         "sk-test"
@@ -168,13 +157,13 @@ fn api_key_auth_commands_work_when_log_dir_is_unavailable() -> Result<()> {
         .args(["login", "status"])
         .assert()
         .success()
-        .stderr(contains("API key"));
+        .stderr(contains("API Key"));
 
     codex_command(codex_home.path())?
         .arg("logout")
         .assert()
         .success()
-        .stderr(contains("Successfully logged out"));
+        .stderr(contains("已退出登录"));
     assert!(!codex_home.path().join("auth.json").exists());
 
     Ok(())
@@ -190,7 +179,7 @@ fn login_status_reports_auth_storage_errors() -> Result<()> {
         .args(["login", "status"])
         .assert()
         .failure()
-        .stderr(contains("Error checking login status:"));
+        .stderr(contains("检查登录状态失败："));
 
     Ok(())
 }
@@ -279,9 +268,9 @@ fn logout_clears_only_the_selected_bedrock_provider() -> Result<()> {
                 .remove("aws");
         }
         let expected_message = if managed_bedrock_auth || model_provider_id != "openai" {
-            "Successfully logged out"
+            "已退出登录"
         } else {
-            "Not logged in"
+            "未登录"
         };
 
         codex_command(codex_home.path())?
@@ -368,8 +357,8 @@ async fn logout_survives_enterprise_cleanup_failure_with_xaa_disabled() -> Resul
         .args(["logout"])
         .assert()
         .success()
-        .stderr(contains("continuing account logout"))
-        .stderr(contains("Successfully logged out"));
+        .stderr(contains("继续退出账号登录"))
+        .stderr(contains("已退出登录"));
     assert!(!home.path().join("auth.json").exists());
     Ok(())
 }
@@ -384,7 +373,7 @@ fn login_with_access_token_rejects_invalid_jwt() -> Result<()> {
         .write_stdin("not-a-jwt\n")
         .assert()
         .failure()
-        .stderr(contains("Error logging in with access token"));
+        .stderr(contains("使用访问令牌登录失败"));
 
     Ok(())
 }
@@ -439,103 +428,254 @@ async fn debug_prompt_input_follows_authenticated_attribution_setting() -> Resul
     Ok(())
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn device_login_revokes_existing_auth_before_requesting_new_tokens() -> Result<()> {
-    let server = MockServer::start().await;
-    Mock::given(method("POST"))
-        .and(path("/oauth/revoke"))
-        .respond_with(ResponseTemplate::new(200))
-        .expect(1)
-        .mount(&server)
-        .await;
-    Mock::given(method("POST"))
-        .and(path("/api/accounts/deviceauth/usercode"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "device_auth_id": "device-auth-123",
-            "user_code": "CODE-12345",
-            "interval": "0",
-        })))
-        .expect(1)
-        .mount(&server)
-        .await;
-    Mock::given(method("POST"))
-        .and(path("/api/accounts/deviceauth/token"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "authorization_code": "authorization-code-123",
-            "code_challenge": "code-challenge-123",
-            "code_verifier": "code-verifier-123",
-        })))
-        .expect(1)
-        .mount(&server)
-        .await;
-    Mock::given(method("POST"))
-        .and(path("/oauth/token"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "id_token": "eyJhbGciOiJub25lIn0.e30.c2ln",
-            "access_token": "new-access",
-            "refresh_token": "new-refresh",
-        })))
-        .expect(1)
-        .mount(&server)
-        .await;
+const RELAY_BEARER: &str = "Bearer nai_at_fixture";
 
-    let codex_home = TempDir::new()?;
-    write_file_auth_config(codex_home.path())?;
+/// 写一份酸奶中转站 OAuth 登录凭据；access token 远未到期，不会触发主动刷新。
+fn write_relay_auth(codex_home: &Path) -> Result<()> {
+    write_file_auth_config(codex_home)?;
     std::fs::write(
-        codex_home.path().join("auth.json"),
+        codex_home.join("auth.json"),
         serde_json::to_vec(&json!({
-            "auth_mode": "chatgpt",
+            "auth_mode": "relay_oauth_tokens",
             "OPENAI_API_KEY": null,
-            "tokens": {
-                "id_token": "eyJhbGciOiJub25lIn0.e30.c2ln",
-                "access_token": "old-access",
-                "refresh_token": "old-refresh",
-                "account_id": "old-account",
+            "relay_oauth": {
+                "access_token": "nai_at_fixture",
+                "refresh_token": "nai_rt_fixture",
+                "expires_at": 4_102_444_800_i64,
+                "session_id": "sess-current",
             },
         }))?,
     )?;
+    Ok(())
+}
 
-    let issuer = server.uri();
-    let mut cmd = codex_command(codex_home.path())?;
-    cmd.env(
-        REVOKE_TOKEN_URL_OVERRIDE_ENV_VAR,
-        format!("{issuer}/oauth/revoke"),
-    )
-    .env("NO_PROXY", "127.0.0.1,localhost")
-    .env("no_proxy", "127.0.0.1,localhost")
-    .env_remove("CODEX_ACCESS_TOKEN")
-    .env_remove("OPENAI_API_KEY")
-    .args(["login", "--device-auth", "--experimental_issuer", &issuer])
-    .assert()
-    .success()
-    .stderr(contains("Successfully logged in"));
+fn relay_command(codex_home: &Path, relay: &MockServer) -> Result<assert_cmd::Command> {
+    let mut cmd = codex_command(codex_home)?;
+    cmd.env(RELAY_BASE_URL_OVERRIDE_ENV_VAR, relay.uri())
+        .env("NO_PROXY", "127.0.0.1,localhost")
+        .env("no_proxy", "127.0.0.1,localhost")
+        .env_remove(CODEX_ACCESS_TOKEN_ENV_VAR)
+        .env_remove("OPENAI_API_KEY")
+        .env_remove(OPENAI_FEDERATION_RULE_ID_ENV_VAR)
+        .env_remove(OPENAI_IDENTITY_TOKEN_FILE_ENV_VAR);
+    Ok(cmd)
+}
 
-    let requests = server
-        .received_requests()
-        .await
-        .context("failed to read mock OAuth requests")?;
-    let paths: Vec<&str> = requests.iter().map(|request| request.url.path()).collect();
+async fn mount_relay_sessions(relay: &MockServer) {
+    Mock::given(method("GET"))
+        .and(path("/api/cli/oauth/sessions"))
+        .and(header("authorization", RELAY_BEARER))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "success": true,
+            "message": "",
+            "data": [
+                {
+                    "id": "sess-current",
+                    "client_id": "naicode-cli",
+                    "client_name": "NaiCode CLI",
+                    "device_name": "MY-PC",
+                    "last_used_at": 1_795_000_000_i64,
+                    "current": true,
+                },
+                {
+                    "id": "sess-other",
+                    "client_id": "naicode-desktop",
+                    "client_name": "NaiCode Desktop",
+                    "device_name": "laptop",
+                    "last_used_at": 0,
+                    "current": false,
+                },
+            ],
+        })))
+        .mount(relay)
+        .await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn relay_login_status_shows_account_group_and_balance() -> Result<()> {
+    let relay = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/cli/oauth/account"))
+        .and(header("authorization", RELAY_BEARER))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "success": true,
+            "message": "",
+            "data": {
+                "username": "alice",
+                "display_name": "Alice",
+                "group": "vip",
+                "balance": 12.5,
+                "display": {"kind": "currency", "currency_code": "CNY", "currency_symbol": "¥"},
+            },
+        })))
+        .expect(1)
+        .mount(&relay)
+        .await;
+    let codex_home = TempDir::new()?;
+    write_relay_auth(codex_home.path())?;
+
+    let status = relay_command(codex_home.path(), &relay)?
+        .args(["login", "status"])
+        .assert()
+        .success();
+    insta::assert_snapshot!(String::from_utf8_lossy(&status.get_output().stderr), @r"
+    已登录酸奶中转站
+      账户：Alice（alice）
+      分组：vip
+      余额：¥12.50
+    ");
+    relay.verify().await;
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn relay_login_status_degrades_when_account_lookup_fails() -> Result<()> {
+    let relay = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/cli/oauth/account"))
+        .respond_with(ResponseTemplate::new(403).set_body_json(json!({
+            "error": {"code": "account_disabled", "message": "disabled", "type": "cli_oauth"},
+        })))
+        .mount(&relay)
+        .await;
+    let codex_home = TempDir::new()?;
+    write_relay_auth(codex_home.path())?;
+
+    let status = relay_command(codex_home.path(), &relay)?
+        .args(["login", "status"])
+        .assert()
+        .success();
+    insta::assert_snapshot!(String::from_utf8_lossy(&status.get_output().stderr), @r"
+    已登录酸奶中转站
+    无法获取账户信息：酸奶中转站账户已被禁用
+    ");
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn relay_login_sessions_lists_sessions_and_marks_current() -> Result<()> {
+    let relay = MockServer::start().await;
+    mount_relay_sessions(&relay).await;
+    let codex_home = TempDir::new()?;
+    write_relay_auth(codex_home.path())?;
+
+    relay_command(codex_home.path(), &relay)?
+        .args(["login", "sessions"])
+        .assert()
+        .success()
+        .stdout(contains("共 2 个登录会话"))
+        .stdout(contains("ID sess-current（当前会话）"))
+        .stdout(contains(
+            "ID sess-other\n  客户端：NaiCode Desktop\n  设备：laptop",
+        ))
+        .stdout(contains("naicode login revoke <ID>"));
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn relay_login_revoke_other_session_keeps_local_login() -> Result<()> {
+    let relay = MockServer::start().await;
+    mount_relay_sessions(&relay).await;
+    Mock::given(method("DELETE"))
+        .and(path("/api/cli/oauth/sessions/sess-other"))
+        .and(header("authorization", RELAY_BEARER))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"success": true})))
+        .expect(1)
+        .mount(&relay)
+        .await;
+    let codex_home = TempDir::new()?;
+    write_relay_auth(codex_home.path())?;
+    let auth = read_auth_json(codex_home.path())?;
+
+    let revoke = relay_command(codex_home.path(), &relay)?
+        .args(["login", "revoke", "sess-other"])
+        .assert()
+        .success();
+    insta::assert_snapshot!(String::from_utf8_lossy(&revoke.get_output().stderr), @"已撤销会话 sess-other。");
+    assert_eq!(read_auth_json(codex_home.path())?, auth);
+    relay.verify().await;
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn relay_login_revoke_current_session_logs_out_locally() -> Result<()> {
+    let relay = MockServer::start().await;
+    mount_relay_sessions(&relay).await;
+    Mock::given(method("DELETE"))
+        .and(path("/api/cli/oauth/sessions/sess-current"))
+        .and(header("authorization", RELAY_BEARER))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"success": true})))
+        .expect(1)
+        .mount(&relay)
+        .await;
+    let codex_home = TempDir::new()?;
+    write_relay_auth(codex_home.path())?;
+
+    let revoke = relay_command(codex_home.path(), &relay)?
+        .args(["login", "revoke", "sess-current"])
+        .assert()
+        .success();
+    insta::assert_snapshot!(String::from_utf8_lossy(&revoke.get_output().stderr), @"已撤销当前会话并退出登录，请重新运行 `naicode login`。");
+    assert!(!codex_home.path().join("auth.json").exists());
+
+    // 只查会话、撤销会话；本地登出不再额外调用 revoke 端点。
+    let requests = relay.received_requests().await.unwrap_or_default();
+    let calls: Vec<(String, String)> = requests
+        .iter()
+        .map(|request| (request.method.to_string(), request.url.path().to_string()))
+        .collect();
     assert_eq!(
-        paths,
+        calls,
         vec![
-            "/oauth/revoke",
-            "/api/accounts/deviceauth/usercode",
-            "/api/accounts/deviceauth/token",
-            "/oauth/token",
+            ("GET".to_string(), "/api/cli/oauth/sessions".to_string()),
+            (
+                "DELETE".to_string(),
+                "/api/cli/oauth/sessions/sess-current".to_string()
+            ),
         ]
     );
-    assert_eq!(
-        requests[0]
-            .body_json::<Value>()
-            .context("revoke request should be JSON")?,
-        json!({
-            "token": "old-refresh",
-            "token_type_hint": "refresh_token",
-            "client_id": CLIENT_ID,
-        })
-    );
+    Ok(())
+}
 
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn relay_login_revoke_reports_server_rejection() -> Result<()> {
+    let relay = MockServer::start().await;
+    mount_relay_sessions(&relay).await;
+    Mock::given(method("DELETE"))
+        .and(path("/api/cli/oauth/sessions/sess-unknown"))
+        .respond_with(ResponseTemplate::new(400).set_body_json(json!({
+            "error": "invalid_request",
+            "error_description": "会话不存在或不属于当前账户",
+        })))
+        .expect(1)
+        .mount(&relay)
+        .await;
+    let codex_home = TempDir::new()?;
+    write_relay_auth(codex_home.path())?;
     let auth = read_auth_json(codex_home.path())?;
-    assert_eq!(auth["tokens"]["refresh_token"], "new-refresh");
+
+    let revoke = relay_command(codex_home.path(), &relay)?
+        .args(["login", "revoke", "sess-unknown"])
+        .assert()
+        .failure();
+    insta::assert_snapshot!(String::from_utf8_lossy(&revoke.get_output().stderr), @"撤销会话失败：会话不存在或不属于当前账户");
+    assert_eq!(read_auth_json(codex_home.path())?, auth);
+    relay.verify().await;
+    Ok(())
+}
+
+#[test]
+fn relay_session_commands_require_relay_login() -> Result<()> {
+    let codex_home = TempDir::new()?;
+    write_file_auth_config(codex_home.path())?;
+    for args in [vec!["login", "sessions"], vec!["login", "revoke", "sess-1"]] {
+        codex_command(codex_home.path())?
+            .env_remove(CODEX_ACCESS_TOKEN_ENV_VAR)
+            .env_remove("OPENAI_API_KEY")
+            .args(args)
+            .assert()
+            .failure()
+            .stderr(contains("尚未登录酸奶中转站"));
+    }
     Ok(())
 }

@@ -140,13 +140,13 @@ async fn analytics_menu_reopen_preserves_navigation_and_explicit_view_selects_su
                 let text = buffer_text(crate::custom_terminal::test_support::last_rendered_buffer(
                     &tui.terminal,
                 ));
-                if screens.is_empty() && text.contains("Lifetime tokens") {
+                if screens.is_empty() && text.contains("累 计  token") {
                     press_key(&mut app, &mut tui, &mut app_server, KeyCode::Char('4')).await?;
                     continue;
                 }
-                if text.contains("Lifetime tokens")
-                    || text.contains("No activity")
-                    || text.contains("No data reported")
+                if text.contains("累 计  token")
+                    || text.contains("没 有 活 动")
+                    || text.contains("此 时 间 范 围 内 没 有 数 据")
                 {
                     return Ok::<(), color_eyre::Report>(());
                 }
@@ -178,8 +178,8 @@ async fn analytics_menu_reopen_preserves_navigation_and_explicit_view_selects_su
         press_key(&mut app, &mut tui, &mut app_server, KeyCode::Char('q')).await?;
     }
     assert_eq!(screens[0], screens[1]);
-    assert!(screens[2].contains("Lifetime tokens"));
-    assert!(screens[2].contains("Weekly"));
+    assert!(screens[2].contains("累 计  token"));
+    assert!(screens[2].contains("每 周"));
     Ok(())
 }
 

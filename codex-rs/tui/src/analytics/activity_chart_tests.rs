@@ -83,16 +83,16 @@ fn daily_graph_snapshot_uses_distinct_empty_and_active_cells() {
         .join("\n");
 
     assert_snapshot!(rendered, @r"
-         Apr     May
-    Su □ □ □ □ □ □ □ □ □
-    Mo □ □ □ □ □ □ □ □ ■
-    Tu □ □ □ □ □ □ □ □ □
-    We □ □ □ □ □ □ □ □ □
-    Th □ □ □ □ □ □ □ □ □
-    Fr □ □ □ □ □ □ □ □ ■
-    Sa □ □ □ □ □ □ □ □
+         4月     5月
+    日 □ □ □ □ □ □ □ □ □
+    一 □ □ □ □ □ □ □ □ ■
+    二 □ □ □ □ □ □ □ □ □
+    三 □ □ □ □ □ □ □ □ □
+    四 □ □ □ □ □ □ □ □ □
+    五 □ □ □ □ □ □ □ □ ■
+    六 □ □ □ □ □ □ □ □
 
-      Less □ ■ ■ ■ ■ More
+      少 □ ■ ■ ■ ■ 多
     ");
 }
 
@@ -111,9 +111,9 @@ fn daily_graph_snapshot_stays_left_aligned_in_wide_terminal() {
         .join("\n");
 
     assert_snapshot!(rendered, @"
-       Jun       Jul     Aug       Sep     Oct     Nov       Dec     Jan     Feb     Mar       Apr     May
-    Su □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □
-      Less □ ■ ■ ■ ■ More
+       6月       7月     8月       9月     10月    11月      12月    1月     2月     3月       4月     5月
+    日 □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □ □
+      少 □ ■ ■ ■ ■ 多
     ");
 }
 
@@ -148,8 +148,8 @@ fn weekly_graph_snapshot_renders_bar_chart_and_caption() {
     .join("\n");
 
     assert_snapshot!(rendered, @"
-          Apr     May
-    max                 █
+          4月     5月
+    峰值                █
                         █
                       █ █
                       █ █
@@ -157,7 +157,7 @@ fn weekly_graph_snapshot_renders_bar_chart_and_caption() {
                     █ █ █
       0             █ █ █
 
-       Each column = 1 week · tallest 9
+       每列 = 1 周 · 最高 9
      ");
 }
 
@@ -192,8 +192,8 @@ fn cumulative_graph_snapshot_renders_running_total_bar_chart_and_caption() {
     .join("\n");
 
     assert_snapshot!(rendered, @"
-          Apr     May
-    max                 █
+          4月     5月
+    峰值                █
                         █
                         █
                       █ █
@@ -201,7 +201,7 @@ fn cumulative_graph_snapshot_renders_running_total_bar_chart_and_caption() {
                     █ █ █
       0             █ █ █
 
-       Running total · top 18
+       累计总量 · 最高 18
      ");
 }
 

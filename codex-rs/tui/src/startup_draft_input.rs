@@ -127,8 +127,8 @@ impl StartupDraftPump {
                     {
                         self.submission_pending = true;
                         self.bottom_pane.set_footer_hint_override(Some(vec![
-                            ("Waiting for startup".into(), String::new()),
-                            ("esc".into(), "cancel".into()),
+                            ("正在等待启动".into(), String::new()),
+                            ("esc".into(), "取消".into()),
                         ]));
                     }
                     crate::startup_recovery::remember(

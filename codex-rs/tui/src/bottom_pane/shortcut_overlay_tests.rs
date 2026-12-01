@@ -127,7 +127,7 @@ fn shortcut_overlay_draws_base_keyboard_and_falls_back_to_the_list() {
     let all = ratatui::text::Text::from(lines(&props, /*width*/ 80)).to_string();
     assert!(
         all.lines()
-            .any(|row| row.contains("Paste image") && row.contains("⌃v"))
+            .any(|row| row.contains("粘贴图片") && row.contains("⌃v"))
     );
     let mut view = ShortcutView::List;
     assert!(view.handle_key(KeyCode::Tab.into(), &props));
@@ -147,7 +147,7 @@ fn shortcut_overlay_draws_base_keyboard_and_falls_back_to_the_list() {
     for (width, height) in [(68, usize::MAX), (80, 12)] {
         let fallback =
             ratatui::text::Text::from(super::guide_lines(&props, width, height)).to_string();
-        assert!(fallback.contains("Paste image") && fallback.contains("Change mode"));
+        assert!(fallback.contains("粘贴图片") && fallback.contains("切换模式"));
     }
 }
 
@@ -221,11 +221,11 @@ fn shortcut_keyboard_keeps_diagram_for_keys_outside_us_layout() {
     let list = ratatui::text::Text::from(lines(&props, /*width*/ 80)).to_string();
     assert!(
         list.lines()
-            .any(|row| row.contains("f13") && row.contains("Agents"))
+            .any(|row| row.contains("f13") && row.contains("代理"))
     );
     assert!(
         list.lines()
-            .any(|row| row.contains('é') && row.contains("Open transcript"))
+            .any(|row| row.contains('é') && row.contains("打开会话记录"))
     );
 }
 

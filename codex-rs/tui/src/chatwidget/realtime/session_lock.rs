@@ -42,10 +42,10 @@ impl SessionLock {
                 Err(error) => Err(error),
             };
             let message = match result {
-                Ok(()) => "Voice stopped because your session locked.",
+                Ok(()) => "由于系统会话已锁定，语音已停止。",
                 Err(error) => {
                     tracing::debug!(%error, "session lock observer failed");
-                    "Voice conversation stopped because session lock monitoring failed."
+                    "由于会话锁定监控失败，语音对话已停止。"
                 }
             };
             state_tx.send_replace(State::Stopped(message));

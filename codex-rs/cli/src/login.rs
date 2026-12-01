@@ -1,7 +1,10 @@
 //! CLI login commands and their direct-user observability surfaces.
 //!
+//! naicode: the default `naicode login`, `--device-auth`, and the relay branch of `login status`
+//! live in `login_relay.rs`; session management lives in `login_sessions.rs`.
+//!
 //! The TUI path already installs a broader tracing stack with feedback, OpenTelemetry, and other
-//! interactive-session layers. Direct `codex login` intentionally does less: it preserves the
+//! interactive-session layers. Direct `naicode login` intentionally does less: it preserves the
 //! existing stderr/browser UX and adds only a small file-backed tracing layer for login-specific
 //! targets. Keeping that setup local avoids pulling the TUI's session-oriented logging machinery
 //! into a one-shot CLI command while still producing a durable `codex-login.log` artifact that
@@ -41,36 +44,33 @@ use tracing_subscriber::Layer;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 
-const CHATGPT_LOGIN_DISABLED_MESSAGE: &str =
-    "ChatGPT login is disabled. Use API key login instead.";
-const API_KEY_LOGIN_DISABLED_MESSAGE: &str =
-    "API key login is disabled. Use ChatGPT login instead.";
-const ACCESS_TOKEN_LOGIN_DISABLED_MESSAGE: &str =
-    "Access token login is disabled. Use API key login instead.";
-const LOGIN_SUCCESS_MESSAGE: &str = "Successfully logged in";
-const API_KEY_AUTHENTICATION_NOTICE: &str = "Authentication is checked when you send a request.";
+const CHATGPT_LOGIN_DISABLED_MESSAGE: &str = "已禁用 ChatGPT 登录，请改用 API Key 登录。";
+const API_KEY_LOGIN_DISABLED_MESSAGE: &str = "已禁用 API Key 登录，请改用 `naicode login` 登录。";
+const ACCESS_TOKEN_LOGIN_DISABLED_MESSAGE: &str = "已禁用访问令牌登录，请改用 API Key 登录。";
+pub(crate) const LOGIN_SUCCESS_MESSAGE: &str = "登录成功";
+const API_KEY_AUTHENTICATION_NOTICE: &str = "鉴权会在发送请求时进行校验。";
 const DEFAULT_LOGIN_LOG_FILTER: &str =
     "codex_cli=info,codex_core=info,codex_login=info,codex_otel::auth_storage=warn";
 
-/// Installs a small file-backed tracing layer for direct `codex login` flows.
+/// Installs a small file-backed tracing layer for direct `naicode login` flows.
 ///
 /// This deliberately duplicates a narrow slice of the TUI logging setup instead of reusing it
 /// wholesale. The TUI stack includes session-oriented layers that are valuable for interactive
 /// runs but unnecessary for a one-shot login command. Keeping the direct CLI path local lets this
 /// command produce a durable `codex-login.log` artifact without coupling it to the TUI's broader
 /// telemetry and feedback initialization.
-fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
+pub(crate) fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
     let log_dir = match codex_core::config::log_dir(config) {
         Ok(log_dir) => log_dir,
         Err(err) => {
-            eprintln!("Warning: failed to resolve login log directory: {err}");
+            eprintln!("警告：无法确定登录日志目录：{err}");
             return None;
         }
     };
 
     if let Err(err) = std::fs::create_dir_all(&log_dir) {
         eprintln!(
-            "Warning: failed to create login log directory {}: {err}",
+            "警告：无法创建登录日志目录 {}：{err}",
             log_dir.display()
         );
         return None;
@@ -90,7 +90,7 @@ fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
         Ok(log_file) => log_file,
         Err(err) => {
             eprintln!(
-                "Warning: failed to open login log file {}: {err}",
+                "警告：无法打开登录日志文件 {}：{err}",
                 log_path.display()
             );
             return None;
@@ -106,12 +106,12 @@ fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
         .with_ansi(false)
         .with_filter(env_filter);
 
-    // Direct `codex login` otherwise relies on ephemeral stderr and browser output.
+    // Direct `naicode login` otherwise relies on ephemeral stderr and browser output.
     // Persist the same login targets to a file so support can inspect auth failures
     // without reproducing them through TUI or app-server.
     if let Err(err) = tracing_subscriber::registry().with(file_layer).try_init() {
         eprintln!(
-            "Warning: failed to initialize login log file {}: {err}",
+            "警告：无法初始化登录日志文件 {}：{err}",
             log_path.display()
         );
         return None;
@@ -122,7 +122,7 @@ fn init_login_file_logging(config: &Config) -> Option<WorkerGuard> {
 
 fn print_login_server_start(actual_port: u16, auth_url: &str) {
     eprintln!(
-        "Starting local login server on http://localhost:{actual_port}.\nIf your browser did not open, navigate to this URL to authenticate:\n\n{auth_url}\n\nOn a remote or headless machine? Use `codex login --device-auth` instead."
+        "本地登录服务已启动：http://localhost:{actual_port}。\n如果浏览器没有自动打开，请访问以下地址完成登录：\n\n{auth_url}\n\n远程或无界面环境请改用 `naicode login --device-auth`。"
     );
 }
 
@@ -203,7 +203,7 @@ fn finish_login(result: std::io::Result<()>) -> ! {
             std::process::exit(0);
         }
         Err(e) => {
-            eprintln!("Error logging in: {e}");
+            eprintln!("登录失败：{e}");
             std::process::exit(1);
         }
     }
@@ -290,11 +290,11 @@ pub async fn run_login_with_api_key(
         config.auth_keyring_backend_kind(),
     ) {
         Ok(_) => {
-            eprintln!("API key saved. {API_KEY_AUTHENTICATION_NOTICE}");
+            eprintln!("API Key 已保存。{API_KEY_AUTHENTICATION_NOTICE}");
             std::process::exit(0);
         }
         Err(e) => {
-            eprintln!("Error logging in: {e}");
+            eprintln!("登录失败：{e}");
             std::process::exit(1);
         }
     }
@@ -334,7 +334,7 @@ pub async fn run_login_with_access_token(
             std::process::exit(0);
         }
         Err(e) => {
-            eprintln!("Error logging in with access token: {e}");
+            eprintln!("使用访问令牌登录失败：{e}");
             std::process::exit(1);
         }
     }
@@ -342,17 +342,17 @@ pub async fn run_login_with_access_token(
 
 pub fn read_api_key_from_stdin() -> String {
     read_stdin_secret(
-        "--with-api-key expects the API key on stdin. Try piping it, e.g. `printenv OPENAI_API_KEY | codex login --with-api-key`.",
-        "Reading API key from stdin...",
-        "No API key provided via stdin.",
+        "--with-api-key 需要从标准输入读取 API Key，例如：`printenv OPENAI_API_KEY | naicode login --with-api-key`。",
+        "正在从标准输入读取 API Key...",
+        "标准输入中没有 API Key。",
     )
 }
 
 pub fn read_access_token_from_stdin() -> String {
     read_stdin_secret(
-        "--with-access-token expects the access token on stdin. Try piping it, e.g. `printenv CODEX_ACCESS_TOKEN | codex login --with-access-token`.",
-        "Reading access token from stdin...",
-        "No access token provided via stdin.",
+        "--with-access-token 需要从标准输入读取访问令牌，例如：`printenv CODEX_ACCESS_TOKEN | naicode login --with-access-token`。",
+        "正在从标准输入读取访问令牌...",
+        "标准输入中没有访问令牌。",
     )
 }
 
@@ -368,7 +368,7 @@ fn read_stdin_secret(terminal_message: &str, reading_message: &str, empty_messag
 
     let mut buffer = String::new();
     if let Err(err) = stdin.read_to_string(&mut buffer) {
-        eprintln!("Failed to read stdin: {err}");
+        eprintln!("读取标准输入失败：{err}");
         std::process::exit(1);
     }
 
@@ -433,11 +433,11 @@ fn config_server_device_code_message(prompt: &OAuthDeviceCodePrompt) -> String {
         verification_uri,
         user_code,
     } = prompt;
-    format!("To sign in to the config server, open {verification_uri} and enter code {user_code}.")
+    format!("要登录配置服务器，请打开 {verification_uri} 并输入代码 {user_code}。")
 }
 
 /// Prefers device-code login (with `open_browser = false`) when headless environment is detected, but keeps
-/// `codex login` working in environments where device-code may be disabled/feature-gated.
+/// `naicode login` working in environments where device-code may be disabled/feature-gated.
 /// If `run_device_code_login` returns `ErrorKind::NotFound` ("device-code unsupported"), this
 /// falls back to starting the local browser login server.
 pub async fn run_login_with_device_code_fallback_to_browser(
@@ -485,7 +485,7 @@ pub async fn run_login_with_device_code_fallback_to_browser(
         }
         Err(e) => {
             if e.kind() == std::io::ErrorKind::NotFound {
-                eprintln!("Device code login is not enabled; falling back to browser login.");
+                eprintln!("设备码登录未启用，改用浏览器登录。");
                 match run_login_server(opts) {
                     Ok(server) => {
                         print_login_server_start(server.actual_port, &server.auth_url);
@@ -495,18 +495,18 @@ pub async fn run_login_with_device_code_fallback_to_browser(
                                 std::process::exit(0);
                             }
                             Err(e) => {
-                                eprintln!("Error logging in: {e}");
+                                eprintln!("登录失败：{e}");
                                 std::process::exit(1);
                             }
                         }
                     }
                     Err(e) => {
-                        eprintln!("Error logging in: {e}");
+                        eprintln!("登录失败：{e}");
                         std::process::exit(1);
                     }
                 }
             } else {
-                eprintln!("Error logging in with device code: {e}");
+                eprintln!("设备码登录失败：{e}");
                 std::process::exit(1);
             }
         }
@@ -519,11 +519,11 @@ pub async fn run_login_status(cli_config_overrides: CliConfigOverrides) -> ! {
     if is_workload_identity_selected() {
         match AuthManager::shared_from_config(&config, /*enable_codex_api_key_env*/ false).await {
             Ok(_) => {
-                eprintln!("Logged in using workload identity");
+                eprintln!("已使用工作负载身份登录");
                 std::process::exit(0);
             }
             Err(err) => {
-                eprintln!("Error checking login status: {err}");
+                eprintln!("检查登录状态失败：{err}");
                 std::process::exit(1);
             }
         }
@@ -537,45 +537,48 @@ pub async fn run_login_status(cli_config_overrides: CliConfigOverrides) -> ! {
         Ok(Some(auth)) => match auth.auth_mode() {
             AuthMode::ApiKey => match auth.get_token() {
                 Ok(api_key) => {
-                    eprintln!("API key configured - {}", safe_format_key(&api_key));
+                    eprintln!("已配置 API Key：{}", safe_format_key(&api_key));
                     eprintln!("{API_KEY_AUTHENTICATION_NOTICE}");
                     std::process::exit(0);
                 }
                 Err(e) => {
-                    eprintln!("Unexpected error retrieving API key: {e}");
+                    eprintln!("读取 API Key 失败：{e}");
                     std::process::exit(1);
                 }
             },
             AuthMode::Chatgpt | AuthMode::ChatgptAuthTokens => {
-                eprintln!("Logged in using ChatGPT");
+                eprintln!("已使用 ChatGPT 登录");
                 std::process::exit(0);
             }
             AuthMode::Headers => {
                 unreachable!("header auth cannot be loaded from auth storage")
             }
             AuthMode::AgentIdentity => {
-                eprintln!("Logged in using access token");
+                eprintln!("已使用访问令牌登录");
                 std::process::exit(0);
             }
             AuthMode::PersonalAccessToken => {
-                eprintln!("Logged in using personal access token");
+                eprintln!("已使用个人访问令牌登录");
                 std::process::exit(0);
             }
+            AuthMode::RelayOAuthTokens => {
+                crate::login_relay::print_relay_login_status(&config).await
+            }
             AuthMode::BedrockApiKey => {
-                eprintln!("Logged in using Amazon Bedrock API key");
+                eprintln!("已使用 Amazon Bedrock API Key 登录");
                 std::process::exit(0);
             }
             AuthMode::BedrockAccessKeys => {
-                eprintln!("Logged in using Amazon Bedrock AWS access keys");
+                eprintln!("已使用 Amazon Bedrock AWS 访问密钥登录");
                 std::process::exit(0);
             }
         },
         Ok(None) => {
-            eprintln!("Not logged in");
+            eprintln!("未登录");
             std::process::exit(1);
         }
         Err(err) => {
-            eprintln!("Error checking login status: {err}");
+            eprintln!("检查登录状态失败：{err}");
             std::process::exit(1);
         }
     }
@@ -638,7 +641,7 @@ pub async fn run_logout(cli_config_overrides: CliConfigOverrides) -> ! {
         Err(_) => true,
     };
     if cleanup_failed {
-        eprintln!("Warning: failed to remove enterprise authorization; continuing account logout");
+        eprintln!("警告：移除企业授权失败，继续退出账号登录");
     }
 
     let logged_out = match logout_with_revoke(
@@ -651,7 +654,7 @@ pub async fn run_logout(cli_config_overrides: CliConfigOverrides) -> ! {
     {
         Ok(logged_out) => logged_out,
         Err(err) => {
-            eprintln!("Error logging out: {err}");
+            eprintln!("退出登录失败：{err}");
             std::process::exit(1);
         }
     };
@@ -667,7 +670,7 @@ pub async fn run_logout(cli_config_overrides: CliConfigOverrides) -> ! {
                 .apply()
                 .await
             {
-                eprintln!("Error clearing Amazon Bedrock configuration after logout: {err}");
+                eprintln!("退出登录后清除 Amazon Bedrock 配置失败：{err}");
                 std::process::exit(1);
             }
             true
@@ -678,14 +681,14 @@ pub async fn run_logout(cli_config_overrides: CliConfigOverrides) -> ! {
     let config_server_logged_out = match config_server_logout {
         Ok(removed) => removed,
         Err(error) => {
-            eprintln!("Error logging out: {error}");
+            eprintln!("退出登录失败：{error}");
             std::process::exit(1);
         }
     };
     if logged_out || config_server_logged_out || cleared_bedrock_config {
-        eprintln!("Successfully logged out");
+        eprintln!("已退出登录");
     } else {
-        eprintln!("Not logged in");
+        eprintln!("未登录");
     }
     std::process::exit(0);
 }
@@ -708,11 +711,11 @@ async fn load_managed_login_config_or_exit(cli_config_overrides: CliConfigOverri
     config
 }
 
-async fn load_config_or_exit(cli_config_overrides: CliConfigOverrides) -> Config {
+pub(crate) async fn load_config_or_exit(cli_config_overrides: CliConfigOverrides) -> Config {
     let cli_overrides = match cli_config_overrides.parse_overrides() {
         Ok(v) => v,
         Err(e) => {
-            eprintln!("Error parsing -c overrides: {e}");
+            eprintln!("解析 -c 覆盖参数失败：{e}");
             std::process::exit(1);
         }
     };
@@ -721,12 +724,12 @@ async fn load_config_or_exit(cli_config_overrides: CliConfigOverrides) -> Config
         Ok(config) => match config.auth_config().validate() {
             Ok(()) => config,
             Err(e) => {
-                eprintln!("Error loading configuration: {e}");
+                eprintln!("加载配置失败：{e}");
                 std::process::exit(1);
             }
         },
         Err(e) => {
-            eprintln!("Error loading configuration: {e}");
+            eprintln!("加载配置失败：{e}");
             std::process::exit(1);
         }
     }
@@ -772,7 +775,7 @@ mod tests {
                 .expect("valid verification URL"),
             user_code: "ABCD-EFGH".into(),
         };
-        insta::assert_snapshot!(config_server_device_code_message(&prompt), @"To sign in to the config server, open https://login.example/device and enter code ABCD-EFGH.");
+        insta::assert_snapshot!(config_server_device_code_message(&prompt), @"要登录配置服务器，请打开 https://login.example/device 并输入代码 ABCD-EFGH。");
     }
 
     #[tokio::test]

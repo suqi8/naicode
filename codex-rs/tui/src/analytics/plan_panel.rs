@@ -76,7 +76,7 @@ impl AnalyticsView {
         };
         let mut tables = Vec::new();
         let mut selections = Vec::new();
-        for (window, title) in ["5-hour limits", "Weekly limits"].into_iter().enumerate() {
+        for (window, title) in ["5 小时限额", "每周限额"].into_iter().enumerate() {
             let heading = format!(
                 "{} {title}",
                 if self.plan.window == window {
@@ -91,9 +91,9 @@ impl AnalyticsView {
                 if report.periods[window].is_empty() {
                     lines.push(
                         if report.coverage_complete {
-                            "No limit periods in this date range"
+                            "此日期范围内没有限额周期"
                         } else {
-                            "Limit history isn't available yet"
+                            "暂无限额历史"
                         }
                         .set_style(secondary_style())
                         .into(),
@@ -120,7 +120,7 @@ impl AnalyticsView {
                     let amount = period
                         .used
                         .map(|value| format!("{}%", data::amount(value / 100.0)))
-                        .unwrap_or_else(|| "Not available".into());
+                        .unwrap_or_else(|| "不可用".into());
                     let mut row = columns(label.into(), amount.into(), table_width);
                     if selected && self.plan.window == window {
                         super::styles::select_row(&mut row, table_width);
@@ -129,9 +129,7 @@ impl AnalyticsView {
                     if self.zoomed && self.plan.expanded[window].as_ref() == Some(&period.id) {
                         if !period.complete {
                             lines.push(
-                                "  Some usage is unavailable; this period may be incomplete"
-                                    .dim()
-                                    .into(),
+                                "  部分用量不可用，此周期的数据可能不完整".dim().into(),
                             );
                         }
                         if let Some(breakdown) = period.breakdowns.as_ref().and_then(|groups| {
@@ -155,7 +153,7 @@ impl AnalyticsView {
                                 ));
                             }
                         } else {
-                            lines.push("  Breakdown isn't available for this period".dim().into());
+                            lines.push("  此周期暂无明细".dim().into());
                         }
                     }
                     if selected {
@@ -165,10 +163,8 @@ impl AnalyticsView {
             } else {
                 lines.push(
                     match &self.plan.report {
-                        data::Load::Unavailable => "Limit history isn't available yet",
-                        state => state
-                            .message()
-                            .unwrap_or("Limit history isn't available yet"),
+                        data::Load::Unavailable => "暂无限额历史",
+                        state => state.message().unwrap_or("暂无限额历史"),
                     }
                     .to_string()
                     .set_style(secondary_style())
@@ -208,7 +204,7 @@ impl AnalyticsView {
         };
         if group == 3 {
             lines.push(
-                "By turn start includes Tasks only; percentages use the full period limit"
+                "按轮次发起方式统计时仅含任务；百分比以整个周期的限额为基数"
                     .dim()
                     .into(),
             );
@@ -222,11 +218,11 @@ impl AnalyticsView {
         }) = self.plan.report.ready()
         {
             if !*coverage_complete {
-                lines.push("Some periods aren't available yet".dim().into());
+                lines.push("部分周期暂不可用".dim().into());
             }
             lines.push(
                 format!(
-                    "Usage as of {} UTC · * current at last update",
+                    "用量截至 {} UTC · * 表示上次更新时的当前周期",
                     as_of.format(self.clock_format.date_time_format())
                 )
                 .dim()
@@ -235,7 +231,7 @@ impl AnalyticsView {
             if let Some(start) = coverage_start {
                 lines.push(
                     format!(
-                        "Available since {} UTC",
+                        "数据起始于 {} UTC",
                         start.format(self.clock_format.date_time_format())
                     )
                     .dim()
@@ -244,9 +240,7 @@ impl AnalyticsView {
             }
             if *approximate {
                 lines.push(
-                    "Amounts and period boundaries are approximate; recent activity may be delayed"
-                        .dim()
-                        .into(),
+                    "数值和周期边界均为近似值；近期活动可能有延迟".dim().into(),
                 );
             }
         }

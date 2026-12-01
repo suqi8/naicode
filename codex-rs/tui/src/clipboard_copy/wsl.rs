@@ -21,7 +21,7 @@ pub(super) fn copy(text: &str, deadline: Instant) -> Result<(), String> {
     static CLIP: Pending<Option<PathBuf>> = Mutex::new(None);
     let (path, adapter) = read_only_setup(&SETUP, deadline, || {
         let path = codex_utils_path::system_path()
-            .map_err(|error| format!("failed to resolve system PATH: {error}"))?;
+            .map_err(|error| format!("解析系统 PATH 失败：{error}"))?;
         // An installed Linux adapter takes precedence over both Windows writers. Avoid
         // looking up the built-in PowerShell until clip.exe actually needs a fallback.
         let adapter = codex_utils_path::linux_system_executable("powershell.exe");
@@ -41,7 +41,7 @@ pub(super) fn copy(text: &str, deadline: Instant) -> Result<(), String> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
-        .map_err(|error| format!("could not start Windows clipboard writer: {error}"))?;
+        .map_err(|error| format!("无法启动 Windows 剪贴板写入程序：{error}"))?;
     runtime.block_on(copy_with_writers(
         text,
         deadline,
@@ -84,7 +84,7 @@ async fn copy_with_writers(
         let powershell = read_only_setup(&POWERSHELL, deadline, || {
             Ok(codex_utils_path::system_executable("powershell.exe"))
         })?
-        .ok_or("PowerShell is unavailable in the system PATH")?;
+        .ok_or("系统 PATH 中找不到 PowerShell")?;
         write_writer(command(&powershell, path), text, deadline, "powershell.exe").await
     }
     .await;
@@ -107,7 +107,7 @@ async fn write_writer(
     if status.success() {
         Ok(())
     } else {
-        Err(format!("{name} exited with status {status}"))
+        Err(format!("{name} 退出状态异常：{status}"))
     }
 }
 
@@ -151,7 +151,7 @@ fn shell_command(executable: &std::path::Path, path: &std::ffi::OsStr) -> tokio:
 
 #[cfg(not(target_os = "linux"))]
 pub(super) fn copy(_text: &str, _deadline: std::time::Instant) -> Result<(), String> {
-    Err("Windows clipboard unavailable on this platform".into())
+    Err("此平台不支持 Windows 剪贴板".into())
 }
 
 #[cfg(target_os = "linux")]
@@ -160,7 +160,7 @@ pub(super) fn native_clipboard() -> Result<arboard::Clipboard, String> {
     // Windows discovery may have exhausted its budget. Do not starve a healthy WSLg.
     let deadline = Instant::now() + std::time::Duration::from_secs(/*secs*/ 1);
     read_only_setup(&NATIVE, deadline, || {
-        arboard::Clipboard::new().map_err(|error| format!("clipboard unavailable: {error}"))
+        arboard::Clipboard::new().map_err(|error| format!("剪贴板不可用：{error}"))
     })
 }
 
@@ -174,7 +174,7 @@ fn read_only_setup<T: Send + 'static>(
 ) -> Result<T, String> {
     let remaining = deadline
         .checked_duration_since(Instant::now())
-        .ok_or("clipboard setup timed out")?;
+        .ok_or("剪贴板初始化超时")?;
     let mut pending = pending.lock().map_err(|error| error.to_string())?;
     if pending.is_none() {
         let (tx, rx) = mpsc::channel();
@@ -183,22 +183,22 @@ fn read_only_setup<T: Send + 'static>(
             .spawn(move || {
                 let _ = tx.send(setup());
             })
-            .map_err(|error| format!("could not start clipboard setup: {error}"))?;
+            .map_err(|error| format!("无法启动剪贴板初始化：{error}"))?;
         *pending = Some(rx);
     }
     let result = pending
         .as_ref()
-        .ok_or("clipboard setup unavailable")?
+        .ok_or("剪贴板初始化不可用")?
         .recv_timeout(remaining);
     if !matches!(result, Err(mpsc::RecvTimeoutError::Timeout)) {
         *pending = None;
     }
-    result.map_err(|error| format!("clipboard setup: {error}"))?
+    result.map_err(|error| format!("剪贴板初始化：{error}"))?
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "android")))]
 pub(super) fn native_clipboard() -> Result<arboard::Clipboard, String> {
-    Err("WSL native clipboard unavailable on this platform".into())
+    Err("此平台不支持 WSL 原生剪贴板".into())
 }
 
 #[cfg(any(target_os = "linux", all(test, unix)))]
@@ -211,7 +211,7 @@ async fn write_command(
     use tokio::io::AsyncWriteExt;
 
     if Instant::now() >= deadline {
-        return Err("Windows clipboard writer timed out".into());
+        return Err("Windows 剪贴板写入超时".into());
     }
     let mut child = command
         .process_group(/*pgroup*/ 0)
@@ -221,27 +221,27 @@ async fn write_command(
         .stderr(Stdio::null())
         .kill_on_drop(/*kill_on_drop*/ true)
         .spawn()
-        .map_err(|error| format!("failed to spawn Windows clipboard writer: {error}"))?;
+        .map_err(|error| format!("启动 Windows 剪贴板写入程序失败：{error}"))?;
     // WSL process spawn itself may stall. Do not write after a late spawn.
     let result = tokio::time::timeout_at(deadline.into(), async {
         if Instant::now() >= deadline {
-            return Err("Windows clipboard writer timed out".into());
+            return Err("Windows 剪贴板写入超时".into());
         }
         child
             .stdin
             .as_mut()
-            .ok_or("failed to open Windows clipboard writer stdin")?
+            .ok_or("无法打开 Windows 剪贴板写入程序的标准输入")?
             .write_all(text.as_bytes())
             .await
-            .map_err(|error| format!("failed to write to Windows clipboard writer: {error}"))?;
+            .map_err(|error| format!("写入 Windows 剪贴板写入程序失败：{error}"))?;
         drop(child.stdin.take());
         child
             .wait()
             .await
-            .map_err(|error| format!("failed to wait for Windows clipboard writer: {error}"))
+            .map_err(|error| format!("等待 Windows 剪贴板写入程序失败：{error}"))
     })
     .await
-    .unwrap_or_else(|_| Err("Windows clipboard writer timed out".into()));
+    .unwrap_or_else(|_| Err("Windows 剪贴板写入超时".into()));
     match result {
         Ok(status) => Ok(status),
         Err(error) => {
@@ -260,7 +260,7 @@ async fn write_command(
             child
                 .wait()
                 .await
-                .map_err(|error| format!("failed to reap Windows clipboard writer: {error}"))?;
+                .map_err(|error| format!("回收 Windows 剪贴板写入程序失败：{error}"))?;
             Err(error)
         }
     }

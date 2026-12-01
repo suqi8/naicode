@@ -83,14 +83,14 @@ impl WidgetRef for &ExternalAgentConfigMigrationScreen {
         let error_height = u16::from(self.error.is_some());
         let intro_lines = match self.view {
             MigrationView::Summary => vec![
-                Line::from("Bring over supported setup from another coding agent."),
-                Line::from("Codex may add files to your current project folder."),
-                Line::from("Your existing setup will not be changed."),
+                Line::from("从其他编程智能体迁移受支持的配置。"),
+                Line::from("NaiCode 可能会在当前项目目录中添加文件。"),
+                Line::from("你现有的配置不会被修改。"),
             ],
             MigrationView::Customize => vec![
-                Line::from("Choose items to import."),
-                Line::from("Codex may add files to your current project folder."),
-                Line::from("Your existing setup will not be changed."),
+                Line::from("选择要导入的项目。"),
+                Line::from("NaiCode 可能会在当前项目目录中添加文件。"),
+                Line::from("你现有的配置不会被修改。"),
             ],
         };
         let intro_height = intro_lines.len() as u16;
@@ -123,8 +123,8 @@ impl WidgetRef for &ExternalAgentConfigMigrationScreen {
         .areas(inner_area);
 
         let title = match self.view {
-            MigrationView::Summary => "Import setup",
-            MigrationView::Customize => "Choose what to import",
+            MigrationView::Summary => "导入配置",
+            MigrationView::Customize => "选择要导入的内容",
         };
         let heading = Line::from(vec!["> ".into(), title.bold()]);
         heading.render(header_area, buf);
@@ -147,13 +147,8 @@ impl WidgetRef for &ExternalAgentConfigMigrationScreen {
             actions.len() + 1,
         ))
         .split(actions_area);
-        let item_label = if self.items.len() == 1 {
-            "item"
-        } else {
-            "items"
-        };
         let actions_intro = format!(
-            "Selected {} of {} {item_label}.",
+            "已选择 {} 项，共 {} 项。",
             self.selected_count(),
             self.items.len()
         );
@@ -171,37 +166,37 @@ impl WidgetRef for &ExternalAgentConfigMigrationScreen {
 
         let footer = match self.view {
             MigrationView::Summary => Line::from(vec![
-                "Use ".dim(),
+                "使用 ".dim(),
                 key_hint::plain(KeyCode::Up).into(),
                 "/".dim(),
                 key_hint::plain(KeyCode::Down).into(),
-                " to move, ".dim(),
+                " 移动，".dim(),
                 key_hint::plain(KeyCode::Enter).into(),
-                " to select, ".dim(),
+                " 选择，".dim(),
                 "c".fg(crate::style::accent_color()),
-                " to customize".dim(),
+                " 自定义".dim(),
             ]),
             MigrationView::Customize if self.focus == FocusArea::Actions => Line::from(vec![
-                "Press ".dim(),
+                "按 ".dim(),
                 key_hint::plain(KeyCode::Enter).into(),
-                " to continue, ".dim(),
+                " 继续，".dim(),
                 key_hint::plain(KeyCode::Up).into(),
                 "/".dim(),
                 key_hint::plain(KeyCode::Down).into(),
-                " to move, ".dim(),
+                " 移动，".dim(),
                 "b".fg(crate::style::accent_color()),
-                " to go back".dim(),
+                " 返回".dim(),
             ]),
             MigrationView::Customize => Line::from(vec![
-                "Use ".dim(),
+                "使用 ".dim(),
                 key_hint::plain(KeyCode::Up).into(),
                 "/".dim(),
                 key_hint::plain(KeyCode::Down).into(),
-                " to move, ".dim(),
+                " 移动，".dim(),
                 key_hint::plain(KeyCode::Char(' ')).into(),
-                " to toggle, ".dim(),
+                " 切换，".dim(),
                 "b".fg(crate::style::accent_color()),
-                " to go back".dim(),
+                " 返回".dim(),
             ]),
         };
         footer.render(footer_area, buf);

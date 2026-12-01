@@ -11,7 +11,7 @@ use codex_realtime_webrtc::AudioDeviceKind;
 
 fn back_item(parent: fn() -> AppEvent) -> SelectionItem {
     SelectionItem {
-        name: "Back".to_string(),
+        name: "返回".to_string(),
         actions: vec![Box::new(move |tx| tx.send(parent()))],
         dismiss_on_select: true,
         ..Default::default()
@@ -33,16 +33,16 @@ impl ChatWidget {
 
     pub(crate) fn open_realtime_settings(&mut self) {
         self.bottom_pane.show_selection_view(SelectionViewParams {
-            title: Some("Voice settings".to_string()),
+            title: Some("语音设置".to_string()),
             items: vec![
                 SelectionItem {
-                    name: "Set sound devices".to_string(),
+                    name: "设置音频设备".to_string(),
                     actions: vec![Box::new(|tx| tx.send(AppEvent::OpenRealtimeSoundDevices))],
                     dismiss_on_select: true,
                     ..Default::default()
                 },
                 SelectionItem {
-                    name: "Choose a voice".to_string(),
+                    name: "选择音色".to_string(),
                     actions: vec![Box::new(|tx| tx.send(AppEvent::OpenRealtimeVoices))],
                     dismiss_on_select: true,
                     ..Default::default()
@@ -73,8 +73,8 @@ impl ChatWidget {
             .collect();
         items.push(back_item(|| AppEvent::OpenRealtimeSettings));
         self.bottom_pane.show_selection_view(SelectionViewParams {
-            title: Some("Select voice".to_string()),
-            subtitle: Some("Applies to your next voice conversation.".to_string()),
+            title: Some("选择音色".to_string()),
+            subtitle: Some("将在下一次语音对话中生效。".to_string()),
             footer_hint: Some(standard_popup_hint_line()),
             items,
             on_cancel: Some(Box::new(|tx| tx.send(AppEvent::OpenRealtimeSettings))),
@@ -88,12 +88,12 @@ impl ChatWidget {
         };
         let mut items = Vec::new();
         for (kind, label, selected) in [
-            (AudioDeviceKind::Input, "Input device", audio.microphone),
-            (AudioDeviceKind::Output, "Output device", audio.speaker),
+            (AudioDeviceKind::Input, "输入设备", audio.microphone),
+            (AudioDeviceKind::Output, "输出设备", audio.speaker),
         ] {
             items.push(SelectionItem {
                 name: label.into(),
-                description: Some(selected.unwrap_or_else(|| "System default".into())),
+                description: Some(selected.unwrap_or_else(|| "系统默认".into())),
                 actions: vec![Box::new(move |tx| {
                     tx.send(AppEvent::OpenRealtimeDevicePicker { kind })
                 })],
@@ -103,8 +103,8 @@ impl ChatWidget {
         }
         items.push(back_item(|| AppEvent::OpenRealtimeSettings));
         self.bottom_pane.show_selection_view(SelectionViewParams {
-            title: Some("Sound devices".to_string()),
-            subtitle: Some("Applies to your next voice conversation.".into()),
+            title: Some("音频设备".to_string()),
+            subtitle: Some("将在下一次语音对话中生效。".into()),
             footer_hint: Some(standard_popup_hint_line()),
             items,
             on_cancel: Some(Box::new(|tx| tx.send(AppEvent::OpenRealtimeSettings))),
@@ -121,8 +121,8 @@ impl ChatWidget {
             return;
         };
         let (title, current) = match kind {
-            AudioDeviceKind::Input => ("Input device", audio.microphone),
-            AudioDeviceKind::Output => ("Output device", audio.speaker),
+            AudioDeviceKind::Input => ("输入设备", audio.microphone),
+            AudioDeviceKind::Output => ("输出设备", audio.speaker),
         };
         let selected = devices
             .iter()
@@ -151,9 +151,9 @@ impl ChatWidget {
                 let disabled_reason = name
                     .as_ref()
                     .filter(|name| ambiguous.contains(*name))
-                    .map(|_| "Identical device names; use System default.".into());
+                    .map(|_| "存在同名设备，请使用系统默认。".into());
                 SelectionItem {
-                    name: name.clone().unwrap_or_else(|| "System default".into()),
+                    name: name.clone().unwrap_or_else(|| "系统默认".into()),
                     is_current,
                     disabled_reason,
                     actions: vec![Box::new(move |tx| {
@@ -174,13 +174,13 @@ impl ChatWidget {
             items.insert(
                 parent + 1,
                 SelectionItem {
-                    name: "Input channels".into(),
+                    name: "输入声道".into(),
                     child_label: Some('a'),
                     description: Some(audio.microphone_channel.as_ref().map_or_else(
-                        || "All channels (mixed)".into(),
+                        || "全部声道（混合）".into(),
                         |channels| {
                             format!(
-                                "Inputs {}",
+                                "输入 {}",
                                 channels
                                     .as_slice()
                                     .iter()
@@ -203,7 +203,7 @@ impl ChatWidget {
         items.push(back_item(|| AppEvent::OpenRealtimeSoundDevices));
         self.bottom_pane.show_selection_view(SelectionViewParams {
             title: Some(title.into()),
-            subtitle: Some("Applies to your next voice conversation.".into()),
+            subtitle: Some("将在下一次语音对话中生效。".into()),
             items,
             footer_hint: Some(standard_popup_hint_line()),
             on_cancel: Some(Box::new(|tx| tx.send(AppEvent::OpenRealtimeSoundDevices))),
@@ -218,8 +218,8 @@ impl ChatWidget {
         let current = audio.microphone_channel;
         let count = microphone.channels;
         let picker = MultiSelectPicker::builder(
-            format!("Microphone: {}", microphone.name),
-            Some("Select the input channels to mix. Select at least one.".into()),
+            format!("麦克风：{}", microphone.name),
+            Some("选择要混合的输入声道，至少选择一个。".into()),
             self.app_event_tx.clone(),
         )
         .list_keymap(self.bottom_pane.list_keymap())
@@ -227,7 +227,7 @@ impl ChatWidget {
             (1..=count)
                 .map(|number| MultiSelectItem {
                     id: number.to_string(),
-                    name: format!("Input {number}"),
+                    name: format!("输入 {number}"),
                     enabled: current.as_ref().is_none_or(|channels| {
                         channels
                             .as_slice()
@@ -243,7 +243,7 @@ impl ChatWidget {
             items
                 .iter()
                 .all(|item| !item.enabled)
-                .then(|| "Select at least one input channel.".red().into())
+                .then(|| "请至少选择一个输入声道。".red().into())
         })
         .on_confirm(move |ids, tx| {
             let selected: Vec<_> = (1..=count)
@@ -276,7 +276,7 @@ impl ChatWidget {
         self.set_realtime_voice(Some(voice));
         self.add_info_message(
             format!(
-                "Voice set to {}. Applies to your next voice conversation.",
+                "音色已设为 {}，将在下一次语音对话中生效。",
                 voice.wire_name()
             ),
             /*hint*/ None,

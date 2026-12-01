@@ -223,7 +223,7 @@ pub(super) async fn prepare(
                 .await?;
             if thread.ephemeral {
                 return Err(color_eyre::eyre::eyre!(
-                    "Agent thread {thread_id} is not yet available for replay or live attach."
+                    "智能体会话 {thread_id} 暂不可回放或实时接入。"
                 ));
             }
             match app_server
@@ -245,7 +245,7 @@ pub(super) async fn prepare(
                 // A `thread/read` fallback without turns would create a blank local replay
                 // channel with no live listener attached, which blocks later real re-attach.
                 return Err(color_eyre::eyre::eyre!(
-                    "Agent thread {thread_id} is not yet available for replay or live attach."
+                    "智能体会话 {thread_id} 暂不可回放或实时接入。"
                 ));
             }
             let convention = app_server.path_convention();

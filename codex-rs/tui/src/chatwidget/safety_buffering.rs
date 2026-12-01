@@ -8,9 +8,11 @@ use codex_app_server_protocol::ModelSafetyBufferingUpdatedNotification;
 const SAFETY_BUFFERING_PROMPT_VIEW_ID: &str = "safety-buffering-prompt";
 const SAFETY_BUFFERING_LEARN_MORE_URL: &str = "https://help.openai.com/en/articles/20001326";
 
-const SAFETY_BUFFERING_HEADER: &str = "Giving this request a little extra thought";
-const SAFETY_BUFFERING_MESSAGE_WITH_RETRY: &str = "If you'd rather not wait, retry with a faster model. It may be less capable of handling complex requests.";
-const SAFETY_BUFFERING_FOOTER: &str = "No action is required. Codex will keep waiting, and this menu will close when the response is ready.";
+const SAFETY_BUFFERING_HEADER: &str = "正在对这个请求多做一些考量";
+const SAFETY_BUFFERING_MESSAGE_WITH_RETRY: &str =
+    "如果不想等待，可以改用更快的模型重试，但它处理复杂请求的能力可能较弱。";
+const SAFETY_BUFFERING_FOOTER: &str =
+    "无需任何操作。NaiCode 会继续等待，响应就绪后此菜单会自动关闭。";
 
 struct SafetyBufferingHeader(Vec<Line<'static>>);
 
@@ -176,7 +178,7 @@ impl ChatWidget {
         };
         self.bottom_pane.ensure_status_indicator();
         self.set_status(
-            "Working".to_string(),
+            "工作中".to_string(),
             Some(status_details),
             StatusDetailsCapitalization::Preserve,
             /*details_max_lines*/ 6,
@@ -197,7 +199,7 @@ impl ChatWidget {
             (faster_model, retry_turn, retry_prompt, thread_id)
         {
             items.push(SelectionItem {
-                name: "Retry with a faster model".to_string(),
+                name: "改用更快的模型重试".to_string(),
                 actions: vec![Box::new(move |tx| {
                     tx.send(AppEvent::ConfirmSafetyBufferedRetry {
                         thread_id,
@@ -213,12 +215,12 @@ impl ChatWidget {
         }
         items.extend([
             SelectionItem {
-                name: "Dismiss and keep waiting".to_string(),
+                name: "关闭并继续等待".to_string(),
                 dismiss_on_select: true,
                 ..Default::default()
             },
             SelectionItem {
-                name: "Learn more".to_string(),
+                name: "了解更多".to_string(),
                 actions: vec![Box::new(|tx| {
                     tx.send(AppEvent::OpenUrlInBrowser {
                         url: SAFETY_BUFFERING_LEARN_MORE_URL.to_string(),
@@ -261,21 +263,21 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some(SAFETY_BUFFERING_PROMPT_VIEW_ID),
             header: Box::new(SafetyBufferingHeader(vec![
-                    "Stop this attempt and retry?".bold().into(),
+                    "停止本次尝试并重试？".bold().into(),
                     Line::default(),
-                    "This will stop the current attempt and retry in a new thread. Any file changes or other actions already taken will remain.".dim().into(),
+                    "这会停止当前尝试，并在新线程中重试。已经做出的文件改动或其他操作会保留。".dim().into(),
                     Line::default(),
-                    format!("Your message will be sent again using {model_name}, which may be less capable on complex tasks.").dim().into(),
+                    format!("你的消息将改用 {model_name} 重新发送，它在复杂任务上的能力可能较弱。").dim().into(),
                 ])),
             footer_hint: Some(Line::default()),
             items: vec![
                 SelectionItem {
-                    name: "Keep waiting".to_string(),
+                    name: "继续等待".to_string(),
                     dismiss_on_select: true,
                     ..Default::default()
                 },
                 SelectionItem {
-                    name: "Stop and retry".to_string(),
+                    name: "停止并重试".to_string(),
                     actions: vec![Box::new(move |tx| {
                         tx.send(AppEvent::RetrySafetyBufferedTurn {
                             thread_id,

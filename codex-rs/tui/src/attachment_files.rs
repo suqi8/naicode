@@ -13,7 +13,7 @@ pub(crate) async fn create_attachment_dir(
     codex_home: Option<&AppServerPath>,
 ) -> Result<AppServerPath> {
     let codex_home =
-        codex_home.context("App server did not report $CODEX_HOME; cannot create attachment")?;
+        codex_home.context("App server 未报告 $CODEX_HOME；无法创建附件")?;
     let path = codex_home
         .join(ATTACHMENT_DIR)
         .join(Uuid::new_v4().to_string());
@@ -22,7 +22,7 @@ pub(crate) async fn create_attachment_dir(
         .fs_create_directory_all_path(&path)
         .await
         .map_err(|err| anyhow::anyhow!("{err}"))
-        .with_context(|| format!("Could not create attachment directory {path}"))?;
+        .with_context(|| format!("无法创建附件目录 {path}"))?;
     Ok(path)
 }
 
@@ -36,7 +36,7 @@ pub(crate) async fn write_attachment(
         .fs_write_file_path(&path, bytes)
         .await
         .map_err(|err| anyhow::anyhow!("{err}"))
-        .with_context(|| format!("Could not write attachment {path}"))
+        .with_context(|| format!("无法写入附件 {path}"))
 }
 
 pub(crate) async fn write_approved_plan(

@@ -150,7 +150,7 @@ impl Document {
         self.watch = None;
         if matches!(self.state, State::Loading(_)) {
             self.state = State::Failed {
-                error: eyre!("Connection changed. Reopen this file to try again."),
+                error: eyre!("连接已变更。请重新打开此文件以重试。"),
                 position: None,
             };
         }
@@ -177,7 +177,7 @@ impl Document {
                 const MAX_SOURCE_BYTES: usize = 1024 * 1024;
                 if code && source.len() > MAX_SOURCE_BYTES {
                     self.state = State::Failed {
-                        error: eyre!("Source preview limit is 1 MiB"),
+                        error: eyre!("源码预览上限为 1 MiB"),
                         position,
                     };
                     return;
@@ -199,7 +199,7 @@ impl Document {
                 const MAX_SOURCE_LINES: usize = 10_000;
                 if line_starts.len() > MAX_SOURCE_LINES {
                     self.state = State::Failed {
-                        error: eyre!("Source preview limit is {MAX_SOURCE_LINES} lines"),
+                        error: eyre!("源码预览上限为 {MAX_SOURCE_LINES} 行"),
                         position,
                     };
                     return;
@@ -294,7 +294,7 @@ impl Document {
                 Line::from(vec![
                     ratatui::text::Span::styled(glyph, crate::style::accent_style()),
                     " ".into(),
-                    "Opening…".dim(),
+                    "正在打开…".dim(),
                 ])
                 .render(body, buf);
             }
@@ -306,7 +306,7 @@ impl Document {
                     if resize_hint.is_none() {
                         let esc = crate::key_hint::plain(KeyCode::Esc);
                         let footer = Rect::new(body.x, body.bottom() - 1, body.width, 1);
-                        crate::footer_hint::shortcut(&esc.display_label(), "close")
+                        crate::footer_hint::shortcut(&esc.display_label(), "关闭")
                             .render(footer, buf);
                     }
                 }
@@ -325,30 +325,30 @@ impl Document {
                 if view.advance_search(cells) {
                     frames.schedule_frame();
                 }
-                let footer = view.footer_with_navigation(body.width, motion, "Esc close");
+                let footer = view.footer_with_navigation(body.width, motion, "Esc 关闭");
                 let hints = crate::footer_hint::HintLine::new(
                     [
-                        Some(crate::footer_hint::shortcut("↑/↓", "read")),
+                        Some(crate::footer_hint::shortcut("↑/↓", "阅读")),
                         Some(crate::footer_hint::shortcut(
                             &keymap
                                 .pager
                                 .find
                                 .first()
                                 .map_or_else(|| "F3".to_owned(), KeyBinding::display_label),
-                            "find",
+                            "查找",
                         )),
-                        Some(crate::footer_hint::shortcut("Tab", "link")),
+                        Some(crate::footer_hint::shortcut("Tab", "链接")),
                         keymap
                             .primary_hint(KeymapContext::Global, "select_transcript")
                             .map(|hint| {
-                                crate::footer_hint::shortcut(&hint.display_label(), "select")
+                                crate::footer_hint::shortcut(&hint.display_label(), "选择")
                             }),
                         Some(crate::footer_hint::shortcut(
                             "Esc",
                             if target.is_some() {
-                                "clear highlight"
+                                "清除高亮"
                             } else {
-                                "close"
+                                "关闭"
                             },
                         )),
                     ]

@@ -53,10 +53,10 @@ impl Write {
             .or_insert_with(|| app.model_catalog.provider_write.clone());
         let Ok(mut provider_changed) = write.clone().try_lock_owned() else {
             app.chat_widget
-                .add_error_message("A provider change is already saving.".into());
+                .add_error_message("已有提供方更改正在保存。".into());
             return;
         };
-        let (view, dismissed) = progress(SAVING_VIEW, "Saving model provider…");
+        let (view, dismissed) = progress(SAVING_VIEW, "正在保存模型提供方…");
         let source = match self {
             Self::Default { .. } => LIST_VIEW,
             Self::Settings(_) => editor::VIEW_ID,
@@ -72,7 +72,7 @@ impl Write {
         let offline = app.reconnect.offline;
         tokio::spawn(async move {
             let result = if offline {
-                Err("Could not save provider: Reconnect to the app server and try again.".into())
+                Err("无法保存提供方：请重新连接应用服务器后重试。".into())
             } else {
                 self.run(&handle, &mut provider_changed).await
             };
@@ -97,7 +97,7 @@ impl Write {
                     .await
                     .map(|result| match result {
                         rpc::ProviderWrite::Saved(_) => {
-                            SaveNotice::Saved("Saved provider configuration.".into())
+                            SaveNotice::Saved("已保存提供方配置。".into())
                         }
                         rpc::ProviderWrite::UnconfirmedCreate => SaveNotice::UnconfirmedCreate,
                     })
@@ -112,27 +112,27 @@ impl Write {
                     .await
                     .map_err(|error| match error {
                         TypedRequestError::Server { .. } if rpc::unsupported_method(&error) => {
-                            "Update the connected app server to change the default model provider."
+                            "请更新所连接的应用服务器以更改默认模型提供方。"
                                 .into()
                         }
                         TypedRequestError::Server { .. } => {
-                            format!("Could not save provider: {error}")
+                            format!("无法保存提供方：{error}")
                         }
                         TypedRequestError::Transport { .. }
                         | TypedRequestError::Deserialize { .. } => {
                             // The server may have committed the write before its reply was lost.
                             *provider_changed = true;
-                            format!("Could not confirm whether {name} was saved: {error}")
+                            format!("无法确认 {name} 是否已保存：{error}")
                         }
                     })?;
                 match response.status {
                     WriteStatus::Ok => {
                         *provider_changed = true;
-                        Ok(SaveNotice::Saved(format!("New chats now use {name}.")))
+                        Ok(SaveNotice::Saved(format!("新会话现在将使用 {name}。")))
                     }
                     WriteStatus::OkOverridden => {
                         let reason = rpc::override_reason(response);
-                        Ok(SaveNotice::Saved(format!("Saved {name}. {reason}")))
+                        Ok(SaveNotice::Saved(format!("已保存 {name}。{reason}")))
                     }
                 }
             }

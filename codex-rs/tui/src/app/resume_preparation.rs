@@ -108,7 +108,7 @@ impl App {
             .pending_archives
             .contains_key(&target_session.thread_id)
         {
-            self.add_session_picker_error("This task is still being archived.".into());
+            self.add_session_picker_error("该任务仍在归档中。".into());
             return Err(AppRunControl::Continue);
         }
         if let Some(owner) = self.backend_registry.owner(target_session.thread_id)
@@ -192,7 +192,7 @@ impl App {
                     }
                     Err(read_err) => {
                         self.add_session_picker_error(format!(
-                            "Failed to load chat history: {read_err}"
+                            "无法加载对话历史：{read_err}"
                         ));
                         return Err(AppRunControl::Continue);
                     }
@@ -201,7 +201,7 @@ impl App {
             Err(err) => {
                 let path_display = target_session.display_label();
                 self.add_session_picker_error(format!(
-                    "Failed to resume session from {path_display}: {err}"
+                    "无法从 {path_display} 恢复会话：{err}"
                 ));
                 return Err(AppRunControl::Continue);
             }

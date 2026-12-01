@@ -95,9 +95,9 @@ async fn empty_thread_backend_chord_preserves_draft_until_first_submission() -> 
             .to_owned()
     });
     insta::assert_snapshot!(host_lines.join("\n"), @"
-    Cloud  ⌃x b cycle - Default  ⌃x e change
-    Cloud  ⌃x b cycle - Team Rust  ⌃x e change
-    Cloud  ⌃x b cycle - Team Rust…  ⌃x e change
+    Cloud  ⌃x b 切换 - Default  ⌃x e 更改
+    Cloud  ⌃x b 切换 - Team Rust  ⌃x e 更改
+    Cloud  ⌃x b 切换 - Team Rust — …  ⌃x e 更改
     ");
 
     assert_eq!(app.route_key_chord_event(&mut tui, ctrl('x')), None);
@@ -388,7 +388,7 @@ async fn config_editor_chord_preserves_physical_completion_key_until_release() -
         crate::config_panel::ResumeCurrentAvailability::Available,
     );
     assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Configure Terminal Title")
+        render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("配置终端标题")
     );
     let repeat = KeyEvent::new_with_kind(KeyCode::Enter, KeyModifiers::NONE, KeyEventKind::Repeat);
     app.handle_tui_event(&mut tui, &mut app_server, TuiEvent::Key(repeat))
@@ -972,7 +972,7 @@ async fn command_center_chords_do_not_capture_search_text() -> Result<()> {
         assert_eq!(app.route_key_chord_event(&mut tui, event), Some(event));
         app.chat_widget.handle_key_event(event);
     }
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Search › new"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("搜索 › new"));
     assert_eq!(app.route_key_chord_event(&mut tui, ctrl('x')), None);
     assert!(app.key_chord_matcher.is_pending());
     app.route_key_chord_event(&mut tui, KeyCode::Esc.into());
@@ -1008,7 +1008,7 @@ async fn preset_menu_keys_take_precedence_over_transcript_find() -> Result<()> {
         None
     );
     assert!(app.transcript_view.is_search_editing());
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("New preset"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("新建预设"));
     Ok(())
 }
 
@@ -1312,7 +1312,7 @@ async fn sidebar_chooser_resize_survives_startup_thread_assignment() -> Result<(
     let frame = super::side_frame(&mut app, &mut tui, size)?;
     assert_eq!(app.conversation_frame.panel_area().unwrap().width, 55);
     let (_, footer) = frame.lines().last().unwrap().split_once('│').unwrap();
-    insta::assert_snapshot!(footer.trim(), @"←/→ resize · Enter/Esc done");
+    insta::assert_snapshot!(footer.trim(), @"←/→ 调整大小 · Enter/Esc 完成");
     assert!(
         app.handle_pane_resize(&tui, &TuiEvent::Key(KeyCode::Enter.into()))
             .await
@@ -1465,7 +1465,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
             app.begin_pane_resize(&mut tui)?;
             let resizing = super::side_frame(&mut app, &mut tui, size)?;
             let footer = resizing.lines().last().unwrap().split_once('│').unwrap().1;
-            insta::assert_snapshot!(footer.trim(), @"←/→ resize · Enter/Esc done");
+            insta::assert_snapshot!(footer.trim(), @"←/→ 调整大小 · Enter/Esc 完成");
             Box::pin(press(
                 &mut app,
                 &mut tui,
@@ -1487,7 +1487,7 @@ async fn sidebar_chooser_preserves_the_parent_draft_and_starts_a_side_chat() -> 
             ] {
                 Box::pin(press(&mut app, &mut tui, &mut server, stroke)).await?;
             }
-            assert!(super::side_frame(&mut app, &mut tui, size)?.contains("Open in sidebar"));
+            assert!(super::side_frame(&mut app, &mut tui, size)?.contains("在侧边栏中打开"));
             app.keymap = RuntimeKeymap::for_session(
                 &toml::from_str("[global]\nresize_panes = ['8','f12 r']")?,
                 /*workspace*/ true,
@@ -1601,7 +1601,7 @@ prepared.
     Box::pin(press(&mut app, &mut tui, &mut server, KeyCode::Esc.into())).await?;
     assert!(
         super::side_frame(&mut app, &mut tui, ratatui::layout::Size::new(30, 8))?
-            .contains("Open in sidebar")
+            .contains("在侧边栏中打开")
     );
     let draft = app.chat_widget.composer_draft_snapshot();
     assert!(draft.remote_image_urls.is_empty());

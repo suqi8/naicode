@@ -908,7 +908,7 @@ async fn drain_to_completed(
         let Some(SamplingEvent { event, hook_output }) = stream.next_for_turn(cancellation).await
         else {
             return Err(CodexErr::Stream(
-                "stream closed before response.completed".into(),
+                "压缩历史记录时服务器提前关闭流".into(),
             ));
         };
         match event {

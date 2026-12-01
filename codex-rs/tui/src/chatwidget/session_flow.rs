@@ -280,7 +280,7 @@ impl ChatWidget {
         }
         // Emit notices after replacing or removing the placeholder header.
         if self.daybreak_enabled && previous_thread_id != self.thread_id {
-            self.add_info_message("Daybreak is on for new turns.".into(), /*hint*/ None);
+            self.add_info_message("新回合已开启 Daybreak。".into(), /*hint*/ None);
         }
         self.transcript.committed_turn_response = None;
         self.refresh_skills_for_current_cwd(/*force_reload*/ true);
@@ -342,7 +342,7 @@ impl ChatWidget {
         {
             vec![
                 "• ".dim(),
-                "Thread forked from ".into(),
+                "线程分叉自 ".into(),
                 name.fg(accent_color()),
                 " (".into(),
                 forked_from_id_text.fg(accent_color()),
@@ -352,7 +352,7 @@ impl ChatWidget {
         } else {
             vec![
                 "• ".dim(),
-                "Thread forked from ".into(),
+                "线程分叉自 ".into(),
                 forked_from_id_text.fg(accent_color()),
             ]
             .into()
@@ -419,7 +419,7 @@ impl ChatWidget {
     pub(crate) fn emit_prompt_edit_thread_event(&mut self) {
         let line: Line<'static> = vec![
             "• ".dim(),
-            "Conversation reverted to this point. File changes are unchanged.".into(),
+            "对话已回退到此处。文件改动保持不变。".into(),
         ]
         .into();
         self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(

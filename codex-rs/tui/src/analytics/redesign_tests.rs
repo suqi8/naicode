@@ -8,8 +8,8 @@ fn reports_keep_tabs_fixed_and_expose_data_on_small_screens() {
         let mut view = fixture::view(models::AccountKind::Business);
         view.section = Section::Usage;
         let tokens = screen(&mut view, width, height);
-        assert!(tokens.contains("tokens"));
-        assert!(tokens.contains("Sep 2"));
+        assert!(tokens.contains("token"));
+        assert!(tokens.contains("9月2日"));
         let tabs = tokens.lines().take(3).collect::<Vec<_>>();
         view.sections[Section::Usage].history = Load::Error("Couldn't load tokens.".into());
         let failed = screen(&mut view, width, height);
@@ -46,9 +46,9 @@ fn keyboard_tabs_and_help_preserve_report_reading_position() {
     );
     view.handle_key(KeyEvent::new(KeyCode::Char('?'), KeyModifiers::SHIFT));
     let help = screen(&mut view, /*width*/ 40, /*height*/ 16);
-    assert!(help.contains("Usage shortcuts"));
-    assert!(help.lines().nth_back(/*n*/ 1).unwrap().contains("scroll"));
-    assert!(!help.lines().last().unwrap().contains("tab report"));
+    assert!(help.contains("用量页快捷键"));
+    assert!(help.lines().nth_back(/*n*/ 1).unwrap().contains("滚动"));
+    assert!(!help.lines().last().unwrap().contains("tab 报告"));
     insta::assert_snapshot!("narrow_help", help);
     press(&mut view, KeyCode::PageDown);
     screen(&mut view, /*width*/ 40, /*height*/ 16);
@@ -94,6 +94,6 @@ fn dashboard_navigation_scrolls_to_selected_card() {
     assert!(
         output
             .lines()
-            .any(|line| line.contains('▸') && line.contains("Chats"))
+            .any(|line| line.contains('▸') && line.contains("会话"))
     );
 }

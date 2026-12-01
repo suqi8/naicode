@@ -45,24 +45,24 @@ fn rejects_invalid_named_arguments() {
     for (args, expected) in [
         (
             "--reviewer",
-            "Command setting `--reviewer` requires a value.",
+            "命令设置 `--reviewer` 需要一个值。",
         ),
         (
             "--clear=yes",
-            "Command setting `--clear` does not take a value.",
+            "命令设置 `--clear` 不接受值。",
         ),
         (
             "--clear --clear",
-            "Command setting `--clear` was provided more than once.",
+            "命令设置 `--clear` 被重复指定。",
         ),
         (
             "--colors --no-colors",
-            "Specify only one of --colors or --no-colors.",
+            "--colors 与 --no-colors 只能指定其一。",
         ),
-        ("--unknown", "Unknown command setting `--unknown`."),
+        ("--unknown", "未知的命令设置 `--unknown`。"),
         (
             "'unfinished",
-            "Invalid command arguments. Check the quoting.",
+            "命令参数无效，请检查引号。",
         ),
     ] {
         assert_eq!(

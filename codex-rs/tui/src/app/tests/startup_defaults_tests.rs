@@ -119,10 +119,10 @@ async fn agents_overview_startup_restores_saved_grouping() -> Result<()> {
         .join("\n");
     let grouping_header = rendered
         .lines()
-        .find(|line| line.contains("Group:"))
+        .find(|line| line.contains("分 组 ："))
         .expect("production startup renders Command Center grouping")
         .trim();
-    insta::assert_snapshot!(grouping_header, @"Agent command center  Group: Status  g");
+    insta::assert_snapshot!(grouping_header, @"智 能 体 指 挥 中 心   分 组 ： 状 态   g");
     proxy.abort();
     Ok(())
 }

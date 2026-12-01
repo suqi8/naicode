@@ -8,6 +8,7 @@ use crate::sidebar_tab_strip::SidebarTab;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Margin;
 use ratatui::widgets::Widget;
+use unicode_width::UnicodeWidthStr;
 
 pub(super) use crate::app_event::SideChatRemoval as Action;
 
@@ -28,11 +29,12 @@ impl Confirmation {
         let lines = textwrap::wrap(&self.message, usize::from(body.width));
         let offset = lines.len() + 2;
         let accept = match self.action {
-            Action::CloseTab => " Close ",
-            Action::Archive => " Archive ",
+            Action::CloseTab => " 关闭 ",
+            Action::Archive => " 归档 ",
         };
-        if body.width < 10 + accept.len() as u16 || offset >= usize::from(area.height) {
-            Line::from("Resize to review · Esc to cancel").render(body, buf);
+        let accept_width = UnicodeWidthStr::width(accept) as u16;
+        if body.width < 10 + accept_width || offset >= usize::from(area.height) {
+            Line::from("请调大窗口以查看 · Esc 取消").render(body, buf);
             return Default::default();
         }
         for (line, row) in lines.into_iter().zip(body.rows().skip(1)) {
@@ -41,9 +43,9 @@ impl Confirmation {
         let y = area.y + offset as u16;
         let buttons = [
             Rect::new(body.x, y, 8, 1).intersection(area),
-            Rect::new(body.x.saturating_add(10), y, accept.len() as u16, 1).intersection(area),
+            Rect::new(body.x.saturating_add(10), y, accept_width, 1).intersection(area),
         ];
-        for (index, (label, button)) in [" Cancel ", accept].into_iter().zip(buttons).enumerate() {
+        for (index, (label, button)) in [" 取消 ", accept].into_iter().zip(buttons).enumerate() {
             let style = if self.confirm == (index == 1) {
                 crate::style::selection_style()
             } else {
@@ -54,9 +56,9 @@ impl Confirmation {
         if let Some(footer) = body.rows().nth(offset + 2) {
             footer_hint::HintLine::new(
                 [
-                    footer_hint::shortcut("←/→", "choose"),
-                    footer_hint::shortcut("Enter", "confirm"),
-                    footer_hint::shortcut("Esc", "cancel"),
+                    footer_hint::shortcut("←/→", "选择"),
+                    footer_hint::shortcut("Enter", "确认"),
+                    footer_hint::shortcut("Esc", "取消"),
                 ],
                 footer.width,
             )
@@ -85,7 +87,7 @@ pub(super) async fn request(
     if app.active_turn_id_for_thread(target).await.is_some()
         || (displayed && app.chat_widget.is_agent_turn_running())
     {
-        losses.push("stop the running turn");
+        losses.push("停止正在运行的轮次");
     }
     let has_unsent_input = side.opening_message.is_some()
         || if displayed {
@@ -102,13 +104,13 @@ pub(super) async fn request(
             false
         };
     if has_unsent_input {
-        losses.push("discard unsent input");
+        losses.push("丢弃未发送的输入");
     }
     if side.storage == SideChatStorage::Temporary {
-        losses.push("lose this temporary chat’s history");
+        losses.push("丢失此临时对话的历史记录");
     }
     if action == Action::Archive {
-        losses.push("remove it from Side chats");
+        losses.push("把它从侧边对话中移除");
     }
     if losses.is_empty() {
         return execute(app, tui, server, target, action).await;
@@ -123,11 +125,11 @@ pub(super) async fn request(
     let ordinal = index - 1;
     let title = crate::sidebar_chooser::side_chat_label(&tabs.choices[ordinal])
         .map(str::to_owned)
-        .unwrap_or_else(|| format!("Side chat {}", ordinal + 1));
+        .unwrap_or_else(|| format!("侧边对话 {}", ordinal + 1));
     app.conversation_frame.close_buttons = Default::default();
     let verb = match action {
-        Action::CloseTab => "Close",
-        Action::Archive => "Archive",
+        Action::CloseTab => "关闭",
+        Action::Archive => "归档",
     };
     let pane = app.sidebar_mut();
     pane.cancel_hidden_document_primary(/*visible*/ false);
@@ -135,8 +137,8 @@ pub(super) async fn request(
         target,
         action,
         message: format!(
-            "This will {}. {verb} “{}”?",
-            losses.join(" and "),
+            "此操作会{}。确定要{verb}“{}”吗？",
+            losses.join("，并"),
             crate::line_truncation::truncate_line_with_ellipsis_if_overflow(
                 title.into(),
                 /*max_width*/ 24
@@ -269,17 +271,17 @@ async fn execute(
             Action::Archive => view
                 .thread_archive(target)
                 .await
-                .map_err(|err| format!("Failed to archive side conversation {target}: {err}")),
+                .map_err(|err| format!("归档侧边对话 {target} 失败：{err}")),
             Action::CloseTab => {
                 async {
                     super::side::interrupt_for_close(&mut view, target, turn, attachment)
                         .await
                         .map_err(|err| {
-                            format!("Failed to interrupt side conversation {target}: {err}")
+                            format!("中断侧边对话 {target} 失败：{err}")
                         })?;
                     view.thread_unsubscribe(target)
                         .await
-                        .map_err(|err| format!("Failed to close side conversation {target}: {err}"))
+                        .map_err(|err| format!("关闭侧边对话 {target} 失败：{err}"))
                 }
                 .await
             }

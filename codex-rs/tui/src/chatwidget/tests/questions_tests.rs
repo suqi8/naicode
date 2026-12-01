@@ -12,6 +12,21 @@ fn questions() -> Vec<AsyncUserInputQuestion> {
     ]
 }
 
+/// Renders the bottom popup without the blank cell each wide (CJK) glyph covers.
+fn render_bottom_text(chat: &ChatWidget, width: u16) -> String {
+    let rendered = render_bottom_popup(chat, width);
+    let mut text = String::with_capacity(rendered.len());
+    let mut chars = rendered.chars().peekable();
+    while let Some(ch) = chars.next() {
+        text.push(ch);
+        // `render_bottom_popup` emits the covered cell as a space; trailing ones are trimmed.
+        if crate::width::display_width(ch.encode_utf8(&mut [0; 4])) > 1 {
+            chars.next_if_eq(&' ');
+        }
+    }
+    text
+}
+
 #[tokio::test]
 async fn unavailable_send_keeps_answer_and_skip_remains_available() {
     let (mut chat, _rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -457,8 +472,8 @@ async fn selected_answers_preserve_long_labels_and_reject_oversized_submissions(
             );
             chat.handle_key_event(KeyEvent::from(KeyCode::Enter));
             assert_eq!(question_count(&chat), saved);
-            let rendered = render_bottom_popup(&chat, /*width*/ 80);
-            insta::assert_snapshot!(rendered.lines().find(|line| line.contains("Answer too long")).unwrap(), @"  Answer too long; shorten it before sending");
+            let rendered = render_bottom_text(&chat, /*width*/ 80);
+            insta::assert_snapshot!(rendered.lines().find(|line| line.contains("回答过长")).unwrap(), @"  回答过长，请缩短后再发送");
         } else {
             assert_answer(ops.try_recv().unwrap(), &format!("> What next?\n\n{label}"));
         }
@@ -914,9 +929,9 @@ async fn questions_and_queued_messages_share_the_resolved_shortcut() {
         ),
     ] {
         chat.handle_key_event(forward);
-        let rendered = render_bottom_popup(&chat, /*width*/ 100);
-        assert!(rendered.contains(&format!("{backward_hint} main prompt")));
-        assert!(rendered.contains(&format!("{forward_hint} next question")));
+        let rendered = render_bottom_text(&chat, /*width*/ 100);
+        assert!(rendered.contains(&format!("{backward_hint} 返回主输入框")));
+        assert!(rendered.contains(&format!("{forward_hint} 下一题")));
         if forward.code == KeyCode::Left {
             insta::assert_snapshot!(
                 "question_queue_hint_Left",
@@ -924,9 +939,9 @@ async fn questions_and_queued_messages_share_the_resolved_shortcut() {
             );
         }
         chat.handle_key_event(forward);
-        let rendered = render_bottom_popup(&chat, /*width*/ 100);
-        assert!(rendered.contains(&format!("{backward_hint} prev question")));
-        assert!(rendered.contains(&format!("{forward_hint} queued messages")));
+        let rendered = render_bottom_text(&chat, /*width*/ 100);
+        assert!(rendered.contains(&format!("{backward_hint} 上一题")));
+        assert!(rendered.contains(&format!("{forward_hint} 排队消息")));
         chat.handle_key_event(backward);
         assert!(render_bottom_popup(&chat, /*width*/ 100).contains("Which way?"));
         chat.handle_key_event(backward);

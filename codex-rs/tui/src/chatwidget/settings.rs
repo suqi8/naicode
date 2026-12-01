@@ -45,14 +45,14 @@ impl ChatWidget {
 
     pub(super) fn daybreak_command_description(&self) -> Option<&'static str> {
         if self.daybreak_enabled {
-            Some("Disable broader access for cybersecurity work")
+            Some("关闭网络安全工作的扩展访问权限")
         } else if !self.daybreak_account_eligible() {
             None
         } else {
             match crate::daybreak::availability(&self.model_catalog.models) {
-                Some(true) => Some("Enable broader access for cybersecurity work"),
-                Some(false) => Some("Learn about broader access for cybersecurity work"),
-                None => Some("Manage broader access for cybersecurity work"),
+                Some(true) => Some("开启网络安全工作的扩展访问权限"),
+                Some(false) => Some("了解网络安全工作的扩展访问权限"),
+                None => Some("管理网络安全工作的扩展访问权限"),
             }
         }
     }
@@ -419,7 +419,7 @@ impl ChatWidget {
 
     pub(super) fn image_inputs_not_supported_message(&self) -> String {
         format!(
-            "Model {} does not support image inputs. Remove images or switch models.",
+            "模型 {} 不支持图像输入。请移除图像或切换模型。",
             self.current_model()
         )
     }
@@ -788,18 +788,18 @@ impl ChatWidget {
         if previous_mode != next_mode
             && (previous_model != next_model || previous_effort != next_effort)
         {
-            let mut message = format!("Model changed to {next_model}");
+            let mut message = format!("已将模型切换为 {next_model}");
             if !next_model.starts_with("codex-auto-") {
                 let reasoning_label = match next_effort.as_ref() {
-                    None | Some(ReasoningEffortConfig::None) => "default",
+                    None | Some(ReasoningEffortConfig::None) => "默认",
                     Some(effort) => effort.as_str(),
                 };
                 message.push(' ');
                 message.push_str(reasoning_label);
             }
-            message.push_str(" for ");
+            message.push_str("（用于 ");
             message.push_str(next_mode.display_name());
-            message.push_str(" mode.");
+            message.push_str(" 模式）。");
             self.add_info_message(message, /*hint*/ None);
         }
         self.request_redraw();

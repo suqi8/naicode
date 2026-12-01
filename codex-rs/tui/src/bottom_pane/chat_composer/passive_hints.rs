@@ -281,7 +281,7 @@ impl ChatComposer {
         if self.footer.ide_context_active {
             hints.add(
                 Ide,
-                [Line::from("IDE context".cyan()), Line::from("IDE".cyan())],
+                [Line::from("IDE 上下文".cyan()), Line::from("IDE".cyan())],
             );
         }
         if mode == FooterMode::ComposerHasDraft
@@ -292,8 +292,8 @@ impl ChatComposer {
             hints.add(
                 Action,
                 [
-                    shortcut(key, " to queue message"),
-                    shortcut(key, " to queue"),
+                    shortcut(key, " 加入消息队列"),
+                    shortcut(key, " 加入队列"),
                 ],
             );
         }
@@ -319,12 +319,12 @@ impl ChatComposer {
                     Agents,
                     [shortcut(
                         key_hint::plain(KeyCode::Left).into(),
-                        " for agents",
+                        " 查看代理",
                     )],
                 );
             }
             if let Some(key) = self.footer.toggle_shortcuts_key {
-                hints.add(Shortcuts, [shortcut(key, " for shortcuts")]);
+                hints.add(Shortcuts, [shortcut(key, " 查看快捷键")]);
             }
         }
         let show_warning = self.show_warning_notice(options);

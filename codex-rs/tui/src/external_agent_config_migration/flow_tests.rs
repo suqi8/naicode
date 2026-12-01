@@ -224,23 +224,15 @@ fn external_agent_config_migration_status_lines_use_semantic_colors() {
         vec![
             Line::from(vec![
                 "• ".dim(),
-                "Import started.".cyan(),
-                " You can keep working while it finishes.".into(),
+                "导入已开始。".cyan(),
+                " 导入过程中你可以继续操作。".into(),
             ]),
-            Line::from(vec![
-                "  ".into(),
-                "Imported setup will apply to new chats.".dim(),
-            ]),
-            Line::from(vec!["  ".into(), "Importing:".cyan().bold()]),
+            Line::from(vec!["  ".into(), "导入的配置将应用于新的对话。".dim(),]),
+            Line::from(vec!["  ".into(), "正在导入：".cyan().bold()]),
+            Line::from(vec!["    ".into(), "设置".cyan(), ": ".into(), "1".green(),]),
             Line::from(vec![
                 "    ".into(),
-                "Settings".cyan(),
-                ": ".into(),
-                "1".green(),
-            ]),
-            Line::from(vec![
-                "    ".into(),
-                "Memory".cyan(),
+                "记忆".cyan(),
                 ": ".into(),
                 "2".green(),
                 " — ".dim(),
@@ -248,15 +240,15 @@ fn external_agent_config_migration_status_lines_use_semantic_colors() {
             ]),
             Line::from(vec![
                 "    ".into(),
-                "Skills".cyan(),
+                "技能".cyan(),
                 ": ".into(),
                 "4".green(),
                 " — ".dim(),
-                "triage, release-notes, risk-check, +1 more".into(),
+                "triage, release-notes, risk-check，另有 1 项".into(),
             ]),
             Line::from(vec![
                 "    ".into(),
-                "MCP servers".cyan(),
+                "MCP 服务器".cyan(),
                 ": ".into(),
                 "2".green(),
                 " — ".dim(),
@@ -264,7 +256,7 @@ fn external_agent_config_migration_status_lines_use_semantic_colors() {
             ]),
             Line::from(vec![
                 "    ".into(),
-                "Chat sessions".cyan(),
+                "对话会话".cyan(),
                 ": ".into(),
                 "3".green(),
                 " — ".dim(),
@@ -272,7 +264,7 @@ fn external_agent_config_migration_status_lines_use_semantic_colors() {
             ]),
             Line::from(vec![
                 "    ".into(),
-                "Plugins".cyan(),
+                "插件".cyan(),
                 ": ".into(),
                 "2".green(),
                 " — ".dim(),
@@ -286,40 +278,40 @@ fn external_agent_config_migration_status_lines_use_semantic_colors() {
         vec![
             Line::from(vec![
                 "• ".dim(),
-                "Import finished: ".into(),
-                "4 imported".green(),
-                ", ".into(),
-                "1 failed".red(),
-                ".".into(),
+                "导入完成：".into(),
+                "4 项已导入".green(),
+                "，".into(),
+                "1 项失败".red(),
+                "。".into(),
             ]),
-            Line::from(vec!["  ".into(), "Results by type:".cyan().bold()]),
+            Line::from(vec!["  ".into(), "按类型统计的结果：".cyan().bold()]),
             Line::from(vec![
                 "    ".into(),
-                "Settings".cyan(),
-                ": ".into(),
-                "1 imported".green(),
-                ", ".into(),
-                "0 failed".green(),
-            ]),
-            Line::from(vec![
-                "    ".into(),
-                "Memory".cyan(),
-                ": ".into(),
-                "2 imported".green(),
-                ", ".into(),
-                "0 failed".green(),
+                "设置".cyan(),
+                "：".into(),
+                "1 项已导入".green(),
+                "，".into(),
+                "0 项失败".green(),
             ]),
             Line::from(vec![
                 "    ".into(),
-                "Plugins".cyan(),
-                ": ".into(),
-                "1 imported".green(),
-                ", ".into(),
-                "1 failed".red(),
+                "记忆".cyan(),
+                "：".into(),
+                "2 项已导入".green(),
+                "，".into(),
+                "0 项失败".green(),
+            ]),
+            Line::from(vec![
+                "    ".into(),
+                "插件".cyan(),
+                "：".into(),
+                "1 项已导入".green(),
+                "，".into(),
+                "1 项失败".red(),
             ]),
             Line::from(vec![
                 "  ".into(),
-                "Run /import again to check for additional items.".dim(),
+                "再次运行 /import 可检查是否还有其他项目。".dim(),
             ]),
         ]
     );
@@ -388,6 +380,6 @@ fn external_agent_config_detection_distinguishes_no_items_from_total_failure() {
     };
     assert_eq!(
         error,
-        "Could not check for importable setup: Claude Code: first failure; Cursor: second failure"
+        "无法检查可导入的配置：Claude Code: first failure; Cursor: second failure"
     );
 }

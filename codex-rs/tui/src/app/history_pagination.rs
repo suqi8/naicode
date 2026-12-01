@@ -184,7 +184,7 @@ impl App {
         {
             self.cancel_transcript_browsing(tui);
             self.chat_widget.add_info_message(
-                "No previous message to edit.".to_string(),
+                "没有可编辑的上一条消息。".to_string(),
                 /*hint*/ None,
             );
         }

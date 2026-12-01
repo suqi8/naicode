@@ -316,7 +316,8 @@ impl ChatWidget {
             return KeyEventAction::None;
         }
 
-        const REVIEW_STEER_UNAVAILABLE_MESSAGE: &str = "Steer messages aren't supported during /review. Press Ctrl+C now to cancel the review.";
+        const REVIEW_STEER_UNAVAILABLE_MESSAGE: &str =
+            "/review 期间不支持引导消息。现在按 Ctrl+C 可取消审阅。";
 
         if self.chat_keymap.interrupt_turn.is_pressed(key_event)
             && self.review.is_review_mode
@@ -503,7 +504,7 @@ impl ChatWidget {
             return true;
         }
 
-        let message = "Ctrl+L is disabled while a task is in progress.".to_string();
+        let message = "任务进行期间 Ctrl+L 已禁用。".to_string();
         self.add_to_history(history_cell::new_error_event(message));
         self.request_redraw();
         false
@@ -517,7 +518,7 @@ impl ChatWidget {
                 KeyEventAction::CopyLastResponse(markdown.into())
             }
             _ => {
-                self.add_error_message("No agent response to copy".into());
+                self.add_error_message("没有可复制的智能体回复".into());
                 KeyEventAction::None
             }
         };
@@ -539,7 +540,7 @@ impl ChatWidget {
         }
         match result {
             Ok(status) => self.add_info_message(status.message(label), /*hint*/ None),
-            Err(error) => self.add_error_message(format!("Copy failed: {error}")),
+            Err(error) => self.add_error_message(format!("复制失败：{error}")),
         }
         self.request_redraw();
     }
@@ -556,22 +557,22 @@ impl ChatWidget {
         let tx = self.app_event_tx.clone();
         let existing_name = self.thread_name.as_deref().filter(|name| !name.is_empty());
         let title = if existing_name.is_some() {
-            "Rename thread"
+            "重命名线程"
         } else {
-            "Name thread"
+            "命名线程"
         };
         let suggestion_request = self
             .thread_id
             .map(|thread_id| (thread_id, uuid::Uuid::new_v4()));
         let mut view = CustomPromptView::new(
             title.to_string(),
-            "Type a name and press Enter".to_string(),
+            "输入名称并按 Enter".to_string(),
             /*initial_text*/ existing_name.unwrap_or_default().to_string(),
             /*context_label*/ None,
             Box::new(move |name: String| {
                 let Some(name) = normalize_thread_name(&name) else {
                     tx.send(AppEvent::InsertHistoryCell(Box::new(
-                        history_cell::new_error_event("Thread name cannot be empty.".to_string()),
+                        history_cell::new_error_event("线程名称不能为空。".to_string()),
                     )));
                     return;
                 };
@@ -581,8 +582,8 @@ impl ChatWidget {
         if let Some((_, request_id)) = suggestion_request {
             view = view.with_text_suggestion(
                 request_id,
-                "Generating a title suggestion…".to_string(),
-                "Suggested from this conversation".to_string(),
+                "正在生成标题建议…".to_string(),
+                "根据本次对话生成的建议".to_string(),
             );
         }
         self.bottom_pane.show_text_prompt(view);

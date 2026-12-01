@@ -91,6 +91,22 @@ fn extension_status_line_clips_links_to_footer_layout() {
     assert_eq!(agent_rows, [vec!["bot".to_string()], vec![]]);
 }
 
+/// Joins rendered cells, skipping the cells covered by wide (CJK) glyphs.
+fn cells_text<'a>(cells: impl IntoIterator<Item = &'a ratatui::buffer::Cell>) -> String {
+    let mut covered = 0;
+    let mut text = String::new();
+    for cell in cells {
+        if covered > 0 {
+            covered -= 1;
+            continue;
+        }
+        let symbol = cell.symbol();
+        covered = crate::width::display_width(&strip_osc8(symbol)).saturating_sub(1);
+        text.push_str(symbol);
+    }
+    text
+}
+
 fn render_status(
     composer: &ChatComposer,
     area: Rect,
@@ -102,9 +118,7 @@ fn render_status(
     composer.render_with_options(area, &mut buf, /*mask_char*/ None, options);
     let rows = (status.y..status.bottom())
         .map(|y| {
-            (status.x..status.right())
-                .map(|x| buf[(x, y)].symbol())
-                .collect::<String>()
+            cells_text((status.x..status.right()).map(|x| &buf[(x, y)]))
                 .trim()
                 .to_owned()
         })
@@ -116,13 +130,7 @@ fn frame(buffer: &Buffer) -> String {
     buffer
         .content
         .chunks(usize::from(buffer.area.width))
-        .map(|row| {
-            let row = row
-                .iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>();
-            format!("|{}|", strip_osc8(&row))
-        })
+        .map(|row| format!("|{}|", strip_osc8(&cells_text(row))))
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -665,13 +673,7 @@ fn render_with_height(
     let text = buf
         .content
         .chunks(usize::from(width))
-        .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-                .trim_end()
-                .to_string()
-        })
+        .map(|row| cells_text(row).trim_end().to_string())
         .collect::<Vec<_>>()
         .join("\n");
     (text, composer.cursor_pos_with_options(area, options))
@@ -688,7 +690,7 @@ fn passive_activity_keeps_shortcuts_only_when_the_complete_hint_fits() {
         is_interactive: false,
     };
     for (width, expected) in [
-        (80, "ctrl+o t/f4 inspect activity · ? shortcuts"),
+        (80, "ctrl+o t/f4 inspect activity · ? 快捷键"),
         (40, "ctrl+o t/f4 inspect activity"),
     ] {
         let (text, _) = render(&composer, width, Some(&footer));
@@ -716,7 +718,7 @@ fn fullscreen_plan_indicator_keeps_the_cycle_hint_when_it_fits() {
     composer.set_collaboration_mode_indicator(Some(CollaborationModeIndicator::Plan));
     let (wide, _) = render(&composer, /*width*/ 100, /*footer*/ None);
     assert!(
-        wide.contains("Plan mode (⇧tab to cycle)"),
+        wide.contains("规划模式 (⇧tab 切换)"),
         "idle fullscreen must explain how to leave Plan mode: {wide}"
     );
     insta::assert_snapshot!("fullscreen_plan_cycle_hint", wide);
@@ -731,14 +733,14 @@ fn fullscreen_plan_indicator_keeps_the_cycle_hint_when_it_fits() {
         "{narrow}"
     );
     assert!(
-        narrow.lines().last().unwrap().contains("Plan mode"),
+        narrow.lines().last().unwrap().contains("规划模式"),
         "{narrow}"
     );
     composer.set_active_agent_label(/*active_agent_label*/ None);
 
     composer.set_task_running(/*running*/ true);
     let (running, _) = render(&composer, /*width*/ 100, /*footer*/ None);
-    assert!(running.contains("Plan mode"), "{running}");
+    assert!(running.contains("规划模式"), "{running}");
     assert!(!running.contains("⇧tab"), "{running}");
     composer.set_task_running(/*running*/ false);
 
@@ -749,7 +751,7 @@ fn fullscreen_plan_indicator_keeps_the_cycle_hint_when_it_fits() {
     };
     let (search, _) = render(&composer, /*width*/ 100, Some(&footer));
     assert!(search.contains("Search: verify"), "{search}");
-    assert!(search.contains("Plan mode"), "{search}");
+    assert!(search.contains("规划模式"), "{search}");
     assert!(!search.contains("⇧tab"), "{search}");
 
     // Configured items such as git-branch can have no value outside a repository.
@@ -767,32 +769,30 @@ fn fullscreen_plan_indicator_keeps_the_cycle_hint_when_it_fits() {
             composer.desired_height_with_options(width, options),
         );
         let (buf, _) = render_status(&composer, area, options);
-        let hint: String = (0..width)
-            .map(|x| buf[(x, area.bottom() - 1)].symbol())
-            .collect();
+        let hint = cells_text((0..width).map(|x| &buf[(x, area.bottom() - 1)]));
         assert_eq!(
             hint.trim(),
-            "Plan mode",
+            "规划模式",
             "separate_status_line={separate_status_line}"
         );
     }
     let (empty_wide, _) = render(&composer, /*width*/ 100, /*footer*/ None);
     assert!(
-        empty_wide.contains("Plan mode (⇧tab to cycle)"),
+        empty_wide.contains("规划模式 (⇧tab 切换)"),
         "{empty_wide}"
     );
 
     composer.set_input_enabled(/*enabled*/ false, /*placeholder*/ None);
     let (read_only, _) = render(&composer, /*width*/ 100, /*footer*/ None);
     assert!(
-        read_only.lines().last().unwrap().contains("Plan mode"),
+        read_only.lines().last().unwrap().contains("规划模式"),
         "{read_only}"
     );
     composer.set_input_enabled(/*enabled*/ true, /*placeholder*/ None);
     composer.set_parent_owned_thread();
     let (parent_owned, _) = render(&composer, /*width*/ 100, /*footer*/ None);
     assert!(
-        parent_owned.lines().last().unwrap().contains("Plan mode"),
+        parent_owned.lines().last().unwrap().contains("规划模式"),
         "{parent_owned}"
     );
 }
@@ -831,9 +831,7 @@ fn footer_layout_in_fullscreen_and_scrollback() {
         composer.render_with_options(area, &mut buf, /*mask_char*/ None, options);
         let lines = (layout.status.y..area.bottom())
             .map(|y| {
-                (0..width)
-                    .map(|x| buf[(x, y)].symbol())
-                    .collect::<String>()
+                cells_text((0..width).map(|x| &buf[(x, y)]))
                     .trim_end()
                     .to_owned()
             })
@@ -875,7 +873,7 @@ fn active_side_action_keeps_plan_expanded_on_the_other_row() {
     let text = frame(&buf);
     let mut rows = text.lines().rev().map(|row| row.trim_matches('|').trim());
     assert_eq!(rows.next(), Some(label));
-    assert!(rows.next().unwrap().contains("Plan mode (⇧tab to cycle)"));
+    assert!(rows.next().unwrap().contains("规划模式 (⇧tab 切换)"));
 }
 
 #[test]
@@ -883,18 +881,18 @@ fn oversized_goal_yields_to_an_eligible_whole_hint_with_status_disabled() {
     let mut composer = composer();
     composer.set_status_line_enabled(/*enabled*/ false);
     composer.set_context_window(Some(100), /*used_tokens*/ None);
-    let (text, _) = render(&composer, /*width*/ 18, /*footer*/ None);
-    assert_eq!(text.lines().last().map(str::trim), Some("? for shortcuts"));
+    let (text, _) = render(&composer, /*width*/ 16, /*footer*/ None);
+    assert_eq!(text.lines().last().map(str::trim), Some("? 查看快捷键"));
     let (text, _) = render(&composer, /*width*/ 20, /*footer*/ None);
     assert_eq!(
         text.lines().last().map(str::trim),
-        Some("100% context left")
+        Some("剩余上下文 100%")
     );
 
     composer.set_context_window_hidden(/*hidden*/ true);
     composer.set_goal_status_indicator(Some(GoalStatusIndicator::Paused));
     let (text, _) = render(&composer, /*width*/ 18, /*footer*/ None);
-    assert_eq!(text.lines().last().map(str::trim), Some("? for shortcuts"));
+    assert_eq!(text.lines().last().map(str::trim), Some("? 查看快捷键"));
     let options = ComposerRenderOptions {
         separate_status_line: true,
         ..Default::default()
@@ -905,7 +903,7 @@ fn oversized_goal_yields_to_an_eligible_whole_hint_with_status_disabled() {
     let (text, _) = render(&composer, /*width*/ 80, /*footer*/ None);
     assert_eq!(
         text.lines().last().map(str::trim),
-        Some("Goal paused (/goal resume)")
+        Some("目标已暂停 (/goal resume)")
     );
 }
 
@@ -923,7 +921,7 @@ fn shortcut_help_stays_above_the_prompt_and_bottom_status() {
         let rows: Vec<_> = text.lines().collect();
         let help_row = rows
             .iter()
-            .position(|line| line.contains("Keyboard shortcuts"))
+            .position(|line| line.contains("键盘快捷键"))
             .unwrap();
         let prompt_row = rows
             .iter()
@@ -933,9 +931,9 @@ fn shortcut_help_stays_above_the_prompt_and_bottom_status() {
         assert!(
             rows[..prompt_row]
                 .iter()
-                .any(|line| line.trim() == "/keymap customize")
+                .any(|line| line.trim() == "/keymap 自定义")
         );
-        assert_eq!(text.matches("? / esc close").count(), 1);
+        assert_eq!(text.matches("? / esc 关闭").count(), 1);
         assert_eq!(
             (
                 rows.last().map(|line| line.trim()),
@@ -943,7 +941,7 @@ fn shortcut_help_stays_above_the_prompt_and_bottom_status() {
                 cursor,
             ),
             (
-                Some("? / esc close"),
+                Some("? / esc 关闭"),
                 "MODEL · ~/project · Context 20% used",
                 Some((2, prompt_row as u16))
             ),
@@ -1019,10 +1017,8 @@ fn shortcut_help_keeps_input_and_close_hint_visible_when_height_is_tiny() {
                     (surface.height, footer.height, footer.bottom()),
                     (3, 1, area.bottom())
                 );
-                let last_row = (area.x..area.right())
-                    .map(|x| buf[(x, area.bottom() - 1)].symbol())
-                    .collect::<String>();
-                assert_eq!(last_row.trim(), "? / esc close");
+                let last_row = cells_text((area.x..area.right()).map(|x| &buf[(x, area.bottom() - 1)]));
+                assert_eq!(last_row.trim(), "? / esc 关闭");
             }
         }
     }
@@ -1038,9 +1034,9 @@ fn shortcut_help_close_row_uses_runtime_binding_and_narrow_fallback() {
         ),
     });
     for (width, binding, expected) in [
-        (80, chord, "⌃x ⌃⇧⌥f12 / esc close"),
-        (22, chord, "esc close"),
-        (80, None, "esc close"),
+        (80, chord, "⌃x ⌃⇧⌥f12 / esc 关闭"),
+        (21, chord, "esc 关闭"),
+        (80, None, "esc 关闭"),
     ] {
         let mut composer = composer();
         composer.handle_key_event(KeyEvent::new(KeyCode::Char('?'), KeyModifiers::NONE));
@@ -1052,8 +1048,8 @@ fn shortcut_help_close_row_uses_runtime_binding_and_narrow_fallback() {
             /*height*/ Some(8),
         );
         assert_eq!(text.lines().last().map(str::trim), Some(expected));
-        assert_eq!(text.matches("close").count(), 1);
-        assert_eq!(text.matches("/keymap customize").count(), 1);
+        assert_eq!(text.matches("关闭").count(), 1);
+        assert_eq!(text.matches("/keymap 自定义").count(), 1);
     }
 }
 
@@ -1081,10 +1077,10 @@ fn status_survives_hints_feedback_and_queue() {
         composer.popups.active = popup;
         let (text, _) = render(&composer, /*width*/ 64, /*footer*/ None);
         assert!(text.contains("MODEL · ~/project · Context 20% used"));
-        assert_eq!(text.matches("Plan mode").count(), 1);
+        assert_eq!(text.matches("规划模式").count(), 1);
     }
     for state in &states {
-        assert_eq!(state.matches("Plan mode").count(), 1);
+        assert_eq!(state.matches("规划模式").count(), 1);
         assert!(state.contains("MODEL · ~/project · Context 20% used"));
     }
     insta::assert_snapshot!("persistent_status_and_messages", states.join("\n---\n"));

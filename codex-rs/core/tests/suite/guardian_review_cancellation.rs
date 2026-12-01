@@ -89,7 +89,7 @@ async fn cancelling_tool_aborts_its_guardian_review(
         });
     if !matches!(cancellation, Cancellation::DirectTool) {
         builder = builder
-            .with_code_mode_host_program(codex_utils_cargo_bin::cargo_bin("codex-code-mode-host")?);
+            .with_code_mode_host_program(codex_utils_cargo_bin::cargo_bin("naicode-code-mode-host")?);
     }
     let test = builder.build_with_auto_env(&server).await?;
     let output_file = test.cwd.path().join("cancelled-guardian-command.txt");

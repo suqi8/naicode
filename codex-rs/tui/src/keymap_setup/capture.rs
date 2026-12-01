@@ -72,30 +72,30 @@ impl KeymapCaptureView {
     fn lines(&self, width: u16) -> Vec<Line<'static>> {
         let wrap_width = usize::from(width.max(1));
         let header = vec![
-            Line::from("Remap Shortcut".bold()),
+            Line::from("重新映射快捷键".bold()),
             Line::from(vec![
-                "Action: ".dim(),
+                "操作：".dim(),
                 self.label.clone().into(),
                 "  ".into(),
                 format!("{}.{}", self.context, self.action).dim(),
             ]),
             Line::from(vec![
-                "Current: ".dim(),
+                "当前：".dim(),
                 self.current_binding.clone().fg(accent_color()),
             ]),
         ];
         let mut lines = word_wrap_lines(&header, wrap_width);
 
         let instructions = match (self.capture_mode, self.first_stroke.as_deref()) {
-            (KeymapCaptureMode::SingleKey, _) => "Press the new key now. Esc cancels.".to_string(),
+            (KeymapCaptureMode::SingleKey, _) => "现在按下新按键。按 Esc 取消。".to_string(),
             (KeymapCaptureMode::Chord, None) => {
-                "Press the first key, then the second. Esc cancels.".to_string()
+                "先按第一个键，再按第二个键。按 Esc 取消。".to_string()
             }
             (KeymapCaptureMode::Chord, Some(first)) => {
-                format!("First key: {first}. Press the second key. Esc cancels.")
+                format!("第一个键：{first}。请按第二个键。按 Esc 取消。")
             }
             (KeymapCaptureMode::LeaderChord, _) => {
-                "Press the key that follows the configured leader. Esc cancels.".to_string()
+                "按下紧跟在已配置 leader 键之后的按键。按 Esc 取消。".to_string()
             }
         };
         lines.extend(
@@ -107,8 +107,8 @@ impl KeymapCaptureView {
         if let Some(error) = &self.error_message {
             lines.push(Line::from(""));
             let options = textwrap::Options::new(wrap_width)
-                .initial_indent("Error: ")
-                .subsequent_indent("       ");
+                .initial_indent("错误：")
+                .subsequent_indent("      ");
             lines.extend(
                 textwrap::wrap(error, options)
                     .into_iter()

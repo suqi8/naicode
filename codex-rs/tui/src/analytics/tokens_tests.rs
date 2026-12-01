@@ -29,9 +29,9 @@ fn tokens_use_text_components_and_keep_daily_totals_across_groupings() {
             .map(|v| (v.label.as_str(), v.value))
             .collect::<Vec<_>>(),
         vec![
-            ("Cached input", 80.0),
-            ("Output", 10.0),
-            ("Uncached input", 10.0)
+            ("未缓存输入", 10.0),
+            ("缓存输入", 80.0),
+            ("输出", 10.0)
         ]
     );
 }
@@ -91,7 +91,7 @@ fn model_totals_use_reported_total_and_missing_components_remain_unavailable() {
     );
     assert_eq!(
         history(response, AccountAnalyticsGrouping::TokenType, date, date).unwrap_err(),
-        "Token counts were not reported."
+        "未上报 token 数。"
     );
 }
 

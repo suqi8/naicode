@@ -31,8 +31,8 @@ impl ChatWidget {
     pub(crate) fn open_skills_menu(&mut self) {
         let items = vec![
             SelectionItem {
-                name: "List skills".to_string(),
-                description: Some("Tip: press $ to open this list directly".to_string()),
+                name: "列出技能".to_string(),
+                description: Some("提示：按 $ 可直接打开此列表".to_string()),
                 actions: vec![Box::new(|tx| {
                     tx.send(AppEvent::OpenSkillsList);
                 })],
@@ -40,8 +40,8 @@ impl ChatWidget {
                 ..Default::default()
             },
             SelectionItem {
-                name: "Enable/Disable Skills".to_string(),
-                description: Some("Enable or disable skills".to_string()),
+                name: "启用/禁用技能".to_string(),
+                description: Some("启用或禁用技能".to_string()),
                 actions: vec![Box::new(|tx| {
                     tx.send(AppEvent::OpenManageSkillsPopup);
                 })],
@@ -51,8 +51,8 @@ impl ChatWidget {
         ];
 
         self.bottom_pane.show_selection_view(SelectionViewParams {
-            title: Some("Skills".to_string()),
-            subtitle: Some("Choose an action".to_string()),
+            title: Some("技能".to_string()),
+            subtitle: Some("选择一个操作".to_string()),
             footer_hint: Some(standard_popup_hint_line()),
             items,
             ..SelectionViewParams::picker()
@@ -61,7 +61,7 @@ impl ChatWidget {
 
     pub(crate) fn open_manage_skills_popup(&mut self) {
         if self.skills_all.is_empty() {
-            self.add_info_message("No skills available.".to_string(), /*hint*/ None);
+            self.add_info_message("没有可用的技能。".to_string(), /*hint*/ None);
             return;
         }
 
@@ -130,14 +130,10 @@ impl ChatWidget {
         if enabled_count == 0 && disabled_count == 0 {
             return;
         }
-        let enabled_suffix = if enabled_count == 1 { "" } else { "s" };
-        let disabled_suffix = if disabled_count == 1 { "" } else { "s" };
         let summary = match (enabled_count, disabled_count) {
-            (0, _) => format!("Disabled {disabled_count} skill{disabled_suffix}"),
-            (_, 0) => format!("Enabled {enabled_count} skill{enabled_suffix}"),
-            _ => format!(
-                "Enabled {enabled_count} skill{enabled_suffix}, disabled {disabled_count} skill{disabled_suffix}"
-            ),
+            (0, _) => format!("已禁用 {disabled_count} 个技能"),
+            (_, 0) => format!("已启用 {enabled_count} 个技能"),
+            _ => format!("已启用 {enabled_count} 个技能，已禁用 {disabled_count} 个技能"),
         };
         self.add_info_message(summary, /*hint*/ None);
     }
@@ -187,7 +183,7 @@ impl ChatWidget {
                     .iter()
                     .find(|skill| skill.path.to_inferred_path_uri().as_ref() == Some(&path))
             {
-                *name = format!("{name} ({} skill)", skill.name);
+                *name = format!("{name}（{} 技能）", skill.name);
             }
         }
 

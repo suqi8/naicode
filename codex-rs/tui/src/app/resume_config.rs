@@ -106,7 +106,7 @@ impl App {
             && matches!(resume_cwd_mode, Some(ResumeCwdMode::Current))
         {
             self.add_session_picker_error(
-                "`tui.resume_cwd = \"current\"` requires `--cd` when using a remote workspace"
+                "使用远程工作区时，`tui.resume_cwd = \"current\"` 需要同时指定 `--cd`"
                     .to_string(),
             );
             return Err(AppRunControl::Continue);
@@ -138,7 +138,7 @@ impl App {
             match outcome {
                 Err(err) => {
                     self.add_session_picker_error(format!(
-                        "Failed to determine working directory for resume: {err}"
+                        "无法确定恢复会话所用的工作目录：{err}"
                     ));
                     return Err(AppRunControl::Continue);
                 }
@@ -170,7 +170,7 @@ impl App {
             Ok(cfg) => cfg,
             Err(err) => {
                 self.add_session_picker_error(format!(
-                    "Failed to rebuild configuration for resume: {err}"
+                    "无法为恢复会话重建配置：{err}"
                 ));
                 return Err(AppRunControl::Continue);
             }
@@ -185,7 +185,7 @@ impl App {
                     .await
                     .map_err(|error| {
                         self.add_session_picker_error(format!(
-                            "Unable to check resumed folder: {error}"
+                            "无法检查恢复会话的文件夹：{error}"
                         ));
                         AppRunControl::Continue
                     })?,
@@ -275,7 +275,7 @@ impl App {
         )
         .await
         .map_err(|error| {
-            self.add_session_picker_error(format!("Unable to check folder trust: {error}"));
+            self.add_session_picker_error(format!("无法检查文件夹信任状态：{error}"));
             AppRunControl::Continue
         })?;
         if result.should_exit {
@@ -304,7 +304,7 @@ impl App {
             .await
             .map_err(|error| {
                 self.add_session_picker_error(format!(
-                    "Failed to reload trusted folder settings: {error}"
+                    "无法重新加载受信任文件夹的设置：{error}"
                 ));
                 AppRunControl::Continue
             })?;
@@ -334,7 +334,7 @@ impl App {
                     .await
                     .map_err(|error| {
                         self.add_session_picker_error(format!(
-                            "Unable to load folder hooks: {error}"
+                            "无法加载文件夹钩子：{error}"
                         ));
                         AppRunControl::Continue
                     })?
@@ -351,7 +351,7 @@ impl App {
                 .await
                 .map_err(|error| {
                     self.add_session_picker_error(format!(
-                        "Unable to review folder hooks: {error}"
+                        "无法审查文件夹钩子：{error}"
                     ));
                     AppRunControl::Continue
                 })? {

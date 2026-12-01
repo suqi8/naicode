@@ -13,6 +13,10 @@ use uuid::Uuid;
 
 const TEST_OVERLAY_VIEW_ID: &str = "usage-test-overlay";
 
+/// Buffer rendering leaves a blank cell after each wide (CJK) glyph, so compare without whitespace.
+fn compact_text(text: &str) -> String {
+    text.split_whitespace().collect()
+}
 #[tokio::test]
 async fn usage_menu_opens_analytics() {
     let (mut chat, mut rx, _op_rx) = make_chatwidget_manual(/*model_override*/ None).await;
@@ -104,9 +108,9 @@ fn reset_credit_options_use_generic_copy_when_backend_copy_is_missing() {
         ),
         vec![ResetCreditOption {
             credit_id: Some("future-credit".to_string()),
-            name: "Full reset".to_string(),
-            detail: Some("Does not expire".to_string()),
-            description: "Reset your current usage limits".to_string(),
+            name: "完整重置".to_string(),
+            detail: Some("永不过期".to_string()),
+            description: "重置你当前的用量限额".to_string(),
         }]
     );
 }
@@ -216,7 +220,7 @@ async fn usage_menu_refresh_failure_preserves_disabled_known_zero() {
         Err("backend unavailable".to_string()),
     );
 
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("None available"));
+    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("暂无可用"));
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     assert_matches!(rx.try_recv(), Ok(AppEvent::OpenAnalytics { view: None }));
 }
@@ -478,7 +482,7 @@ async fn rate_limit_reset_confirmation_uses_backend_copy_snapshot() {
             request_id,
             Some("weekly-credit"),
             "Full reset (Weekly + 5 hr)",
-            Some("Expires 09:39 on 18 Jun 2026"),
+            Some("2026-06-18 09:39 到期"),
             "Reset your weekly and 5-hour usage limits.",
         )
     );
@@ -554,7 +558,7 @@ async fn reset_picker_allows_only_one_pending_confirmation() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     show_rate_limit_reset_confirmation_from_event(&mut chat, &mut rx);
 
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Second reset · Does not expire"));
+    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("Secondreset·永不过期"));
 }
 
 #[tokio::test]
@@ -577,12 +581,9 @@ async fn rate_limit_reset_picker_starts_with_soonest_expiries_and_keeps_all_rows
         Ok(detailed_reset_credits(/*available_count*/ 9, credits)),
     ));
 
-    let rendered = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(
-        rendered.contains("Expires 09:39 on 18 Jun 2026"),
-        "{rendered}"
-    );
-    assert!(!rendered.contains("Full reset ("), "{rendered}");
+    let rendered = compact_text(&render_bottom_popup(&chat, /*width*/ 80));
+    assert!(rendered.contains("2026-06-1809:39到期"), "{rendered}");
+    assert!(!rendered.contains("完整重置("), "{rendered}");
 
     for _ in 0..8 {
         chat.handle_key_event(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
@@ -600,9 +601,9 @@ async fn rate_limit_reset_picker_starts_with_soonest_expiries_and_keeps_all_rows
             reset_description,
         }) if picker_request_id == request_id
             && credit_id.as_deref() == Some("credit-8")
-            && reset_title == "Full reset"
-            && reset_detail.as_deref() == Some("Expires 09:39 on 26 Jun 2026")
-            && reset_description == "Reset your current usage limits"
+            && reset_title == "完整重置"
+            && reset_detail.as_deref() == Some("2026-06-26 09:39 到期")
+            && reset_description == "重置你当前的用量限额"
     );
 }
 
@@ -728,7 +729,7 @@ async fn no_credit_outcome_disables_reset_entry_in_usage_menu() {
     ));
     assert_eq!(chat.available_rate_limit_reset_credits, None);
     assert!(
-        render_bottom_popup(&chat, /*width*/ 80).contains("That reset is no longer available.")
+        compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("该重置已不再可用。")
     );
     chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
     assert_matches!(rx.try_recv(), Ok(AppEvent::OpenRateLimitResetCredits));
@@ -741,7 +742,7 @@ async fn rate_limit_reset_redemption_cannot_be_dismissed_while_in_flight() {
 
     let request_id = chat.show_rate_limit_reset_consuming_popup();
     dismiss_popup(&mut chat);
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Using a reset..."));
+    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("正在使用一次重置..."));
 
     assert!(finish_reset_consume_outcome(
         &mut chat,
@@ -750,7 +751,7 @@ async fn rate_limit_reset_redemption_cannot_be_dismissed_while_in_flight() {
         ConsumeAccountRateLimitResetCreditOutcome::Reset,
     ));
     dismiss_popup(&mut chat);
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Refreshing..."));
+    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("正在刷新..."));
 
     assert!(chat.finish_post_consume_reset_credits_refresh(
         request_id,
@@ -769,7 +770,7 @@ async fn rate_limit_reset_redemption_allows_ctrl_c_to_quit_while_in_flight() {
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL));
 
     assert_matches!(rx.try_recv(), Ok(AppEvent::Exit(ExitMode::ShutdownFirst)));
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("Using a reset..."));
+    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("正在使用一次重置..."));
 }
 
 #[tokio::test]
@@ -789,8 +790,8 @@ async fn already_redeemed_is_an_idempotent_success() {
         Ok(reset_credits(/*available_count*/ 0)),
     ));
     assert!(
-        render_bottom_popup(&chat, /*width*/ 80)
-            .contains("Usage reset. You have 0 usage limit resets left.")
+        compact_text(&render_bottom_popup(&chat, /*width*/ 80))
+            .contains("用量已重置。你还剩0次用量限额重置。")
     );
 }
 
@@ -820,9 +821,9 @@ async fn failed_post_consume_refresh_does_not_keep_stale_reset_count() {
     dismiss_popup(&mut chat);
     chat.dispatch_command(SlashCommand::Usage);
 
-    let rendered = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(rendered.contains("Check availability"));
-    assert!(!rendered.contains("2 available"));
+    let rendered = compact_text(&render_bottom_popup(&chat, /*width*/ 80));
+    assert!(rendered.contains("检查可用次数"));
+    assert!(!rendered.contains("2次可用"));
 }
 
 #[tokio::test]
@@ -884,7 +885,7 @@ async fn rate_limit_reset_load_result_updates_popup_beneath_overlay() {
     );
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
-    assert!(render_bottom_popup(&chat, /*width*/ 80).contains("2 usage limit resets available."));
+    assert!(compact_text(&render_bottom_popup(&chat, /*width*/ 80)).contains("可用2次用量限额重置。"));
 }
 
 #[tokio::test]
@@ -911,8 +912,8 @@ async fn rate_limit_reset_success_updates_popup_beneath_overlay() {
 
     chat.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     assert!(
-        render_bottom_popup(&chat, /*width*/ 80)
-            .contains("Usage reset. You have 1 usage limit reset left.")
+        compact_text(&render_bottom_popup(&chat, /*width*/ 80))
+            .contains("用量已重置。你还剩1次用量限额重置。")
     );
 }
 

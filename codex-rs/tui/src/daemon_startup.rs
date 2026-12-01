@@ -14,9 +14,51 @@ use codex_app_server_protocol::ExperimentalFeatureStage;
 use codex_app_server_protocol::RequestId;
 use std::collections::BTreeMap;
 
-pub(super) const FAILURE_HINT: &str = "To work without the background server, rerun the same command with --no-daemon (including resume or fork and its arguments).";
-pub(super) const WSL_DRVFS_EXCLUSION: &str = "a Windows-mounted WSL CODEX_HOME (DrvFS/9p)";
-pub(super) const GATEWAY_SIGN_IN_EXCLUSION: &str = "custom provider or gateway sign-in";
+pub(super) const FAILURE_HINT: &str = "如需不使用后台服务器，请加上 --no-daemon 重新运行同一条命令（resume、fork 及其参数保持不变）。";
+pub(super) const WSL_DRVFS_EXCLUSION: &str = "位于 Windows 挂载盘上的 WSL CODEX_HOME（DrvFS/9p）";
+pub(super) const GATEWAY_SIGN_IN_EXCLUSION: &str = "自定义模型提供方或网关登录";
+
+/// Why a launch keeps the app server embedded instead of using the shared background server.
+/// Telemetry classifies the variant itself; only `label` is shown to users.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum DaemonExclusion {
+    NoDaemon,
+    Oss,
+    WorkloadIdentity,
+    ExecServerUrl,
+    Profile,
+    ConfigOverride,
+    CustomConfigLoader,
+    StrictConfig,
+    BypassHookTrust,
+    GcpSignIn,
+    GatewaySignIn,
+    WslDrvfs,
+    WindowsDetachRestricted,
+    DaemonCompatibility,
+}
+
+impl DaemonExclusion {
+    /// User-facing description of the option or environment that requires embedded mode.
+    pub(super) fn label(self) -> &'static str {
+        match self {
+            Self::NoDaemon => "--no-daemon",
+            Self::Oss => "--oss",
+            Self::WorkloadIdentity => "工作负载身份",
+            Self::ExecServerUrl => "指定执行器（CODEX_EXEC_SERVER_URL）",
+            Self::Profile => "--profile",
+            Self::ConfigOverride => "命令行配置覆盖（-c、--enable、--disable 或 --search）",
+            Self::CustomConfigLoader => "自定义配置加载器",
+            Self::StrictConfig => "--strict-config",
+            Self::BypassHookTrust => "--dangerously-bypass-hook-trust",
+            Self::GcpSignIn => "GCP 登录",
+            Self::GatewaySignIn => GATEWAY_SIGN_IN_EXCLUSION,
+            Self::WslDrvfs => WSL_DRVFS_EXCLUSION,
+            Self::WindowsDetachRestricted => "当前 Windows 启动器",
+            Self::DaemonCompatibility => "后台服务器功能设置",
+        }
+    }
+}
 
 /// Returns whether `codex_home` is on a Windows-mounted WSL filesystem.
 pub fn uses_wsl_drvfs(codex_home: &std::path::Path) -> bool {
@@ -50,10 +92,10 @@ pub fn uses_wsl_drvfs(codex_home: &std::path::Path) -> bool {
 }
 
 #[cfg(any(windows, test))]
-pub(super) const ELEVATED_LAUNCH_WARNING: &str = "Running as administrator: shared background server disabled. To enable it, restart Codex in a terminal without administrator permissions.";
+pub(super) const ELEVATED_LAUNCH_WARNING: &str = "正以管理员身份运行：已停用共享后台服务器。如需启用，请在没有管理员权限的终端中重新启动 NaiCode。";
 
 #[derive(Debug, thiserror::Error)]
-#[error("Cannot use the shared background server: {reason}.\n{FAILURE_HINT}")]
+#[error("无法使用共享后台服务器：{reason}。\n{FAILURE_HINT}")]
 pub(super) struct CompatibilityError {
     pub reason: String,
     pub restart_features: Option<BTreeMap<String, bool>>,
@@ -65,17 +107,17 @@ pub(super) fn exclusion(
     loader_overrides: &LoaderOverrides,
     workload_identity_selected: bool,
     exec_server_url: Option<&std::ffi::OsStr>,
-) -> Option<&'static str> {
+) -> Option<DaemonExclusion> {
     if cli.no_daemon {
-        Some("--no-daemon")
+        Some(DaemonExclusion::NoDaemon)
     } else if cli.oss {
-        Some("--oss")
+        Some(DaemonExclusion::Oss)
     } else if workload_identity_selected {
-        Some("workload identity")
+        Some(DaemonExclusion::WorkloadIdentity)
     } else if exec_server_url.is_some() {
-        Some("executor selection (CODEX_EXEC_SERVER_URL)")
+        Some(DaemonExclusion::ExecServerUrl)
     } else if cli.config_profile_v2.is_some() {
-        Some("--profile")
+        Some(DaemonExclusion::Profile)
     } else {
         config_exclusion(
             cli_kv_overrides,
@@ -91,7 +133,7 @@ pub(super) fn config_exclusion(
     loader_overrides: &LoaderOverrides,
     strict_config: bool,
     bypass_hook_trust: bool,
-) -> Option<&'static str> {
+) -> Option<DaemonExclusion> {
     if !cli_kv_overrides
         .iter()
         .all(|(key, value)| match key.as_str() {
@@ -112,13 +154,13 @@ pub(super) fn config_exclusion(
             }
         })
     {
-        Some("command-line configuration overrides (-c, --enable, --disable, or --search)")
+        Some(DaemonExclusion::ConfigOverride)
     } else if !loader_overrides_are_default(loader_overrides) {
-        Some("custom configuration loader")
+        Some(DaemonExclusion::CustomConfigLoader)
     } else if strict_config {
-        Some("--strict-config")
+        Some(DaemonExclusion::StrictConfig)
     } else if bypass_hook_trust {
-        Some("--dangerously-bypass-hook-trust")
+        Some(DaemonExclusion::BypassHookTrust)
     } else {
         None
     }
@@ -158,7 +200,7 @@ pub(super) async fn compatibility_warning(
         // Connect even without overrides so startup can recover from an unreachable daemon.
         let client = app_server_connection::connect(target)
             .await
-            .map_err(|_| "could not connect to check daemon feature settings".to_string())?;
+            .map_err(|_| "无法连接后台服务器以检查功能设置".to_string())?;
         if requested.is_empty() {
             let _ = client.shutdown().await;
             return Ok(());
@@ -169,7 +211,7 @@ pub(super) async fn compatibility_warning(
             config.cwd.as_path(),
         )
         .await
-        .map_err(|_| "could not read daemon configuration".to_string())?
+        .map_err(|_| "无法读取后台服务器配置".to_string())?
         .and_then(|config| config.layers)
         .unwrap_or_default();
         for layer in layers.iter().filter(|layer| {
@@ -197,7 +239,7 @@ pub(super) async fn compatibility_warning(
                 }
             }
             Err(err) if is_method_not_found(&err) => {}
-            Err(_) => return Err("could not check daemon configuration requirements".to_string()),
+            Err(_) => return Err("无法检查后台服务器的配置要求".to_string()),
         }
         if requested.is_empty() {
             let _ = client.shutdown().await;
@@ -212,7 +254,7 @@ pub(super) async fn compatibility_warning(
         );
         let result = rx.await;
         let _ = client.shutdown().await;
-        let features = result.map_err(|_| "daemon feature check was interrupted".to_string())??;
+        let features = result.map_err(|_| "后台服务器功能检查被中断".to_string())??;
         requested.retain(|name, enabled| {
             match features.iter().find(|feature| feature.name == *name) {
                 Some(feature) => {
@@ -223,8 +265,8 @@ pub(super) async fn compatibility_warning(
             }
         });
         if let Some((name, enabled)) = requested.first_key_value() {
-            let state = if *enabled { "enabled" } else { "disabled" };
-            let reason = format!("This session requires {name} to be {state}");
+            let state = if *enabled { "启用" } else { "禁用" };
+            let reason = format!("本会话要求{state} {name}");
             restart_features = Some(requested);
             return Err(reason);
         }
@@ -234,7 +276,7 @@ pub(super) async fn compatibility_warning(
     match check {
         Ok(()) => Ok(None),
         Err(reason) if *allow_embedded_fallback && restart_features.is_none() => Ok(Some(format!(
-            "Running without the shared background server: {reason}."
+            "未使用共享后台服务器运行：{reason}。"
         ))),
         Err(reason) => Err(CompatibilityError {
             reason,

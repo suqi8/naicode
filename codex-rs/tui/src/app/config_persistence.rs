@@ -130,7 +130,7 @@ impl App {
         build_config_on_runtime_worker(
             builder,
             base.application_network_policy.clone(),
-            format!("Failed to rebuild config for cwd {cwd_display}"),
+            format!("为工作目录 {cwd_display} 重建配置失败"),
         )
     }
 
@@ -153,7 +153,7 @@ impl App {
         build_config_on_runtime_worker(
             builder,
             self.config.application_network_policy.clone(),
-            format!("Failed to rebuild config for permission profile {profile_id}"),
+            format!("为权限配置 {profile_id} 重建配置失败"),
         )
         .await
     }
@@ -184,9 +184,8 @@ impl App {
                     profile_id,
                     "failed to resolve selected permission profile"
                 );
-                self.chat_widget.add_error_message(format!(
-                    "Failed to set permission profile `{profile_id}`: {err}"
-                ));
+                self.chat_widget
+                    .add_error_message(format!("设置权限配置 `{profile_id}` 失败：{err}"));
                 return false;
             }
         };
@@ -199,7 +198,7 @@ impl App {
             && !self.try_set_approval_policy_on_config(
                 &mut config,
                 policy,
-                "Failed to set approval policy",
+                "设置审批策略失败",
                 "failed to set selected permission profile approval policy on app config",
             )
         {
@@ -219,9 +218,8 @@ impl App {
                 profile_id,
                 "failed to set selected permission profile on app config"
             );
-            self.chat_widget.add_error_message(format!(
-                "Failed to set permission profile `{profile_id}`: {err}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("设置权限配置 `{profile_id}` 失败：{err}"));
             return false;
         }
         if let Some(reviewer) = approvals_reviewer {
@@ -244,9 +242,8 @@ impl App {
                 profile_id,
                 "failed to set selected permission profile on chat config"
             );
-            self.chat_widget.add_error_message(format!(
-                "Failed to set permission profile `{profile_id}`: {err}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("设置权限配置 `{profile_id}` 失败：{err}"));
             return false;
         }
         if let Some(reviewer) = approvals_reviewer {
@@ -279,7 +276,7 @@ impl App {
             )));
         self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
             history_cell::new_info_event(
-                format!("Permissions updated to {display_label}"),
+                format!("权限已更新为 {display_label}"),
                 /*hint*/ None,
             ),
         )));
@@ -372,13 +369,13 @@ impl App {
                 self.chat_widget
                     .retain_input_after_failed_permission_selection();
                 self.chat_widget
-                    .add_error_message("Permission selection requires a newer app server.".into());
+                    .add_error_message("选择权限需要更新版本的 app server。".into());
             }
             Err(error) => {
                 self.chat_widget
                     .retain_input_after_failed_permission_selection();
                 self.chat_widget
-                    .add_error_message(format!("Failed to select permissions: {error:#}"));
+                    .add_error_message(format!("选择权限失败：{error:#}"));
             }
         }
     }
@@ -542,7 +539,7 @@ impl App {
                     "failed to refresh effective config after an overridden write"
                 );
                 self.chat_widget.add_error_message(format!(
-                    "{setting} were saved, but Codex could not refresh the effective config: {err}"
+                    "{setting} 已保存，但 NaiCode 无法刷新生效配置：{err}"
                 ));
                 None
             }
@@ -610,9 +607,8 @@ impl App {
                 return Err(err).wrap_err("Failed to carry forward approval policy override");
             }
             tracing::warn!(%err, "failed to carry forward approval policy override");
-            self.chat_widget.add_error_message(format!(
-                "Failed to carry forward approval policy override: {err}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("延续审批策略覆盖设置失败：{err}"));
         }
         let profile_override =
             self.runtime_permission_profile_override
@@ -655,9 +651,8 @@ impl App {
                             .wrap_err("Failed to carry forward permission profile override");
                     }
                     tracing::warn!(%err, "failed to carry forward permission profile override");
-                    self.chat_widget.add_error_message(format!(
-                        "Failed to carry forward permission profile override: {err}"
-                    ));
+                    self.chat_widget
+                        .add_error_message(format!("延续权限配置覆盖设置失败：{err}"));
                 }
             }
         }
@@ -679,7 +674,7 @@ impl App {
         if let Err(err) = config.permissions.approval_policy.set(policy.to_core()) {
             tracing::warn!(error = %err, "{log_message}");
             self.chat_widget
-                .add_error_message(format!("{user_message_prefix}: {err}"));
+                .add_error_message(format!("{user_message_prefix}：{err}"));
             return false;
         }
 
@@ -701,7 +696,7 @@ impl App {
                 "{log_message}: unsupported active permission profile"
             );
             self.chat_widget.add_error_message(format!(
-                "{user_message_prefix}: unsupported active permission profile `{}`",
+                "{user_message_prefix}：不支持的生效权限配置 `{}`",
                 active_permission_profile.id
             ));
             return None;
@@ -716,7 +711,7 @@ impl App {
         {
             tracing::warn!(error = %err, "{log_message}");
             self.chat_widget
-                .add_error_message(format!("{user_message_prefix}: {err}"));
+                .add_error_message(format!("{user_message_prefix}：{err}"));
             return None;
         }
 
@@ -759,9 +754,8 @@ impl App {
                     feature = feature_key,
                     "failed to update constrained feature flags"
                 );
-                self.chat_widget.add_error_message(format!(
-                    "Failed to update experimental feature `{feature_key}`: {err}"
-                ));
+                self.chat_widget
+                    .add_error_message(format!("更新实验性功能 `{feature_key}` 失败：{err}"));
                 continue;
             }
             let effective_enabled = feature_config.features.enabled(feature);
@@ -798,7 +792,7 @@ impl App {
                 if !self.try_set_approval_policy_on_config(
                     &mut feature_config,
                     auto_review_preset.approval_policy,
-                    "Failed to enable Approve for me",
+                    "启用 Approve for me 失败",
                     "failed to set auto-review approval policy on staged config",
                 ) {
                     continue;
@@ -807,7 +801,7 @@ impl App {
                     .try_set_builtin_active_permission_profile_on_config(
                         &mut feature_config,
                         auto_review_preset.active_permission_profile.clone(),
-                        "Failed to enable Approve for me",
+                        "启用 Approve for me 失败",
                         "failed to set auto-review permission profile on staged config",
                     )
                 else {
@@ -851,7 +845,7 @@ impl App {
                 let error = crate::config_update::format_config_error(&err);
                 tracing::error!(error = %error, "failed to persist feature flags");
                 self.chat_widget
-                    .add_error_message(format!("Failed to update experimental features: {error}"));
+                    .add_error_message(format!("更新实验性功能失败：{error}"));
                 return;
             }
         };
@@ -861,14 +855,10 @@ impl App {
                 message,
                 "feature flag config write was overridden by effective config"
             );
-            self.chat_widget.add_error_message(format!(
-                "Experimental feature changes were saved but not applied: {message}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("实验性功能变更已保存但未生效：{message}"));
             if let Some(effective_config) = self
-                .read_effective_config_after_overridden_write(
-                    app_server,
-                    "Experimental feature changes",
-                )
+                .read_effective_config_after_overridden_write(app_server, "实验性功能变更")
                 .await
             {
                 self.sync_feature_state_from_effective_config(
@@ -924,7 +914,7 @@ impl App {
                 "failed to set auto-review permission profile on chat config"
             );
             self.chat_widget
-                .add_error_message(format!("Failed to enable Approve for me: {err}"));
+                .add_error_message(format!("启用 Approve for me 失败：{err}"));
         }
         if permission_profile_override.is_some() {
             self.runtime_approvals_reviewer_override = Some(self.config.approvals_reviewer);
@@ -965,10 +955,8 @@ impl App {
         }
 
         if let Some(label) = permissions_history_label {
-            self.chat_widget.add_info_message(
-                format!("Permissions updated to {label}"),
-                /*hint*/ None,
-            );
+            self.chat_widget
+                .add_info_message(format!("权限已更新为 {label}"), /*hint*/ None);
         }
     }
 
@@ -992,7 +980,7 @@ impl App {
                 tracing::error!(error = %err, "failed to persist memory settings");
                 self.app_event_tx.send(AppEvent::FollowTranscript);
                 self.chat_widget
-                    .add_error_message(format!("Failed to save memory settings: {err}"));
+                    .add_error_message(format!("保存记忆设置失败：{err}"));
                 return false;
             }
         };
@@ -1004,10 +992,10 @@ impl App {
             );
             self.app_event_tx.send(AppEvent::FollowTranscript);
             self.chat_widget.add_error_message(format!(
-                "Memory setting changes were saved but not applied: {message}"
+                "记忆设置变更已保存但未生效：{message}"
             ));
             let Some(effective_config) = self
-                .read_effective_config_after_overridden_write(app_server, "Memory setting changes")
+                .read_effective_config_after_overridden_write(app_server, "记忆设置变更")
                 .await
             else {
                 return false;
@@ -1055,7 +1043,7 @@ impl App {
             tracing::error!(error = %err, %thread_id, "failed to update thread memory mode");
             self.app_event_tx.send(AppEvent::FollowTranscript);
             self.chat_widget.add_error_message(format!(
-                "Saved memory settings, but failed to update the current thread: {err}"
+                "已保存记忆设置，但更新当前会话失败：{err}"
             ));
         }
     }
@@ -1068,17 +1056,17 @@ impl App {
         if let Err(err) = app_server.memory_reset().await {
             tracing::error!(error = %err, "failed to reset memories");
             self.chat_widget
-                .add_error_message(format!("Failed to reset memories: {err}"));
+                .add_error_message(format!("重置记忆失败：{err}"));
             return;
         }
 
         self.chat_widget
-            .add_info_message("Reset local memories.".to_string(), /*hint*/ None);
+            .add_info_message("已重置本地记忆。".to_string(), /*hint*/ None);
     }
 
     pub(super) fn reasoning_label(reasoning_effort: Option<&ReasoningEffortConfig>) -> String {
         match reasoning_effort {
-            None | Some(ReasoningEffortConfig::None) => "default".to_string(),
+            None | Some(ReasoningEffortConfig::None) => "默认".to_string(),
             Some(reasoning_effort) => reasoning_effort.as_str().to_string(),
         }
     }
@@ -1203,7 +1191,7 @@ impl App {
                     });
         if explicitly_selected {
             self.add_agents_overview_error(
-                "Permission overrides are not supported when resuming a remote task.".into(),
+                "恢复远程任务时不支持覆盖权限。".into(),
             );
             return true;
         }
@@ -1288,9 +1276,8 @@ impl App {
                     error = %err,
                     "failed to sync effective approval policy after an overridden write"
                 );
-                self.chat_widget.add_error_message(format!(
-                    "Failed to refresh overridden Approve for me settings: {err}"
-                ));
+                self.chat_widget
+                    .add_error_message(format!("刷新被覆盖的 Approve for me 设置失败：{err}"));
             } else {
                 self.chat_widget.set_approval_policy(policy);
             }
@@ -1317,7 +1304,7 @@ impl App {
         let Some(permission_profile) = self.try_set_builtin_active_permission_profile_on_config(
             &mut config,
             auto_review_preset.active_permission_profile.clone(),
-            "Failed to refresh overridden Approve for me settings",
+            "刷新被覆盖的 Approve for me 设置失败",
             "failed to sync overridden Auto-review permission profile",
         ) else {
             return;
@@ -1334,9 +1321,8 @@ impl App {
                 error = %err,
                 "failed to sync overridden Auto-review permission profile on chat config"
             );
-            self.chat_widget.add_error_message(format!(
-                "Failed to refresh overridden Approve for me settings: {err}"
-            ));
+            self.chat_widget
+                .add_error_message(format!("刷新被覆盖的 Approve for me 设置失败：{err}"));
             return;
         }
 
@@ -1408,7 +1394,7 @@ impl App {
         {
             return true;
         }
-        self.chat_widget.add_error_message("Windows sandbox setup completed, but its mode was overridden by the effective configuration.".to_string());
+        self.chat_widget.add_error_message("Windows 沙箱设置已完成，但其模式被生效配置覆盖。".to_string());
         false
     }
 }
@@ -1418,7 +1404,7 @@ pub(super) fn overridden_write_message(write_response: &ConfigWriteResponse) -> 
         .overridden_metadata
         .as_ref()
         .map(|metadata| metadata.message.as_str())
-        .unwrap_or("the effective config is overridden by a higher-priority layer")
+        .unwrap_or("生效配置被更高优先级的配置层覆盖")
 }
 
 fn feature_enabled_from_effective_config(

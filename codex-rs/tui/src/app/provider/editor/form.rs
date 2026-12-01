@@ -72,14 +72,14 @@ impl Draft {
 
     pub(super) fn patch(&self) -> Result<ModelProviderConfigWriteParams, &'static str> {
         if self.provider.as_ref().is_some_and(|p| !p.can_edit) {
-            return Err("This provider configuration is read-only.");
+            return Err("该提供方配置为只读。");
         }
         for (field, original) in self.fields() {
             if self.required(field) && self.value(field, original).trim().is_empty() {
                 return Err(if field == Field::Name {
-                    "Enter a provider name."
+                    "请填写提供方名称。"
                 } else {
-                    "Enter a base URL."
+                    "请填写 Base URL。"
                 });
             }
         }
@@ -88,12 +88,12 @@ impl Draft {
         {
             let original_url = self.provider.as_ref().and_then(|p| p.base_url.as_deref());
             if self.value(Field::Url, original_url).trim().is_empty() {
-                return Err("Enter a base URL to use this API key variable.");
+                return Err("使用此 API 密钥变量前请先填写 Base URL。");
             }
             if !(key.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
                 && key.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_'))
             {
-                return Err("Enter an environment variable name such as TEAM_API_KEY.");
+                return Err("请填写环境变量名，例如 TEAM_API_KEY。");
             }
         }
         let changed = |field| {
@@ -118,7 +118,7 @@ impl Draft {
                         Some(AMAZON_BEDROCK_RUNTIME_PROVIDER_ID) => {
                             BedrockProviderId::AmazonBedrockRuntime
                         }
-                        _ => return Err("Unrecognized Bedrock provider."),
+                        _ => return Err("无法识别的 Bedrock 提供方。"),
                     },
                     profile: changed(Field::Profile),
                     region: changed(Field::Region),
@@ -131,7 +131,7 @@ impl Draft {
                 credential_file: changed(Field::Credentials),
             }),
             Some(ProviderSettings::OpenAi) => {
-                return Err("This provider configuration is read-only.");
+                return Err("该提供方配置为只读。");
             }
         };
         Ok(ModelProviderConfigWriteParams { settings })

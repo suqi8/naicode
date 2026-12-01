@@ -3,6 +3,8 @@ pub(crate) mod debug_sandbox;
 mod exit_status;
 mod git_credential;
 pub(crate) mod login;
+mod login_relay;
+mod login_sessions;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub mod shared_sandbox_launcher;
 
@@ -27,6 +29,11 @@ pub use login::run_login_with_browser;
 pub use login::run_login_with_device_code;
 pub use login::run_login_with_device_code_fallback_to_browser;
 pub use login::run_logout;
+// naicode: 酸奶中转站登录与会话管理入口。
+pub use login_relay::run_relay_login;
+pub use login_relay::run_relay_login_with_device_code;
+pub use login_sessions::run_login_revoke;
+pub use login_sessions::run_login_sessions;
 
 #[derive(Debug, Default, Args)]
 pub struct SandboxStateArgs {

@@ -119,29 +119,29 @@ impl CopyFeedback {
         let characters = self.characters;
         let labels = match self.result {
             Ok(CopyStatus::Confirmed) => [
-                format!("Copied {characters} chars to host clipboard"),
-                format!("Copied {characters} chars"),
-                "Copied".into(),
+                format!("已复制 {characters} 个字符到主机剪贴板"),
+                format!("已复制 {characters} 个字符"),
+                "已复制".into(),
             ],
             Ok(CopyStatus::Pending(_)) => [
-                format!("Copying {characters} chars…"),
-                "Copying…".into(),
-                "Copying…".into(),
+                format!("正在复制 {characters} 个字符…"),
+                "正在复制…".into(),
+                "正在复制…".into(),
             ],
             Ok(CopyStatus::Busy) => [
-                "Copy already in progress".into(),
-                "Copy in progress".into(),
-                "Copy busy".into(),
+                "复制已在进行中".into(),
+                "正在复制".into(),
+                "复制繁忙".into(),
             ],
             Ok(CopyStatus::Unconfirmed) => [
-                "Copy sent to terminal · paste to verify".into(),
-                "Copy sent · verify paste".into(),
-                "Copy unconfirmed".into(),
+                "已发送到终端 · 请粘贴以确认".into(),
+                "已发送 · 粘贴确认".into(),
+                "复制未确认".into(),
             ],
             Err(()) => [
-                "Copy failed · try again".into(),
-                "Copy failed".into(),
-                "Copy failed".into(),
+                "复制失败 · 请重试".into(),
+                "复制失败".into(),
+                "复制失败".into(),
             ],
         };
         let line = first_fitting_line(labels.map(Line::from), width);

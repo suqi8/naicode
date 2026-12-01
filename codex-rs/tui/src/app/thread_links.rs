@@ -21,7 +21,7 @@ pub(super) async fn open_thread_link(
     let mut ancestors = Vec::new();
     let root_session = loop {
         if ancestors.contains(&root) || ancestors.len() >= 64 {
-            app.add_agents_overview_error("Invalid linked thread ancestry.".to_string());
+            app.add_agents_overview_error("链接会话的祖先关系无效。".to_string());
             return Ok(AppRunControl::Continue);
         }
         ancestors.push(root);
@@ -29,13 +29,13 @@ pub(super) async fn open_thread_link(
             Ok(thread) => thread,
             Err(error) => {
                 app.add_agents_overview_error(format!(
-                    "Linked conversation is unavailable: {error}"
+                    "链接的对话不可用：{error}"
                 ));
                 return Ok(AppRunControl::Continue);
             }
         };
         if thread.ephemeral {
-            app.add_agents_overview_error("This conversation has no saved transcript.".to_string());
+            app.add_agents_overview_error("此对话没有已保存的记录。".to_string());
             return Ok(AppRunControl::Continue);
         }
         let parent = thread.parent_thread_id.or_else(|| match thread.source {
@@ -56,7 +56,7 @@ pub(super) async fn open_thread_link(
         match ThreadId::from_string(&parent) {
             Ok(parent) => root = parent,
             Err(error) => {
-                app.add_agents_overview_error(format!("Invalid linked thread parent: {error}"));
+                app.add_agents_overview_error(format!("链接会话的父会话无效：{error}"));
                 return Ok(AppRunControl::Continue);
             }
         }
@@ -90,14 +90,14 @@ pub(super) async fn open_thread_link(
                     .refresh_agent_picker_thread_liveness(app_server, ancestor)
                     .await
             {
-                app.add_agents_overview_error(format!("Linked agent {ancestor} is unavailable."));
+                app.add_agents_overview_error(format!("链接的智能体 {ancestor} 不可用。"));
                 return Ok(AppRunControl::Continue);
             }
             if let Err(error) = app
                 .attach_live_thread_for_selection(app_server, ancestor)
                 .await
             {
-                app.add_agents_overview_error(format!("Linked agent is unavailable: {error}"));
+                app.add_agents_overview_error(format!("链接的智能体不可用：{error}"));
                 return Ok(AppRunControl::Continue);
             }
         }

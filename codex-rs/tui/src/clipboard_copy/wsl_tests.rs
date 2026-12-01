@@ -54,7 +54,7 @@ async fn installed_adapter_receives_compatible_command_and_never_copies_expired_
     .await
     .unwrap_err();
     assert!(
-        error.contains("clip.exe") && error.contains("clipboard setup timed out"),
+        error.contains("clip.exe") && error.contains("剪贴板初始化超时"),
         "{error}"
     );
     let text = " café 🦀\r\n\t".repeat(/*n*/ 32_768);
@@ -70,7 +70,7 @@ async fn installed_adapter_receives_compatible_command_and_never_copies_expired_
     let command = super::command(&executable, root.as_os_str());
     assert_eq!(
         write_command(command, "late", Instant::now()).await,
-        Err("Windows clipboard writer timed out".into())
+        Err("Windows 剪贴板写入超时".into())
     );
     assert_eq!(std::fs::read_to_string(output).unwrap(), text);
 }
@@ -99,7 +99,7 @@ async fn stalled_input_and_stalled_exit_are_reaped_before_returning() {
         let started = Instant::now();
         assert_eq!(
             write_command(command, &text, started + Duration::from_secs(/*secs*/ 1)).await,
-            Err("Windows clipboard writer timed out".into())
+            Err("Windows 剪贴板写入超时".into())
         );
         assert!(
             started.elapsed() < Duration::from_secs(/*secs*/ 10),

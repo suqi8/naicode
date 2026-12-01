@@ -94,7 +94,8 @@ async fn warnings_hide_and_restore_draft_and_freeze_until_reopened() -> Result<(
         .iter()
         .map(ratatui::buffer::Cell::symbol)
         .collect::<String>();
-    assert!(frozen.contains("1 of 1"));
+    // Raw cells keep a blank after each wide glyph, so match only the ASCII counter.
+    assert!(frozen.contains("1/1"));
     // The first keep's queued update may arrive while the frozen viewer is reopened.
     let first_keep = std::iter::from_fn(|| events.try_recv().ok())
         .find(|event| matches!(event, AppEvent::UpdateWarnings { kept, .. } if !kept.is_empty()))
@@ -135,7 +136,7 @@ async fn warnings_hide_and_restore_draft_and_freeze_until_reopened() -> Result<(
         .iter()
         .map(ratatui::buffer::Cell::symbol)
         .collect::<String>();
-    assert!(reopened.contains("1 of 1"));
+    assert!(reopened.contains("1/1"));
     assert!(reopened.contains("Later warning"));
     app.handle_tui_event(
         &mut tui,

@@ -71,16 +71,16 @@ impl PetImageUnsupportedReason {
     fn message(self) -> &'static str {
         match self {
             Self::Tmux => {
-                "Pets are unavailable in this tmux pane. Use fullscreen Codex with allow-passthrough all, or run Codex outside tmux."
+                "此 tmux 窗格中无法使用宠物。请以全屏模式运行 NaiCode 并开启 allow-passthrough all，或在 tmux 之外运行 NaiCode。"
             }
             Self::Zellij => {
-                "Pets are disabled in Zellij. Terminal images don’t stay reliably pane-local in Zellij. Run Codex outside Zellij to use pets."
+                "Zellij 中已禁用宠物：Zellij 无法可靠地把终端图像限制在单个窗格内。如需使用宠物，请在 Zellij 之外运行 NaiCode。"
             }
             Self::Iterm2TooOld => {
-                "Pets require iTerm2 3.6 or newer. Upgrade iTerm2 to use terminal pets."
+                "宠物功能需要 iTerm2 3.6 或更高版本。请升级 iTerm2 后再使用终端宠物。"
             }
             Self::Terminal => {
-                "Pets aren’t available in this terminal. Terminal pets need image support, and this terminal environment doesn’t expose a supported image protocol. Try a terminal with Kitty graphics or Sixel support, or run Codex outside tmux."
+                "此终端无法使用宠物。终端宠物需要图像支持，而当前终端环境没有提供受支持的图像协议。请换用支持 Kitty 图形协议或 Sixel 的终端，或在 tmux 之外运行 NaiCode。"
             }
         }
     }
@@ -111,7 +111,7 @@ impl FromStr for ProtocolSelection {
             "auto" => Ok(Self::Auto),
             "kitty" => Ok(Self::Kitty),
             "sixel" => Ok(Self::Sixel),
-            other => bail!("unknown protocol {other}; expected auto, kitty, or sixel"),
+            other => bail!("未知的图像协议 {other}；可选值为 auto、kitty 或 sixel"),
         }
     }
 }
@@ -579,7 +579,7 @@ mod tests {
 
         assert_eq!(
             message,
-            Some("Pets require iTerm2 3.6 or newer. Upgrade iTerm2 to use terminal pets.")
+            Some("宠物功能需要 iTerm2 3.6 或更高版本。请升级 iTerm2 后再使用终端宠物。")
         );
     }
 

@@ -88,9 +88,7 @@ pub(crate) async fn check_directory_trust(
             && project.trust_level == Some(TrustLevel::Untrusted)
             && !config.active_project.is_untrusted()
         {
-            color_eyre::eyre::bail!(
-                "Folder trust changed. Reopen the destination with its restricted settings."
-            );
+            color_eyre::eyre::bail!("文件夹信任设置已变更。请以受限设置重新打开目标位置。");
         }
         let remote_trust_key =
             connected.then(|| project.trust_target.to_string_lossy().into_owned());

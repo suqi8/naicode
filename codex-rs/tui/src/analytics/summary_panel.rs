@@ -13,6 +13,7 @@ use codex_backend_client::ProfileInvocationKind;
 use ratatui::style::Styled;
 use ratatui::style::Stylize;
 use ratatui::text::Line;
+use unicode_width::UnicodeWidthStr;
 
 impl AnalyticsView {
     pub(super) fn summary_lines(&self, width: usize) -> Vec<Line<'static>> {
@@ -23,7 +24,7 @@ impl AnalyticsView {
             lines.push(
                 self.profile
                     .message()
-                    .unwrap_or("Profile statistics unavailable.")
+                    .unwrap_or("个人统计不可用。")
                     .to_owned()
                     .into(),
             );
@@ -70,32 +71,32 @@ impl AnalyticsView {
         let tokens = &profile.stats.tokens;
         let fields = [
             (
-                "Lifetime tokens",
+                "累计 token",
                 tokens
                     .lifetime_tokens
                     .map(|value| super::data::compact_amount(value as f64)),
             ),
             (
-                "Peak tokens",
+                "单日峰值 token",
                 tokens
                     .peak_daily_tokens
                     .map(|value| super::data::compact_amount(value as f64)),
             ),
             (
-                "Longest chat",
+                "最长会话",
                 tokens.longest_running_turn_sec.map(duration),
             ),
             (
-                "Current streak",
+                "当前连续天数",
                 tokens
                     .current_streak_days
-                    .map(|days| format!("{days} days")),
+                    .map(|days| format!("{days} 天")),
             ),
             (
-                "Longest streak",
+                "最长连续天数",
                 tokens
                     .longest_streak_days
-                    .map(|days| format!("{days} days")),
+                    .map(|days| format!("{days} 天")),
             ),
         ];
         if !self.zoomed {
@@ -140,8 +141,8 @@ impl AnalyticsView {
             lines.extend([values, labels, Line::default()]);
         }
         let selected = self.sections[Section::Summary].group;
-        lines.push("Token activity".bold().into());
-        lines.push("Last 12 months".set_style(secondary_style()).into());
+        lines.push("Token 活动".bold().into());
+        lines.push("最近 12 个月".set_style(secondary_style()).into());
         lines.push(Line::default());
         if let Some(buckets) = &tokens.daily_usage_buckets {
             lines.extend(activity_chart::chart_lines(
@@ -152,7 +153,7 @@ impl AnalyticsView {
             ));
         } else {
             lines.push(
-                "Token activity history unavailable"
+                "Token 活动历史不可用"
                     .set_style(secondary_style())
                     .into(),
             );
@@ -169,13 +170,13 @@ impl AnalyticsView {
             .unwrap_or_else(|| "—".into());
         let metrics = [
             (
-                "Fast Mode",
+                "快速模式",
                 percent(stats.fast_mode_usage_percentage.as_ref()),
             ),
-            ("Most used reasoning", reasoning),
-            ("Skills explored", count_value(stats.unique_skills_used)),
-            ("Total skills used", count_value(stats.total_skills_used)),
-            ("Total chats", count_value(stats.total_threads)),
+            ("最常用推理强度", reasoning),
+            ("用过的技能数", count_value(stats.unique_skills_used)),
+            ("技能使用总次数", count_value(stats.total_skills_used)),
+            ("会话总数", count_value(stats.total_threads)),
         ];
         let two_columns = inner_width >= 76;
         let column_width = if two_columns {
@@ -183,7 +184,7 @@ impl AnalyticsView {
         } else {
             inner_width
         };
-        let mut insights = vec!["Activity insights".bold().into(), Line::default()];
+        let mut insights = vec!["活动洞察".bold().into(), Line::default()];
         for (label, value) in metrics {
             insights.extend(word_wrap_lines(
                 [columns(
@@ -195,7 +196,7 @@ impl AnalyticsView {
             ));
         }
         let mut plugins = vec![
-            "Most used plugins and skills".bold().into(),
+            "最常用的插件和技能".bold().into(),
             Line::default(),
         ];
         if let Some(invocations) = &stats.top_invocations {
@@ -212,18 +213,14 @@ impl AnalyticsView {
                 let value = invocation
                     .usage_count
                     .map(|count| {
-                        format!(
-                            "{} {}",
-                            count_value(Some(count)),
-                            if count == 1 { "run" } else { "runs" }
-                        )
+                        format!("{} 次", count_value(Some(count)))
                     })
                     .unwrap_or_else(|| "—".into());
                 plugins.extend(word_wrap_lines(
                     [columns(
                         truncate(
                             format!("{prefix}{}", name.trim()).into(),
-                            column_width.saturating_sub(value.len() + 1),
+                            column_width.saturating_sub(value.width() + 1),
                         ),
                         value.set_style(secondary_style()).into(),
                         column_width,
@@ -237,14 +234,14 @@ impl AnalyticsView {
             }
             if displayed == 0 {
                 plugins.push(
-                    "No reported plugins or skills."
+                    "暂无插件或技能使用记录。"
                         .set_style(secondary_style())
                         .into(),
                 );
             }
         } else {
             plugins.push(
-                "Plugin and skill usage unavailable."
+                "插件和技能使用数据不可用。"
                     .set_style(secondary_style())
                     .into(),
             );
@@ -264,7 +261,7 @@ impl AnalyticsView {
                 .and_then(|date| chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").ok())
             {
                 lines.push(
-                    format!("Statistics as of {}", date.format("%b %-d, %Y"))
+                    format!("统计截至 {}", date.format("%Y年%-m月%-d日"))
                         .set_style(secondary_style())
                         .into(),
                 );
@@ -275,7 +272,7 @@ impl AnalyticsView {
                 .is_some_and(|error| !error.trim().is_empty())
             {
                 lines.push(
-                    "Some profile statistics are unavailable."
+                    "部分个人统计不可用。"
                         .set_style(secondary_style())
                         .into(),
                 );
@@ -329,9 +326,9 @@ fn duration(seconds: i64) -> String {
     let seconds = seconds.max(/*other*/ 0);
     let (hours, minutes) = (seconds / 3600, seconds % 3600 / 60);
     match (hours, minutes) {
-        (0, 0) => format!("{seconds}s"),
-        (0, minutes) => format!("{minutes}m"),
-        (hours, 0) => format!("{hours}h"),
-        (hours, minutes) => format!("{hours}h {minutes}m"),
+        (0, 0) => format!("{seconds} 秒"),
+        (0, minutes) => format!("{minutes} 分钟"),
+        (hours, 0) => format!("{hours} 小时"),
+        (hours, minutes) => format!("{hours} 小时 {minutes} 分钟"),
     }
 }

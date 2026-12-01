@@ -41,7 +41,7 @@ impl DiscoveryFailures {
         if self.servers.len() < 4 {
             let name: String = label(server.as_str().to_owned()).chars().take(80).collect();
             let reason = discovery_failure_reason(error);
-            self.servers.push(format!("{name}: {reason}."));
+            self.servers.push(format!("{name}：{reason}。"));
         } else {
             self.omitted += 1;
         }
@@ -58,11 +58,11 @@ impl DiscoveryFailures {
         );
         if let Some(reason) = self.inventory {
             self.servers
-                .insert(0, format!("Global provider inventory: {reason}."));
+                .insert(0, format!("全局提供方清单：{reason}。"));
         }
         if self.omitted > 0 {
             self.servers
-                .push(format!("Additional affected servers: {}.", self.omitted));
+                .push(format!("其他受影响的服务器：{} 个。", self.omitted));
         }
         Some(self.servers.join("\n"))
     }
@@ -70,8 +70,8 @@ impl DiscoveryFailures {
 
 fn discovery_failure_reason(error: &ProviderLookupError) -> &'static str {
     match error {
-        ProviderLookupError::TimedOut => "no result by the 5-second discovery deadline",
-        ProviderLookupError::Request(_) => "request failed",
+        ProviderLookupError::TimedOut => "5 秒发现时限内无结果",
+        ProviderLookupError::Request(_) => "请求失败",
     }
 }
 
@@ -110,7 +110,7 @@ impl StatuslinePicker {
             name = format!("{name} · {plugin}");
         }
         if self.offline || (self.worker.is_none() && provider.is_none()) {
-            name.push_str(" (Unavailable)");
+            name.push_str("（不可用）");
         }
         SelectionItem {
             name,
@@ -128,7 +128,7 @@ impl StatuslinePicker {
             items.push(self.provider_row(id, self.provider(id)));
         }
         items.push(SelectionItem {
-            name: "Default status line".into(),
+            name: "默认状态栏".into(),
             is_current: self.selected.is_none(),
             on_accept_key: Some(self.choose(/*id*/ None)),
             ..Default::default()
@@ -139,16 +139,16 @@ impl StatuslinePicker {
             }
         }
         let subtitle = if self.offline {
-            Some("Plugin providers are unavailable while disconnected.")
+            Some("断开连接时无法使用插件提供方。")
         } else {
             self.worker
                 .as_ref()
-                .map(|_| "Discovering MCP status line providers…")
+                .map(|_| "正在发现 MCP 状态栏提供方…")
         };
         let scan = self.id;
         SelectionViewParams {
             view_id: Some(PICKER),
-            title: Some("Select a status line provider".into()),
+            title: Some("选择状态栏提供方".into()),
             subtitle: subtitle.map(str::to_owned),
             items,
             initial_selected_idx,
@@ -304,7 +304,7 @@ impl App {
             .await
         {
             self.chat_widget.report_config_save_error(format!(
-                "Failed to save status line selection: {}",
+                "保存状态栏选择失败：{}",
                 format_config_error(&error)
             ));
             return;

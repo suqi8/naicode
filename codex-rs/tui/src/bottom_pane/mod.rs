@@ -223,6 +223,7 @@ mod picker_option;
 pub(crate) use picker_option::picker_option_list;
 pub(crate) use picker_option::picker_option_row;
 pub(crate) mod popup_consts;
+mod relay_model_picker;
 mod scroll_state;
 mod selection_popup_common;
 pub(crate) use selection_popup_common::menu_surface_padding_height;
@@ -1528,6 +1529,31 @@ impl BottomPane {
         self.request_redraw();
     }
 
+    /// Show the relay model picker in Loading state.
+    pub(crate) fn show_relay_picker(&mut self, app_event_tx: AppEventSender) {
+        let picker =
+            relay_model_picker::RelayModelPicker::new(app_event_tx, self.keymap.list.clone());
+        self.push_view(Box::new(picker));
+    }
+
+    /// Update the relay model picker at the top of the view stack with loaded pricing data
+    /// and the server routing state. If the top view is not a RelayModelPicker, this is a no-op.
+    pub(crate) fn update_relay_picker(
+        &mut self,
+        result: Result<codex_login::RelayPricing, String>,
+        routing: Option<codex_login::RelayRouting>,
+    ) {
+        if let Some(view) = self.view_stack.last_mut()
+            && let Some(picker) = view
+                .as_any_mut()
+                .and_then(|v| v.downcast_mut::<relay_model_picker::RelayModelPicker>())
+        {
+            picker.set_data(result, routing.as_ref());
+            self.schedule_active_view_frame();
+            self.request_redraw();
+        }
+    }
+
     /// Show a generic list selection view with the provided items.
     pub(crate) fn show_selection_view(
         &mut self,
@@ -2177,7 +2203,7 @@ impl BottomPane {
         self.pause_status_timer_for_modal();
         self.set_composer_input_enabled(
             /*enabled*/ false,
-            Some("Answer the questions to continue.".to_string()),
+            Some("请回答问题以继续。".to_string()),
         );
         self.push_view(Box::new(modal));
     }
@@ -2232,10 +2258,10 @@ impl BottomPane {
                     description: None,
                     instructions: match suggestion_type {
                         AppLinkSuggestionType::Install => {
-                            "Install this app in your browser, then return here.".to_string()
+                            "请在浏览器中安装此应用，然后返回这里。".to_string()
                         }
                         AppLinkSuggestionType::Enable => {
-                            "Enable this app to use it for the current request.".to_string()
+                            "启用此应用，即可在当前请求中使用它。".to_string()
                         }
                         AppLinkSuggestionType::Auth => unreachable!(
                             "auth uses URL mode elicitation, not tool suggestion forms"
@@ -2261,7 +2287,7 @@ impl BottomPane {
             self.pause_status_timer_for_modal();
             self.set_composer_input_enabled(
                 /*enabled*/ false,
-                Some("Respond to the tool suggestion to continue.".to_string()),
+                Some("请回应此工具建议以继续。".to_string()),
             );
             self.push_view(Box::new(view));
             return;
@@ -2278,7 +2304,7 @@ impl BottomPane {
         self.pause_status_timer_for_modal();
         self.set_composer_input_enabled(
             /*enabled*/ false,
-            Some("Respond to the MCP server request to continue.".to_string()),
+            Some("请回应此 MCP 服务器请求以继续。".to_string()),
         );
         self.push_view(Box::new(modal));
     }
@@ -3247,7 +3273,7 @@ mod tests {
             r0.push(buf[(x, 0)].symbol().chars().next().unwrap_or(' '));
         }
         assert!(
-            !r0.contains("Working"),
+            !r0.contains("工 作 中"),
             "overlay should not render above modal"
         );
     }
@@ -3607,8 +3633,8 @@ mod tests {
             row0.push(buf[(x, 0)].symbol().chars().next().unwrap_or(' '));
         }
         assert!(
-            row0.contains("Working"),
-            "expected Working header after denial on row 0: {row0:?}"
+            row0.contains("工 作 中"),
+            "expected 工作中 header after denial on row 0: {row0:?}"
         );
 
         // Composer placeholder should be visible somewhere below.
@@ -3654,7 +3680,7 @@ mod tests {
         pane.render(area, &mut buf);
 
         let bufs = snapshot_buffer(&buf);
-        assert!(bufs.contains("• Working"), "expected Working header");
+        assert!(bufs.contains("• 工 作 中"), "expected 工作中 header");
 
         pane.reset_status_timer(Duration::from_secs(/*secs*/ 42));
         pane.hide_status_indicator();
@@ -3808,7 +3834,7 @@ mod tests {
 
         pane.set_task_running(/*running*/ true);
         pane.update_status(
-            "Working".to_string(),
+            "工作中".to_string(),
             Some("First detail line\nSecond detail line".to_string()),
             StatusDetailsCapitalization::CapitalizeFirst,
             STATUS_DETAILS_DEFAULT_MAX_LINES,

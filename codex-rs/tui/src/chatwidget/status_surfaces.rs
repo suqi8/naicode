@@ -105,15 +105,7 @@ impl ChatWidget {
                 .compare_exchange(false, true, Ordering::Relaxed, Ordering::Relaxed)
                 .is_ok()
         {
-            let label = if invalid_items.len() == 1 {
-                "item"
-            } else {
-                "items"
-            };
-            let message = format!(
-                "Ignored invalid status line {label}: {}.",
-                proper_join(invalid_items)
-            );
+            let message = format!("已忽略无效的状态栏项：{}。", proper_join(invalid_items));
             self.on_warning(message);
         }
     }
@@ -126,15 +118,7 @@ impl ChatWidget {
                 .compare_exchange(false, true, Ordering::Relaxed, Ordering::Relaxed)
                 .is_ok()
         {
-            let label = if invalid_items.len() == 1 {
-                "item"
-            } else {
-                "items"
-            };
-            let message = format!(
-                "Ignored invalid terminal title {label}: {}.",
-                proper_join(invalid_items)
-            );
+            let message = format!("已忽略无效的终端标题项：{}。", proper_join(invalid_items));
             self.on_warning(message);
         }
     }
@@ -332,7 +316,7 @@ impl ChatWidget {
     pub(super) fn iterm_session_detail(&self, status: ProgramStatus) -> Option<&str> {
         (status == ProgramStatus::Working && self.bottom_pane.is_task_running())
             .then_some(self.status_state.current_status.header.as_str())
-            .filter(|detail| *detail != "Working")
+            .filter(|detail| *detail != "工作中")
     }
 
     pub(super) fn terminal_title_shows_action_required(&self) -> bool {
@@ -766,7 +750,7 @@ impl ChatWidget {
                 .and_then(|summary| summary.branch_change_stats.as_ref())
                 .map(|stats| {
                     if stats.additions == 0 && stats.deletions == 0 {
-                        "No changes".to_string()
+                        "无更改".to_string()
                     } else {
                         format!("+{} -{}", stats.additions, stats.deletions)
                     }
@@ -780,15 +764,15 @@ impl ChatWidget {
                 if total <= 0 {
                     None
                 } else {
-                    Some(format!("{} used", format_tokens_compact(total)))
+                    Some(format!("已用 {}", format_tokens_compact(total)))
                 }
             }
             StatusLineItem::ContextRemaining => self
                 .status_line_context_remaining_percent()
-                .map(|remaining| format!("Context {remaining}% left")),
+                .map(|remaining| format!("上下文剩余 {remaining}%")),
             StatusLineItem::ContextUsed => self
                 .status_line_context_used_percent()
-                .map(|used| format!("Context {used}% used")),
+                .map(|used| format!("上下文已用 {used}%")),
             StatusLineItem::FiveHourLimit => {
                 let (window, is_secondary) = self
                     .rate_limit_snapshots_by_limit_id
@@ -823,7 +807,7 @@ impl ChatWidget {
             }),
             StatusLineItem::ThreadCredits => self
                 .status_line_thread_credits_micros()
-                .map(|credits| format!("{} credits", format_credit_micros(credits))),
+                .map(|credits| format!("{} 额度", format_credit_micros(credits))),
             StatusLineItem::EstimatedThreadCost => self
                 .status_line_thread_cost_micros()
                 .and_then(format_estimated_usd_micros),
@@ -835,9 +819,9 @@ impl ChatWidget {
             ),
             StatusLineItem::Daybreak => Some(
                 if self.daybreak_enabled && !self.side_conversation_active() {
-                    "Daybreak on".to_string()
+                    "Daybreak 已开启".to_string()
                 } else {
-                    "Daybreak off".to_string()
+                    "Daybreak 已关闭".to_string()
                 },
             ),
             StatusLineItem::RawOutput => self.raw_output_mode().then(|| "raw output".to_string()),
@@ -1032,9 +1016,13 @@ impl ChatWidget {
     /// Computes the compact runtime status label used by word-based status items.
     ///
     /// Startup takes precedence over normal task states, and idle state renders
-    /// as `Ready` regardless of the last active status bucket.
+    /// as `Ready` regardless of the last active status bucket. The working state
+    /// uses the same label as the status indicator header.
     pub(super) fn run_state_status_text(&self) -> String {
-        self.status_line_run_state().to_string()
+        match self.status_line_run_state() {
+            super::statusline_state::StatuslineStateRunState::Working => "工作中".to_string(),
+            state => state.to_string(),
+        }
     }
 
     pub(super) fn status_line_config_profile(&self) -> Option<String> {

@@ -56,22 +56,22 @@ impl PasteEnvironment {
             return Ok(false);
         }
         if !transcript_mode.is_owned() {
-            return Err("Unavailable in inline mode; use your terminal's paste command");
+            return Err("内联模式下不可用；请使用终端自带的粘贴命令");
         }
         if self.ssh {
-            return Err("Unavailable over SSH; use your terminal's paste command");
+            return Err("通过 SSH 连接时不可用；请使用终端自带的粘贴命令");
         }
         if self.vscode == VscodeDetection::VsCode {
-            return Err("VS Code handles pasting; use its terminal paste command");
+            return Err("粘贴由 VS Code 处理；请使用其终端的粘贴命令");
         }
         if mode == RightClickPaste::Auto && self.wsl && self.vscode == VscodeDetection::Unknown {
             return Err(
-                "Auto cannot identify this WSL terminal; use On or your terminal's paste command",
+                "自动模式无法识别此 WSL 终端；请改为开启，或使用终端自带的粘贴命令",
             );
         }
         match mode {
             RightClickPaste::Off => Ok(false),
-            RightClickPaste::On if cfg!(target_os = "android") => Err("Unavailable on Android"),
+            RightClickPaste::On if cfg!(target_os = "android") => Err("Android 上不可用"),
             RightClickPaste::On => Ok(true),
             RightClickPaste::Auto => Ok(self.platform_default),
         }

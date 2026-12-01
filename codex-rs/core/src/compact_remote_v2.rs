@@ -534,7 +534,7 @@ async fn collect_compaction_output(
 
     let Some(response_id) = completed_response_id else {
         return Err(CodexErr::Stream(
-            "remote compaction v2 stream closed before response.completed".to_string(),
+            "远端压缩（v2）时服务器提前关闭流".to_string(),
         ));
     };
 

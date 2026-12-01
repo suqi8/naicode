@@ -159,8 +159,8 @@ async fn discovery_batch_keeps_the_highlight() -> anyhow::Result<()> {
     let retired = advertised("work", "retired", "ui://work/retired");
     app.finish_statusline_discovery(Uuid::new_v4(), vec![update("work", vec![retired])], &owner);
     let initial = render_bottom_popup(&app.chat_widget, /*width*/ 67);
-    assert!(initial.contains("Discovering MCP status line providers"));
-    assert!(initial.contains("Default status line"));
+    assert!(initial.contains("正 在 发 现  MCP"));
+    assert!(initial.contains("默 认 状 态 栏"));
     assert!(initial.contains("calendar"));
     assert!(!initial.contains("retired"));
     app.chat_widget.handle_key_event(KeyCode::Down.into());

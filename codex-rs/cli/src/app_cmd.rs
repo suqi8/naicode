@@ -3,11 +3,11 @@ use std::path::PathBuf;
 
 #[derive(Debug, Parser)]
 pub struct AppCommand {
-    /// Workspace path to open in the Desktop app.
+    /// 要在桌面应用中打开的工作区路径。
     #[arg(value_name = "PATH", default_value = ".")]
     pub path: PathBuf,
 
-    /// Override the app installer download URL (advanced).
+    /// 覆盖桌面应用安装包的下载地址（高级）。
     #[arg(long = "download-url")]
     pub download_url_override: Option<String>,
 }

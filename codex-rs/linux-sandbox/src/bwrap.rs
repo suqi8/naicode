@@ -3,8 +3,8 @@
 //! This module mirrors the semantics used by the macOS Seatbelt sandbox:
 //! - the filesystem is read-only by default,
 //! - explicit writable roots are layered on top, and
-//! - sensitive subpaths such as `.git`, `.agents`, and `.codex` remain
-//!   read-only even when their parent root is writable.
+//! - sensitive subpaths such as `.git`, `.agents`, `.codex`, and `.naicode`
+//!   remain read-only even when their parent root is writable.
 //!
 //! Restricted execution also hides WSLg's duplicate distro root so it cannot
 //! expose filesystem contents outside the policy's path masks. Explicit grants and
@@ -27,6 +27,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use crate::linux_run_main::synthetic_mount_registry_root;
+use codex_protocol::PROJECT_CONFIG_DIR_NAME;
+use codex_protocol::UPSTREAM_PROJECT_CONFIG_DIR_NAME;
 use codex_protocol::error::CodexErr;
 use codex_protocol::error::Result;
 use codex_protocol::permissions::FileSystemPolicyProjection;
@@ -448,7 +450,8 @@ fn create_filesystem_args(
                 };
                 // Automatic repo-metadata read masks are skipped here so the
                 // metadata handling below can apply the root-scoped
-                // protection consistently for `.git`, `.agents`, and `.codex`.
+                // protection consistently for `.git`, `.agents`, `.codex`, and
+                // `.naicode`.
                 // User-authored `read` rules for other subpaths and `none`
                 // rules should keep their normal bwrap behavior, which can mask
                 // the first missing component to prevent creation under writable
@@ -456,7 +459,8 @@ fn create_filesystem_args(
                 let project_subpath = Path::new(subpath);
                 if project_subpath != Path::new(".git")
                     && project_subpath != Path::new(".agents")
-                    && project_subpath != Path::new(".codex")
+                    && project_subpath != Path::new(UPSTREAM_PROJECT_CONFIG_DIR_NAME)
+                    && project_subpath != Path::new(PROJECT_CONFIG_DIR_NAME)
                 {
                     return None;
                 }

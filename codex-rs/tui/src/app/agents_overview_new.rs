@@ -35,7 +35,7 @@ impl App {
         title: Option<&'static str>,
         reason: impl std::fmt::Display,
     ) {
-        self.show_agents_overview_error(title, format!("{reason} A checkout was retained at {}; remove it with `git worktree remove <checkout-path>` from the source repository if it is no longer needed.", checkout.root.display()));
+        self.show_agents_overview_error(title, format!("{reason} 已在 {} 保留检出目录；如不再需要，请在源仓库中运行 `git worktree remove <checkout-path>` 将其移除。", checkout.root.display()));
     }
 
     pub(in crate::app) async fn new_agents_overview_session(
@@ -106,7 +106,7 @@ impl App {
                 self.agents_overview_retained_worktree_error(
                     checkout,
                     /*title*/ None,
-                    "Could not start the session.",
+                    "无法启动会话。",
                 );
             }
             return Ok(AppRunControl::Continue);
@@ -125,7 +125,7 @@ impl App {
                 self.agents_overview_retained_worktree_error(
                     checkout,
                     /*title*/ None,
-                    "Could not load the new session settings.",
+                    "无法加载新会话设置。",
                 );
             }
             return Ok(AppRunControl::Continue);
@@ -178,16 +178,16 @@ impl App {
                         if is_server_shutting_down_error(source)
                 ) {
                     let mut message = String::from(
-                        "New sessions are paused while active turns finish or are canceled. The default shutdown wait is up to one minute.",
+                        "在进行中的轮次完成或被取消之前，新会话已暂停。默认关闭等待时间最长为一分钟。",
                     );
                     if !matches!(self.app_server_target, AppServerTarget::Embedded) {
                         message.push_str(
-                            " If the server restarts, Codex will reconnect automatically.",
+                            "如果后台服务重新启动，NaiCode 会自动重新连接。",
                         );
                     }
-                    (Some("Codex's background server is shutting down"), message)
+                    (Some("NaiCode 后台服务正在关闭"), message)
                 } else {
-                    (None, format!("Failed to start session: {error}"))
+                    (None, format!("启动会话失败：{error}"))
                 };
                 if let Some((_, checkout)) = &managed_worktree {
                     self.agents_overview_retained_worktree_error(checkout, title, message);
@@ -209,7 +209,7 @@ impl App {
                 &checkout.cwd,
             ) {
                 Err(anyhow::anyhow!(
-                    "The server did not apply the worktree directory."
+                    "服务端未应用工作树目录。"
                 ))
             } else {
                 manager.bind_thread(&checkout.root, &thread_id.to_string())
@@ -242,7 +242,7 @@ impl App {
                 self.agents_overview_retained_worktree_error(
                     checkout,
                     /*title*/ None,
-                    "Could not open the new session.",
+                    "无法打开新会话。",
                 );
             }
         } else if self.agents_overview.workspace.is_open() {
@@ -269,7 +269,7 @@ impl App {
             self.environment_manager.as_ref(),
         ) {
             self.add_agents_overview_error(
-                "Managed worktrees require local worktree support.".to_string(),
+                "托管工作树需要本地工作树支持。".to_string(),
             );
             return;
         }
@@ -287,7 +287,7 @@ impl App {
         let setup = async {
             anyhow::ensure!(
                 !config.active_project.is_untrusted(),
-                "The source project is not trusted."
+                "源项目未被信任。"
             );
             let host = crate::legacy_core::config::load_config_toml_with_layer_stack(
                 &self.config.codex_home,
@@ -330,7 +330,7 @@ impl App {
                     .map_err(|error| error.to_string())
             })
             .await
-            .unwrap_or_else(|error| Err(format!("Worktree creation task failed: {error}")));
+            .unwrap_or_else(|error| Err(format!("工作树创建任务失败：{error}")));
             sender.send(AppEvent::AgentsOverviewWorktreeCreated(result));
         });
     }

@@ -55,7 +55,7 @@ impl AnalyticsView {
         if history.data.is_empty() {
             return plot::Chart {
                 lines: vec![
-                    "No data reported for this range."
+                    "此时间范围内没有数据。"
                         .set_style(secondary_style())
                         .into(),
                 ],
@@ -74,7 +74,7 @@ impl AnalyticsView {
             })
             .collect::<Vec<_>>();
         let cursor = self.sections[section].cursor.min(days.len() - 1);
-        let selected_date = days[cursor].0.format("%b %-d").to_string();
+        let selected_date = days[cursor].0.format("%-m月%-d日").to_string();
         let day = days[cursor].1;
         let expanded = self.zoomed && self.sections[section].detail.is_some();
         let colors = series_colors();
@@ -90,12 +90,23 @@ impl AnalyticsView {
             }
         }
         let unit = match section {
-            Section::Usage if history.unit == AccountAnalyticsUnit::Tokens => "tokens",
-            Section::Summary => "tokens",
-            Section::Activity => "messages",
-            Section::Plugins => "calls",
-            Section::Skills => "uses",
-            Section::Usage | Section::Credits | Section::Chats | Section::Plan => "credits",
+            Section::Usage if history.unit == AccountAnalyticsUnit::Tokens => "token",
+            Section::Summary => "token",
+            Section::Activity => "条消息",
+            Section::Plugins => "次调用",
+            Section::Skills => "次使用",
+            Section::Usage | Section::Credits | Section::Chats | Section::Plan => "积分",
+        };
+        // Counted units read as "N 次调用"; empty-state sentences need the bare noun.
+        let noun = match section {
+            Section::Activity => "消息",
+            Section::Plugins => "调用",
+            Section::Skills => "使用",
+            Section::Usage
+            | Section::Summary
+            | Section::Credits
+            | Section::Chats
+            | Section::Plan => unit,
         };
         let empty_breakdown = matches!(
             section,
@@ -116,15 +127,12 @@ impl AnalyticsView {
             format_amount(total)
         };
         let mut lines = vec![if relative {
-            "Total usage · relative units"
-                .set_style(secondary_style())
-                .into()
+            "总用量 · 相对单位".set_style(secondary_style()).into()
         } else {
             number(format!(
-                "{} {}{unit}",
-                formatted_total,
+                "{}{formatted_total} {unit}",
                 if section == Section::Activity {
-                    "reported "
+                    "已上报 "
                 } else {
                     ""
                 }
@@ -133,14 +141,14 @@ impl AnalyticsView {
         }];
         if section == Section::Usage && !self.business() && self.zoomed {
             lines.push(
-                "Approximate · may be delayed up to 6 hours"
+                "近似值 · 最多可能延迟 6 小时"
                     .set_style(secondary_style())
                     .into(),
             );
         }
         if self.sections[section].group == 3 {
             lines.push(
-                "All usage by how each turn started"
+                "全部用量，按各轮次的发起方式划分"
                     .set_style(secondary_style())
                     .into(),
             );
@@ -162,11 +170,11 @@ impl AnalyticsView {
                     section,
                     Section::Plugins | Section::Activity | Section::Skills
                 ) {
-                    format!("No {unit} reported in this range.")
+                    format!("此时间范围内没有{noun}记录。")
                         .set_style(secondary_style())
                         .into()
                 } else {
-                    "No activity reported in this range."
+                    "此时间范围内没有活动记录。"
                         .set_style(secondary_style())
                         .into()
                 },
@@ -185,11 +193,11 @@ impl AnalyticsView {
         }
         let table_start = lines.len();
         let summary = match day {
-            None => " · Not reported".set_style(secondary_style()),
+            None => " · 未上报".set_style(secondary_style()),
             Some(day) if day.total == 0.0 && day.values.iter().all(|value| value.value == 0.0) => {
-                " · No activity (0)".set_style(secondary_style())
+                " · 无活动 (0)".set_style(secondary_style())
             }
-            Some(day) if relative => number(format!(" · {} usage units", data::amount(day.total))),
+            Some(day) if relative => number(format!(" · {} 用量单位", data::amount(day.total))),
             Some(day) => number(format!(
                 " · {} {unit}",
                 if expanded {
@@ -206,9 +214,9 @@ impl AnalyticsView {
         if self.zoomed {
             lines.push(columns(
                 match section {
-                    Section::Plugins => "Plugin",
-                    Section::Skills => "Skill",
-                    Section::Chats => "Chat",
+                    Section::Plugins => "插件",
+                    Section::Skills => "技能",
+                    Section::Chats => "会话",
                     Section::Summary
                     | Section::Usage
                     | Section::Credits
@@ -218,17 +226,17 @@ impl AnalyticsView {
                 .bold()
                 .into(),
                 if history.unit == AccountAnalyticsUnit::Tokens {
-                    "Tokens"
+                    "Token"
                 } else if section == Section::Usage {
-                    "Share"
+                    "占比"
                 } else if section == Section::Activity {
-                    "Messages"
+                    "消息"
                 } else if section == Section::Plugins {
-                    "Calls"
+                    "调用"
                 } else if section == Section::Skills {
-                    "Uses"
+                    "使用次数"
                 } else {
-                    "Credits"
+                    "积分"
                 }
                 .bold()
                 .into(),
@@ -261,7 +269,7 @@ impl AnalyticsView {
         let remainder = if !expanded && values.len() > row_budget {
             let remaining = values.split_off(row_budget - 1);
             Some((
-                format!("{} more", remaining.len()),
+                format!("其余 {} 项", remaining.len()),
                 remaining.iter().map(|(_, value)| value.value).sum::<f64>(),
             ))
         } else {
@@ -320,9 +328,9 @@ impl AnalyticsView {
             lines.truncate(table_start);
             lines.push(truncate_line_with_ellipsis_if_overflow(
                 if day.is_none() {
-                    format!("Data not reported for {selected_date}.")
+                    format!("{selected_date}未上报数据。")
                 } else {
-                    format!("No {unit} reported for {selected_date}.")
+                    format!("{selected_date}没有{noun}记录。")
                 }
                 .set_style(secondary_style())
                 .into(),
@@ -337,7 +345,7 @@ impl AnalyticsView {
         {
             lines.push(
                 format!(
-                    "Updated {} UTC",
+                    "更新于 {} UTC",
                     updated.format(self.clock_format.date_time_format())
                 )
                 .set_style(secondary_style())

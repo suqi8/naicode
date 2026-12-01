@@ -49,7 +49,7 @@ async fn select_a_saved_gateway_during_sign_in() -> color_eyre::Result<()> {
     widget.handle_key_event(KeyCode::Char('4').into());
     widget.advance_gateway_request().await;
     let error = screen(&widget, /*height*/ 8);
-    assert!(error.contains("configuration policy"));
+    assert!(error.contains("配置策略"));
     insta::assert_snapshot!("gateway_load_error", error);
     widget.handle_key_event(KeyCode::Esc.into());
     std::fs::remove_file(managed)?;
@@ -68,7 +68,7 @@ wire_api = "responses"
     widget.handle_key_event(KeyCode::Enter.into());
     widget.advance_gateway_request().await;
     assert!(matches!(widget.get_step_state(), StepState::Complete));
-    insta::assert_snapshot!(screen(&widget, /*height*/ 4), @"✓ Custom provider configured");
+    insta::assert_snapshot!(screen(&widget, /*height*/ 4), @"✓ 已配置自定义提供方");
     let saved: toml::Value =
         toml::from_str(&std::fs::read_to_string(home.path().join("config.toml"))?)?;
     assert_eq!(saved["model_provider"].as_str(), Some("office"));
@@ -100,16 +100,16 @@ async fn create_highlights_the_saved_gateway_until_explicitly_selected() -> colo
     widget.handle_key_event(KeyCode::Down.into());
     widget.handle_key_event(KeyCode::Enter.into());
     insta::assert_snapshot!(screen(&widget, /*height*/ 12), @r"
-    Create a custom provider or gateway
+    创建自定义提供方或网关
 
-    › Name*  Team gateway
+    › 名称*  团队网关
       Base URL*  https://gateway.example/v1
-      API key variable  $TEAM_API_KEY
-      Save
+      API 密钥变量  $TEAM_API_KEY
+      保存
 
-    * Required
-    Enter the environment variable name on the app server.
-    tab move · enter next/save · esc back
+    * 必填
+    填写应用服务器上的环境变量名。
+    tab 切换 · enter 下一项/保存 · esc 返回
     ");
     widget.handle_paste("Team gateway".into());
     widget.handle_key_event(KeyCode::Down.into());
@@ -187,7 +187,7 @@ async fn gateway_oauth_displays_the_browser_link_and_retry_action() {
         provider_id: "office".into(),
         url: None,
     };
-    insta::assert_snapshot!(screen(&widget, /*height*/ 1), @"Starting gateway sign-in…");
+    insta::assert_snapshot!(screen(&widget, /*height*/ 1), @"正在启动网关登录…");
     *widget.sign_in_state.write().unwrap() = SignInState::GatewayOAuth {
         provider_id: "office".into(),
         url: Some("https://office.example.test/authorize".into()),

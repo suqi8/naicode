@@ -12,10 +12,10 @@ impl ChatWidget {
         let items = [
             (
                 false,
-                "Scrollback",
-                "Native terminal copy, paste and scrollback",
+                "原生滚动",
+                "使用终端原生的复制、粘贴和回滚",
             ),
-            (true, "Fullscreen", "Scroll within Codex's fullscreen view"),
+            (true, "全屏", "在 NaiCode 的全屏视图内滚动"),
         ]
         .into_iter()
         .map(|(enabled, name, description)| SelectionItem {
@@ -31,9 +31,9 @@ impl ChatWidget {
         })
         .collect();
         self.show_selection_view(SelectionViewParams {
-            title: Some("TUI mode for next launch".into()),
+            title: Some("下次启动时的 TUI 模式".into()),
             description_layout: SelectionDescriptionLayout::Columns,
-            footer_note: Some("Restart to apply. Launch overrides still apply.".into()),
+            footer_note: Some("重启后生效。启动时的覆盖参数仍会优先。".into()),
             footer_hint: Some(picker_hint_line_for_keymap(&self.bottom_pane.list_keymap())),
             items,
             ..SelectionViewParams::picker()

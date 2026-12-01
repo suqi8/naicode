@@ -94,9 +94,9 @@ impl UserVerificationView {
             footer_note: Some(
                 accept_cancel_hint_line(
                     list_keymap.primary_hint(ListAction::Accept),
-                    "to confirm",
+                    "确认",
                     list_keymap.primary_hint(ListAction::Cancel),
-                    "to cancel",
+                    "取消",
                 )
                 .dim(),
             ),
@@ -254,12 +254,12 @@ impl Renderable for UserVerificationView {
 fn user_verification_options(keymap: &ApprovalKeymap) -> Vec<UserVerificationOption> {
     vec![
         UserVerificationOption {
-            label: "Verify and approve".to_string(),
+            label: "验证并批准".to_string(),
             decision: UserVerificationDecision::Verify,
             shortcuts: keymap.approve.clone(),
         },
         UserVerificationOption {
-            label: "Cancel this request".to_string(),
+            label: "取消此请求".to_string(),
             decision: UserVerificationDecision::Cancel,
             shortcuts: keymap.cancel.clone(),
         },
@@ -280,14 +280,14 @@ fn request_details(request: &UserVerificationRequest) -> Box<dyn Renderable> {
     let mut lines = Vec::new();
     if let Some(thread_label) = &request.thread_label {
         lines.push(Line::from(vec![
-            "Thread: ".into(),
+            "会话：".into(),
             thread_label.clone().bold(),
         ]));
         lines.push(Line::from(""));
     }
     lines.extend([
         Line::from(vec![
-            "Server: ".into(),
+            "服务器：".into(),
             crate::app_server_approval_conversions::mcp_server_label(
                 &request.server_name,
                 request.environment_id.as_deref(),
@@ -302,7 +302,7 @@ fn request_details(request: &UserVerificationRequest) -> Box<dyn Renderable> {
 
 fn waiting_view(request: &UserVerificationRequest, keymap: &ListKeymap) -> Box<dyn Renderable> {
     let mut view = ColumnRenderable::new();
-    view.push(Paragraph::new("Waiting for verification…".bold()).wrap(Wrap { trim: false }));
+    view.push(Paragraph::new("正在等待验证…".bold()).wrap(Wrap { trim: false }));
     view.push(Line::from(""));
     view.push(request_details(request));
     view.push(Line::from(""));
@@ -311,7 +311,7 @@ fn waiting_view(request: &UserVerificationRequest, keymap: &ListKeymap) -> Box<d
             /*accept*/ None,
             "",
             keymap.primary_hint(ListAction::Cancel),
-            "to cancel this request",
+            "取消此请求",
         ))
         .wrap(Wrap { trim: false }),
     );
@@ -367,7 +367,7 @@ impl super::BottomPane {
         self.pause_status_timer_for_modal();
         self.set_composer_input_enabled(
             /*enabled*/ false,
-            Some("Complete user verification to continue.".to_string()),
+            Some("请完成用户验证以继续。".to_string()),
         );
         self.push_view(Box::new(view));
     }

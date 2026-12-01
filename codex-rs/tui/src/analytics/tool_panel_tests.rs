@@ -9,7 +9,7 @@ fn analytics_tools_reflow_and_keep_independent_days() {
     let mut view = fixture::view(models::AccountKind::Consumer);
     press(&mut view, KeyCode::Char('4'));
     let wide = screen(&mut view, /*width*/ 140, /*height*/ 48);
-    assert!(wide.contains("186 calls"));
+    assert!(wide.contains("186 次调用"));
     press(&mut view, KeyCode::Char('5'));
     press(&mut view, KeyCode::Left);
     press(&mut view, KeyCode::Enter);
@@ -22,7 +22,7 @@ fn analytics_tools_reflow_and_keep_independent_days() {
         (6, 5, Some(5))
     );
     let narrow = screen(&mut view, /*width*/ 58, /*height*/ 32);
-    assert!(narrow.contains("Sep 1 · 5 uses"));
+    assert!(narrow.contains("9月1日 · 5 次使用"));
     press(&mut view, KeyCode::Char('r'));
     assert_eq!(
         (
@@ -55,13 +55,13 @@ fn analytics_tools_handle_empty_days_and_independent_failures() {
     view.sections[Section::Skills].history = Load::Ready(history);
     press(&mut view, KeyCode::Char('5'));
     let empty = screen(&mut view, /*width*/ 140, /*height*/ 44);
-    assert!(empty.contains("No uses reported for Sep 2."));
-    assert!(!empty.contains("details"));
+    assert!(empty.contains("9月2日没有使用记录。"));
+    assert!(!empty.contains("详情"));
     press(&mut view, KeyCode::Enter);
     assert_eq!(view.sections[Section::Skills].detail, None);
     press(&mut view, KeyCode::Left);
     let missing = screen(&mut view, /*width*/ 140, /*height*/ 44);
-    assert!(missing.contains("Data not reported for Sep 1."));
+    assert!(missing.contains("9月1日未上报数据。"));
     assert_eq!(
         empty.lines().position(|line| line.contains('▲')),
         missing.lines().position(|line| line.contains('▲')),
@@ -71,7 +71,7 @@ fn analytics_tools_handle_empty_days_and_independent_failures() {
     let partial = screen(&mut view, /*width*/ 140, /*height*/ 44);
     assert!(partial.contains("Skills could not be loaded"));
     press(&mut view, KeyCode::Char('4'));
-    assert!(screen(&mut view, /*width*/ 140, /*height*/ 44).contains("186 calls"));
+    assert!(screen(&mut view, /*width*/ 140, /*height*/ 44).contains("186 次调用"));
 }
 
 #[test]

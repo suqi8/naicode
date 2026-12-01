@@ -12,39 +12,39 @@ use thiserror::Error;
 pub enum ApiError {
     #[error(transparent)]
     Transport(#[from] TransportError),
-    #[error("api error {status}: {message}")]
+    #[error("接口返回错误 {status}：{message}")]
     Api { status: StatusCode, message: String },
-    #[error("stream error: {0}")]
+    #[error("{0}")]
     Stream(String),
     #[error("websocket request exceeds the peer's message size limit")]
     WebsocketMessageTooLarge,
-    #[error("stream error: Incomplete response returned, reason: content_filter")]
+    #[error("响应不完整，原因：content_filter")]
     ContentFilter,
     #[error(transparent)]
     ResponseIncomplete(Box<ResponseIncompleteError>),
-    #[error("context window exceeded")]
+    #[error("上下文窗口已超出上限")]
     ContextWindowExceeded,
-    #[error("quota exceeded")]
+    #[error("额度已用尽")]
     QuotaExceeded,
-    #[error("spend limit exceeded")]
+    #[error("已达到消费上限")]
     SpendLimitExceeded(SpendLimitScope),
-    #[error("usage not included")]
+    #[error("当前套餐不含此用量")]
     UsageNotIncluded,
-    #[error("session budget exceeded")]
+    #[error("会话预算已耗尽")]
     SessionBudgetExceeded,
-    #[error("retryable error: {message}")]
+    #[error("可重试错误：{message}")]
     Retryable {
         message: String,
         retry_after: Option<RetryAfter>,
     },
-    #[error("rate limit exceeded: {message}")]
+    #[error("请求频率超限：{message}")]
     RateLimitExceeded {
         message: String,
         retry_after: Option<RetryAfter>,
     },
-    #[error("rate limit: {0}")]
+    #[error("触发限流：{0}")]
     RateLimit(String),
-    #[error("invalid request: {message}")]
+    #[error("请求无效：{message}")]
     InvalidRequest { message: String },
     #[error("{message}")]
     AccessProgramNotEnabled { message: String },
@@ -59,7 +59,7 @@ pub enum ApiError {
         message: String,
         status: Option<StatusCode>,
     },
-    #[error("invalid prompt: {message}")]
+    #[error("提示词无效：{message}")]
     InvalidPrompt { message: String },
     #[error("{message}")]
     InferenceHookDenied { message: String },
@@ -68,21 +68,21 @@ pub enum ApiError {
         message: String,
         status: Option<StatusCode>,
     },
-    #[error("cyber policy: {message}")]
+    #[error("内容安全策略拦截：{message}")]
     CyberPolicy { message: String },
-    #[error("bio policy: {message}")]
+    #[error("生物安全策略拦截：{message}")]
     BioPolicy { message: String },
-    #[error("misalignment policy violation: {message}")]
+    #[error("违反对齐策略：{message}")]
     MisalignmentPolicyViolation {
         message: String,
         misalignment: Option<MisalignmentErrorDetails>,
     },
-    #[error("Flex capacity unavailable.")]
+    #[error("Flex 算力暂不可用")]
     FlexUnavailable,
     /// Server-confirmed capacity failure on a policy-restricted route.
-    #[error("policy-restricted capacity unavailable")]
+    #[error("受策略限制的算力暂不可用")]
     PolicyCapacityUnavailable { retry_after: Option<RetryAfter> },
-    #[error("server overloaded")]
+    #[error("服务端已过载")]
     ServerOverloaded { retry_after: Option<RetryAfter> },
 }
 

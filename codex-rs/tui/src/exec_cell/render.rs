@@ -88,9 +88,9 @@ fn format_unified_exec_interaction(command: &[String], input: Option<&str>) -> S
     match input {
         Some(data) if !data.is_empty() => {
             let preview = summarize_interaction_input(data);
-            format!("Interacted with `{command_display}`, sent `{preview}`")
+            format!("与 `{command_display}` 交互，发送了 `{preview}`")
         }
-        _ => format!("Waited for `{command_display}`"),
+        _ => format!("等待 `{command_display}`"),
     }
 }
 
@@ -254,14 +254,9 @@ impl HistoryCell for ExecCell {
             if nonzero_exits > 0
                 && let Some(header) = lines.first_mut()
             {
-                let exit_label = if nonzero_exits == 1 {
-                    "nonzero exit"
-                } else {
-                    "nonzero exits"
-                };
                 header
                     .line
-                    .push_span(format!(" · {nonzero_exits} {exit_label}").bold());
+                    .push_span(format!(" · {nonzero_exits} 个命令非零退出").bold());
             }
             lines
                 .into_iter()
@@ -298,7 +293,7 @@ impl HistoryCell for ExecCell {
             .map(|call| {
                 let active = call.duration.is_none();
                 let (running, finished, target) = match call.parsed.as_slice() {
-                    [ParsedCommand::Read { name, .. }] => ("Reading", "Read", name.clone()),
+                    [ParsedCommand::Read { name, .. }] => ("正在读取", "已读取", name.clone()),
                     [
                         ParsedCommand::Search {
                             query: Some(query),
@@ -307,33 +302,52 @@ impl HistoryCell for ExecCell {
                         },
                     ] => {
                         let target = match path {
-                            Some(path) => format!("{query} in {path}"),
+                            Some(path) => format!("{path} 中的 {query}"),
                             None => query.clone(),
                         };
-                        ("Searching for", "Searched for", target)
+                        ("正在搜索", "已搜索", target)
                     }
                     [
                         ParsedCommand::Search {
                             path: Some(path), ..
                         },
-                    ] => ("Searching files in", "Searched files in", path.clone()),
+                    ] => ("正在搜索目录", "已搜索目录", path.clone()),
                     [ParsedCommand::ListFiles { path, .. }] => (
-                        "Listing files in",
-                        "Listed files in",
+                        "正在列出目录",
+                        "已列出目录",
                         path.as_deref().unwrap_or(".").to_owned(),
                     ),
-                    _ => ("Running", "Ran", strip_bash_lc_and_escape(&call.command)),
+                    _ => (
+                        "正在运行",
+                        "已运行",
+                        strip_bash_lc_and_escape(&call.command),
+                    ),
                 };
                 let verb = if active { running } else { finished };
                 let mut label = format!("{verb} {target}");
                 if let Some(output) = &call.output
                     && output.exit_code != 0
                 {
-                    label.push_str(&format!(" (exit {})", output.exit_code));
+                    label.push_str(&format!("（退出码 {}）", output.exit_code));
                 }
                 label
             })
             .collect()
+    }
+
+    fn last_tool_call_is_search(&self) -> bool {
+        self.group
+            .calls
+            .iter()
+            .rev()
+            .find(|call| !call.is_user_shell_command())
+            .is_some_and(|call| {
+                matches!(
+                    call.parsed.as_slice(),
+                    [ParsedCommand::Search { query: Some(_), .. }
+                        | ParsedCommand::Search { path: Some(_), .. }]
+                )
+            })
     }
 
     fn activity_ids(&self) -> Vec<String> {
@@ -351,8 +365,7 @@ impl HistoryCell for ExecCell {
 
 impl ExecCell {
     fn output_ellipsis_text(omitted: usize) -> String {
-        let noun = if omitted == 1 { "line" } else { "lines" };
-        format!("… +{omitted} {noun} ({})", transcript_hint())
+        format!("… +{omitted} 行（{}）", transcript_hint())
     }
 
     fn output_ellipsis_line(omitted: usize) -> Line<'static> {
@@ -370,9 +383,9 @@ impl ExecCell {
                 },
                 " ".into(),
                 if self.is_active() {
-                    "Exploring".bold()
+                    "正在探索".bold()
                 } else {
-                    "Explored".bold()
+                    "已探索".bold()
                 },
             ])
             .into(),
@@ -419,7 +432,7 @@ impl ExecCell {
                     })
                     .unique();
                 vec![(
-                    "Read",
+                    "读取",
                     Itertools::intersperse(names.into_iter().map(Into::into), ", ".dim()).collect(),
                 )]
             } else {
@@ -427,23 +440,23 @@ impl ExecCell {
                 for parsed in &call.parsed {
                     match parsed {
                         ParsedCommand::Read { name, .. } => {
-                            lines.push(("Read", vec![name.clone().into()]));
+                            lines.push(("读取", vec![name.clone().into()]));
                         }
                         ParsedCommand::ListFiles { cmd, path } => {
-                            lines.push(("List", vec![path.clone().unwrap_or(cmd.clone()).into()]));
+                            lines.push(("列出", vec![path.clone().unwrap_or(cmd.clone()).into()]));
                         }
                         ParsedCommand::Search { cmd, query, path } => {
                             let spans = match (query, path) {
                                 (Some(q), Some(p)) => {
-                                    vec![q.clone().into(), " in ".dim(), p.clone().into()]
+                                    vec![p.clone().into(), " 中的 ".dim(), q.clone().into()]
                                 }
                                 (Some(q), None) => vec![q.clone().into()],
                                 _ => vec![cmd.clone().into()],
                             };
-                            lines.push(("Search", spans));
+                            lines.push(("搜索", spans));
                         }
                         ParsedCommand::Unknown { cmd } => {
-                            lines.push(("Run", vec![cmd.clone().into()]));
+                            lines.push(("运行", vec![cmd.clone().into()]));
                         }
                     }
                 }
@@ -457,9 +470,9 @@ impl ExecCell {
                 {
                     // A compound command has one exit code, not an outcome for each parsed action.
                     let status = if call.parsed.len() > 1 {
-                        format!(" (command exit {code})")
+                        format!("（命令退出码 {code}）")
                     } else {
-                        format!(" (exit {code})")
+                        format!("（退出码 {code}）")
                     };
                     // Search exit 1 can mean no matches; report the code without calling it a failure.
                     line.push(
@@ -517,11 +530,11 @@ impl ExecCell {
         let title = if is_interaction {
             ""
         } else if self.is_active() {
-            "Running"
+            "正在运行"
         } else if call.is_user_shell_command() {
-            "You ran"
+            "你运行了"
         } else {
-            "Ran"
+            "已运行"
         };
 
         let header_line = if is_interaction {
@@ -605,7 +618,7 @@ impl ExecCell {
             if !call.is_user_shell_command() {
                 let preview = output_preview_lines(output, layout.output_block.wrap_width(width));
                 let preview = if preview.is_empty() && !call.is_unified_exec_interaction() {
-                    vec![Line::from("(no output)".dim()).into()]
+                    vec![Line::from("（无输出）".dim()).into()]
                 } else {
                     preview
                 };
@@ -635,7 +648,7 @@ impl ExecCell {
             if raw_output.lines.is_empty() {
                 if !call.is_unified_exec_interaction() {
                     lines.extend(prefix_hyperlink_lines(
-                        vec![Line::from("(no output)".dim()).into()],
+                        vec![Line::from("（无输出）".dim()).into()],
                         Span::from(layout.output_block.initial_prefix).dim(),
                         Span::from(layout.output_block.subsequent_prefix),
                     ));
@@ -807,8 +820,7 @@ impl ExecCell {
     }
 
     fn ellipsis_line(omitted: usize) -> Line<'static> {
-        let noun = if omitted == 1 { "line" } else { "lines" };
-        Line::from(vec![format!("… +{omitted} {noun}").dim()])
+        Line::from(vec![format!("… +{omitted} 行").dim()])
     }
 
     fn output_ellipsis_row_count(
@@ -824,7 +836,7 @@ impl ExecCell {
         .max(1)
     }
 
-    /// Builds an output ellipsis line (`… +N lines (ctrl+t to view transcript)`)
+    /// Builds an output ellipsis line (`… +N 行（<transcript hint>）`)
     /// with an optional leading prefix so the ellipsis aligns with the output gutter.
     fn output_ellipsis_line_with_prefix(
         omitted: usize,
@@ -1028,7 +1040,7 @@ mod tests {
         assert!(
             rendered
                 .iter()
-                .any(|line| line.contains("… +6 lines (⌃t to view transcript)")),
+                .any(|line| line.contains(&format!("… +6 行（{}）", transcript_hint()))),
             "expected omitted hint to count hidden lines (not wrapped rows), got: {rendered:?}"
         );
     }
@@ -1054,10 +1066,8 @@ mod tests {
         .map(render_line_text)
         .collect();
 
-        assert_eq!(
-            rendered,
-            vec!["1", "2", "… +3 lines (⌃t to view transcript)", "6", "7",]
-        );
+        let ellipsis = format!("… +3 行（{}）", transcript_hint());
+        assert_eq!(rendered, vec!["1", "2", ellipsis.as_str(), "6", "7",]);
     }
 
     #[test]
@@ -1176,8 +1186,8 @@ mod tests {
             .join("\n");
 
         insta::assert_snapshot!(rendered, @r"
-        • Exploring
-          └ Read SKILL.md
+        • 正在探索
+          └ 读取 SKILL.md
         ");
     }
 
@@ -1201,7 +1211,7 @@ mod tests {
             vec![
                 "first".to_string(),
                 "second".to_string(),
-                "… +1 line".to_string(),
+                "… +1 行".to_string(),
             ]
         );
     }
@@ -1283,7 +1293,7 @@ mod tests {
             .collect();
 
         assert_eq!(first, second);
-        assert_eq!(first, vec!["• Running echo done".to_string()]);
+        assert_eq!(first, vec!["• 正在运行 echo done".to_string()]);
     }
 
     #[test]

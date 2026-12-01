@@ -89,7 +89,7 @@ use crate::text_formatting::truncate_text;
 const ITEM_NAME_TRUNCATE_LEN: usize = 21;
 
 /// Placeholder text shown in the search input when empty.
-const SEARCH_PLACEHOLDER: &str = "Type to search";
+const SEARCH_PLACEHOLDER: &str = "输入以搜索";
 
 const SECTION_BREAK_ROW: &str = "  ───────────────────────";
 
@@ -661,7 +661,7 @@ impl Renderable for MultiSelectPicker {
                 &rows.rows,
                 &rows.state,
                 usize::from(body.height),
-                "no matches",
+                "无匹配",
                 ColumnWidthConfig::default(),
             );
             picker_style::render_scroll_indicators(list_area, buf, rendered);
@@ -830,7 +830,7 @@ impl MultiSelectPickerBuilder {
         }
 
         let instructions = if self.instructions.is_empty() {
-            let mut spans = vec![key_hint::plain(KeyCode::Char(' ')).into(), " toggle".dim()];
+            let mut spans = vec![key_hint::plain(KeyCode::Char(' ')).into(), " 切换".dim()];
             if self.ordering_enabled
                 && let (Some(left), Some(right)) = (
                     self.keymap.primary_hint(ListAction::MoveLeft),
@@ -843,9 +843,9 @@ impl MultiSelectPickerBuilder {
                     left.display_label(),
                     right.display_label()
                 )));
-                spans.push(" reorder".dim());
+                spans.push(" 排序".dim());
             }
-            for (action, label) in [(ListAction::Accept, "save"), (ListAction::Cancel, "cancel")] {
+            for (action, label) in [(ListAction::Accept, "保存"), (ListAction::Cancel, "取消")] {
                 if let Some(hint) = self.keymap.primary_hint(action) {
                     spans.push(" · ".dim());
                     spans.extend(hint.spans());

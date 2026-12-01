@@ -179,7 +179,7 @@ impl App {
                 self.chat_widget.clear_windows_sandbox_setup_status();
             }
             self.chat_widget.add_info_message(
-                "Windows sandbox setup requires local connections and executors.".to_string(),
+                "Windows 沙箱设置需要本地连接和本地执行器。".to_string(),
                 /*hint*/ None,
             );
             return Ok(AppRunControl::Continue);
@@ -356,7 +356,7 @@ impl App {
             AppEvent::StartManagedWorktree { mode, name } => {
                 if self.pending_start_managed_worktree.is_some() {
                     self.chat_widget
-                        .add_error_message("A worktree is already being created.".to_string());
+                        .add_error_message("正在创建工作树，请稍候。".to_string());
                 } else {
                     self.pending_start_managed_worktree = Some((mode, name));
                 }
@@ -408,11 +408,11 @@ impl App {
             }
             AppEvent::ManagedWorktreeRemoved { root, result } => match result {
                 Ok(()) => self.chat_widget.add_info_message(
-                    format!("Removed worktree at {}. Thread history was kept.", root.display()),
+                    format!("已移除位于 {} 的工作树，会话历史已保留。", root.display()),
                     /*hint*/ None,
                 ),
                 Err(error) => self.chat_widget.add_error_message(format!(
-                    "Could not remove worktree at {}: {error}",
+                    "无法移除位于 {} 的工作树：{error}",
                     root.display()
                 )),
             },
@@ -433,7 +433,7 @@ impl App {
                     self.environment_manager.as_ref(),
                 ) {
                     self.chat_widget.add_error_message(
-                        "Changing directories is not supported for remote workspaces or remote execution environments."
+                        "远程工作区或远程执行环境不支持切换目录。"
                             .to_string(),
                     );
                 } else {
@@ -452,7 +452,7 @@ impl App {
                         }
                         Ok(_) => self
                             .chat_widget
-                            .add_error_message(format!("Not a directory: {}", cwd.display())),
+                            .add_error_message(format!("不是目录：{}", cwd.display())),
                         Err(error) => self.chat_widget.add_error_message(format!(
                             "Cannot access directory {}: {error}",
                             cwd.display()
@@ -610,7 +610,7 @@ impl App {
             AppEvent::ExportTranscript { destination } => {
                 if let Err(error) = self.export_transcript(tui, app_server, destination).await {
                     self.chat_widget
-                        .add_error_message(format!("Export failed: {error}"));
+                        .add_error_message(format!("导出失败：{error}"));
                 }
                 if self.chat_widget.no_modal_or_popup_active() {
                     self.chat_widget
@@ -716,7 +716,7 @@ impl App {
                     }
                     Ok(None) => {
                         self.chat_widget.add_error_message(format!(
-                            "No saved chat found matching '{id_or_name}'."
+                            "未找到与 '{id_or_name}' 匹配的已保存会话。"
                         ));
                     }
                     Err(err)
@@ -760,7 +760,7 @@ impl App {
                         }
                         Err(error) => {
                             self.agents_overview.refresh_thread_ids.insert(thread_id);
-                            self.add_agents_overview_error(format!("Failed to archive thread {thread_id}: {error}"));
+                            self.add_agents_overview_error(format!("归档智能体会话 {thread_id} 失败：{error}"));
                         }
                     }
                     self.repaint_agents_overview();
@@ -864,20 +864,20 @@ impl App {
                                         self.chat_widget.add_error_message(err);
                                     }
                                     self.chat_widget.add_info_message(
-                                        "Fork created. You can continue here.".to_string(),
+                                        "已创建分叉，可以在这里继续。".to_string(),
                                         /*hint*/ None,
                                     );
                                 }
                                 Err(err) => {
                                     self.chat_widget.add_error_message(format!(
-                                        "Failed to attach to forked app-server thread: {err}"
+                                        "连接到已分叉的 app-server 会话失败：{err}"
                                     ));
                                 }
                             }
                         }
                         Err(err) => {
                             self.chat_widget.add_error_message(format!(
-                                "Failed to fork current session through the app server: {err}"
+                                "通过 app server 分叉当前会话失败：{err}"
                             ));
                         }
                     }
@@ -889,10 +889,8 @@ impl App {
                         tui.schedule_screen_size_recheck(Duration::ZERO);
                     }
                 } else {
-                    self.chat_widget.add_error_message(
-                        "A thread must contain at least one turn before it can be forked."
-                            .to_string(),
-                    );
+                    self.chat_widget
+                        .add_error_message("会话必须至少包含一轮对话才能分叉。".to_string());
                 }
 
                 self.chat_widget.fork_in_progress = false;
@@ -914,7 +912,7 @@ impl App {
                         || prompt.text.trim_start().starts_with(['/', '!']))
                 {
                     self.chat_widget.add_error_message(
-                        "This remote prompt contains local image paths or command syntax that cannot be restored safely. Write a new message and reattach any images.".into(),
+                        "此远程提示包含无法安全恢复的本地图片路径或命令语法。请重新编写消息并重新附加图片。".into(),
                     );
                     tui.frame_requester().schedule_frame();
                     return Ok(AppRunControl::Continue);
@@ -922,20 +920,20 @@ impl App {
                 if self.pending_server_profiles.contains_key(&thread_id) {
                     self.chat_widget.restore_user_message_to_composer(prompt);
                     self.chat_widget.add_error_message(
-                        "Wait for permissions to update before editing this prompt.".into(),
+                        "请等待权限更新完成后再编辑此提示。".into(),
                     );
                     tui.frame_requester().schedule_frame();
                     return Ok(AppRunControl::Continue);
                 }
                 let Some(index) = self.transcript_cells.iter().position(|cell| Arc::ptr_eq(cell, &selected_cell)) else {
-                    self.restore_backtrack_prompt_after_revert_error(prompt, "the selected prompt is no longer visible");
+                    self.restore_backtrack_prompt_after_revert_error(prompt, "所选提示已不可见");
                     tui.frame_requester().schedule_frame();
                     return Ok(AppRunControl::Continue);
                 };
                 let nth_user_message = crate::app_backtrack::user_count(&self.transcript_cells[..index]);
                 let selection: Result<(String, Vec<Turn>)> = async {
                     let channel = self.thread_event_channels.get(&thread_id)
-                        .ok_or_else(|| color_eyre::eyre::eyre!("the selected thread is no longer available"))?;
+                        .ok_or_else(|| color_eyre::eyre::eyre!("所选会话已不可用"))?;
                     let (start_item, loaded_tail, latest_turn_id) = {
                         let store = channel.store.lock().await;
                         (
@@ -958,7 +956,7 @@ impl App {
                         ),
                     ).await?;
                     if thread.turns.last().map(|turn| &turn.id) != latest_turn_id.as_ref() {
-                        color_eyre::eyre::bail!("thread history changed; reload the session before editing this prompt");
+                        color_eyre::eyre::bail!("会话历史已变化，请重新加载会话后再编辑此提示");
                     }
                     // With no retained visible items, the next prompt follows the metadata-only tail.
                     let start_item = start_item.or_else(|| loaded_tail.as_ref().and_then(|tail| {
@@ -975,7 +973,7 @@ impl App {
                     )?;
                     // Keep the store aligned with the displayed prefix, including retained live turns.
                     let cut = thread.turns.iter().position(|turn| turn.id == before_turn_id)
-                        .ok_or_else(|| color_eyre::eyre::eyre!("selected turn disappeared"))?;
+                        .ok_or_else(|| color_eyre::eyre::eyre!("所选对话轮次已消失"))?;
                     thread.turns.truncate(cut);
                     if let Some((turn_id, item_id)) = &start_item {
                         for turn in &mut thread.turns {
@@ -1010,7 +1008,7 @@ impl App {
                         return Ok(AppRunControl::Continue);
                     }
                     self.chat_widget.restore_user_message_to_composer(prompt);
-                    return Err(color_eyre::Report::new(err).wrap_err("prompt edit could not be confirmed; resume this session to reload its history"));
+                    return Err(color_eyre::Report::new(err).wrap_err("无法确认提示编辑结果，请恢复此会话以重新加载历史"));
                     }
                 };
                 self.chat_widget.restore_user_message_to_composer(prompt.clone());
@@ -1031,7 +1029,7 @@ impl App {
                     }
                     Err(color_eyre::eyre::eyre!("app-server disconnected"))
                 }).await
-                    .wrap_err("history was reverted, but refreshing the session timed out; resume this session to reload it")??;
+                    .wrap_err("历史已回退，但刷新会话超时，请恢复此会话以重新加载")??;
                 // Preserve the widget and unrelated threads; only replace this replay store.
                 self.chat_widget.restore_thread_input_state(
                     /*input_state*/ None,
@@ -1048,9 +1046,9 @@ impl App {
                     }
                 }
                 let mut session = self.thread_event_channels.get(&thread_id)
-                    .ok_or_else(|| color_eyre::eyre::eyre!("reverted thread is no longer available"))?
+                    .ok_or_else(|| color_eyre::eyre::eyre!("已回退的会话不再可用"))?
                     .store.lock().await.session.clone()
-                    .ok_or_else(|| color_eyre::eyre::eyre!("reverted thread has no session"))?;
+                    .ok_or_else(|| color_eyre::eyre::eyre!("已回退的会话没有会话信息"))?;
                 session.rollout_path = reverted.thread.path.clone();
                 if self.primary_thread_id == Some(thread_id) {
                     self.primary_session_configured = Some(session.clone());
@@ -1396,7 +1394,7 @@ impl App {
                             .await
                     {
                         self.chat_widget
-                            .add_error_message(format!("Failed to interrupt task: {error}"));
+                            .add_error_message(format!("中断任务失败：{error}"));
                     }
                 }
                 RunningTaskExitAction::Exit => {
@@ -1412,7 +1410,7 @@ impl App {
                             .await
                     {
                         self.chat_widget
-                            .add_error_message(format!("Failed to pause task goal: {error}"));
+                            .add_error_message(format!("暂停任务目标失败：{error}"));
                         return Ok(AppRunControl::Continue);
                     }
                     let turn_id = self
@@ -1426,7 +1424,7 @@ impl App {
                         }
                         Err(error) => {
                             self.chat_widget
-                                .add_error_message(format!("Failed to interrupt task: {error}"));
+                                .add_error_message(format!("中断任务失败：{error}"));
                         }
                     }
                 }
@@ -1441,7 +1439,7 @@ impl App {
                 Err(err) => {
                     tracing::error!("failed to logout: {err}");
                     self.chat_widget
-                        .add_error_message(format!("Logout failed: {err}"));
+                        .add_error_message(format!("退出登录失败：{err}"));
                 }
             },
             AppEvent::FatalExitRequest(message) => {
@@ -1710,7 +1708,7 @@ impl App {
                 // Enter alternate screen using TUI helper and build pager lines
                 let _ = tui.enter_alt_screen();
                 let pager_lines: Vec<ratatui::text::Line<'static>> = if text.trim().is_empty() {
-                    vec!["No changes detected.".italic().into()]
+                    vec!["未检测到任何更改。".italic().into()]
                 } else {
                     text.lines().map(ansi_escape_line).collect()
                 };
@@ -1872,6 +1870,93 @@ impl App {
             }
             AppEvent::OpenPluginsList { cwd, response } => {
                 self.chat_widget.open_plugins_list(cwd, response);
+            }
+            AppEvent::OpenRelayGroups { result, routing } => {
+                // naicode: 把 pricing 与路由状态推入已打开的 RelayModelPicker；picker 已关闭时直接丢弃。
+                self.chat_widget
+                    .update_relay_picker(result.map(|pricing| *pricing), routing);
+            }
+            AppEvent::OpenRelayReasoningPopup { group, model } => {
+                self.chat_widget.open_relay_reasoning_popup(group, model);
+            }
+            AppEvent::PendingRelayModelSelection {
+                group,
+                model,
+                effort,
+            } => {
+                let pending = crate::app_event::RelaySelectionPending {
+                    group,
+                    model,
+                    effort,
+                };
+                self.app_event_tx
+                    .send(AppEvent::ApplyRelaySelection { pending });
+            }
+            AppEvent::ApplyRelaySelection { pending } => {
+                // naicode: 先远端换组，成功后才提交本地 relay.json 缓存与模型配置。
+                let tx = self.app_event_tx.clone();
+                let codex_home = self.chat_widget.config_ref().codex_home.clone();
+                let crate::app_event::RelaySelectionPending {
+                    group,
+                    model,
+                    effort,
+                } = pending;
+                tokio::runtime::Handle::current().spawn(async move {
+                    let result = match group.as_deref() {
+                        Some(group) => codex_login::relay_switch_group(&codex_home, group).await,
+                        None => Ok(()),
+                    };
+                    match result {
+                        Ok(()) => {
+                            tx.send(AppEvent::UpdateModel(model.clone()));
+                            tx.send(AppEvent::UpdateReasoningEffort(effort.clone()));
+                            tx.send(AppEvent::PersistModelSelection {
+                                model: model.clone(),
+                                effort: effort.clone(),
+                            });
+                            tx.send(AppEvent::RelaySelectionApplied {
+                                group,
+                                model,
+                                effort,
+                            });
+                        }
+                        Err(e) => {
+                            tx.send(AppEvent::RelaySelectionReverted {
+                                reason: format!("远端换组失败：{e}"),
+                            });
+                        }
+                    }
+                });
+            }
+            AppEvent::RelaySelectionApplied {
+                group,
+                model,
+                effort,
+            } => {
+                let effort = effort
+                    .as_ref()
+                    .map(crate::chatwidget::ChatWidget::reasoning_effort_label)
+                    .unwrap_or_else(|| "默认".to_string());
+                self.chat_widget.add_info_message(
+                    match group {
+                        Some(group) => format!(
+                            "已切换到手动分组「{group}」模型「{model}」· 思考等级「{effort}」"
+                        ),
+                        None => format!(
+                            "已选择模型「{model}」· 自动分组 · 思考等级「{effort}」"
+                        ),
+                    },
+                    /*hint*/ None,
+                );
+            }
+            AppEvent::RelaySelectionReverted { reason } => {
+                self.chat_widget.add_info_message(
+                    format!("切换失败，模型与分组保持不变：{reason}"),
+                    /*hint*/ None,
+                );
+            }
+            AppEvent::OpenRelayModelPicker => {
+                self.chat_widget.open_relay_group_popup();
             }
             AppEvent::PluginRemoteSectionsLoaded {
                 cwd,
@@ -2060,7 +2145,7 @@ impl App {
             AppEvent::StartMcpLogin { name, environment_id, thread_id } => {
                 if self.pending_mcp_login_start.is_some() {
                     self.chat_widget.add_info_message(
-                        "MCP sign-in is starting. Wait for it to finish before trying again.".to_string(),
+                        "MCP 登录正在启动，请等待完成后再试。".to_string(),
                         /*hint*/ None,
                     );
                     return Ok(AppRunControl::Continue);
@@ -2156,7 +2241,7 @@ impl App {
             AppEvent::SkillsListLoaded { result, .. } => {
                 self.handle_skills_list_result(
                     result.map_err(|err| color_eyre::eyre::eyre!(err)),
-                    "failed to load skills on startup",
+                    "启动时加载技能失败",
                 );
                 self.skill_load_warnings.startup_complete = true;
             }
@@ -2790,7 +2875,7 @@ impl App {
             | AppEvent::ApiKeyCompatModelsLoaded { request_id, result } => {
                 let result = match app_server.request_handle() {
                     AppServerRequestHandle::Cloud(handle) if !handle.model_catalog_is_current() => {
-                        Err("Cloud model catalog account changed.".into())
+                        Err("Cloud 模型目录所属账号已变化。".into())
                     }
                     _ => result,
                 };
@@ -2868,10 +2953,10 @@ impl App {
                     let error = format_config_error(&err);
                     tracing::error!(error = %error, "failed to persist conversation model");
                     self.chat_widget
-                        .add_error_message(format!("Failed to save default model: {error}"));
+                        .add_error_message(format!("保存默认模型失败：{error}"));
                 } else {
                     self.chat_widget.add_info_message(
-                        format!("Model changed to {model} {effort} for this conversation"),
+                        format!("本会话的模型已切换为 {model} {effort}"),
                         /*hint*/ None,
                     );
                 }
@@ -3069,10 +3154,10 @@ impl App {
                                     ));
                             }
                                 self.chat_widget.add_plain_history_lines(vec![
-                                    Line::from(vec!["• ".dim(), "Sandbox ready".into()]),
+                                    Line::from(vec!["• ".dim(), "沙箱已就绪".into()]),
                                     Line::from(vec![
                                         "  ".into(),
-                                        "Codex can now safely edit files and execute commands in your computer"
+                                        "NaiCode 现在可以安全地在你的电脑上编辑文件并执行命令"
                                             .dark_gray(),
                                     ]),
                                 ]);
@@ -3104,7 +3189,7 @@ impl App {
                     && Box::pin(self.persist_daybreak_selection(app_server, thread_id, /*enabled*/ false)).await
                 {
                     self.chat_widget.add_info_message(
-                        format!("Daybreak has been turned off for new turns because it is not available for {model} with your current account and server. Prior cybersecurity context in this thread may cause a refusal. You can switch back to a model where you have Daybreak access and use /daybreak to re-enable it."),
+                        format!("由于当前账号和服务器下的 {model} 不支持 Daybreak，新的对话轮次已关闭 Daybreak。此会话中之前的网络安全相关上下文可能导致拒答。你可以切回支持 Daybreak 的模型，并使用 /daybreak 重新开启。"),
                         /*hint*/ None,
                     );
                 }
@@ -3131,7 +3216,7 @@ impl App {
             }
             AppEvent::CyberModelAutoReviewNotice => {
                 self.chat_widget.add_warning_message(
-                    "Cyber models default to \"Approve for me\" for safety reasons.".to_string(),
+                    "出于安全考虑，Cyber 模型默认使用「替我审批」。".to_string(),
                 );
             }
             AppEvent::PluginUninstallLoaded {
@@ -3195,7 +3280,7 @@ impl App {
                         .any(|command| command.id == tier)
                     {
                         self.chat_widget.add_error_message(
-                            "The selected Cloud model does not support that speed.".into(),
+                            "所选 Cloud 模型不支持该速度。".into(),
                         );
                         return Ok(AppRunControl::Continue);
                     }
@@ -3203,17 +3288,17 @@ impl App {
                     match app_server.toggle_cloud_service_tier(thread_id, current, tier) {
                         Some(tier) => {
                             let label = match tier.as_str() {
-                                codex_protocol::config_types::SERVICE_TIER_DEFAULT_REQUEST_VALUE => "standard",
-                                "priority" => "fast",
+                                codex_protocol::config_types::SERVICE_TIER_DEFAULT_REQUEST_VALUE => "标准",
+                                "priority" => "快速",
                                 tier => tier,
                             };
                             self.chat_widget.add_info_message(
-                                format!("Selected {label} speed for the next new turn in this conversation"),
+                                format!("本会话的下一个新轮次将使用「{label}」速度"),
                                 /*hint*/ None,
                             );
                         }
                         None => self.chat_widget.add_error_message(
-                            "The Cloud account changed. Reopen the conversation before choosing a speed."
+                            "Cloud 账号已变化，请重新打开会话后再选择速度。"
                                 .into(),
                         ),
                     }
@@ -3227,14 +3312,14 @@ impl App {
                 let edits = crate::config_update::build_service_tier_selection_edits(
                     service_tier.as_deref(),
                 );
-                match self.persist_model_defaults(app_server.request_handle(), edits, "default service tier")
+                match self.persist_model_defaults(app_server.request_handle(), edits, "默认服务层级")
                     .await
                 {
                     Ok(()) => {
                         let message = if let Some(service_tier) = service_tier {
-                            format!("Service tier set to {service_tier}")
+                            format!("服务层级已设置为 {service_tier}")
                         } else {
-                            "Service tier cleared".to_string()
+                            "服务层级已清除".to_string()
                         };
                         self.chat_widget.add_info_message(message, /*hint*/ None);
                     }
@@ -3242,11 +3327,20 @@ impl App {
                         tracing::error!(error = %err, "failed to persist service tier selection");
                         let error = format_config_error(&err);
                         self.chat_widget.add_error_message(format!(
-                            "Failed to save default service tier: {error}\n\
-                             You can continue this task. To save the default, resolve the error above, then switch to a different tier and back to the desired tier."
+                            "保存默认服务层级失败：{error}\n\
+                             你可以继续当前任务。如需保存默认值，请先解决上面的错误，然后切换到其他层级再切回目标层级。"
                         ));
                     }
                 }
+            }
+            AppEvent::RelayRoutingLoaded { result } => {
+                self.chat_widget.on_relay_routing_loaded(result);
+            }
+            AppEvent::UpdateRelayRouting { update, current } => {
+                self.chat_widget.update_relay_routing(update, current);
+            }
+            AppEvent::RelayRoutingUpdated { result, previous } => {
+                self.chat_widget.on_relay_routing_updated(result, previous);
             }
             AppEvent::UpdateAskForApprovalPolicy(policy) => {
                 if self.reject_pending_permission_change() {
@@ -3256,7 +3350,7 @@ impl App {
                 if !self.try_set_approval_policy_on_config(
                     &mut config,
                     policy,
-                    "Failed to set approval policy",
+                    "设置审批策略失败",
                     "failed to set approval policy on app config",
                 ) {
                     return Ok(AppRunControl::Continue);
@@ -3279,7 +3373,7 @@ impl App {
                     .try_set_builtin_active_permission_profile_on_config(
                         &mut config,
                         active_permission_profile.clone(),
-                        "Failed to set permission profile",
+                        "设置权限配置失败",
                         "failed to set active permission profile on app config",
                     )
                 else {
@@ -3299,7 +3393,7 @@ impl App {
                 {
                     tracing::warn!(%err, "failed to set permission profile on chat config");
                     self.chat_widget
-                        .add_error_message(format!("Failed to set permission profile: {err}"));
+                        .add_error_message(format!("设置权限配置失败：{err}"));
                     return Ok(AppRunControl::Continue);
                 }
                 self.runtime_approvals_reviewer_override = Some(self.config.approvals_reviewer);
@@ -3341,7 +3435,7 @@ impl App {
                         "failed to persist approvals reviewer update"
                     );
                     self.chat_widget.add_error_message(format!(
-                        "Failed to save approvals reviewer: {}",
+                        "保存审批复核者失败：{}",
                         format_config_error(&err)
                     ));
                 }
@@ -3392,9 +3486,8 @@ impl App {
                         error = %err,
                         "failed to persist rate limit switch prompt preference"
                     );
-                    self.chat_widget.add_error_message(format!(
-                        "Failed to save rate limit reminder preference: {err}"
-                    ));
+                    self.chat_widget
+                        .add_error_message(format!("保存速率限制提醒偏好失败：{err}"));
                 }
             }
             AppEvent::PersistPlanModeReasoningEffort(effort) => {
@@ -3419,9 +3512,8 @@ impl App {
                         error = %err,
                         "failed to persist plan mode reasoning effort"
                     );
-                    self.chat_widget.add_error_message(format!(
-                        "Failed to save Plan mode reasoning effort: {err}"
-                    ));
+                    self.chat_widget
+                        .add_error_message(format!("保存 Plan 模式推理强度失败：{err}"));
                 }
             }
             AppEvent::PersistModelMigrationPromptAcknowledged {
@@ -3437,9 +3529,8 @@ impl App {
                         error = %err,
                         "failed to persist model migration prompt acknowledgement"
                     );
-                    self.chat_widget.add_error_message(format!(
-                        "Failed to save model migration prompt preference: {err}"
-                    ));
+                    self.chat_widget
+                        .add_error_message(format!("保存模型迁移提示偏好失败：{err}"));
                 }
             }
             AppEvent::OpenAgentsOverview => self.open_agents_overview(app_server),
@@ -3496,7 +3587,7 @@ impl App {
                     && self.current_displayed_thread_id() != Some(thread_id)
                 {
                     self.add_agents_overview_error(
-                        "Close the side conversation before forking another task.".into(),
+                        "请先关闭侧边对话，再分叉其他任务。".into(),
                     );
                     return Ok(AppRunControl::Continue);
                 }
@@ -3546,7 +3637,7 @@ impl App {
                             state.rename_target = Some(thread_id);
                         }
                         self.repaint_agents_overview();
-                        self.add_agents_overview_error(format!("Failed to rename task: {error}"));
+                        self.add_agents_overview_error(format!("重命名任务失败：{error}"));
                     }
                 }
             }
@@ -3832,7 +3923,7 @@ impl App {
                     Err(err) => {
                         let path_display = path.inferred_native_path_string();
                         self.chat_widget.add_error_message(format!(
-                            "Failed to update skill config for {path_display}: {err}"
+                            "更新 {path_display} 的技能配置失败：{err}"
                         ));
                     }
                 }
@@ -3866,9 +3957,8 @@ impl App {
                         self.chat_widget.update_connector_enabled(&id, enabled);
                     }
                     Err(err) => {
-                        self.chat_widget.add_error_message(format!(
-                            "Failed to update app config for {id}: {err}"
-                        ));
+                        self.chat_widget
+                            .add_error_message(format!("更新 {id} 的应用配置失败：{err}"));
                     }
                 }
             }
@@ -4002,22 +4092,19 @@ impl App {
                     let mut lines = Vec::new();
                     if let Some(environment_id) = request.environment_id {
                         lines.push(Line::from(vec![
-                            "Environment: ".into(),
+                            "环境：".into(),
                             environment_id.bold(),
                         ]));
                         lines.push(Line::from(""));
                     }
                     if let Some(reason) = request.reason {
-                        lines.push(Line::from(vec!["Reason: ".into(), reason.italic()]));
+                        lines.push(Line::from(vec!["原因：".into(), reason.italic()]));
                         lines.push(Line::from(""));
                     }
                     if let Some(rule_line) =
                         crate::bottom_pane::format_requested_permissions_rule(&request.permissions)
                     {
-                        lines.push(Line::from(vec![
-                            "Permission rule: ".into(),
-                            rule_line.cyan(),
-                        ]));
+                        lines.push(Line::from(vec!["权限规则：".into(), rule_line.cyan()]));
                     }
                     self.overlay = Some(Overlay::new_static_with_renderables(
                         vec![Box::new(Paragraph::new(lines).wrap(Wrap { trim: false }))],
@@ -4028,7 +4115,7 @@ impl App {
                 ApprovalRequest::McpElicitation(request) => {
                     let _ = tui.enter_alt_screen();
                     let paragraph = Paragraph::new(vec![
-                        Line::from(vec!["Server: ".into(), request.server_name.bold()]),
+                        Line::from(vec!["服务器：".into(), request.server_name.bold()]),
                         Line::from(""),
                         Line::from(request.message),
                     ])
@@ -4066,7 +4153,7 @@ impl App {
                         let error = format_config_error(&err);
                         tracing::error!(error = %error, "failed to persist status line settings; keeping previous selection");
                         self.app_event_tx.send(AppEvent::FollowTranscript);
-                        let message = format!("Failed to save status line settings: {error}");
+                        let message = format!("保存状态栏设置失败：{error}");
                         self.chat_widget.report_config_save_error(message);
                     }
                 }
@@ -4108,7 +4195,7 @@ impl App {
                         tracing::error!(error = %err, "failed to persist terminal title items; keeping previous selection");
                         self.app_event_tx.send(AppEvent::FollowTranscript);
                         self.chat_widget.revert_terminal_title_setup_preview();
-                        let message = format!("Failed to save terminal title items: {err}");
+                        let message = format!("保存终端标题项失败：{err}");
                         self.chat_widget.report_config_save_error(message);
                     }
                 }
@@ -4191,7 +4278,7 @@ impl App {
                         self.refresh_status_line();
                         tracing::error!(error = %err, "failed to persist theme selection");
                         self.app_event_tx.send(AppEvent::FollowTranscript);
-                        let message = format!("Failed to save theme: {err}");
+                        let message = format!("保存主题失败：{err}");
                         self.chat_widget.report_config_save_error(message);
                     }
                 }
@@ -4243,7 +4330,7 @@ impl App {
                 if self.current_displayed_thread_id() == Some(thread_id) {
                     if self.chat_widget.is_user_turn_pending_or_running() {
                         self.chat_widget.add_error_message(
-                            "Wait for the current task to finish before running /recap.".to_string(),
+                            "请等待当前任务完成后再运行 /recap。".to_string(),
                         );
                     } else {
                         self.request_recap(app_server, thread_id, RecapTrigger::Manual);
@@ -4420,7 +4507,7 @@ impl App {
                 tracing::error!(error = %err, "failed to persist keymap binding");
                 self.app_event_tx.send(AppEvent::FollowTranscript);
                 self.chat_widget
-                    .report_config_save_error(format!("Failed to save shortcut: {err}"));
+                    .report_config_save_error(format!("保存快捷键失败：{err}"));
             }
         }
     }
@@ -4454,7 +4541,7 @@ impl App {
             Err(err) => {
                 self.app_event_tx.send(AppEvent::FollowTranscript);
                 self.chat_widget
-                    .add_error_message(format!("Failed to refresh shortcuts: {err}"));
+                    .add_error_message(format!("刷新快捷键失败：{err}"));
                 return;
             }
         };
@@ -4476,7 +4563,7 @@ impl App {
                     .return_to_keymap_picker(&context, &action, &runtime_keymap);
                 self.app_event_tx.send(AppEvent::FollowTranscript);
                 self.chat_widget.add_info_message(
-                    format!("Removed custom shortcut for `{context}.{action}`."),
+                    format!("已移除 `{context}.{action}` 的自定义快捷键。"),
                     /*hint*/ None,
                 );
             }
@@ -4484,7 +4571,7 @@ impl App {
                 tracing::error!(error = %err, "failed to clear keymap binding");
                 self.app_event_tx.send(AppEvent::FollowTranscript);
                 self.chat_widget
-                    .report_config_save_error(format!("Failed to remove shortcut: {err}"));
+                    .report_config_save_error(format!("移除快捷键失败：{err}"));
             }
         }
     }
@@ -4587,13 +4674,12 @@ impl App {
     ) -> Result<AppRunControl> {
         let Some(thread_id) = self.active_thread_id.or(self.chat_widget.thread_id()) else {
             self.chat_widget
-                .add_error_message("A thread must start before it can be archived.".to_string());
+                .add_error_message("必须先开始会话才能归档。".to_string());
             return Ok(AppRunControl::Continue);
         };
         if self.side_threads.contains_key(&thread_id) {
             self.chat_widget.add_error_message(
-                "'/archive' is unavailable in side conversations. Press Ctrl+C to return to the main thread first."
-                    .to_string(),
+                "'/archive' 在侧边对话中不可用。请先按 Ctrl+C 返回主会话。".to_string(),
             );
             return Ok(AppRunControl::Continue);
         }
@@ -4631,7 +4717,7 @@ impl App {
             .await
         {
             self.chat_widget
-                .add_error_message(format!("Failed to archive current thread: {error}"));
+                .add_error_message(format!("归档当前会话失败：{error}"));
             return Ok(AppRunControl::Continue);
         }
 
@@ -4674,13 +4760,12 @@ impl App {
     ) -> Result<AppRunControl> {
         let Some(thread_id) = self.active_thread_id.or(self.chat_widget.thread_id()) else {
             self.chat_widget
-                .add_error_message("A thread must start before it can be deleted.".to_string());
+                .add_error_message("必须先开始会话才能删除。".to_string());
             return Ok(AppRunControl::Continue);
         };
         if self.side_threads.contains_key(&thread_id) {
             self.chat_widget.add_error_message(
-                "'/delete' is unavailable in side conversations. Press Ctrl+C to return to the main thread first."
-                    .to_string(),
+                "'/delete' 在侧边对话中不可用。请先按 Ctrl+C 返回主会话。".to_string(),
             );
             return Ok(AppRunControl::Continue);
         }
@@ -4719,7 +4804,7 @@ impl App {
             }
             Err(err) => {
                 self.chat_widget
-                    .add_error_message(format!("Failed to delete current thread: {err}"));
+                    .add_error_message(format!("删除当前会话失败：{err}"));
                 AppRunControl::Continue
             }
         })

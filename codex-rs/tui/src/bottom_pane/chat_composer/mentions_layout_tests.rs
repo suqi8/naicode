@@ -113,11 +113,12 @@ fn mention_scopes_overlay_history_without_moving_composer_or_footer() {
                     &open.content[..usize::from(width)],
                     &closed.content[..usize::from(width)]
                 );
+                // Each wide header glyph is followed by the blank cell it covers.
                 let current_menu_row = (0..composer_area.y).find(|y| {
                     (0..width)
                         .map(|x| open[(x, *y)].symbol())
                         .collect::<String>()
-                        .contains("Mentions")
+                        .contains("提 及")
                 });
                 assert!(current_menu_row.is_some());
                 if let Some(previous) = menu_row {

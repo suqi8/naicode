@@ -90,7 +90,7 @@ async fn grpc_stdio_sessions_share_a_host_and_isolate_state() -> Result<()> {
     #[cfg(unix)]
     let host_program = recorder.program();
     #[cfg(not(unix))]
-    let host_program = codex_utils_cargo_bin::cargo_bin("codex-code-mode-host")?;
+    let host_program = codex_utils_cargo_bin::cargo_bin("naicode-code-mode-host")?;
     let provider = ProcessOwnedGrpcCodeModeSessionProvider::with_host_program(host_program);
     assert_eq!(
         provider
@@ -158,7 +158,7 @@ async fn grpc_stdio_sessions_share_a_host_and_isolate_state() -> Result<()> {
 
 #[tokio::test]
 async fn default_host_serves_grpc_and_exits_when_stdin_closes() -> Result<()> {
-    let program = codex_utils_cargo_bin::cargo_bin("codex-code-mode-host")?;
+    let program = codex_utils_cargo_bin::cargo_bin("naicode-code-mode-host")?;
     let mut child = Command::from(background_command(program))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

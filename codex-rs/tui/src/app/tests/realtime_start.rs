@@ -248,7 +248,7 @@ async fn voice_mute_shortcut_reaches_the_active_widget() -> Result<()> {
     // The fixture has no microphone handle, so reaching mute reports that limitation.
     assert!(std::iter::from_fn(|| events.try_recv().ok()).any(|event| {
         matches!(event, AppEvent::InsertHistoryCell(cell) if cell.display_lines(/*width*/ 80)
-            .iter().any(|line| line.to_string().contains("Start voice mode before muting")))
+            .iter().any(|line| line.to_string().contains("请先开启语音模式")))
     }));
     server.shutdown().await?;
     Ok(())

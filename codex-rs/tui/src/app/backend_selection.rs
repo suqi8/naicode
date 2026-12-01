@@ -161,14 +161,14 @@ impl App {
     ) -> Result<(), String> {
         let slot = backends
             .listening_slot(owner)
-            .ok_or("That connection is unavailable. Choose another and try again.")?;
+            .ok_or("该连接不可用。请选择其他连接后重试。")?;
         if self.windows_sandbox_blocks_thread_switch()
             || self.reject_pending_permission_root_switch()
         {
             return Ok(());
         }
         if self.voice_owner_thread_id().is_some() {
-            return Err("End the voice call before switching.".into());
+            return Err("请先结束语音通话再切换。".into());
         }
         let displayed_thread = self.current_displayed_thread_id();
         let outgoing_slot = backends.displayed;
@@ -176,7 +176,7 @@ impl App {
         if let Some(thread_id) = displayed_thread
             && self.active_turn_id_for_thread(thread_id).await.is_some()
         {
-            return Err("Wait for the current turn to finish before switching.".into());
+            return Err("请等待当前轮次完成后再切换。".into());
         }
         let mut settings = if !switching_backend {
             self.backend_settings()
@@ -185,7 +185,7 @@ impl App {
                 .settings
                 .get(&owner)
                 .cloned()
-                .ok_or("Connection settings are unavailable.")?
+                .ok_or("连接设置不可用。")?
         };
         if settings.target == AppServerTarget::Cloud && self.chat_widget.thread_id().is_some() {
             self.remember_attached_host_project(backends.session_at(outgoing_slot));
@@ -237,7 +237,7 @@ impl App {
         };
         let bootstrap = destination
             .bootstrap_for_new_thread(&settings.config)
-            .map_err(|error| format!("Failed to prepare the new conversation: {error}"));
+            .map_err(|error| format!("准备新对话失败：{error}"));
         let Some(bootstrap) = if responsive_cloud_switch {
             let events = tui.event_stream();
             wait_for_cloud_switch(self, tui, bootstrap, events, clipboard_after_bootstrap).await
@@ -303,7 +303,7 @@ impl App {
             .await
         };
         let Some((config, local_settings)) =
-            loaded.map_err(|error| format!("Failed to read new session defaults: {error}"))?
+            loaded.map_err(|error| format!("读取新会话默认设置失败：{error}"))?
         else {
             return Ok(());
         };
@@ -326,7 +326,7 @@ impl App {
                 /*selected_profile*/ None,
                 cloud_start,
             )
-            .map_err(|error| format!("Failed to start the new conversation: {error}"));
+            .map_err(|error| format!("启动新对话失败：{error}"));
         let Some(started) = if responsive_cloud_switch {
             let events = tui.event_stream();
             wait_for_cloud_switch(
@@ -359,7 +359,7 @@ impl App {
                     return Ok(());
                 }
             }
-            return Err(format!("Failed to open the new conversation: {error}"));
+            return Err(format!("打开新对话失败：{error}"));
         }
         let destination_thread = started.session.thread_id;
         let outgoing_has_queue = self.chat_widget.has_queued_follow_up_messages();
@@ -485,7 +485,7 @@ impl App {
                     }
                 }
                 Err(error) => self.chat_widget.add_error_message(format!(
-                    "Switched, but could not save the default for this project: {error}"
+                    "已切换，但无法保存此项目的默认设置：{error}"
                 )),
             }
         }
@@ -612,19 +612,19 @@ impl App {
                 && self.active_turn_id_for_thread(thread_id).await.is_some()
             {
                 self.add_session_picker_error(
-                    "Wait for the current turn to finish before switching.".into(),
+                    "请等待当前轮次完成后再切换。".into(),
                 );
                 return Ok(AppRunControl::Continue);
             }
             let Some(settings) = backends.settings.get(&owner).cloned() else {
                 self.add_session_picker_error(
-                    "Connection settings are unavailable. Open the session picker again.".into(),
+                    "连接设置不可用。请重新打开会话选择器。".into(),
                 );
                 return Ok(AppRunControl::Continue);
             };
             let Some(destination_slot) = backends.listening_slot(owner) else {
                 self.add_session_picker_error(
-                    "The connection for this conversation is unavailable. Open the session picker again.".into(),
+                    "此对话的连接不可用。请重新打开会话选择器。".into(),
                 );
                 return Ok(AppRunControl::Continue);
             };
@@ -633,7 +633,7 @@ impl App {
             let bootstrap = match destination.bootstrap(&settings.config).await {
                 Ok(bootstrap) => bootstrap,
                 Err(error) => {
-                    let message = format!("Failed to prepare the conversation: {error}");
+                    let message = format!("准备对话失败：{error}");
                     self.add_session_picker_error(message);
                     return Ok(AppRunControl::Continue);
                 }

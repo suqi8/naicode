@@ -33,7 +33,7 @@ impl ChatWidget {
         if self.status_state.current_status.is_guardian_review() {
             let header = self
                 .mcp_startup_status_header()
-                .unwrap_or_else(|| String::from("Working"));
+                .unwrap_or_else(|| String::from("工作中"));
             self.set_status_header(header);
         }
     }
@@ -74,7 +74,7 @@ impl ChatWidget {
     pub(super) fn log_websocket_timing_totals(&mut self, delta: RuntimeMetricsSummary) {
         if let Some(label) = history_cell::runtime_metrics_label(delta.responses_api_summary()) {
             self.add_plain_history_lines(vec![
-                vec!["• ".dim(), format!("WebSocket timing: {label}").dark_gray()].into(),
+                vec!["• ".dim(), format!("WebSocket 计时：{label}").dark_gray()].into(),
             ]);
         }
     }
@@ -113,7 +113,7 @@ impl ChatWidget {
             .set_interrupt_hint_visible(/*visible*/ true);
         self.status_state.terminal_title_status_kind = TerminalTitleStatusKind::Working;
         if self.mcp_startup_status.is_none() || !self.status_header_is_mcp_startup_owned() {
-            self.set_status_header(String::from("Working"));
+            self.set_status_header(String::from("工作中"));
         }
         self.reasoning_summary_parts.clear();
         self.reasoning_buffer.clear();
@@ -304,13 +304,13 @@ impl ChatWidget {
             if used_percent <= 0 {
                 return None;
             }
-            return Some(format!("{used_percent}% used"));
+            return Some(format!("已用 {used_percent}%"));
         }
 
         if let Some(tokens) = used_tokens
             && tokens > 0
         {
-            return Some(format!("{} used", format_tokens_compact(tokens)));
+            return Some(format!("已用 {}", format_tokens_compact(tokens)));
         }
 
         None
@@ -394,7 +394,7 @@ impl ChatWidget {
         self.finalize_turn();
 
         let message = if message.trim().is_empty() {
-            "Codex is currently experiencing high load.".to_string()
+            "服务当前负载过高。".to_string()
         } else {
             message
         };
@@ -448,10 +448,10 @@ impl ChatWidget {
             && let Some(thread_id) = self.thread_id
         {
             self.bottom_pane.show_selection_view(SelectionViewParams {
-                title: Some("Turn on Daybreak for your next request?".into()),
+                title: Some("为下一个请求开启 Daybreak？".into()),
                 items: vec![
                     SelectionItem {
-                        name: "Enable Daybreak".into(),
+                        name: "开启 Daybreak".into(),
                         actions: vec![Box::new(move |tx| {
                             tx.send(AppEvent::PersistDaybreakSelection {
                                 thread_id,
@@ -462,7 +462,7 @@ impl ChatWidget {
                         ..Default::default()
                     },
                     SelectionItem {
-                        name: "Not now".into(),
+                        name: "暂不".into(),
                         dismiss_on_select: true,
                         ..Default::default()
                     },
@@ -504,19 +504,19 @@ impl ChatWidget {
         // Keep owner remediation in history even when the optional backend banner is unavailable.
         let (message, nudge) = match rate_limit_reached_type {
             Some(RateLimitReachedType::WorkspaceOwnerCreditsDepleted) => (
-                    "You're out of credits. Your workspace is out of credits. Add credits to continue using Codex."
-                        .to_string(),
-                    None,
+                "额度已用尽。你的工作区额度已用尽，请充值以继续使用 NaiCode。".to_string(),
+                None,
             ),
             Some(RateLimitReachedType::WorkspaceOwnerUsageLimitReached) => (
-                    "Usage limit reached. You've reached your usage limit. Increase your limits to continue using codex."
-                        .to_string(),
-                    None,
+                "已达到用量限额。请提高限额以继续使用 NaiCode。".to_string(),
+                None,
             ),
-            Some(RateLimitReachedType::WorkspaceMemberCreditsDepleted) =>
-                (message, Some(AddCreditsNudgeCreditType::Credits)),
-            Some(RateLimitReachedType::WorkspaceMemberUsageLimitReached) =>
-                (message, Some(AddCreditsNudgeCreditType::UsageLimit)),
+            Some(RateLimitReachedType::WorkspaceMemberCreditsDepleted) => {
+                (message, Some(AddCreditsNudgeCreditType::Credits))
+            }
+            Some(RateLimitReachedType::WorkspaceMemberUsageLimitReached) => {
+                (message, Some(AddCreditsNudgeCreditType::UsageLimit))
+            }
             Some(RateLimitReachedType::RateLimitReached) | None => (message, None),
         };
         self.on_error(message);

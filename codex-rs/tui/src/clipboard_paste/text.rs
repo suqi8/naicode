@@ -38,10 +38,10 @@ pub(crate) fn reader() -> impl FnMut(Instant) -> Result<String, String> {
                                 }
                                 match child.as_mut() {
                                     Some(child) => runtime.block_on(read_command(child, deadline)),
-                                    None => Err("Windows clipboard reader is unavailable".into()),
+                                    None => Err("Windows 剪贴板读取程序不可用".into()),
                                 }
                             }
-                            Err(_) => Err("could not start clipboard reader".into()),
+                            Err(_) => Err("无法启动剪贴板读取程序".into()),
                         };
                         // Never mistake a partial response for the next paste.
                         if result.is_err() {
@@ -51,11 +51,11 @@ pub(crate) fn reader() -> impl FnMut(Instant) -> Result<String, String> {
                     }
                 })
                 .map(|_| requests)
-                .map_err(|_| "could not start clipboard reader".to_string())
+                .map_err(|_| "无法启动剪贴板读取程序".to_string())
         });
     move |deadline| {
         if crate::clipboard_copy::is_ssh_session() {
-            return Err("clipboard text is unavailable over SSH".into());
+            return Err("SSH 会话中无法读取剪贴板文本".into());
         }
         #[cfg(target_os = "linux")]
         if let Some(windows) = &windows {
@@ -64,10 +64,10 @@ pub(crate) fn reader() -> impl FnMut(Instant) -> Result<String, String> {
                 .as_ref()
                 .map_err(Clone::clone)?
                 .try_send((deadline, response))
-                .map_err(|_| "Windows clipboard reader is busy or unavailable")?;
+                .map_err(|_| "Windows 剪贴板读取程序繁忙或不可用")?;
             return result
                 .recv_timeout(deadline.saturating_duration_since(Instant::now()))
-                .map_err(|_| "clipboard read timed out")?;
+                .map_err(|_| "读取剪贴板超时")?;
         }
         #[cfg(not(target_os = "android"))]
         {
@@ -91,16 +91,16 @@ pub(crate) fn native_result(
     let text = match result {
         Ok(text) => text,
         Err(arboard::Error::ContentNotAvailable) => String::new(),
-        Err(_) => return Err("clipboard text is unavailable".into()),
+        Err(_) => return Err("无法读取剪贴板文本".into()),
     };
     validate(text, deadline)
 }
 
 fn validate(text: String, deadline: Instant) -> Result<String, String> {
     if Instant::now() >= deadline {
-        Err("clipboard read timed out".into())
+        Err("读取剪贴板超时".into())
     } else if text.chars().count() > MAX_USER_INPUT_TEXT_CHARS {
-        Err("clipboard text exceeds the message size limit".into())
+        Err("剪贴板文本超过消息长度上限".into())
     } else {
         Ok(text)
     }
@@ -114,7 +114,7 @@ fn start_windows_reader(
 
     let _guard = runtime.enter();
     let executable = codex_utils_path::system_executable("powershell.exe")
-        .ok_or("Windows clipboard reader is unavailable")?;
+        .ok_or("Windows 剪贴板读取程序不可用")?;
     let mut command = tokio::process::Command::new(executable);
     // Length-framed UTF-8 preserves every newline and whitespace, including empty text.
     // Neither the prompt nor clipboard contents are ever evaluated as PowerShell.
@@ -141,7 +141,7 @@ while ($null -ne [Console]::ReadLine()) {
         .stderr(Stdio::null())
         .kill_on_drop(/*kill_on_drop*/ true)
         .spawn()
-        .map_err(|_| "could not start Windows clipboard reader".into())
+        .map_err(|_| "无法启动 Windows 剪贴板读取程序".into())
 }
 
 #[cfg(any(target_os = "linux", all(test, unix)))]
@@ -153,38 +153,29 @@ async fn read_command(
     use tokio::io::AsyncWriteExt;
 
     let result = tokio::time::timeout_at(deadline.into(), async {
-        let stdin = child
-            .stdin
-            .as_mut()
-            .ok_or("clipboard reader has no input")?;
+        let stdin = child.stdin.as_mut().ok_or("剪贴板读取程序没有输入管道")?;
         stdin
             .write_all(b"\n")
             .await
-            .map_err(|_| "could not start clipboard read")?;
-        stdin
-            .flush()
-            .await
-            .map_err(|_| "could not start clipboard read")?;
-        let stdout = child
-            .stdout
-            .as_mut()
-            .ok_or("clipboard reader has no output")?;
+            .map_err(|_| "无法开始读取剪贴板")?;
+        stdin.flush().await.map_err(|_| "无法开始读取剪贴板")?;
+        let stdout = child.stdout.as_mut().ok_or("剪贴板读取程序没有输出管道")?;
         let size = stdout
             .read_u32_le()
             .await
-            .map_err(|_| "could not read clipboard text")? as usize;
+            .map_err(|_| "读取剪贴板文本失败")? as usize;
         if size > MAX_USER_INPUT_TEXT_CHARS * 4 {
-            return Err("clipboard text exceeds the message size limit");
+            return Err("剪贴板文本超过消息长度上限");
         }
         let mut bytes = vec![0; size];
         stdout
             .read_exact(&mut bytes)
             .await
-            .map_err(|_| "could not read clipboard text")?;
-        String::from_utf8(bytes).map_err(|_| "clipboard text is not UTF-8")
+            .map_err(|_| "读取剪贴板文本失败")?;
+        String::from_utf8(bytes).map_err(|_| "剪贴板文本不是 UTF-8 编码")
     })
     .await
-    .unwrap_or(Err("clipboard read timed out"));
+    .unwrap_or(Err("读取剪贴板超时"));
     validate(result.map_err(str::to_owned)?, deadline)
 }
 

@@ -182,7 +182,7 @@ pub(crate) async fn handle_event_during_device_login(
         return match change.status {
             GatewayOAuthStatus::Succeeded => Ok(true),
             GatewayOAuthStatus::Failed | GatewayOAuthStatus::NotReady => Err(io::Error::other(
-                change.error.as_deref().unwrap_or("Gateway sign-in failed"),
+                change.error.as_deref().unwrap_or("网关登录失败"),
             )),
             GatewayOAuthStatus::Started => Ok(false),
         };
@@ -193,7 +193,7 @@ pub(crate) async fn handle_event_during_device_login(
             color_eyre::eyre::eyre!(message).wrap_err(crate::onboarding::SETUP_CONNECTION_LOST),
         )),
         AppServerEvent::Lagged { .. } => Err(io::Error::other(
-            "Lost the gateway sign-in result. Restart Codex to check the connection.",
+            "未能获取网关登录结果。请重启 NaiCode 检查连接。",
         )),
         AppServerEvent::ServerRequest(request) => {
             origin

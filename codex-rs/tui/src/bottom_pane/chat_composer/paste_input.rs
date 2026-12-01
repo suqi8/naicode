@@ -316,7 +316,7 @@ impl ChatComposer {
                 Err(error) => {
                     self.draft.paste_burst.clear_after_explicit_paste();
                     self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
-                        history_cell::new_error_event(format!("Failed to paste image: {error}")),
+                        history_cell::new_error_event(format!("粘贴图片失败：{error}")),
                     )));
                     return true;
                 }

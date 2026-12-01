@@ -33,12 +33,12 @@ fn chats_range_controls_and_visible_rows() {
     for key in [KeyCode::Home, KeyCode::End, KeyCode::Enter] {
         press(&mut view, key);
         let output = screen(&mut view, /*width*/ 110, /*height*/ 24);
-        assert!(!output.contains("7d") && !output.contains("r 7/30d"));
+        assert!(!output.contains("7天") && !output.contains("r 7天/30天"));
         let visible = (1..=30)
             .filter(|index| output.contains(&format!("Chat {index:02}")))
             .collect::<Vec<_>>();
         assert!(output.contains(&format!(
-            "Showing {}–{} of 30 chats",
+            "显示第 {}–{} 个，共 30 个会话",
             visible.first().unwrap(),
             visible.last().unwrap()
         )));
@@ -48,7 +48,7 @@ fn chats_range_controls_and_visible_rows() {
     press(&mut view, KeyCode::Char('2'));
     press(&mut view, KeyCode::Char('r'));
     assert_eq!(view.ranges[view.range_group(Section::Credits) as usize], 1);
-    assert!(screen(&mut view, /*width*/ 110, /*height*/ 24).contains("r 7d/30d"));
+    assert!(screen(&mut view, /*width*/ 110, /*height*/ 24).contains("r 7天/30天"));
 }
 
 #[test]
@@ -87,15 +87,15 @@ fn chats_breakdown_ranks_nonzero_groups_and_reflows() {
         assert!(output.find("Top model").unwrap() < output.find("Small model").unwrap());
         assert!(output.find("Small model").unwrap() < output.find("Refund model").unwrap());
         assert!(!output.contains("Zero model"));
-        assert!(output.contains("-0.000004") && output.contains("Not reported"));
+        assert!(output.contains("-0.000004") && output.contains("未上报"));
         assert!(output.contains("19,350.04") && output.contains("19,134.43"));
-        assert!(output.contains("1 zero-credit group hidden · a show all"));
+        assert!(output.contains("1 个零积分分组已隐藏 · a 显示全部"));
         assert!(output.contains("Refactor billing usage"));
         screens.push(output);
     }
     press(&mut view, KeyCode::Char('a'));
     let expanded = screen(&mut view, /*width*/ 110, /*height*/ 32);
-    assert!(expanded.contains("Zero model") && expanded.contains("a hide zeros"));
+    assert!(expanded.contains("Zero model") && expanded.contains("a 隐藏零值"));
     screens.push(expanded);
     press(&mut view, KeyCode::Char('a'));
     assert!(!view.show_zero_credit_groups);
@@ -116,7 +116,7 @@ fn chats_long_title_keeps_detail_indent_and_counts_missing_estimates() {
     press(&mut view, KeyCode::Char('6'));
     press(&mut view, KeyCode::Enter);
     let output = screen(&mut view, /*width*/ 110, /*height*/ 30);
-    assert!(output.contains("2 chat estimates unavailable"));
+    assert!(output.contains("2 个会话的估算不可用"));
     insta::assert_snapshot!(output);
 }
 
@@ -160,7 +160,7 @@ fn unavailable_chat_titles_are_hidden_in_panel_and_overview() {
     view.follow_selection = true;
     let output = screen(&mut view, /*width*/ 110, /*height*/ 28);
     assert!(!output.contains("Another workspace's private title"));
-    assert!(output.contains("Chat usage unavailable"));
+    assert!(output.contains("会话用量不可用"));
 }
 
 #[test]
@@ -197,8 +197,8 @@ fn chat_help_and_zero_credit_action_follow_account_and_detail_state() {
             .collect::<Vec<_>>()
             .join("\n");
         let business = kind == models::AccountKind::Business;
-        assert_eq!(help.contains("a · show zero-credit"), business);
-        assert_eq!(help.contains("s · change chat sort metric"), !business);
+        assert_eq!(help.contains("a · 在展开的详情中显示零积分分组"), business);
+        assert_eq!(help.contains("s · 切换会话排序指标"), !business);
         press(&mut view, KeyCode::Char('a'));
         assert_eq!(view.show_zero_credit_groups, business);
         view.sections[Section::Chats].detail = None;
@@ -206,7 +206,7 @@ fn chat_help_and_zero_credit_action_follow_account_and_detail_state() {
             !view
                 .help_lines(/*width*/ 100)
                 .iter()
-                .any(|line| line.to_string().contains("a · show zero-credit"))
+                .any(|line| line.to_string().contains("a · 在展开的详情中显示零积分分组"))
         );
     }
 }

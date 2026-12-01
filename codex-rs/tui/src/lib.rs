@@ -202,6 +202,7 @@ mod npm_registry;
 pub(crate) mod onboarding;
 mod oss_selection;
 mod pager_overlay;
+mod product_palette;
 mod projectless;
 pub(crate) mod public_widgets;
 mod render;
@@ -963,7 +964,7 @@ async fn resolve_startup_resume_or_fork_cwd(
         && matches!(resume_cwd_mode, Some(ResumeCwdMode::Current))
     {
         color_eyre::eyre::bail!(
-            "`tui.resume_cwd = \"current\"` requires `--cd` when using a remote workspace"
+            "使用远程工作区时，`tui.resume_cwd = \"current\"` 需要同时指定 `--cd`"
         );
     }
     if uses_remote_workspace {
@@ -2124,6 +2125,9 @@ async fn run_ratatui_app(
     ) {
         config.startup_warnings.push(w);
     }
+    if let Some(warning) = crate::product_palette::configure(config.tui_product_accent.as_deref()) {
+        config.startup_warnings.push(warning);
+    }
 
     set_default_client_residency_requirement(config.enforce_residency.value());
     let is_first_run = config.active_project.trust_level.is_none();
@@ -2340,9 +2344,7 @@ async fn run_ratatui_app(
 )]
 fn report_restore_error(result: color_eyre::Result<()>) {
     if let Err(err) = result {
-        eprintln!(
-            "failed to restore terminal. Run `reset` or restart your terminal to recover: {err}"
-        );
+        eprintln!("恢复终端失败。请运行 `reset` 或重启终端以恢复：{err}");
     }
 }
 
@@ -2467,7 +2469,7 @@ async fn load_config_or_exit_with_fallback_cwd(
         Ok(config) => config,
         Err(err) => {
             restore_terminal_before_fatal_exit();
-            eprintln!("Error loading configuration: {err}");
+            eprintln!("加载配置出错：{err}");
             if let Some(worktree) = worktree {
                 worktree.report_startup_failure();
             }
@@ -2540,11 +2542,11 @@ async fn load_bootstrap_config_or_exit(
                 .map(ConfigLoadError::config_error);
             if let Some(config_error) = config_error {
                 eprintln!(
-                    "Error loading config.toml:\n{}",
+                    "加载 config.toml 出错：\n{}",
                     format_config_error_with_source(config_error)
                 );
             } else {
-                eprintln!("Error loading config.toml: {err}");
+                eprintln!("加载 config.toml 出错：{err}");
             }
             std::process::exit(1);
         }

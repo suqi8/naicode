@@ -64,7 +64,7 @@ impl App {
 }
 
 #[cfg(target_os = "linux")]
-const NFS_MIGRATION_WARNING: &str = "Some Codex SQLite files on NFS have permissions other than 0600. Migration preserves these permissions and requires your confirmation. Before running `codex migrate-nfs-db`, stop Codex on every host that uses these databases.";
+const NFS_MIGRATION_WARNING: &str = "NFS 上部分 NaiCode SQLite 文件的权限不是 0600。迁移会保留这些权限，需要你确认。运行 `naicode migrate-nfs-db` 之前，请先在所有使用这些数据库的主机上停止 NaiCode。";
 
 #[cfg(target_os = "linux")]
 pub(super) async fn warn_about_nfs_migration(

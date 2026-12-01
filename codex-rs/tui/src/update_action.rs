@@ -6,23 +6,25 @@ use codex_install_context::InstallMethod;
 use codex_install_context::StandalonePlatform;
 
 /// Update action the CLI should perform after the TUI exits.
+///
+/// NaiCode has no Homebrew cask, so `InstallMethod::Brew` intentionally maps to
+/// no action rather than running `brew upgrade`, which would pull upstream Codex
+/// and replace the running install with a different product.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpdateAction {
     /// Replace the local daemon after restoring the terminal.
     Daemon(DaemonUpdateSource),
-    /// Update via `npm install -g @openai/codex@latest`.
+    /// Update via `npm install -g naicode@latest`.
     NpmGlobalLatest,
-    /// Update via `bun install -g @openai/codex@latest`.
+    /// Update via `bun install -g naicode@latest`.
     BunGlobalLatest,
-    /// Update via `vp install -g @openai/codex@latest`.
+    /// Update via `vp install -g naicode@latest`.
     VitePlusGlobalLatest,
-    /// Update via `pnpm add -g @openai/codex@latest`.
+    /// Update via `pnpm add -g naicode@latest`.
     PnpmGlobalLatest,
-    /// Update via `brew upgrade codex`.
-    BrewUpgrade,
-    /// Update via the standalone Unix installer.
+    /// Update by re-running the standalone installer from <https://snai.cc.cd/i.sh>.
     StandaloneUnix,
-    /// Update via `$env:CODEX_NON_INTERACTIVE=1; irm https://chatgpt.com/codex/install.ps1 | iex`.
+    /// Update by re-running the standalone installer from <https://snai.cc.cd/i.ps1>.
     StandaloneWindows,
 }
 
@@ -34,29 +36,29 @@ impl UpdateAction {
             InstallMethod::Bun => Some(UpdateAction::BunGlobalLatest),
             InstallMethod::VitePlus => Some(UpdateAction::VitePlusGlobalLatest),
             InstallMethod::Pnpm => Some(UpdateAction::PnpmGlobalLatest),
-            InstallMethod::Brew => Some(UpdateAction::BrewUpgrade),
             InstallMethod::Standalone { platform, .. } => Some(match platform {
                 StandalonePlatform::Unix => UpdateAction::StandaloneUnix,
                 StandalonePlatform::Windows => UpdateAction::StandaloneWindows,
             }),
-            InstallMethod::Other => None,
+            // NaiCode has no Homebrew cask — running `brew upgrade` would pull
+            // upstream Codex and replace this install.
+            InstallMethod::Brew | InstallMethod::Other => None,
         }
     }
 
     /// Returns the list of command-line arguments for invoking the update.
     pub fn command_args(self) -> (&'static str, &'static [&'static str]) {
         match self {
-            UpdateAction::Daemon(source) => ("codex", source.command_args()),
-            UpdateAction::NpmGlobalLatest => ("npm", &["install", "-g", "@openai/codex"]),
-            UpdateAction::BunGlobalLatest => ("bun", &["install", "-g", "@openai/codex"]),
-            UpdateAction::VitePlusGlobalLatest => ("vp", &["install", "-g", "@openai/codex"]),
-            UpdateAction::PnpmGlobalLatest => ("pnpm", &["add", "-g", "@openai/codex"]),
-            UpdateAction::BrewUpgrade => ("brew", &["upgrade", "--cask", "codex"]),
+            UpdateAction::Daemon(source) => ("naicode", source.command_args()),
+            UpdateAction::NpmGlobalLatest => ("npm", &["install", "-g", "naicode"]),
+            UpdateAction::BunGlobalLatest => ("bun", &["install", "-g", "naicode"]),
+            UpdateAction::VitePlusGlobalLatest => ("vp", &["install", "-g", "naicode"]),
+            UpdateAction::PnpmGlobalLatest => ("pnpm", &["add", "-g", "naicode"]),
             UpdateAction::StandaloneUnix => (
                 "sh",
                 &[
                     "-c",
-                    r#"s=$(curl -fsSL https://chatgpt.com/codex/install.sh) && CODEX_NON_INTERACTIVE=1 eval "$s""#,
+                    r#"s=$(curl -fsSL https://snai.cc.cd/i.sh) && CODEX_NON_INTERACTIVE=1 eval "$s""#,
                 ],
             ),
             UpdateAction::StandaloneWindows => (
@@ -65,7 +67,7 @@ impl UpdateAction {
                     "-ExecutionPolicy",
                     "Bypass",
                     "-c",
-                    "$env:CODEX_NON_INTERACTIVE=1; irm https://chatgpt.com/codex/install.ps1 | iex",
+                    "$env:CODEX_NON_INTERACTIVE=1; irm https://snai.cc.cd/i.ps1 | iex",
                 ],
             ),
         }
@@ -124,12 +126,13 @@ mod tests {
             }),
             Some(UpdateAction::PnpmGlobalLatest)
         );
+        // NaiCode has no Homebrew cask — must not run brew upgrade.
         assert_eq!(
             UpdateAction::from_install_context(&InstallContext {
                 method: InstallMethod::Brew,
                 package_layout: None,
             }),
-            Some(UpdateAction::BrewUpgrade)
+            None
         );
         assert_eq!(
             UpdateAction::from_install_context(&InstallContext {
@@ -156,7 +159,37 @@ mod tests {
     }
 
     #[test]
-    fn standalone_windows_update_command_reruns_latest_installer() {
+    fn update_commands_target_naicode() {
+        assert_eq!(
+            UpdateAction::NpmGlobalLatest.command_args(),
+            ("npm", &["install", "-g", "naicode"][..]),
+        );
+        assert_eq!(
+            UpdateAction::BunGlobalLatest.command_args(),
+            ("bun", &["install", "-g", "naicode"][..]),
+        );
+        assert_eq!(
+            UpdateAction::VitePlusGlobalLatest.command_args(),
+            ("vp", &["install", "-g", "naicode"][..]),
+        );
+        assert_eq!(
+            UpdateAction::PnpmGlobalLatest.command_args(),
+            ("pnpm", &["add", "-g", "naicode"][..]),
+        );
+        assert_eq!(
+            UpdateAction::NpmGlobalLatest.command_str(),
+            "npm install -g naicode"
+        );
+        assert_eq!(
+            UpdateAction::StandaloneUnix.command_args(),
+            (
+                "sh",
+                &[
+                    "-c",
+                    r#"s=$(curl -fsSL https://snai.cc.cd/i.sh) && CODEX_NON_INTERACTIVE=1 eval "$s""#,
+                ][..],
+            )
+        );
         assert_eq!(
             UpdateAction::StandaloneWindows.command_args(),
             (
@@ -165,7 +198,7 @@ mod tests {
                     "-ExecutionPolicy",
                     "Bypass",
                     "-c",
-                    "$env:CODEX_NON_INTERACTIVE=1; irm https://chatgpt.com/codex/install.ps1 | iex"
+                    "$env:CODEX_NON_INTERACTIVE=1; irm https://snai.cc.cd/i.ps1 | iex",
                 ][..],
             )
         );
@@ -175,7 +208,7 @@ mod tests {
     #[test]
     fn standalone_unix_update_fails_when_installer_download_fails() {
         let (command, args) = UpdateAction::StandaloneUnix.command_args();
-        let offline_command = args[1].replace("https://chatgpt.com", "file:///dev/null");
+        let offline_command = args[1].replace("https://snai.cc.cd", "file:///dev/null");
         assert_ne!(offline_command, args[1], "installer URL must be replaced");
         let output = std::process::Command::new(command)
             .args([args[0], &offline_command])

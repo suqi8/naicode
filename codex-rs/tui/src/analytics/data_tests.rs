@@ -7,7 +7,7 @@ use pretty_assertions::assert_eq;
 async fn completed_loads_publish_data_unavailability_and_errors() {
     for (result, expected) in [
         (Ok(Some(7)), (Some(7), None)),
-        (Ok(None), (None, Some("No history has been reported."))),
+        (Ok(None), (None, Some("暂无历史记录。"))),
         (
             Err("temporary failure".to_string()),
             (None, Some("temporary failure")),
@@ -54,7 +54,7 @@ async fn panicking_loads_request_a_frame_and_report_interruption() {
     load.poll();
     assert_eq!(
         load.message(),
-        Some("Request interrupted. Press R to retry.")
+        Some("请求中断，按 R 重试。")
     );
 }
 
@@ -70,7 +70,7 @@ fn rpc_errors_do_not_expose_server_diagnostics() {
     };
     assert_eq!(
         super::error(error),
-        "Couldn't load analytics. Press R to retry."
+        "无法加载统计数据，按 R 重试。"
     );
 }
 
@@ -92,7 +92,7 @@ async fn extended_chat_load_budget_still_times_out_and_can_be_cancelled() {
     tokio::time::advance(std::time::Duration::from_secs(/*secs*/ 60)).await;
     assert!(cancelled_rx.await.is_err());
     load.poll();
-    assert_eq!(load.message(), Some("Request timed out. Press R to retry."));
+    assert_eq!(load.message(), Some("请求超时，按 R 重试。"));
 }
 
 #[test]

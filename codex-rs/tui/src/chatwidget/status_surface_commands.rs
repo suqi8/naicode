@@ -78,11 +78,11 @@ fn parse_terminal_title_command(
     let items = args
         .positionals
         .iter()
-        .map(|item| parse_item(item, "terminal-title", "/title", preview_data))
+        .map(|item| parse_item(item, "终端标题", "/title", preview_data))
         .collect::<Result<Vec<_>, _>>()?;
     let clear = args.has_switch("--clear");
     if clear && !items.is_empty() {
-        return Err("Cannot combine --clear with terminal-title items.".into());
+        return Err("--clear 不能与终端标题项同时使用。".into());
     }
     Ok(if clear { Vec::new() } else { items })
 }
@@ -95,7 +95,7 @@ fn parse_status_line_command(
     let items = args
         .positionals
         .iter()
-        .map(|item| parse_item(item, "status-line", "/statusline", preview_data))
+        .map(|item| parse_item(item, "状态栏", "/statusline", preview_data))
         .collect::<Result<Vec<_>, _>>()?;
     Ok(StatusLineCommand {
         items: status_line_items(items, args.has_switch("--clear"))?,
@@ -108,7 +108,7 @@ fn status_line_items(
     clear: bool,
 ) -> Result<Option<Vec<StatusLineItem>>, String> {
     if clear && !items.is_empty() {
-        return Err("Cannot combine --clear with status-line items.".into());
+        return Err("--clear 不能与状态栏项同时使用。".into());
     }
     Ok(if clear {
         Some(Vec::new())
@@ -145,16 +145,16 @@ where
         (false, true) => weekly_id,
         (true, true) => {
             return Err(format!(
-                "Ambiguous {surface} item '{token}'. Use '{five_hour_id}' or '{weekly_id}'."
+                "{surface}项「{token}」有歧义，请使用 '{five_hour_id}' 或 '{weekly_id}'。"
             ));
         }
         (false, false) => {
             return Err(format!(
-                "Unknown {surface} item '{token}'. Use {command} to see available items."
+                "未知的{surface}项「{token}」。使用 {command} 查看可用项。"
             ));
         }
     };
     id.parse().map_err(|_| {
-        format!("Unknown {surface} item '{token}'. Use {command} to see available items.")
+        format!("未知的{surface}项「{token}」。使用 {command} 查看可用项。")
     })
 }

@@ -12,25 +12,25 @@ impl AnalyticsView {
         let pair = |a, b| format!("{}/{}", self.hint(a), self.hint(b));
         let mut actions = Vec::new();
         if self.show_help {
-            actions.push((self.hint(ListAction::Cancel), "back"));
+            actions.push((self.hint(ListAction::Cancel), "返回"));
         } else if !self.zoomed {
-            actions.push((self.hint(ListAction::Accept), "focus"));
-            actions.push(("tab".into(), "card"));
+            actions.push((self.hint(ListAction::Accept), "聚焦"));
+            actions.push(("tab".into(), "卡片"));
         } else {
             match self.section {
                 Section::Summary => {}
                 Section::Plan => {
-                    actions.push((pair(ListAction::MoveUp, ListAction::MoveDown), "period"));
+                    actions.push((pair(ListAction::MoveUp, ListAction::MoveDown), "周期"));
                 }
                 Section::Chats => {
-                    actions.push((pair(ListAction::MoveUp, ListAction::MoveDown), "row"));
+                    actions.push((pair(ListAction::MoveUp, ListAction::MoveDown), "行"));
                 }
                 Section::Usage
                 | Section::Credits
                 | Section::Activity
                 | Section::Plugins
                 | Section::Skills => {
-                    actions.push((pair(ListAction::MoveLeft, ListAction::MoveRight), "day"));
+                    actions.push((pair(ListAction::MoveLeft, ListAction::MoveRight), "日期"));
                 }
             }
             let plan_details = self.section == Section::Plan
@@ -46,19 +46,19 @@ impl AnalyticsView {
                 || self.day_has_details(self.section, self.sections[self.section].cursor)
                 || (self.section == Section::Chats && self.chat_has_details())
             {
-                actions.push((self.hint(ListAction::Accept), "details"));
+                actions.push((self.hint(ListAction::Accept), "详情"));
             }
         }
         if scrollable {
-            actions.push((pair(ListAction::PageUp, ListAction::PageDown), "scroll"));
+            actions.push((pair(ListAction::PageUp, ListAction::PageDown), "滚动"));
         }
         if !self.show_help {
-            actions.push((self.hint(ListAction::Cancel), "back"));
+            actions.push((self.hint(ListAction::Cancel), "返回"));
         }
         let mut navigation = if self.show_help {
-            vec![("?".into(), "close help")]
+            vec![("?".into(), "关闭帮助")]
         } else if self.visible_sections().is_empty() {
-            vec![("R".into(), "retry")]
+            vec![("R".into(), "重试")]
         } else {
             vec![
                 (
@@ -67,20 +67,20 @@ impl AnalyticsView {
                     } else {
                         "tab".into()
                     },
-                    "report",
+                    "报告",
                 ),
                 (
                     "z".into(),
                     if !self.zoomed {
-                        "focus"
+                        "聚焦"
                     } else if width < 50 {
-                        "all"
+                        "总览"
                     } else {
-                        "dashboard"
+                        "仪表盘"
                     },
                 ),
-                ("?".into(), if width < 50 { "" } else { "help" }),
-                ("R".into(), "refresh"),
+                ("?".into(), if width < 50 { "" } else { "帮助" }),
+                ("R".into(), "刷新"),
             ]
         };
         if !self.help_shortcut_available() {

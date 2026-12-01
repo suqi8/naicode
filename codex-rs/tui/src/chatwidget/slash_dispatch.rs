@@ -34,12 +34,11 @@ struct PreparedSlashCommandArgs {
     source: SlashCommandDispatchSource,
 }
 
-const SIDE_STARTING_CONTEXT_LABEL: &str = "Side starting...";
-const SIDE_SLASH_COMMAND_UNAVAILABLE_HINT: &str =
-    "Press Ctrl+C to return to the main thread first.";
-const GOAL_USAGE_HINT: &str = "Example: /goal improve benchmark coverage";
-const RAW_USAGE: &str = "Usage: /raw [on|off]";
-const USAGE_CHATGPT_LOGIN_REQUIRED: &str = "Sign in with ChatGPT to use /usage.";
+const SIDE_STARTING_CONTEXT_LABEL: &str = "侧边对话启动中...";
+const SIDE_SLASH_COMMAND_UNAVAILABLE_HINT: &str = "请先按 Ctrl+C 返回主线程。";
+const GOAL_USAGE_HINT: &str = "示例：/goal improve benchmark coverage";
+const RAW_USAGE: &str = "用法：/raw [on|off]";
+const USAGE_CHATGPT_LOGIN_REQUIRED: &str = "当前登录方式不支持 /usage。";
 
 impl ChatWidget {
     /// Dispatch a bare slash command and record its staged local-history entry.
@@ -59,7 +58,7 @@ impl ChatWidget {
         self.transcript.last_status_copy_targets = None;
         if self.active_side_conversation {
             self.add_error_message(format!(
-                "'/{}' is unavailable in side conversations. {SIDE_SLASH_COMMAND_UNAVAILABLE_HINT}",
+                "“/{}” 在侧边对话中不可用。{SIDE_SLASH_COMMAND_UNAVAILABLE_HINT}",
                 command.name
             ));
             self.bottom_pane.drain_pending_submission_state();
@@ -88,8 +87,8 @@ impl ChatWidget {
     fn apply_plan_slash_command(&mut self) -> bool {
         if !self.collaboration_modes_enabled() {
             self.add_info_message(
-                "Collaboration modes are disabled.".to_string(),
-                Some("Enable collaboration modes to use /plan.".to_string()),
+                "协作模式已禁用。".to_string(),
+                Some("启用协作模式后才能使用 /plan。".to_string()),
             );
             return false;
         }
@@ -97,10 +96,7 @@ impl ChatWidget {
             self.set_collaboration_mask_from_user_action(mask);
             true
         } else {
-            self.add_info_message(
-                "Plan mode unavailable right now.".to_string(),
-                /*hint*/ None,
-            );
+            self.add_info_message("Plan 模式目前不可用。".to_string(), /*hint*/ None);
             false
         }
     }
@@ -130,9 +126,7 @@ impl ChatWidget {
     fn request_empty_side_conversation(&mut self, cmd: SlashCommand) {
         let Some(parent_thread_id) = self.thread_id else {
             let command = cmd.command();
-            self.add_error_message(format!(
-                "'/{command}' is unavailable before the session starts."
-            ));
+            self.add_error_message(format!("“/{command}” 在会话开始前不可用。"));
             return;
         };
 
@@ -186,10 +180,7 @@ impl ChatWidget {
             return;
         }
         if self.slash_command_blocked_by_active_task(cmd, source) {
-            let message = format!(
-                "'/{}' is disabled while a task is in progress.",
-                cmd.command()
-            );
+            let message = format!("任务进行中时，“/{}” 已被禁用。", cmd.command());
             self.add_to_history(history_cell::new_error_event(message));
             // Retain attachments when the composer has deferred consuming the draft.
             if self.bottom_pane.composer_text().is_empty() {
@@ -212,26 +203,26 @@ impl ChatWidget {
                 }
                 if !self.daybreak_enabled {
                     if !self.daybreak_account_eligible() {
-                        self.add_error_message("Daybreak requires the OpenAI provider with either ChatGPT sign-in or an API key with Daybreak support enabled.".into());
+                        self.add_error_message("Daybreak 需要使用已开启 Daybreak 支持的提供方。".into());
                         return;
                     }
                     if !crate::daybreak::available(&self.model_catalog.models) {
                         if crate::daybreak::availability(&self.model_catalog.models) == Some(false)
                         {
                             self.add_info_message(
-                                "Daybreak is not available for this account. Apply at https://openai.com/form/enterprise-trusted-access-for-cyber/. Learn more at https://help.openai.com/en/articles/20001326.".into(),
+                                "当前账户无法使用 Daybreak。".into(),
                                 /*hint*/ None,
                             );
                         } else {
-                            self.add_error_message("Daybreak availability could not be determined from the connected host's model catalog.".into());
+                            self.add_error_message(
+                                "无法从所连接主机的模型目录判断 Daybreak 是否可用。".into(),
+                            );
                         }
                         return;
                     }
                 }
                 let Some(thread_id) = self.thread_id else {
-                    self.add_error_message(
-                        "Daybreak is unavailable until the thread starts.".into(),
-                    );
+                    self.add_error_message("会话线程启动前无法使用 Daybreak。".into());
                     return;
                 };
                 self.app_event_tx.send(AppEvent::PersistDaybreakSelection {
@@ -247,26 +238,26 @@ impl ChatWidget {
             }
             SlashCommand::Archive => {
                 self.bottom_pane.show_selection_view(SelectionViewParams {
-                    title: Some("Archive this session?".to_string()),
+                    title: Some("归档此会话？".to_string()),
                     subtitle: Some(
                         if self.bottom_pane.is_task_running() {
-                            "This will stop the current turn and archive the session."
+                            "这将停止当前轮次并归档此会话。"
                         } else {
-                            "Are you sure? This will archive the current session"
+                            "确定要归档当前会话吗？"
                         }
                         .to_string(),
                     ),
                     footer_hint: Some(standard_popup_hint_line()),
                     items: vec![
                         SelectionItem {
-                            name: "No, don't archive".to_string(),
-                            description: Some("Return to the current session".to_string()),
+                            name: "否，不归档".to_string(),
+                            description: Some("返回当前会话".to_string()),
                             dismiss_on_select: true,
                             ..Default::default()
                         },
                         SelectionItem {
-                            name: "Yes, archive".to_string(),
-                            description: Some("Archive this session now".to_string()),
+                            name: "是，归档".to_string(),
+                            description: Some("立即归档此会话".to_string()),
                             actions: vec![Box::new(|tx| {
                                 tx.send(AppEvent::ArchiveCurrentThread);
                             })],
@@ -280,22 +271,19 @@ impl ChatWidget {
             }
             SlashCommand::Delete => {
                 self.bottom_pane.show_selection_view(SelectionViewParams {
-                    title: Some("Delete this session?".to_string()),
-                    subtitle: Some(
-                        "Also deletes subagents and saved side chats. Cannot be undone."
-                            .to_string(),
-                    ),
+                    title: Some("删除此会话？".to_string()),
+                    subtitle: Some("子代理和已保存的旁支对话也会一并删除，且无法撤销。".to_string()),
                     footer_hint: Some(standard_popup_hint_line()),
                     items: vec![
                         SelectionItem {
-                            name: "No, keep this session".to_string(),
-                            description: Some("Return to the current session".to_string()),
+                            name: "否，保留此会话".to_string(),
+                            description: Some("返回当前会话".to_string()),
                             dismiss_on_select: true,
                             ..Default::default()
                         },
                         SelectionItem {
-                            name: "Yes, delete and return to command center".to_string(),
-                            description: Some("Permanently delete this session now".to_string()),
+                            name: "是，删除并返回指挥中心".to_string(),
+                            description: Some("立即永久删除此会话".to_string()),
                             actions: vec![Box::new(|tx| {
                                 tx.send(AppEvent::DeleteCurrentThread);
                             })],
@@ -321,9 +309,7 @@ impl ChatWidget {
             }
             SlashCommand::App => {
                 let Some(thread_id) = self.thread_id else {
-                    self.add_error_message(
-                        "Session is still starting; try /app again in a moment.".to_string(),
-                    );
+                    self.add_error_message("会话仍在启动中；请稍后再试 /app。".to_string());
                     return;
                 };
                 self.app_event_tx
@@ -354,9 +340,7 @@ impl ChatWidget {
             }
             SlashCommand::Recap => {
                 let Some(thread_id) = self.thread_id else {
-                    self.add_error_message(
-                        "Session is still starting; try /recap again in a moment.".to_string(),
-                    );
+                    self.add_error_message("会话仍在启动中；请稍后再试 /recap。".to_string());
                     return;
                 };
                 self.app_event_tx
@@ -374,8 +358,11 @@ impl ChatWidget {
                 self.show_rename_prompt();
             }
             SlashCommand::Model => {
-                self.open_model_popup();
-                self.defer_input_until_settings_applied();
+                // naicode：直接进酸奶中转站的分组/模型选择器；自动分组时只选模型。
+                self.open_relay_group_popup();
+            }
+            SlashCommand::Relay => {
+                self.open_relay_routing_popup();
             }
             SlashCommand::Presets => {
                 self.open_quick_dial_menu();
@@ -440,9 +427,7 @@ impl ChatWidget {
                     else {
                         // Avoid panicking in interactive UI; treat this as a recoverable
                         // internal error.
-                        self.add_error_message(
-                            "Internal error: missing the 'auto' approval preset.".to_string(),
-                        );
+                        self.add_error_message("内部错误：缺少 'auto' 审批预设。".to_string());
                         return;
                     };
 
@@ -512,14 +497,13 @@ impl ChatWidget {
                                     if is_git_repo {
                                         diff_text
                                     } else {
-                                        "`/diff` — _not inside a git repository_".to_string()
+                                        "`/diff` — _不在 git 仓库内_".to_string()
                                     }
                                 }
-                                Err(e) => format!("Failed to compute diff: {e}"),
+                                Err(e) => format!("计算 diff 失败：{e}"),
                             }
                         }
-                        None => "Failed to compute diff: workspace command runner unavailable"
-                            .to_string(),
+                        None => "计算 diff 失败：工作区命令运行器不可用".to_string(),
                     };
                     tx.send(AppEvent::DiffResult(cwd, text));
                 });
@@ -563,7 +547,7 @@ impl ChatWidget {
             SlashCommand::Pwd => {
                 self.add_info_message(
                     format!(
-                        "Current working directory: {}",
+                        "当前工作目录：{}",
                         self.session_cwd().inferred_native_path_string()
                     ),
                     /*hint*/ None,
@@ -622,14 +606,11 @@ impl ChatWidget {
             SlashCommand::Rollout => {
                 if let Some(path) = self.rollout_path() {
                     self.add_info_message(
-                        format!("Current rollout path: {}", path.display()),
+                        format!("当前 rollout 路径：{}", path.display()),
                         /*hint*/ None,
                     );
                 } else {
-                    self.add_info_message(
-                        "Rollout path is not available yet.".to_string(),
-                        /*hint*/ None,
-                    );
+                    self.add_info_message("rollout 路径尚不可用。".to_string(), /*hint*/ None);
                 }
             }
             SlashCommand::TestApproval => {
@@ -691,10 +672,7 @@ impl ChatWidget {
             return;
         }
         if self.slash_command_blocked_by_active_task(cmd, SlashCommandDispatchSource::Live) {
-            let message = format!(
-                "'/{}' is disabled while a task is in progress.",
-                cmd.command()
-            );
+            let message = format!("任务进行中时，“/{}” 已被禁用。", cmd.command());
             self.add_to_history(history_cell::new_error_event(message));
             self.request_redraw();
             return;
@@ -812,9 +790,9 @@ impl ChatWidget {
             return;
         }
         match cmd {
-            SlashCommand::Rc => self.add_error_message(
-                "Open /rc and choose Disable to turn off remote control.".into(),
-            ),
+            SlashCommand::Rc => {
+                self.add_error_message("请打开 /rc 菜单来关闭远程控制。".into());
+            }
             SlashCommand::Model if !trimmed.is_empty() => {
                 self.handle_model_command_args(trimmed);
                 self.app_event_tx.send(AppEvent::SettingsSelectionClosed);
@@ -848,7 +826,7 @@ impl ChatWidget {
             }
             SlashCommand::Cd => self.request_working_directory_change(trimmed),
             SlashCommand::Pwd => {
-                self.add_error_message("Usage: /pwd".to_string());
+                self.add_error_message("用法：/pwd".to_string());
             }
             SlashCommand::Usage => {
                 if self.ensure_usage_command_available() {
@@ -857,7 +835,7 @@ impl ChatWidget {
                             .app_event_tx
                             .send(AppEvent::OpenAnalytics { view: Some(view) }),
                         None => self.add_error_message(
-                            "Usage: /usage [daily|weekly|cumulative]".to_string(),
+                            "用法：/usage [daily|weekly|cumulative]".to_string(),
                         ),
                     }
                 }
@@ -872,7 +850,7 @@ impl ChatWidget {
                     thread_id: self.thread_id(),
                     control: crate::app_event::VoiceControl::Stop,
                 }),
-                _ => self.add_error_message("Usage: /voice [settings|mute|stop]".to_string()),
+                _ => self.add_error_message("用法：/voice [settings|mute|stop]".to_string()),
             },
             SlashCommand::Ide => {
                 self.handle_ide_command_args(trimmed);
@@ -901,7 +879,7 @@ impl ChatWidget {
                             };
                             if args.positionals.is_empty() {
                                 self.add_error_message(
-                                    "Usage: /mcp login <name> [--environment <id>]".to_string(),
+                                    "用法：/mcp login <name> [--environment <id>]".to_string(),
                                 );
                                 return;
                             }
@@ -918,13 +896,11 @@ impl ChatWidget {
                             thread_id,
                         });
                     } else {
-                        self.add_error_message(
-                            "MCP sign-in requires an active session.".to_string(),
-                        );
+                        self.add_error_message("MCP 登录需要一个活动会话。".to_string());
                     }
                 } else {
                     self.add_error_message(
-                        "Usage: /mcp [verbose | login <name> [--environment <id>]]".to_string(),
+                        "用法：/mcp [verbose | login <name> [--environment <id>]]".to_string(),
                     );
                 }
             }
@@ -937,13 +913,11 @@ impl ChatWidget {
                     ) {
                         Ok(runtime_keymap) => self.open_keymap_debug(&runtime_keymap),
                         Err(err) => {
-                            self.add_error_message(format!(
-                                "Invalid `tui.keymap` configuration: {err}"
-                            ));
+                            self.add_error_message(format!("无效的 `tui.keymap` 配置：{err}"));
                         }
                     }
                 }
-                _ => self.add_error_message("Usage: /keymap [debug]".to_string()),
+                _ => self.add_error_message("用法：/keymap [debug]".to_string()),
             },
             SlashCommand::Raw => match trimmed.to_ascii_lowercase().as_str() {
                 "on" => {
@@ -963,7 +937,7 @@ impl ChatWidget {
                 self.session_telemetry
                     .counter("codex.thread.rename", /*inc*/ 1, &[]);
                 let Some(name) = normalize_thread_name(&args) else {
-                    self.add_error_message("Thread name cannot be empty.".to_string());
+                    self.add_error_message("线程名称不能为空。".to_string());
                     return;
                 };
                 self.app_event_tx.set_thread_name(name);
@@ -1017,7 +991,7 @@ impl ChatWidget {
                     self.reasoning_buffer.clear();
                     self.reasoning_header = None;
                     self.reasoning_summary_parts.clear();
-                    self.set_status_header(String::from("Working"));
+                    self.set_status_header(String::from("工作中"));
                     self.submit_user_message_with_shell_escape_policy(
                         user_message,
                         ShellEscapePolicy::Disallow,
@@ -1060,9 +1034,7 @@ impl ChatWidget {
                     let Some(thread_id) = self.thread_id else {
                         self.add_info_message(
                             GOAL_USAGE.to_string(),
-                            Some(
-                                "The session must start before you can change a goal.".to_string(),
-                            ),
+                            Some("会话必须先启动，才能更改目标。".to_string()),
                         );
                         if source == SlashCommandDispatchSource::Live {
                             self.clear_live_goal_submission();
@@ -1120,7 +1092,7 @@ impl ChatWidget {
                     } else {
                         self.add_info_message(
                             GOAL_USAGE.to_string(),
-                            Some("The session must start before you can set a goal.".to_string()),
+                            Some("会话必须先启动，才能设置目标。".to_string()),
                         );
                     }
                     return;
@@ -1139,9 +1111,7 @@ impl ChatWidget {
             SlashCommand::Side | SlashCommand::Btw if !trimmed.is_empty() => {
                 let Some(parent_thread_id) = self.thread_id else {
                     let command = cmd.command();
-                    self.add_error_message(format!(
-                        "'/{command}' is unavailable before the session starts."
-                    ));
+                    self.add_error_message(format!("“/{command}” 在会话开始前不可用。"));
                     return;
                 };
                 let user_message = self.prepared_inline_user_message(
@@ -1224,9 +1194,7 @@ impl ChatWidget {
             find_slash_command(name, self.builtin_command_flags(), &service_tier_commands)
         else {
             self.add_info_message(
-                format!(
-                    r#"Unrecognized command '/{name}'. Type "/" for a list of supported commands."#
-                ),
+                format!(r#"无法识别的命令 "/{name}"。输入 "/" 查看支持的命令列表。"#),
                 /*hint*/ None,
             );
             return QueueDrain::Continue;
@@ -1377,6 +1345,7 @@ impl ChatWidget {
             | SlashCommand::Compact
             | SlashCommand::Review
             | SlashCommand::Model
+            | SlashCommand::Relay
             | SlashCommand::Presets
             | SlashCommand::Plan
             | SlashCommand::Goal
@@ -1411,7 +1380,7 @@ impl ChatWidget {
             return true;
         }
         self.add_error_message(format!(
-            "'/{}' is unavailable in side conversations. {SIDE_SLASH_COMMAND_UNAVAILABLE_HINT}",
+            "“/{}” 在侧边对话中不可用。{SIDE_SLASH_COMMAND_UNAVAILABLE_HINT}",
             cmd.command()
         ));
         if !cmd.requires_dispatch_validation() {
@@ -1426,9 +1395,7 @@ impl ChatWidget {
         }
 
         let command = cmd.command();
-        self.add_error_message(format!(
-            "'/{command}' is unavailable while code review is running."
-        ));
+        self.add_error_message(format!("“/{command}” 在代码审查运行期间不可用。"));
         self.bottom_pane.drain_pending_submission_state();
         false
     }

@@ -15,8 +15,9 @@ fn junction_name_for_path(path: &Path) -> String {
 }
 
 fn junction_root_for_userprofile(userprofile: &str) -> PathBuf {
+    // naicode: CODEX_HOME defaults to `~/.naicode`, not upstream's `~/.codex`.
     PathBuf::from(userprofile)
-        .join(".codex")
+        .join(".naicode")
         .join(".sandbox")
         .join("cwd")
 }

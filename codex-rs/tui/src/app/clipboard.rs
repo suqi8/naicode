@@ -34,13 +34,13 @@ impl App {
                 // Finish paste before the next key, but never wait on the copy worker's lock.
                 if tui.clipboard.is_busy() || self.pending_right_click_paste.is_some() {
                     self.chat_widget
-                        .add_info_message("Clipboard busy; try again".into(), /*hint*/ None);
+                        .add_info_message("剪贴板忙，请重试".into(), /*hint*/ None);
                 } else {
                     match self.chat_widget.paste_image(context, text_fallback) {
                         Ok(()) => {}
                         Err(err) if text_fallback.is_some() && err.allows_text_fallback() => {
                             let image_error = matches!(err, PasteImageError::ImageReadFailed(_))
-                                .then(|| format!("Failed to paste image: {err}"));
+                                .then(|| format!("粘贴图片失败：{err}"));
                             self.start_clipboard_text_paste(
                                 tui,
                                 PasteSource::Clipboard,
@@ -51,7 +51,7 @@ impl App {
                         Err(err) => {
                             tracing::warn!("failed to paste image: {err}");
                             self.chat_widget
-                                .add_error_message(format!("Failed to paste image: {err}"));
+                                .add_error_message(format!("粘贴图片失败：{err}"));
                         }
                     }
                 }

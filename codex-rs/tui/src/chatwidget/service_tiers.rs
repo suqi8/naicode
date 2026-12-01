@@ -61,7 +61,7 @@ impl ChatWidget {
                 });
             } else {
                 self.add_error_message(
-                    "Open the Cloud conversation before choosing a speed.".into(),
+                    "请先打开 Cloud 会话，再选择速度。".into(),
                 );
             }
             return;

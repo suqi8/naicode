@@ -18,7 +18,7 @@ fn web_search_action_detail(action: &WebSearchAction) -> String {
             pattern.as_deref().filter(|pattern| !pattern.is_empty()),
             url.as_deref().filter(|url| !url.is_empty()),
         ) {
-            (Some(pattern), Some(url)) => format!("'{pattern}' in {url}"),
+            (Some(pattern), Some(url)) => format!("'{pattern}' 位于 {url}"),
             (Some(pattern), None) => format!("'{pattern}'"),
             (None, Some(url)) => url.to_string(),
             (None, None) => String::new(),
@@ -85,10 +85,10 @@ impl WebSearchCell {
         let (header, separator) = match (&self.action, self.completed) {
             (Some(WebSearchAction::OpenPage { .. }), completed) => (
                 match (completed, detail.is_empty()) {
-                    (true, true) => "Opened page",
-                    (true, false) => "Opened",
-                    (false, true) => "Opening page",
-                    (false, false) => "Opening",
+                    (true, true) => "已打开页面",
+                    (true, false) => "已打开",
+                    (false, true) => "正在打开页面",
+                    (false, false) => "正在打开",
                 },
                 " ",
             ),
@@ -96,24 +96,24 @@ impl WebSearchCell {
                 let has_pattern = pattern.as_ref().is_some_and(|pattern| !pattern.is_empty());
                 (
                     match (completed, has_pattern) {
-                        (true, true) => "Searched for",
-                        (true, false) => "Searched page",
-                        (false, true) => "Searching for",
-                        (false, false) => "Searching page",
+                        (true, true) => "已查找",
+                        (true, false) => "已搜索页面",
+                        (false, true) => "正在查找",
+                        (false, false) => "正在搜索页面",
                     },
                     " ",
                 )
             }
             (None | Some(WebSearchAction::Other), false) if detail.is_empty() => {
-                ("Browsing the web", " ")
+                ("正在浏览网页", " ")
             }
             (Some(WebSearchAction::Search { .. } | WebSearchAction::Other) | None, completed) => (
                 if completed {
-                    "Searched the web"
+                    "已搜索网页"
                 } else {
-                    "Searching the web"
+                    "正在搜索网页"
                 },
-                " for ",
+                "：",
             ),
         };
         let mut line = Line::from(header.bold());
@@ -127,6 +127,17 @@ impl WebSearchCell {
 impl HistoryCell for WebSearchCell {
     fn tool_call_labels(&self) -> Vec<String> {
         vec![self.summary().to_string()]
+    }
+
+    fn last_tool_call_is_search(&self) -> bool {
+        match &self.action {
+            Some(WebSearchAction::OpenPage { .. }) => false,
+            Some(WebSearchAction::Search { .. } | WebSearchAction::FindInPage { .. }) => true,
+            // An unknown action without details is still browsing, not searching.
+            Some(WebSearchAction::Other) | None => {
+                self.completed || !web_search_detail(self.action.as_ref(), &self.query).is_empty()
+            }
+        }
     }
 
     fn display_lines(&self, width: u16) -> Vec<Line<'static>> {

@@ -30,7 +30,7 @@ async fn agents_navigation_opens_the_command_center_on_every_target() -> Result<
         let composer = render_bottom_popup(&app.chat_widget, /*width*/ 96);
         let footer = composer.lines().last().expect("composer footer").trim();
         insta::allow_duplicates! {
-            insta::assert_snapshot!(normalize_snapshot_paths(footer), @"← for agents · ? for shortcuts");
+            insta::assert_snapshot!(normalize_snapshot_paths(footer), @"← 查看代理 · ? 查看快捷键");
         }
         app.handle_tui_event(
             &mut tui,
@@ -106,7 +106,7 @@ async fn externally_archived_thread_keeps_advertised_agents_navigation() -> Resu
             .await?;
     }
     assert_eq!(app.chat_widget.composer_text_with_pending(), "ab");
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("command center"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("指挥中心"));
     app.handle_tui_event(
         &mut tui,
         &mut app_server,
@@ -149,7 +149,7 @@ async fn provider_error_opens_command_center_with_left() -> Result<()> {
         let mut app_server = start_config_write_test_app_server(&app).await?;
         let mut tui = crate::tui::test_support::make_test_tui()?;
         tui.set_owned_screen(/*owned*/ true)?;
-        assert!(render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("← command center"));
+        assert!(render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("← 指挥中心"));
 
         app.handle_tui_event(
             &mut tui,

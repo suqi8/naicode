@@ -91,7 +91,7 @@ async fn losing_the_connection_during_device_login_explains_how_to_recover()
         super::handle_event_during_device_login(&prompt, event.event, &session.request_handle())
             .await
             .expect_err("sign-in should stop when the connection closes");
-    insta::assert_snapshot!(error.to_string(), @"Codex lost its connection during setup. Restart Codex to continue.");
+    insta::assert_snapshot!(error.to_string(), @"NaiCode 在设置过程中与服务断开了连接。请重启 NaiCode 后继续。");
     Ok(())
 }
 

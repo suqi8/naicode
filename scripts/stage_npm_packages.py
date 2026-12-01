@@ -18,15 +18,14 @@ from typing import Sequence
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BUILD_SCRIPT = REPO_ROOT / "codex-cli" / "scripts" / "build_npm_package.py"
-WORKFLOW_NAME = ".github/workflows/rust-release.yml"
-GITHUB_REPO = "openai/codex"
+WORKFLOW_NAME = ".github/workflows/naicode-release.yml"
+GITHUB_REPO = "suqi8/naicode"
 BINARY_TARGETS = (
     "x86_64-unknown-linux-musl",
     "aarch64-unknown-linux-musl",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
-    "aarch64-pc-windows-msvc",
 )
 
 _SPEC = importlib.util.spec_from_file_location("codex_build_npm_package", BUILD_SCRIPT)
@@ -35,8 +34,19 @@ if _SPEC is None or _SPEC.loader is None:
 _BUILD_MODULE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_BUILD_MODULE)
 PACKAGE_NATIVE_COMPONENTS = getattr(_BUILD_MODULE, "PACKAGE_NATIVE_COMPONENTS", {})
-PACKAGE_EXPANSIONS = getattr(_BUILD_MODULE, "PACKAGE_EXPANSIONS", {})
-CODEX_PLATFORM_PACKAGES = getattr(_BUILD_MODULE, "CODEX_PLATFORM_PACKAGES", {})
+_all_platform_packages = getattr(_BUILD_MODULE, "CODEX_PLATFORM_PACKAGES", {})
+_supported_targets = set(BINARY_TARGETS)
+_BUILD_MODULE.CODEX_PLATFORM_PACKAGES = {
+    name: config
+    for name, config in _all_platform_packages.items()
+    if config["target_triple"] in _supported_targets
+}
+_BUILD_MODULE.PACKAGE_EXPANSIONS = {
+    **getattr(_BUILD_MODULE, "PACKAGE_EXPANSIONS", {}),
+    "codex": ["codex", *_BUILD_MODULE.CODEX_PLATFORM_PACKAGES],
+}
+PACKAGE_EXPANSIONS = _BUILD_MODULE.PACKAGE_EXPANSIONS
+CODEX_PLATFORM_PACKAGES = _BUILD_MODULE.CODEX_PLATFORM_PACKAGES
 CODEX_PACKAGE_COMPONENT = getattr(
     _BUILD_MODULE, "CODEX_PACKAGE_COMPONENT", "codex-package"
 )
@@ -360,6 +370,12 @@ def install_single_codex_package_archive(
 ) -> Path:
     artifact_subdir = artifact_dir_for_target(artifacts_dir, target)
     archive_path = artifact_subdir / f"codex-package-{target}.tar.gz"
+    if not archive_path.exists():
+        versioned_archives = sorted(
+            artifact_subdir.glob(f"codex-package-*-{target}.tar.gz")
+        )
+        if len(versioned_archives) == 1:
+            archive_path = versioned_archives[0]
     if not archive_path.exists():
         raise FileNotFoundError(f"Expected package archive not found: {archive_path}")
 

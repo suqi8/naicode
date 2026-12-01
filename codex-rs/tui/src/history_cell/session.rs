@@ -3,8 +3,28 @@
 use super::*;
 use crate::line_truncation::line_width;
 use crate::line_truncation::truncate_line_with_ellipsis_if_overflow;
+use crate::product_palette;
 use crate::style::accent_color;
 use crate::width::display_width;
+
+/// NAICODE wordmark shown above the session header when the terminal is wide enough.
+pub(crate) const NAICODE_ART: &[&str] = &[
+    "                               _..._       .-'''-.                                     ",
+    "                            .-'_..._''.   '   _    \\ _______                           ",
+    "   _..._            .--.  .' .'      '.\\/   /` '.   \\\\  ___ `'.         __.....__      ",
+    " .'     '.          |__| / .'          .   |     \\  ' ' |--.\\ \\    .-''         '.    ",
+    " .   .-.   .        .--.. '            |   '      |  '| |    \\  '  /     .-''\"'-.  `.  ",
+    " |  '   '  |    __  |  || |            \\    \\     / / | |     |  '/     /________\\   \\ ",
+    " |  |   |  | .:--.'. |  || |             `.   ` ..' /  | |     |  ||                  |",
+    " |  |   |  |/ |   \\ ||  |. '                '-...-'`   | |     ' .'\\ .-------------'",
+    " |  |   |  |`\" __ | ||  | \\ '.          .              | |___.' /'  \\    '-.____...---.",
+    " |  |   |  | .'.''| ||__|  '. `._____.-'/             /_______.'/    `.             .'  ",
+    " |  |   |  |/ /   | |_       `-.______ /              \\_______|/       `''-...... -'    ",
+    " |  |   |  |\\ \\._,\\ '/                `                                                 ",
+    " '--'   '--' `--'  `\"                                                                   ",
+];
+/// Widest `NAICODE_ART` row; narrower headers fall back to the one-line brand title.
+const NAICODE_ART_WIDTH: usize = 88;
 
 /// Render `lines` inside a border whose inner width is at least `inner_width`.
 ///
@@ -41,11 +61,18 @@ pub(crate) fn with_border_with_inner_width(
 }
 
 /// Brand title shared by the session header and the status card; each owns its own indentation.
+///
+/// The NAICODE mark uses the product palette accent so it follows `[tui].product_accent`;
+/// the relay name uses the contrast-checked transcript accent so it stays readable on light themes.
 pub(crate) fn codex_title(version: &str) -> Vec<Span<'static>> {
     vec![
-        ">_ ".fg(accent_color()),
-        "OpenAI Codex".bold(),
-        format!(" (v{version})").dim(),
+        Span::styled(
+            "▰▰ NAICODE ▰▰",
+            Style::default().fg(product_palette::current().accent).bold(),
+        ),
+        "  ".into(),
+        "酸奶中转站".fg(accent_color()).bold(),
+        format!(" v{version}").dim(),
     ]
 }
 
@@ -85,7 +112,7 @@ impl HistoryCell for TooltipHistoryCell {
     }
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
-        vec![Line::from(format!("Tip: {}", self.tip))]
+        vec![Line::from(format!("提示：{}", self.tip))]
     }
 }
 
@@ -200,7 +227,8 @@ pub(crate) fn new_session_info(
     tooltip_override: Option<String>,
     auth_plan: Option<PlanType>,
 ) -> SessionInfoCell {
-    // Header rendered as history (so it appears at the very top).
+    // Header rendered as history (so it appears at the very top). Only fresh sessions show the
+    // NAICODE wordmark; /clear, resume, fork, and replay keep the compact title.
     let header = SessionHeaderHistoryCell::new(
         model_display_name.to_string(),
         session.reasoning_effort.clone(),
@@ -210,40 +238,39 @@ pub(crate) fn new_session_info(
     .with_yolo_mode(has_yolo_permissions(
         session.approval_policy,
         &session.permission_profile,
-    ));
+    ))
+    .with_logo_art(is_first_event);
     let mut parts: Vec<Box<dyn HistoryCell>> = vec![Box::new(header)];
 
     if is_first_event && local_settings.tui.show_tooltips {
         // Help lines below the header (new copy and list)
         let help_lines: Vec<Line<'static>> = vec![
-            "  To get started, describe a task or try one of these commands:"
-                .dim()
-                .into(),
+            "  开始前，请描述任务或尝试以下命令之一：".dim().into(),
             Line::from(""),
             Line::from(vec![
                 "  ".into(),
                 "/init".into(),
-                " - create an AGENTS.md file with instructions for Codex".dim(),
+                " - 创建包含 NaiCode 使用说明的 AGENTS.md 文件".dim(),
             ]),
             Line::from(vec![
                 "  ".into(),
                 "/status".into(),
-                " - show current session configuration".dim(),
+                " - 显示当前会话配置".dim(),
             ]),
             Line::from(vec![
                 "  ".into(),
                 "/permissions".into(),
-                " - choose what Codex is allowed to do".dim(),
+                " - 选择允许 NaiCode 执行的操作".dim(),
             ]),
             Line::from(vec![
                 "  ".into(),
                 "/model".into(),
-                " - choose what model and reasoning effort to use".dim(),
+                " - 选择使用的模型和推理强度".dim(),
             ]),
             Line::from(vec![
                 "  ".into(),
                 "/review".into(),
-                " - review any changes and find issues".dim(),
+                " - 审查改动并发现问题".dim(),
             ]),
         ];
 
@@ -258,9 +285,9 @@ pub(crate) fn new_session_info(
         }
         if requested_model != session.model.as_str() {
             let lines = vec![
-                "model changed:".magenta().bold().into(),
-                format!("requested: {requested_model}").into(),
-                format!("used: {}", session.model).into(),
+                "模型已更改：".magenta().bold().into(),
+                format!("请求的模型：{requested_model}").into(),
+                format!("实际使用：{}", session.model).into(),
             ];
             parts.push(Box::new(PlainHistoryCell { lines }));
         }
@@ -321,6 +348,8 @@ pub(crate) struct SessionHeaderHistoryCell {
     reasoning_effort: Option<ReasoningEffortConfig>,
     directory: PathBuf,
     yolo_mode: bool,
+    /// Whether wide terminals render the multi-row NAICODE wordmark instead of the title row.
+    logo_art: bool,
 }
 
 impl SessionHeaderHistoryCell {
@@ -336,11 +365,18 @@ impl SessionHeaderHistoryCell {
             reasoning_effort,
             directory,
             yolo_mode: false,
+            logo_art: true,
         }
     }
 
     pub(crate) fn with_yolo_mode(mut self, yolo_mode: bool) -> Self {
         self.yolo_mode = yolo_mode;
+        self
+    }
+
+    /// Keeps the wordmark for fresh sessions; resumed and cleared sessions use the title row.
+    pub(crate) fn with_logo_art(mut self, logo_art: bool) -> Self {
+        self.logo_art = logo_art;
         self
     }
 
@@ -381,21 +417,28 @@ impl SessionHeaderHistoryCell {
 impl HistoryCell for SessionHeaderHistoryCell {
     fn display_lines(&self, width: u16) -> Vec<Line<'static>> {
         let width = usize::from(width);
-        let mut title = vec!["  ".into()];
-        title.extend(codex_title(self.version));
-        let mut lines = vec![
-            Line::default(),
-            Line::from(title),
-            Line::from(vec![
-                "     ".into(),
-                self.format_directory(Some(width.saturating_sub(/*rhs*/ 5)))
-                    .dim(),
-            ]),
-        ];
+        let mut lines = vec![Line::default()];
+        if self.logo_art && width >= NAICODE_ART_WIDTH + 2 {
+            let logo_style = Style::default().fg(product_palette::current().accent).bold();
+            lines.extend(
+                NAICODE_ART
+                    .iter()
+                    .map(|row| Line::from(vec!["  ".into(), Span::styled(*row, logo_style)])),
+            );
+        } else {
+            let mut title = vec!["  ".into()];
+            title.extend(codex_title(self.version));
+            lines.push(Line::from(title));
+        }
+        lines.push(Line::from(vec![
+            "     ".into(),
+            self.format_directory(Some(width.saturating_sub(/*rhs*/ 5)))
+                .dim(),
+        ]));
         if self.yolo_mode {
             lines.push(Line::from(vec![
-                "  permissions: ".dim(),
-                "YOLO mode".magenta().bold(),
+                "  权限：".dim(),
+                "YOLO 模式".magenta().bold(),
             ]));
         }
         lines
@@ -406,7 +449,7 @@ impl HistoryCell for SessionHeaderHistoryCell {
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
         let mut lines = vec![
-            Line::from(format!("OpenAI Codex (v{})", self.version)),
+            Line::from(format!("NaiCode (v{})", self.version)),
             Line::from(format!(
                 "model: {}{}",
                 self.model,
@@ -420,7 +463,7 @@ impl HistoryCell for SessionHeaderHistoryCell {
             )),
         ];
         if self.yolo_mode {
-            lines.push(Line::from("permissions: YOLO mode"));
+            lines.push(Line::from("permissions: YOLO 模式"));
         }
         lines
     }

@@ -43,7 +43,7 @@ pub(crate) fn resize_hint(full: &str, width: u16) -> Line<'_> {
     if full.width() <= usize::from(width) {
         full.dim()
     } else {
-        Line::from("←/→ resize · Enter/Esc done").dim()
+        Line::from("←/→ 调整大小 · Enter/Esc 完成").dim()
     }
 }
 
@@ -69,7 +69,7 @@ fn list_hint(keymap: &RuntimeKeymap, action: ListAction) -> Option<String> {
 }
 
 pub(crate) fn creation_failure_text(message: &str, keymap: &RuntimeKeymap) -> String {
-    let hints = [(ListAction::Accept, "retry"), (ListAction::Cancel, "back")]
+    let hints = [(ListAction::Accept, "重试"), (ListAction::Cancel, "返回")]
         .into_iter()
         .filter_map(|(action, label)| Some(format!("{} {label}", list_hint(keymap, action)?)))
         .collect::<Vec<_>>();
@@ -91,8 +91,8 @@ pub(crate) fn footer(
     let hint = |action| list_hint(keymap, action);
     if showing_path {
         let (hints, actions): (Vec<_>, Vec<_>) = [
-            (hint(ListAction::Cancel), "back", Some(ChooserAction::Back)),
-            (hint(ListAction::MoveDown), "scroll", None),
+            (hint(ListAction::Cancel), "返回", Some(ChooserAction::Back)),
+            (hint(ListAction::MoveDown), "滚动", None),
         ]
         .into_iter()
         .filter_map(|(key, label, action)| Some((footer_hint::shortcut(&key?, label), action)))
@@ -131,9 +131,9 @@ pub(crate) fn footer(
                         && matches!(o.state, OpenState::Failed(_))
                 })
             {
-                "retry"
+                "重试"
             } else {
-                "open"
+                "打开"
             },
             Some(ChooserAction::Open(choice)),
         ),
@@ -143,9 +143,9 @@ pub(crate) fn footer(
                 .opening
                 .is_some_and(|o| !matches!(o.state, OpenState::Failed(_)))
             {
-                "cancel opening"
+                "取消打开"
             } else {
-                "back"
+                "返回"
             },
             Some(ChooserAction::Back),
         ),
@@ -153,11 +153,11 @@ pub(crate) fn footer(
             selected_file
                 .filter(|_| visible && file_path_key_available(keymap))
                 .map(|_| "p".to_owned()),
-            "path",
+            "路径",
             Some(ChooserAction::FilePath),
         ),
-        ((!movement.is_empty()).then_some(movement), "move", None),
-        (hide, "hide pane", Some(ChooserAction::Hide)),
+        ((!movement.is_empty()).then_some(movement), "移动", None),
+        (hide, "隐藏面板", Some(ChooserAction::Hide)),
     ]
     .into_iter()
     .filter_map(|(keys, label, action)| Some((footer_hint::shortcut(&keys?, label), action)))
@@ -313,7 +313,7 @@ pub(crate) fn tab_strip(
         let mut title = match id {
             SidebarTab::Document(id) => Line::from(document_title(id, width)),
             SidebarTab::Subagents => Line::from(middle_label(
-                tabs.agent_title.unwrap_or("Agent transcript"),
+                tabs.agent_title.unwrap_or("代理会话记录"),
                 width.saturating_sub(1),
             )),
             SidebarTab::Chat(id) => {
@@ -322,11 +322,11 @@ pub(crate) fn tab_strip(
                         let ordinal = index - 1;
                         match side_chat_label(&tabs.choices[ordinal]) {
                             Some(name) => name.to_owned(),
-                            None if tabs.choices.len() > 1 => format!("Side {}", ordinal + 1),
-                            None => "Side chat".to_owned(),
+                            None if tabs.choices.len() > 1 => format!("侧边 {}", ordinal + 1),
+                            None => "侧边对话".to_owned(),
                         }
                     }
-                    None => "Side chat".to_owned(),
+                    None => "侧边对话".to_owned(),
                 };
                 tabs.label_style.render(Line::from(name), width)
             }
@@ -646,7 +646,7 @@ pub(crate) fn paint(
             .saturating_sub(u16::from(area.height > 2) * 2 + 1);
         let mut lines = Vec::new();
         if body.height > 2 {
-            lines.extend([Line::from("File path").bold(), Line::default()]);
+            lines.extend([Line::from("文件路径").bold(), Line::default()]);
         }
         let (path, visible) = file_path_layout(area, path);
         let top = sidebar_style
@@ -686,10 +686,10 @@ pub(crate) fn paint(
             line.render(content, buf);
         }
     };
-    paint(2, Line::from("Open in sidebar").bold());
+    paint(2, Line::from("在侧边栏中打开").bold());
     if waiting {
         for (offset, text) in (FIRST_CHOICE_ROW..).zip(textwrap::wrap(
-            "You can start a side chat after your first message in the main chat.",
+            "在主对话中发送第一条消息后，即可开始侧边对话。",
             width.max(1),
         )) {
             paint(offset, Line::from(text).dim());
@@ -702,9 +702,9 @@ pub(crate) fn paint(
             let glyph =
                 crate::motion::loading_glyph(*started, sidebar_style.motion, sidebar_style.frames);
             let label = if tabs.choices.is_empty() {
-                "Loading side chats…"
+                "正在加载侧边对话…"
             } else {
-                "Refreshing side chats…"
+                "正在刷新侧边对话…"
             };
             paint(
                 3,
@@ -716,7 +716,7 @@ pub(crate) fn paint(
             );
         }
         Discovery::Failed(error) => paint(3, Line::from(error.as_str().red())),
-        Discovery::Idle if tabs.files_loading => paint(3, Line::from("Loading older files…").dim()),
+        Discovery::Idle if tabs.files_loading => paint(3, Line::from("正在加载更早的文件…").dim()),
         Discovery::Idle => {}
     }
     let secondary = crate::style::secondary_text_style();
@@ -733,17 +733,18 @@ pub(crate) fn paint(
     {
         let y = FIRST_CHOICE_ROW;
         let (marker, fill, subtitle) = row_style(0);
-        let title = format!("{marker} + New side chat");
+        let title = format!("{marker} + 新建侧边对话");
         let detail = match sidebar_style.new_chat {
-            NewChatState::Available => "Start from this conversation",
-            NewChatState::WaitingForMainMessage => "Available after first message",
+            NewChatState::Available => "从当前对话开始",
+            NewChatState::WaitingForMainMessage => "发送首条消息后可用",
         };
         let detail = Span::styled(detail, subtitle);
         if rows.wide {
-            let pad = width - detail.width();
+            // Pad by display width: CJK titles occupy two columns per character.
+            let gap = width.saturating_sub(detail.width() + crate::width::display_width(&title));
             paint(
                 y,
-                Line::from(vec![format!("{title:<pad$}").into(), detail]).style(fill),
+                Line::from(vec![title.into(), " ".repeat(gap).into(), detail]).style(fill),
             );
         } else {
             paint(y, Line::from(title).style(fill));
@@ -754,14 +755,14 @@ pub(crate) fn paint(
         let total = tabs.choices.len();
         paint(
             y,
-            Line::from(format!("Side chats  {total}")).style(secondary),
+            Line::from(format!("侧边对话  {total}")).style(secondary),
         );
     }
     if let Some(y) = rows.agents_header {
         let total = tabs.agents.len();
         paint(
             y,
-            Line::from(format!("Subagents  {total}")).style(secondary),
+            Line::from(format!("子代理  {total}")).style(secondary),
         );
     }
     if let Some(y) = rows.files_header
@@ -773,9 +774,9 @@ pub(crate) fn paint(
             .iter()
             .all(|entry| crate::markdown_render::is_markdown_file(&entry.path))
         {
-            "Markdown files"
+            "Markdown 文件"
         } else {
-            "Files"
+            "文件"
         };
         paint(y, Line::from(format!("{group}  {total}")).style(secondary));
     }
@@ -806,9 +807,9 @@ pub(crate) fn paint(
         }
         if tabs.retry_row(index) {
             let label = if tabs.discovery.request().is_some() {
-                "Retrying…"
+                "正在重试…"
             } else {
-                "Retry loading side chats"
+                "重新加载侧边对话"
             };
             paint(
                 lines.start,
@@ -826,7 +827,7 @@ pub(crate) fn paint(
             let path = relative.as_deref().unwrap_or(&link.path);
             let (directory, name) = path
                 .rsplit_once(['/', '\\'])
-                .unwrap_or(("Project root", path));
+                .unwrap_or(("项目根目录", path));
             let directory = tabs.file_preview_unavailable.unwrap_or(directory);
             let width = width.saturating_sub(4);
             if rows.wide {
@@ -861,9 +862,9 @@ pub(crate) fn paint(
         let title = if let Some(label) = label {
             label.to_owned()
         } else if tabs.choices.len() == 1 {
-            "Side chat".to_string()
+            "侧边对话".to_string()
         } else {
-            format!("Side chat {}", ordinal + 1)
+            format!("侧边对话 {}", ordinal + 1)
         };
         let title = if sidebar_style.use_theme_colors && !selected {
             let identity = crate::thread_color::thread_color(chat.id);
@@ -888,9 +889,9 @@ pub(crate) fn paint(
         let label_style = label.map_or(ThreadLabelStyle::Plain, |_| tabs.label_style);
         if let Some(opening) = opening {
             let status = match &opening.state {
-                OpenState::Waiting => "Waiting to open…".dim(),
-                OpenState::Loading(_) => "Opening…".dim(),
-                OpenState::Failed(error) => format!("Retry · {error}").red(),
+                OpenState::Waiting => "等待打开…".dim(),
+                OpenState::Loading(_) => "正在打开…".dim(),
+                OpenState::Failed(error) => format!("重试 · {error}").red(),
             };
             let width = width.saturating_sub(6);
             let title = label_style.render(

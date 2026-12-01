@@ -110,7 +110,7 @@ pub(super) async fn check(
     tui.terminal.clear()?;
     match (selection, issue.restart_features.as_ref()) {
         (Some(0), _) => Ok(Some(format!(
-            "Running without the shared background server: {}.",
+            "未使用共享后台服务器运行：{}。",
             issue.reason
         ))),
         (Some(1), Some(features)) if managed_daemon => {
@@ -145,19 +145,19 @@ fn recovery_view(
     let mut header = ColumnRenderable::new();
     header.push(Line::from(
         if issue.restart_features.is_some() {
-            "Background server has incompatible feature settings"
+            "后台服务器的功能设置不兼容"
         } else {
-            "Cannot use the background server"
+            "无法使用后台服务器"
         }
         .bold(),
     ));
     header.push(Paragraph::new(issue.reason.clone()).wrap(Wrap { trim: false }));
     if let Some(features) = &issue.restart_features {
         header.push(Paragraph::new(
-            "These settings persist and can disable functionality for other clients. Restart may interrupt active or queued work."
+            "这些设置会持久保存，可能导致其他客户端的功能被禁用。重启可能会中断进行中或排队中的工作。"
         ).wrap(Wrap { trim: false }));
         header.push(Line::from(
-            "Restart will use these shared feature settings:",
+            "重启后将使用以下共享功能设置：",
         ));
         let mut remaining = features.iter();
         for (name, enabled) in remaining.by_ref().take(3) {
@@ -165,7 +165,7 @@ fn recovery_view(
         }
         let count = remaining.len();
         if count > 0 {
-            header.push(Line::from(format!("  and {count} more").dim()));
+            header.push(Line::from(format!("  另有 {count} 项").dim()));
         }
     }
     let (tx, _rx) = unbounded_channel::<AppEvent>();
@@ -175,31 +175,31 @@ fn recovery_view(
             initial_selected_idx: Some(2),
             items: vec![
                 SelectionItem {
-                    name: "Run without daemon this time".to_string(),
+                    name: "本次不使用后台服务器运行".to_string(),
                     dismiss_on_select: true,
                     ..Default::default()
                 },
                 SelectionItem {
                     name: if can_restart {
-                        "Restart with these settings (recommended)"
+                        "按这些设置重启（推荐）"
                     } else {
-                        "Restart with these settings"
+                        "按这些设置重启"
                     }
                     .to_string(),
                     dismiss_on_select: true,
                     require_explicit_confirmation: true,
                     is_disabled: !can_restart,
                     disabled_reason: if !managed_daemon {
-                        Some("This server is not managed by Codex.".to_string())
+                        Some("此服务器不由 NaiCode 管理。".to_string())
                     } else if issue.restart_features.is_none() {
-                        Some("Restart cannot resolve this compatibility check.".to_string())
+                        Some("重启无法解决此兼容性问题。".to_string())
                     } else {
                         None
                     },
                     ..Default::default()
                 },
                 SelectionItem {
-                    name: "Cancel".to_string(),
+                    name: "取消".to_string(),
                     dismiss_on_select: true,
                     ..Default::default()
                 },

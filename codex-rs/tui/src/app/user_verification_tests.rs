@@ -211,7 +211,7 @@ async fn run_verification_rpc_scenario(scenario: RpcScenario) -> color_eyre::Res
                 &app.chat_widget,
                 /*width*/ 80
             )
-            .contains("Waiting for verification")
+            .contains("正 在 等 待 验 证")
         );
         crate::app_server_session::ThreadParamsMode::Remote
     } else {
@@ -240,7 +240,7 @@ async fn run_verification_rpc_scenario(scenario: RpcScenario) -> color_eyre::Res
                 &app.chat_widget,
                 /*width*/ 80
             )
-            .contains("Waiting for verification")
+            .contains("正 在 等 待 验 证")
         );
         let AppEvent::SubmitThreadOp { thread_id, op } =
             event_rx.recv().await.expect("cancel request")
@@ -314,9 +314,9 @@ async fn run_verification_rpc_scenario(scenario: RpcScenario) -> color_eyre::Res
             panic!("expected verification warning");
         };
         let message = if scenario == RpcScenario::RemoteWorkspace {
-            "User verification is unavailable for remote workspaces."
+            "远程工作区不支持用户验证。"
         } else {
-            "The local Codex binary could not complete user verification."
+            "本地 NaiCode 程序无法完成用户验证。"
         };
         let ServerNotification::Warning(warning) = notification.as_ref() else {
             panic!("expected warning notification");

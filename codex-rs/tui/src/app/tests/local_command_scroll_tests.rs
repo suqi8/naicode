@@ -178,7 +178,7 @@ async fn settings_picker_save_failures_reveal_their_errors() -> Result<()> {
         assert!(app.transcript_view.is_following(), "{selection}");
         let error = app.transcript_cells.last().expect("save error");
         assert!(
-            lines_to_single_string(&error.display_lines(/*width*/ 80)).contains("Failed to"),
+            lines_to_single_string(&error.display_lines(/*width*/ 80)).contains("失败"),
             "{selection}"
         );
         if is_theme {
@@ -204,7 +204,7 @@ async fn settings_picker_save_failures_reveal_their_errors() -> Result<()> {
             older 4
             older 5
 
-            ■ Failed to save theme: TOML parse error at line 1, column 8
+            ■ 保存主题失败：TOML parse error at line 1, column 8
               |
             1 | [broken
               |        ^
@@ -235,16 +235,16 @@ async fn settings_confirmations_reveal_their_history_output() -> Result<()> {
                 effort: Some(ReasoningEffortConfig::High),
                 service_tier: None,
             },
-            "Failed to update thread settings",
+            "更新会话设置失败",
         ),
         (
             AppEvent::UpdateLunaReserveReasoning {
                 thread_id,
                 effort: Some(ReasoningEffortConfig::High),
             },
-            "Failed to update thread settings",
+            "更新会话设置失败",
         ),
-        (AppEvent::ResetMemories, "Reset local memories."),
+        (AppEvent::ResetMemories, "已重置本地记忆。"),
         (
             AppEvent::KeymapCaptured {
                 context: "global".into(),
@@ -259,7 +259,7 @@ async fn settings_confirmations_reveal_their_history_output() -> Result<()> {
                 context: "global".into(),
                 action: "find_transcript".into(),
             },
-            "Removed custom shortcut",
+            "的自定义快捷键",
         ),
     ] {
         hold_older_history(&mut app, &mut tui);
@@ -378,10 +378,10 @@ async fn local_command_and_inline_error_reveal_their_history_output() -> Result<
     for (command, output) in [
         (
             "/model",
-            "Model selection is disabled until startup completes.",
+            "启动完成前无法选择模型。",
         ),
         ("/status", "/status"),
-        ("/keymap invalid", "Usage: /keymap [debug]"),
+        ("/keymap invalid", "用法：/keymap [debug]"),
     ] {
         hold_older_history(&mut app, &mut tui);
         while events.try_recv().is_ok() {}
@@ -414,7 +414,7 @@ async fn local_command_and_inline_error_reveal_their_history_output() -> Result<
     insta::assert_snapshot!(visible, @"
     older 5
 
-    ■ Usage: /keymap [debug]
+    ■ 用法：/keymap [debug]
     ");
     tui.set_owned_screen(/*owned*/ false)?;
     server.shutdown().await?;
@@ -471,7 +471,7 @@ async fn copy_shortcut_reveals_its_feedback_without_changing_the_draft() -> Resu
     insta::assert_snapshot!(visible, @"
     older 5
 
-    ■ No agent response to copy
+    ■ 没有可复制的智能体回复
     ");
     tui.set_owned_screen(/*owned*/ false)?;
     server.shutdown().await?;
@@ -533,7 +533,7 @@ async fn usage_picker_opens_analytics_without_moving_the_background_transcript()
     let follow = events.try_recv().expect("usage command follow event");
     assert_matches!(&follow, AppEvent::FollowTranscript);
     app.handle_event(&mut tui, &mut server, follow).await?;
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("View analytics"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("查看统计"));
     while events.try_recv().is_ok() {}
     app.transcript_view
         .jump_to_entry(&app.transcript_cells, /*index*/ 0);

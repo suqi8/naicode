@@ -88,7 +88,7 @@ impl BlockedThreadNotice<'_> {
                         error,
                         codex_app_server_protocol::ModelProviderError::ModelProviderMismatch { .. }
                     ) {
-                    "Continue in a new chat"
+                    "在新会话中继续"
                 } else {
                     error.title()
                 };
@@ -105,7 +105,7 @@ impl BlockedThreadNotice<'_> {
                     .filter(|remote| !remote.is_local_daemon)
                 {
                     description.push(Line::from(
-                        format!("Configuration on {}", remote.address).dim(),
+                        format!("{} 上的配置", remote.address).dim(),
                     ));
                 }
                 lines.extend(adaptive_wrap_lines(
@@ -123,15 +123,15 @@ impl BlockedThreadNotice<'_> {
     fn read_only_card_lines(reason: ReadOnlyThread, width: u16) -> Vec<Line<'static>> {
         let (prefix, title, indent) = match reason {
             ReadOnlyThread::ExternalWriter => {
-                ("🔒  ", "This conversation is open in another app", "    ")
+                ("🔒  ", "此会话已在另一个应用中打开", "    ")
             }
-            ReadOnlyThread::Archived => ("", "This thread was archived", ""),
+            ReadOnlyThread::Archived => ("", "此会话已归档", ""),
         };
         let title: Line<'static> = vec![prefix.into(), title.bold()].into();
         let (key, action) = reason.action();
         let retry: Line<'static> = vec![
             Span::styled(key, crate::style::accent_style()),
-            format!(" to {action}").into(),
+            format!(" {action}").into(),
         ]
         .into();
         let mut lines = word_wrap_lines(&[title], usize::from(width));
@@ -160,15 +160,15 @@ impl BlockedThreadNotice<'_> {
         match self.view {
             BlockedThreadView::ProviderError(_) => {
                 if self.can_continue() {
-                    items.push(("c".to_string(), "continue in new chat".to_string()));
+                    items.push(("c".to_string(), "在新会话中继续".to_string()));
                 }
-                items.push(("n".to_string(), "start fresh".to_string()));
+                items.push(("n".to_string(), "重新开始".to_string()));
             }
             BlockedThreadView::ReadOnly(reason) => {
                 let (key, action) = reason.action();
                 items.push((key.to_string(), action.to_string()));
                 if reason == ReadOnlyThread::ExternalWriter {
-                    items.push(("f".to_string(), "fork".to_string()));
+                    items.push(("f".to_string(), "分叉".to_string()));
                 }
             }
         }
@@ -184,18 +184,18 @@ impl BlockedThreadNotice<'_> {
             BlockedThreadView::ProviderError(_) => left,
         };
         if let Some(key) = command_center_key {
-            items.push((key, "command center".to_string()));
+            items.push((key, "指挥中心".to_string()));
         }
         match self.view {
-            BlockedThreadView::ProviderError(_) => items.push((escape, "other chats".to_string())),
+            BlockedThreadView::ProviderError(_) => items.push((escape, "其他会话".to_string())),
             BlockedThreadView::ReadOnly(_) => {
                 let quit_keys = [
                     crate::key_hint::ctrl(KeyCode::Char('c')).display_label(),
                     crate::key_hint::plain(KeyCode::Char('q')).display_label(),
                 ];
-                items.push((quit_keys.join("/"), "exit".to_string()));
+                items.push((quit_keys.join("/"), "退出".to_string()));
                 if let Some(hint) = self.widget.bottom_pane.transcript_shortcut_hint() {
-                    items.push((hint.display_label(), "transcript".to_string()));
+                    items.push((hint.display_label(), "转录记录".to_string()));
                 }
             }
         }
@@ -346,7 +346,7 @@ impl ChatWidget {
     ) -> RenderableItem<'a> {
         if self.fork_in_progress {
             RenderableItem::Owned(Box::new(
-                Paragraph::new("Forking conversation…".dim()).inset(Insets::tlbr(
+                Paragraph::new("正在分叉会话…".dim()).inset(Insets::tlbr(
                     /*top*/ 1, /*left*/ 2, /*bottom*/ 1, /*right*/ 2,
                 )),
             ))
@@ -379,7 +379,7 @@ impl ChatWidget {
                 if cycle.is_some()
                     && let Some(key) = keymap.primary_hint(KeymapContext::Global, "change_host")
                 {
-                    spans.extend(["  ".into(), key.into(), " cycle".dim()]);
+                    spans.extend(["  ".into(), key.into(), " 切换".dim()]);
                 }
                 let environment = environment.map(|name| {
                     spans.push(" - ".dim());
@@ -387,7 +387,7 @@ impl ChatWidget {
                     if let Some(key) =
                         keymap.primary_hint(KeymapContext::Global, "choose_cloud_environment")
                     {
-                        spans.extend(["  ".into(), key.into(), " change".dim()]);
+                        spans.extend(["  ".into(), key.into(), " 更改".dim()]);
                     }
                     (index, name.to_owned())
                 });

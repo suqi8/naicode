@@ -149,7 +149,7 @@ impl ProposedPlanCell {
     ) -> Vec<HyperlinkLine> {
         self.rendered_lines.render(width, list_spacing, || {
             let mut lines = vec![
-                HyperlinkLine::new(vec!["• ".dim(), "Proposed Plan".bold()].into()),
+                HyperlinkLine::new(vec!["• ".dim(), "拟定计划".bold()].into()),
                 HyperlinkLine::new(Line::from(" ")),
             ];
 
@@ -164,7 +164,7 @@ impl ProposedPlanCell {
                 list_spacing,
             );
             if body.is_empty() {
-                body.push(HyperlinkLine::new(Line::from("(empty)".dim().italic())));
+                body.push(HyperlinkLine::new(Line::from("（空）".dim().italic())));
             }
             plan_lines.extend(prefix_hyperlink_lines(body, "  ".into(), "  ".into()));
             plan_lines.push(HyperlinkLine::new(Line::from(" ")));
@@ -240,7 +240,7 @@ pub(crate) struct PlanUpdateCell {
 
 impl HistoryCell for PlanUpdateCell {
     fn tool_call_labels(&self) -> Vec<String> {
-        vec!["Updated plan".into()]
+        vec!["更新计划".into()]
     }
 
     fn activity_ids(&self) -> Vec<String> {
@@ -274,8 +274,8 @@ impl HistoryCell for PlanUpdateCell {
         let mut lines = vec![clipped_line(
             Line::from(vec![
                 "• ".dim(),
-                "Updated Plan".bold(),
-                format!(" · {completed}/{total} complete").dim(),
+                "更新计划".bold(),
+                format!(" · 已完成 {completed}/{total}").dim(),
             ]),
             width,
         )];
@@ -303,7 +303,7 @@ impl HistoryCell for PlanUpdateCell {
         }
         if self.plan.is_empty() {
             lines.push(clipped_line(
-                Line::from("  └ (no steps provided)".dim()),
+                Line::from("  └ （未提供步骤）".dim()),
                 width,
             ));
         }
@@ -342,7 +342,7 @@ impl HistoryCell for PlanUpdateCell {
         };
 
         let mut lines = vec![HyperlinkLine::new(
-            vec!["• ".dim(), "Updated Plan".bold()].into(),
+            vec!["• ".dim(), "更新计划".bold()].into(),
         )];
 
         let mut indented_lines = vec![];
@@ -357,7 +357,7 @@ impl HistoryCell for PlanUpdateCell {
 
         if self.plan.is_empty() {
             indented_lines.push(HyperlinkLine::new(Line::from(
-                "(no steps provided)".dim().italic(),
+                "（未提供步骤）".dim().italic(),
             )));
         } else {
             for PlanItemArg { step, status } in self.plan.iter() {
@@ -378,7 +378,7 @@ impl HistoryCell for PlanUpdateCell {
     }
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
-        let mut lines = vec![Line::from("Updated Plan")];
+        let mut lines = vec![Line::from("更新计划")];
         if let Some(explanation) = self
             .explanation
             .as_ref()
@@ -388,7 +388,7 @@ impl HistoryCell for PlanUpdateCell {
             lines.extend(raw_lines_from_source(explanation));
         }
         if self.plan.is_empty() {
-            lines.push(Line::from("(no steps provided)"));
+            lines.push(Line::from("（未提供步骤）"));
         } else {
             for PlanItemArg { step, status } in &self.plan {
                 lines.push(Line::from(format!("{status:?}: {step}")));

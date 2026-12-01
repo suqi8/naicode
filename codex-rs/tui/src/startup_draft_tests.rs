@@ -22,6 +22,22 @@ use crate::render::renderable::Renderable;
 use crate::resume_picker::SessionSelection;
 use crate::tui::FrameRequester;
 use crate::tui::TuiEvent;
+use unicode_width::UnicodeWidthStr;
+
+/// Joins a buffer row's symbols, skipping the blank cells hidden behind wide (CJK) graphemes.
+fn visible_row_text<'a>(cells: impl IntoIterator<Item = &'a ratatui::buffer::Cell>) -> String {
+    let mut text = String::new();
+    let mut hidden = 0;
+    for cell in cells {
+        if hidden > 0 {
+            hidden -= 1;
+            continue;
+        }
+        text.push_str(cell.symbol());
+        hidden = cell.symbol().width().saturating_sub(1);
+    }
+    text
+}
 
 fn startup_test_pump<I>(events: I) -> StartupDraftPump
 where
@@ -128,14 +144,10 @@ async fn failed_new_session_drains_queued_enter_before_returning_the_draft() {
     let failure_hint = frame
         .content()
         .chunks(usize::from(frame.area.width))
-        .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-        })
-        .find(|row| row.contains("New conversation did not open"))
+        .map(visible_row_text)
+        .find(|row| row.contains("新会话未能打开"))
         .expect("the failure frame was painted before the handoff returned");
-    insta::assert_snapshot!(failure_hint.trim(), @"New conversation did not open draft kept");
+    insta::assert_snapshot!(failure_hint.trim(), @"新会话未能打开 草稿已保留");
     assert_eq!(
         old_chat.composer_text_with_pending(),
         "draft for the new thread"
@@ -335,9 +347,7 @@ async fn startup_draft_clears_loading_status_when_starting_fresh() {
         renderable.render(area, &mut buffer);
         (0..area.height)
             .map(|row| {
-                (0..area.width)
-                    .map(|column| buffer[(column, row)].symbol())
-                    .collect::<String>()
+                visible_row_text((0..area.width).map(|column| &buffer[(column, row)]))
                     .trim_end()
                     .to_string()
             })
@@ -393,8 +403,8 @@ async fn startup_draft_clears_loading_status_when_starting_fresh() {
                 .expect("reveal the fresh-session composer after the picker");
         }
         let after = render_frame(&pump);
-        assert!(!after.contains("Resuming session"));
-        assert!(!after.contains("Forking session"));
+        assert!(!after.contains("正在恢复会话"));
+        assert!(!after.contains("正在分叉会话"));
         if initial_screen == StartupDraftInitialScreen::Composer {
             assert_eq!(pump.bottom_pane.composer_text(), "draft while loading");
         }
@@ -421,7 +431,7 @@ async fn startup_draft_hydrates_its_header_without_moving_the_composer() {
         startup_draft_renderable(&pump.header, &pump.bottom_pane, pump.session_action)
             .desired_height(width);
 
-    assert_eq!(pump.header.raw_lines()[2].to_string(), "directory: loading");
+    assert_eq!(pump.header.raw_lines()[2].to_string(), "directory: 加载中");
     pump.apply_settings(
         &crate::local_settings::LocalSettings::from(&config),
         config.cwd.as_path(),

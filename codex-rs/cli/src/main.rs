@@ -13,12 +13,14 @@ use codex_chatgpt::apply_command::run_apply_command;
 use codex_cli::cloud_config;
 use codex_cli::read_access_token_from_stdin;
 use codex_cli::read_api_key_from_stdin;
+use codex_cli::run_login_revoke;
+use codex_cli::run_login_sessions;
 use codex_cli::run_login_status;
 use codex_cli::run_login_with_access_token;
 use codex_cli::run_login_with_api_key;
-use codex_cli::run_login_with_browser;
-use codex_cli::run_login_with_device_code;
 use codex_cli::run_logout;
+use codex_cli::run_relay_login;
+use codex_cli::run_relay_login_with_device_code;
 use codex_cloud_tasks::Cli as CloudTasksCli;
 use codex_exec::Cli as ExecCli;
 use codex_exec::Command as ExecCommand;
@@ -112,20 +114,21 @@ use codex_protocol::protocol::AskForApproval;
 use codex_protocol::user_input::UserInput;
 use codex_terminal_detection::TerminalName;
 
-/// Codex CLI
+/// naicode CLI —— 酸奶中转站专用命令行编程助手
 ///
-/// If no subcommand is specified, options will be forwarded to the interactive CLI.
+/// 未指定子命令时，参数将传递给 NaiCode 交互界面。
 #[derive(Debug, Parser)]
 #[clap(
+    name = "naicode",
     author,
     version,
     // If a sub‑command is given, ignore requirements of the default args.
     subcommand_negates_reqs = true,
     // The executable is sometimes invoked via a platform‑specific name like
-    // `codex-x86_64-unknown-linux-musl`, but the help output should always use
-    // the generic `codex` command name that users run.
-    bin_name = "codex",
-    override_usage = "codex [OPTIONS] [PROMPT]\n       codex [OPTIONS] <COMMAND> [ARGS]"
+    // `naicode-x86_64-unknown-linux-musl`, but the help output should always use
+    // the generic `naicode` command name that users run.
+    bin_name = "naicode",
+    override_usage = "naicode [OPTIONS] [PROMPT]\n       naicode [OPTIONS] <COMMAND> [ARGS]"
 )]
 struct MultitoolCli {
     #[clap(flatten)]
@@ -146,94 +149,94 @@ struct MultitoolCli {
 
 #[derive(Debug, clap::Subcommand)]
 enum Subcommand {
-    /// Open the agent command center to browse and switch sessions.
+    /// 打开智能体控制中心，浏览并切换会话。
     Agents(AgentsCommand),
 
     /// Internal: forward SSH stdio or a local TCP socket through an HTTP/3 CONNECT proxy.
     #[clap(hide = true)]
     TcpTunnel(codex_tcp_tunnel::Args),
 
-    /// Run Codex non-interactively.
+    /// 非交互方式运行 NaiCode。
     #[clap(visible_alias = "e")]
     Exec(ExecCli),
 
-    /// Run a code review non-interactively.
+    /// 非交互方式执行代码审查。
     Review(ReviewCommand),
 
-    /// Manage login.
+    /// 登录酸奶中转站，或查看、管理登录状态。
     Login(LoginCommand),
 
     /// Supply the existing Codex login to Git's credential-helper protocol.
     #[clap(hide = true)]
     GitCredential(codex_cli::GitCredentialArgs),
 
-    /// Remove stored authentication credentials.
+    /// 删除已保存的登录凭据。
     Logout(LogoutCommand),
 
-    /// Manage external MCP servers for Codex.
+    /// 管理 NaiCode 使用的外部 MCP 服务器。
     Mcp(McpCli),
 
-    /// Manage Codex plugins.
+    /// 管理 NaiCode 插件。
     Plugin(PluginCli),
 
-    /// [experimental] Run the app server or related tooling.
+    /// [实验功能] 运行应用服务器或相关工具。
     AppServer(AppServerCommand),
 
-    /// [experimental] Manage the app-server daemon with remote control enabled.
+    /// [实验功能] 管理支持远程控制的应用服务器守护进程。
     RemoteControl(RemoteControlCommand),
 
-    /// Launch the Desktop app (opens the app installer if missing).
+    /// 启动桌面应用（未安装时打开安装程序）。
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     App(app_cmd::AppCommand),
 
-    /// Generate shell completion scripts.
+    /// 生成 Shell 自动补全脚本。
     Completion(CompletionCommand),
 
-    /// Update Codex to the latest version.
+    /// 将 NaiCode 更新到最新版本。
     Update,
 
-    /// Diagnose local Codex installation, config, auth, and runtime health.
+    /// 检查 NaiCode 的安装、配置、登录和运行状态。
     Doctor(DoctorCommand),
 
-    /// Run commands within a Codex-provided sandbox.
+    /// 在 NaiCode 提供的沙箱中运行命令。
     Sandbox(SandboxCommand),
 
-    /// Debugging tools.
+    /// 调试工具。
     Debug(DebugCommand),
 
     /// Execpolicy tooling.
     #[clap(hide = true)]
     Execpolicy(ExecpolicyCommand),
 
-    /// Apply the latest diff produced by Codex agent as a `git apply` to your local working tree.
+    /// 使用 `git apply` 将 NaiCode 最近生成的差异应用到当前工作区。
     #[clap(visible_alias = "a")]
     Apply(ApplyCommand),
 
-    /// Resume a previous interactive session (picker by default; use --last to continue the most recent).
+    /// 恢复之前的交互会话（默认打开选择器，使用 --last 恢复最近会话）。
     Resume(ResumeCommand),
 
-    /// Queue a message for an existing session.
+    /// 向已有会话追加一条排队消息。
     Queue(QueueCommand),
 
-    /// Archive a saved session by id or session name.
+    /// 按 ID 或名称归档已保存的会话。
     Archive(SessionArchiveCommand),
 
-    /// Permanently delete a saved session by id or session name.
+    /// 按 ID 或名称永久删除已保存的会话。
     Delete(DeleteCommand),
 
-    /// Inspect or migrate legacy local sessions to paginated thread history.
+    /// 检查旧版本地会话，或将其迁移为分页的线程历史。
     MigrateRollouts(migrate_rollouts::MigrateRolloutsCommand),
 
-    /// [experimental] Migrate configured SQLite databases to DELETE mode in place.
+    /// [实验功能] 将已配置的 SQLite 数据库原地迁移为 DELETE 模式。
     MigrateNfsDb(migrate_nfs_db::MigrateNfsDbCommand),
 
-    /// Unarchive a saved session by id or session name.
+    /// 按 ID 或名称取消归档会话。
     Unarchive(SessionArchiveCommand),
 
-    /// Fork a previous interactive session (picker by default; use --last to fork the most recent).
+    /// 从之前的会话创建分支（默认打开选择器，使用 --last 选择最近会话）。
     Fork(ForkCommand),
 
-    /// [EXPERIMENTAL] Browse tasks from Codex Cloud and apply changes locally.
+    /// [实验功能] 浏览 Codex Cloud 任务并在本地应用更改。
     #[clap(name = "cloud", alias = "cloud-tasks")]
     Cloud(CloudTasksCli),
 
@@ -241,16 +244,16 @@ enum Subcommand {
     #[clap(hide = true)]
     ResponsesApiProxy(ResponsesApiProxyArgs),
 
-    /// [EXPERIMENTAL] Run the standalone exec-server service.
+    /// [实验功能] 运行独立的执行服务器。
     ExecServer(ExecServerCommand),
 
-    /// Inspect feature flags.
+    /// 查看功能开关。
     Features(FeaturesCli),
 }
 
 #[derive(Debug, Parser)]
 struct CompletionCommand {
-    /// Shell to generate completions for
+    /// 要生成自动补全脚本的 Shell
     #[clap(value_enum, default_value_t = Shell::Bash)]
     shell: Shell,
 }
@@ -301,11 +304,11 @@ struct DebugAppServerSendMessageV2Command {
 
 #[derive(Debug, Parser)]
 struct DebugPromptInputCommand {
-    /// Optional user prompt to append after session context.
+    /// 恢复会话后追加的可选提示词。
     #[arg(value_name = "PROMPT")]
     prompt: Option<String>,
 
-    /// Optional image(s) to attach to the user prompt.
+    /// 附加到用户提示词的可选图片。
     #[arg(long = "image", short = 'i', value_name = "FILE", value_delimiter = ',', num_args = 1..)]
     images: Vec<PathBuf>,
 }
@@ -345,17 +348,17 @@ struct DebugTraceReduceCommand {
 
 #[derive(Debug, Parser)]
 struct AgentsCommand {
-    /// Run the agents overview with an embedded app server.
+    /// 使用内嵌应用服务器运行智能体总览。
     #[arg(long)]
     no_daemon: bool,
     #[clap(flatten)]
     remote: InteractiveRemoteOptions,
 
-    /// Use this directory for new tasks on a remote server.
+    /// 在远程服务器上为新任务使用此目录。
     #[arg(long = "cd", short = 'C', value_name = "DIR")]
     cwd: Option<PathBuf>,
 
-    /// Disable alternate screen mode.
+    /// 关闭备用屏幕模式。
     #[arg(long = "no-alt-screen", default_value_t = false)]
     no_alt_screen: bool,
 }
@@ -529,13 +532,13 @@ struct LoginCommand {
 
     #[arg(
         long = "with-api-key",
-        help = "Read the API key from stdin (e.g. `printenv OPENAI_API_KEY | codex login --with-api-key`)"
+        help = "从标准输入读取 API Key（例如 `printenv OPENAI_API_KEY | naicode login --with-api-key`）"
     )]
     with_api_key: bool,
 
     #[arg(
         long = "with-access-token",
-        help = "Read the access token from stdin (e.g. `printenv CODEX_ACCESS_TOKEN | codex login --with-access-token`)"
+        help = "从标准输入读取访问令牌（例如 `printenv CODEX_ACCESS_TOKEN | naicode login --with-access-token`）"
     )]
     with_access_token: bool,
 
@@ -544,22 +547,14 @@ struct LoginCommand {
         num_args = 0..=1,
         default_missing_value = "",
         value_name = "API_KEY",
-        help = "(deprecated) Previously accepted the API key directly; now exits with guidance to use --with-api-key",
+        help = "（已弃用）以前直接接收 API Key，现在只提示改用 --with-api-key",
         hide = true
     )]
     api_key: Option<String>,
 
+    /// 用设备码登录酸奶中转站（适合远程或无界面的机器：在任意已登录中转站的浏览器里确认）
     #[arg(long = "device-auth")]
     use_device_code: bool,
-
-    /// EXPERIMENTAL: Use custom OAuth issuer base URL (advanced)
-    /// Override the OAuth issuer base URL (advanced)
-    #[arg(long = "experimental_issuer", value_name = "URL", hide = true)]
-    issuer_base_url: Option<String>,
-
-    /// EXPERIMENTAL: Use custom OAuth client ID (advanced)
-    #[arg(long = "experimental_client-id", value_name = "CLIENT_ID", hide = true)]
-    client_id: Option<String>,
 
     #[command(subcommand)]
     action: Option<LoginSubcommand>,
@@ -567,8 +562,21 @@ struct LoginCommand {
 
 #[derive(Debug, clap::Subcommand)]
 enum LoginSubcommand {
-    /// Show login status.
+    /// 查看登录状态（酸奶中转站账户会显示账户名、分组和余额）。
     Status,
+
+    /// 列出本账户在各客户端上的登录会话。
+    Sessions,
+
+    /// 撤销一个登录会话（ID 见 `naicode login sessions`）。
+    Revoke(LoginRevokeCommand),
+}
+
+#[derive(Debug, Parser)]
+struct LoginRevokeCommand {
+    /// 要撤销的会话 ID。
+    #[arg(value_name = "ID")]
+    session_id: String,
 }
 
 #[derive(Debug, Parser)]
@@ -806,7 +814,7 @@ fn run_update_action(
 ) -> anyhow::Result<()> {
     if let UpdateAction::Daemon(source) = action {
         let executable = cli_executable
-            .ok_or_else(|| anyhow::anyhow!("Cannot locate the launching Codex CLI"))?;
+            .ok_or_else(|| anyhow::anyhow!("无法定位当前启动的 NaiCode CLI"))?;
         println!("Updating the local background server...");
         let status = std::process::Command::new(executable)
             .args(source.command_args())
@@ -816,12 +824,12 @@ fn run_update_action(
             status.success(),
             "Daemon update failed with status {status}"
         );
-        println!("Relaunch Codex to reconnect.");
+        println!("请重新启动 NaiCode 以重新连接。");
         return Ok(());
     }
     println!();
     let cmd_str = action.command_str();
-    println!("Updating Codex via `{cmd_str}`...");
+    println!("正在通过 `{cmd_str}` 更新 NaiCode...");
     let status = {
         #[cfg(windows)]
         {
@@ -863,9 +871,9 @@ fn run_update_action(
         }
     };
     if !status.success() {
-        anyhow::bail!("`{cmd_str}` failed with status {status}");
+        anyhow::bail!("`{cmd_str}` 执行失败，状态：{status}");
     }
-    println!("\n🎉 Update ran successfully! Please restart Codex.");
+    println!("\n更新成功，请重新启动 NaiCode。");
     Ok(())
 }
 
@@ -878,7 +886,7 @@ fn resolve_windows_update_command_from_path(
         std::env::join_paths(std::env::split_paths(path_env).filter(|path| path.is_absolute()))?;
     if path_env.is_empty() {
         anyhow::bail!(
-            "Could not find an absolute update command `{command}` on PATH. Please update manually: https://developers.openai.com/codex/cli/"
+            "在 PATH 中找不到绝对路径的更新命令 `{command}`，请手动更新 naicode npm 包。"
         );
     }
     which::which_in_global(command, Some(&path_env))?
@@ -889,17 +897,13 @@ fn resolve_windows_update_command_from_path(
 fn run_update_command() -> anyhow::Result<()> {
     #[cfg(debug_assertions)]
     {
-        anyhow::bail!(
-            "`codex update` is not available in debug builds. Install a release build of Codex to use this command."
-        );
+        anyhow::bail!("调试版本不支持 `naicode update`，请安装 NaiCode 正式版本后使用此命令。");
     }
 
     #[cfg(not(debug_assertions))]
     {
         let Some(action) = codex_tui::get_update_action() else {
-            anyhow::bail!(
-                "Could not detect the Codex installation method. Please update manually: https://developers.openai.com/codex/cli/"
-            );
+            anyhow::bail!("无法识别 NaiCode 的安装方式，请手动更新 naicode npm 包。");
         };
         run_update_action(action, /*cli_executable*/ None)
     }
@@ -965,25 +969,24 @@ async fn run_debug_app_server_command(cmd: DebugAppServerCommand) -> anyhow::Res
 
 #[derive(Debug, Default, Parser, Clone)]
 struct FeatureToggles {
-    /// Enable a feature (repeatable). Equivalent to `-c features.<name>=true`.
+    /// 启用功能（可重复指定），等同于 `-c features.<name>=true`。
     #[arg(long = "enable", value_name = "FEATURE", action = clap::ArgAction::Append, global = true)]
     enable: Vec<String>,
 
-    /// Disable a feature (repeatable). Equivalent to `-c features.<name>=false`.
+    /// 关闭功能（可重复指定），等同于 `-c features.<name>=false`。
     #[arg(long = "disable", value_name = "FEATURE", action = clap::ArgAction::Append, global = true)]
     disable: Vec<String>,
 }
 
 #[derive(Debug, Default, Parser, Clone)]
 struct InteractiveRemoteOptions {
-    /// Connect the TUI to a remote app server endpoint.
+    /// 将交互界面连接到远程应用服务器。
     ///
-    /// Accepted forms: `ws://host:port`, `wss://host:port`, `unix://`, or `unix://PATH`.
+    /// 支持：`ws://host:port`、`wss://host:port`、`unix://` 或 `unix://PATH`。
     #[arg(long = "remote", value_name = "ADDR")]
     remote: Option<String>,
 
-    /// Name of the environment variable containing the bearer token to send to
-    /// a remote app server websocket.
+    /// 保存远程应用服务器 WebSocket Bearer Token 的环境变量名。
     #[arg(long = "remote-auth-token-env", value_name = "ENV_VAR")]
     remote_auth_token_env: Option<String>,
 }
@@ -1726,22 +1729,22 @@ async fn dispatch_cli(
                 Some(LoginSubcommand::Status) => {
                     run_login_status(login_cli.config_overrides).await;
                 }
+                Some(LoginSubcommand::Sessions) => {
+                    run_login_sessions(login_cli.config_overrides).await;
+                }
+                Some(LoginSubcommand::Revoke(revoke)) => {
+                    run_login_revoke(login_cli.config_overrides, revoke.session_id).await;
+                }
                 None => {
                     if login_cli.with_api_key && login_cli.with_access_token {
-                        eprintln!(
-                            "Choose one login credential source: --with-api-key or --with-access-token."
-                        );
+                        eprintln!("只能选择一种登录凭据来源：--with-api-key 或 --with-access-token。");
                         std::process::exit(1);
                     } else if login_cli.use_device_code {
-                        run_login_with_device_code(
-                            login_cli.config_overrides,
-                            login_cli.issuer_base_url,
-                            login_cli.client_id,
-                        )
-                        .await;
+                        // naicode: 设备码登录走酸奶中转站（不是 ChatGPT 设备码）。
+                        run_relay_login_with_device_code(login_cli.config_overrides).await;
                     } else if login_cli.api_key.is_some() {
                         eprintln!(
-                            "The --api-key flag is no longer supported. Pipe the key instead, e.g. `printenv OPENAI_API_KEY | codex login --with-api-key`."
+                            "已不再支持 --api-key，请改为从标准输入传入，例如：`printenv OPENAI_API_KEY | naicode login --with-api-key`。"
                         );
                         std::process::exit(1);
                     } else if login_cli.with_api_key {
@@ -1751,7 +1754,8 @@ async fn dispatch_cli(
                         let access_token = read_access_token_from_stdin();
                         run_login_with_access_token(login_cli.config_overrides, access_token).await;
                     } else {
-                        run_login_with_browser(login_cli.config_overrides).await;
+                        // naicode: 默认走酸奶中转站浏览器 OAuth（替代 ChatGPT 登录）。
+                        run_relay_login(login_cli.config_overrides).await;
                     }
                 }
             }
@@ -2043,7 +2047,7 @@ fn profile_v2_for_subcommand<'a>(
             subcommand: DebugSubcommand::PromptInput(_),
         }) => Ok(Some(profile_v2)),
         _ => anyhow::bail!(
-            "--profile only applies to runtime commands, `codex mcp`, and `codex migrate-nfs-db`: `codex`, `codex exec`, `codex review`, `codex resume`, `codex queue`, `codex archive`, `codex delete`, `codex unarchive`, `codex fork`, `codex mcp`, `codex migrate-nfs-db`, `codex sandbox`, and `codex debug prompt-input`."
+            "--profile 仅适用于运行命令、`naicode mcp` 和 `naicode migrate-nfs-db`：`naicode`、`naicode exec`、`naicode review`、`naicode resume`、`naicode queue`、`naicode archive`、`naicode delete`、`naicode unarchive`、`naicode fork`、`naicode mcp`、`naicode migrate-nfs-db`、`naicode sandbox` 和 `naicode debug prompt-input`。"
         ),
     }
 }
@@ -2556,16 +2560,14 @@ async fn run_interactive_tui(
     if terminal_info.name == TerminalName::Dumb {
         if !(std::io::stdin().is_terminal() && std::io::stderr().is_terminal()) {
             return Ok(AppExitInfo::fatal(
-                "TERM is set to \"dumb\". Refusing to start the interactive TUI because no terminal is available for a confirmation prompt (stdin/stderr is not a TTY). Run in a supported terminal or unset TERM.",
+                "TERM 被设置为 \"dumb\"，并且当前没有可显示确认提示的终端（stdin/stderr 不是 TTY），因此无法启动交互界面。请使用受支持的终端，或取消设置 TERM。",
             ));
         }
 
-        eprintln!(
-            "WARNING: TERM is set to \"dumb\". Codex's interactive TUI may not work in this terminal."
-        );
-        if !confirm("Continue anyway? [y/N]: ")? {
+        eprintln!("警告：TERM 被设置为 \"dumb\"，NaiCode 交互界面可能无法在此终端正常工作。");
+        if !confirm("仍要继续吗？[y/N]：")? {
             return Ok(AppExitInfo::fatal(
-                "Refusing to start the interactive TUI because TERM is set to \"dumb\". Run in a supported terminal or unset TERM.",
+                "由于 TERM 被设置为 \"dumb\"，已停止启动交互界面。请使用受支持的终端，或取消设置 TERM。",
             ));
         }
     }
@@ -2642,7 +2644,7 @@ where
             Err(backup_err) => {
                 local_state_db::print_diagnostic_guidance(startup_error);
                 return Ok(AppExitInfo::fatal(format!(
-                    "failed to move damaged Codex local database files into a backup folder automatically: {backup_err}"
+                    "无法将损坏的 NaiCode 本地数据库自动移动到备份目录：{backup_err}"
                 )));
             }
         }
@@ -2867,7 +2869,7 @@ mod tests {
         assert_eq!(
             err.to_string(),
             format!(
-                "Could not find an absolute update command `{command}` on PATH. Please update manually: https://developers.openai.com/codex/cli/"
+                "在 PATH 中找不到绝对路径的更新命令 `{command}`，请手动更新 naicode npm 包。"
             )
         );
     }
@@ -3854,11 +3856,11 @@ enabled = true
                 );
                 exit_info.disconnect_info = Some(codex_tui::DisconnectInfo {
                     command: vec![
-                        "codex".to_string(),
+                        "naicode".to_string(),
                         "--remote".to_string(),
                         "wss://example.com:443/".to_string(),
                     ],
-                    stop_hint: "press ctrl + x".to_string(),
+                    stop_hint: "按 ctrl + x".to_string(),
                 });
                 Ok(exit_info)
             },
@@ -3869,11 +3871,11 @@ enabled = true
         assert_eq!(
             exit_info.format_exit_messages(/*color_enabled*/ false),
             vec![
-                "Disconnected from this task. Any running work continues.",
-                "To reconnect, run:",
-                "  codex --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN resume 123e4567-e89b-12d3-a456-426614174000",
-                "Stop the current turn: run codex --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN agents, select this task, and press ctrl + x.",
-                "Token usage so far: total=2 input=0 output=2",
+                "已断开与此任务的连接，正在运行的工作会继续。",
+                "要重新连接，请运行：",
+                "  naicode --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN resume 123e4567-e89b-12d3-a456-426614174000",
+                "要停止当前轮次：运行 naicode --remote wss://example.com:443/ --remote-auth-token-env CODEX_REMOTE_TOKEN agents，选择此任务，然后按 ctrl + x。",
+                "目前 Token 用量：总计=2 输入=0 输出=2",
             ]
         );
     }
@@ -3887,7 +3889,7 @@ enabled = true
         exit_info.token_usage = TokenUsage::default();
         exit_info.resume_hint = None;
         let lines = exit_info.format_exit_messages(/*color_enabled*/ false);
-        insta::assert_snapshot!(lines.join("\n"), @"Session ID: 123e4567-e89b-12d3-a456-426614174000");
+        insta::assert_snapshot!(lines.join("\n"), @"会话 ID：123e4567-e89b-12d3-a456-426614174000");
     }
 
     #[test]
@@ -3904,7 +3906,7 @@ enabled = true
         let lines = exit_info.format_exit_messages(/*color_enabled*/ false);
         assert_eq!(
             lines,
-            vec!["Session ID: 123e4567-e89b-12d3-a456-426614174000".to_string()]
+            vec!["会话 ID：123e4567-e89b-12d3-a456-426614174000".to_string()]
         );
     }
 
@@ -3919,9 +3921,9 @@ enabled = true
         assert_eq!(
             lines,
             vec![
-                "Token usage: total=2 input=0 output=2".to_string(),
-                "To continue this session, run:".to_string(),
-                "  codex resume 123e4567-e89b-12d3-a456-426614174000".to_string(),
+                "Token 用量：总计=2 输入=0 输出=2".to_string(),
+                "要继续此会话，请运行：".to_string(),
+                "  naicode resume 123e4567-e89b-12d3-a456-426614174000".to_string(),
             ]
         );
     }
@@ -3934,9 +3936,9 @@ enabled = true
                     sample_exit_info(Some("123e4567-e89b-12d3-a456-426614174000"), thread_name);
                 let lines = exit_info.format_exit_messages(/*color_enabled*/ false);
                 insta::assert_snapshot!(lines.join("\n"), @"
-                Token usage: total=2 input=0 output=2
-                To continue this session, run:
-                  codex resume 123e4567-e89b-12d3-a456-426614174000
+                Token 用量：总计=2 输入=0 输出=2
+                要继续此会话，请运行：
+                  naicode resume 123e4567-e89b-12d3-a456-426614174000
                 ");
             }
         }
@@ -3952,9 +3954,9 @@ enabled = true
         assert_eq!(
             lines,
             vec![
-                "Token usage: total=2 input=0 output=2",
-                "To continue this session, run:",
-                "  \u{1b}[36mcodex resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
+                "Token 用量：总计=2 输入=0 输出=2",
+                "要继续此会话，请运行：",
+                "  \u{1b}[36mnaicode resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
             ]
         );
     }
@@ -3967,10 +3969,10 @@ enabled = true
         );
         let lines = exit_info.format_exit_messages(/*color_enabled*/ false);
         insta::assert_snapshot!(lines.join("\n"), @"
-        Token usage: total=2 input=0 output=2
-        To continue this session, run:
-          codex resume 123e4567-e89b-12d3-a456-426614174000
-        Or run codex resume and select my-thread.
+        Token 用量：总计=2 输入=0 输出=2
+        要继续此会话，请运行：
+          naicode resume 123e4567-e89b-12d3-a456-426614174000
+        或运行 naicode resume 并选择 my-thread。
         ");
     }
 
@@ -3984,10 +3986,10 @@ enabled = true
         assert_eq!(
             lines,
             vec![
-                "Token usage: total=2 input=0 output=2",
-                "To continue this session, run:",
-                "  \u{1b}[36mcodex resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
-                "Or run \u{1b}[36mcodex resume\u{1b}[39m and select \u{1b}[36mmy-thread\u{1b}[39m.",
+                "Token 用量：总计=2 输入=0 输出=2",
+                "要继续此会话，请运行：",
+                "  \u{1b}[36mnaicode resume 123e4567-e89b-12d3-a456-426614174000\u{1b}[39m",
+                "或运行 \u{1b}[36mnaicode resume\u{1b}[39m 并选择 \u{1b}[36mmy-thread\u{1b}[39m。",
             ]
         );
     }

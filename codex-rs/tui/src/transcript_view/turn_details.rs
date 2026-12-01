@@ -50,11 +50,7 @@ impl TurnRow {
         let label = group.label();
         let arrow = if expanded {
             "▾"
-        } else if group
-            .calls
-            .last()
-            .is_some_and(|call| call.starts_with("Search"))
-        {
+        } else if group.ends_with_search {
             "⌕"
         } else {
             "▸"
@@ -70,9 +66,17 @@ pub(super) struct TurnDetails {
     rows: Vec<Entry>,
     start: usize,
     source: Option<(usize, Option<EntryKey>)>,
-    live: (Vec<String>, Vec<String>),
+    live: LiveCalls,
     pending: Vec<(usize, DynamicToolCallCell)>,
     indexed_snapshot: bool,
+}
+
+/// Tool calls of the active cell, which does not have a canonical row yet.
+#[derive(Default, PartialEq)]
+struct LiveCalls {
+    labels: Vec<String>,
+    ids: Vec<String>,
+    ends_with_search: bool,
 }
 
 struct Entry {
@@ -86,6 +90,8 @@ pub(crate) struct ToolGroup {
     anchor: Option<usize>,
     ids: Vec<String>,
     calls: Vec<String>,
+    // Set from the newest call's cell, since labels are localized display text.
+    ends_with_search: bool,
     explored: usize,
     ran: usize,
 }
@@ -136,11 +142,10 @@ impl ToolGroup {
         let calls = &self.calls;
         let (explored, ran) = (self.explored, self.ran);
         if calls.len() > 1 && explored + ran == calls.len() {
-            let noun = if ran == 1 { "command" } else { "commands" };
             return match (explored, ran) {
-                (0, _) => format!("Ran {ran} {noun}"),
-                (_, 0) => "Explored files".into(),
-                _ => format!("Explored files · ran {ran} {noun}"),
+                (0, _) => format!("已运行 {ran} 个命令"),
+                (_, 0) => "已探索文件".into(),
+                _ => format!("已探索文件 · 运行了 {ran} 个命令"),
             };
         }
         let mut lines = calls.last().into_iter().flat_map(|last| last.lines());
@@ -152,7 +157,7 @@ impl ToolGroup {
             label.push_str(" …");
         }
         if calls.len() > 1 {
-            return format!("{} tool calls · {label}", calls.len());
+            return format!("{} 个工具调用 · {label}", calls.len());
         }
         label
     }
@@ -188,8 +193,14 @@ impl TurnDetails {
         }));
         let rows = &mut rows[start..];
         let mut group = ToolGroup::default();
-        if latest && !self.live.0.is_empty() {
-            group.push(rows, cells.len(), self.live.1.clone(), self.live.0.clone());
+        if latest && !self.live.labels.is_empty() {
+            group.ends_with_search = self.live.ends_with_search;
+            group.push(
+                rows,
+                cells.len(),
+                self.live.ids.clone(),
+                self.live.labels.clone(),
+            );
         }
         let mut completion = None;
         let mut separator = None;
@@ -258,6 +269,10 @@ impl TurnDetails {
             if calls.is_empty() {
                 group.finish(rows, cells);
             } else {
+                // Rows are indexed newest first, so the group's first cell holds its newest call.
+                if group.calls.is_empty() {
+                    group.ends_with_search = cell.last_tool_call_is_search();
+                }
                 if let Some(exec) = any.downcast_ref::<crate::exec_cell::ExecCell>()
                     && exec.iter_calls().all(|call| {
                         call.output
@@ -278,10 +293,7 @@ impl TurnDetails {
         if hidden_count > 0 {
             let label = completion
                 .and_then(FinalMessageSeparator::display_label)
-                .unwrap_or_else(|| match hidden_count {
-                    1 => "1 previous message".into(),
-                    count => format!("{count} previous messages"),
-                });
+                .unwrap_or_else(|| format!("之前的 {hidden_count} 条消息"));
             rows[0].row = Some(TurnRow::Prompt {
                 id: format!("turn:{:?}", rows[0].key),
                 label,
@@ -358,7 +370,11 @@ impl TranscriptView {
         let cells = replaced_history.unwrap_or(cells);
         let source = (cells.len(), cells.last().map(EntryKey::cell));
         let live = active
-            .map(|cell| (cell.tool_call_labels(), summary_ids(cell)))
+            .map(|cell| LiveCalls {
+                labels: cell.tool_call_labels(),
+                ids: summary_ids(cell),
+                ends_with_search: cell.last_tool_call_is_search(),
+            })
             .unwrap_or_default();
         let finished_tool = details.pending.iter().any(|(_, tool)| !tool.is_active());
         if details.source == Some(source) && details.live == live && !finished_tool {

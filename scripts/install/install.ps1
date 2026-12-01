@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
-    [string]$Release = $env:CODEX_RELEASE
+    [string]$Release = $env:NAICODE_RELEASE,
+    [string]$BaseUrl = $env:NAICODE_BASE_URL
 )
 
 Set-StrictMode -Version Latest
@@ -8,19 +9,14 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 if ([string]::IsNullOrWhiteSpace($Release)) {
-    $Release = "latest"
+    $Release = if ($env:CODEX_RELEASE) { $env:CODEX_RELEASE } else { "latest" }
+}
+if ([string]::IsNullOrWhiteSpace($BaseUrl)) {
+    $BaseUrl = "https://snai.cc.cd"
 }
 
-$NonInteractive = $env:CODEX_NON_INTERACTIVE -match "^(?i:1|true|yes)$"
-$DefaultPreferReleasesOpenAICom = $true
-$PreferReleasesOpenAICom = if ([string]::IsNullOrWhiteSpace($env:CODEX_INSTALLER_USE_RELEASES_OPENAI_COM)) {
-    $DefaultPreferReleasesOpenAICom
-} else {
-    $env:CODEX_INSTALLER_USE_RELEASES_OPENAI_COM -match "^(?i:1|true|yes)$"
-}
-$ReleasesBaseUri = "https://releases.openai.com/codex"
-$ReleasesMetadataTimeoutSec = 30
-$ReleasesAssetTimeoutSec = 300
+$NonInteractive = ($env:NAICODE_NON_INTERACTIVE -match "^(?i:1|true|yes)$") -or
+                  ($env:CODEX_NON_INTERACTIVE   -match "^(?i:1|true|yes)$")
 
 function Write-Step {
     param(
@@ -81,16 +77,14 @@ function Assert-ValidReleaseVersion {
     )
 
     if ($Version -cne "latest" -and $Version -cnotmatch "^[0-9]+\.[0-9]+\.[0-9]+(?:-alpha(?:\.[0-9]+){0,2}|-beta(?:\.[0-9]+)?)?$") {
-        throw "Invalid Codex release version: $Version. Expected latest or x.y.z[-alpha[.N[.M]]|-beta[.N]]."
+        throw "版本号无效：$Version。应为 latest 或 x.y.z[-alpha[.N[.M]]|-beta[.N]] 格式。"
     }
 }
 
 function Find-ReleaseAssetMetadata {
     param(
         [string]$AssetName,
-        [object]$ReleaseMetadata,
-        [string]$Url = $null,
-        [string]$FallbackUrl = $null
+        [object]$ReleaseMetadata
     )
 
     $asset = $ReleaseMetadata.assets | Where-Object { $_.name -eq $AssetName } | Select-Object -First 1
@@ -100,58 +94,12 @@ function Find-ReleaseAssetMetadata {
 
     $digestMatch = [regex]::Match([string]$asset.digest, "^sha256:([0-9a-fA-F]{64})$")
     if (-not $digestMatch.Success) {
-        throw "Could not find SHA-256 digest for release asset $AssetName."
+        throw "在 release 元数据中找不到文件 $AssetName 的 SHA-256 校验值。"
     }
 
     return [PSCustomObject]@{
-        Url = if ([string]::IsNullOrWhiteSpace($Url)) { $asset.browser_download_url } else { $Url }
-        FallbackUrl = $FallbackUrl
+        Url = $asset.browser_download_url
         Sha256 = $digestMatch.Groups[1].Value.ToLowerInvariant()
-    }
-}
-
-function Invoke-WebRequestWithFallback {
-    param(
-        [object]$Metadata,
-        [string]$OutFile,
-        [string]$ExpectedDigest,
-        [string]$AssetName,
-        [string]$ReleaseVersion,
-        [string]$RequiredManifestAsset
-    )
-
-    try {
-        if ($Metadata.Url.StartsWith("$ReleasesBaseUri/", [System.StringComparison]::OrdinalIgnoreCase)) {
-            Invoke-WebRequest -UseBasicParsing -Uri $Metadata.Url -OutFile $OutFile -TimeoutSec $ReleasesAssetTimeoutSec
-        } else {
-            Invoke-WebRequest -UseBasicParsing -Uri $Metadata.Url -OutFile $OutFile
-        }
-        Test-ArchiveDigest -ArchivePath $OutFile -ExpectedDigest $ExpectedDigest
-        if (-not [string]::IsNullOrWhiteSpace($RequiredManifestAsset)) {
-            $null = Get-PackageArchiveDigest -ManifestPath $OutFile -AssetName $RequiredManifestAsset
-        }
-    } catch {
-        if ([string]::IsNullOrWhiteSpace($Metadata.FallbackUrl)) {
-            throw
-        }
-        Write-WarningStep "Could not download or verify $($Metadata.Url); retrying from GitHub Releases."
-        Invoke-WebRequest -UseBasicParsing -Uri $Metadata.FallbackUrl -OutFile $OutFile
-        try {
-            Test-ArchiveDigest -ArchivePath $OutFile -ExpectedDigest $ExpectedDigest
-            if (-not [string]::IsNullOrWhiteSpace($RequiredManifestAsset)) {
-                $null = Get-PackageArchiveDigest -ManifestPath $OutFile -AssetName $RequiredManifestAsset
-            }
-        } catch {
-            $githubRelease = Resolve-ReleaseFromGitHub -NormalizedVersion $ReleaseVersion
-            $githubAssetMetadata = Find-ReleaseAssetMetadata -AssetName $AssetName -ReleaseMetadata $githubRelease.Metadata
-            if ($null -eq $githubAssetMetadata) {
-                throw "Could not find GitHub release metadata for asset $AssetName."
-            }
-            Test-ArchiveDigest -ArchivePath $OutFile -ExpectedDigest $githubAssetMetadata.Sha256
-            if (-not [string]::IsNullOrWhiteSpace($RequiredManifestAsset)) {
-                $null = Get-PackageArchiveDigest -ManifestPath $OutFile -AssetName $RequiredManifestAsset
-            }
-        }
     }
 }
 
@@ -162,48 +110,29 @@ function Resolve-ReleaseAssetSelection {
         [string]$NpmTag
     )
 
+    # NaiCode releases embed the version in the package name and ship no
+    # SHA256SUMS manifest, so the per-asset digest is the only checksum source.
     $version = $ResolvedRelease.Version
     $releaseMetadata = $ResolvedRelease.Metadata
-    $packageAsset = "codex-package-$Target.tar.gz"
-    $checksumAsset = "codex-package_SHA256SUMS"
-    $packageUrl = $null
-    $packageFallbackUrl = $null
-    $checksumUrl = $null
-    $checksumFallbackUrl = $null
-    if ($ResolvedRelease.Source -eq "ReleasesOpenAICom") {
-        $packageUrl = "$ReleasesBaseUri/releases/$version/$packageAsset"
-        $packageFallbackUrl = "https://github.com/openai/codex/releases/download/rust-v$version/$packageAsset"
-        $checksumUrl = "$ReleasesBaseUri/releases/$version/$checksumAsset"
-        $checksumFallbackUrl = "https://github.com/openai/codex/releases/download/rust-v$version/$checksumAsset"
-    }
-
-    $packageMetadata = Find-ReleaseAssetMetadata -AssetName $packageAsset -ReleaseMetadata $releaseMetadata -Url $packageUrl -FallbackUrl $packageFallbackUrl
-    $checksumMetadata = Find-ReleaseAssetMetadata -AssetName $checksumAsset -ReleaseMetadata $releaseMetadata -Url $checksumUrl -FallbackUrl $checksumFallbackUrl
-    if ($null -ne $packageMetadata -and $null -ne $checksumMetadata) {
+    $packageAsset = "codex-package-$version-$Target.tar.gz"
+    $packageMetadata = Find-ReleaseAssetMetadata -AssetName $packageAsset -ReleaseMetadata $releaseMetadata
+    if ($null -ne $packageMetadata) {
         return [PSCustomObject]@{
             PackageAsset = $packageAsset
             PackageMetadata = $packageMetadata
-            ChecksumMetadata = $checksumMetadata
             InstallLayout = "Package"
         }
     }
 
     $packageAsset = "codex-npm-$NpmTag-$version.tgz"
-    $packageUrl = $null
-    $packageFallbackUrl = $null
-    if ($ResolvedRelease.Source -eq "ReleasesOpenAICom") {
-        $packageUrl = "$ReleasesBaseUri/releases/$version/$packageAsset"
-        $packageFallbackUrl = "https://github.com/openai/codex/releases/download/rust-v$version/$packageAsset"
-    }
-    $packageMetadata = Find-ReleaseAssetMetadata -AssetName $packageAsset -ReleaseMetadata $releaseMetadata -Url $packageUrl -FallbackUrl $packageFallbackUrl
+    $packageMetadata = Find-ReleaseAssetMetadata -AssetName $packageAsset -ReleaseMetadata $releaseMetadata
     if ($null -eq $packageMetadata) {
-        throw "Could not find Codex package or platform npm release assets for Codex $version."
+        throw "找不到 NaiCode $version 对应 $Target 平台的安装包。请查看 https://github.com/suqi8/naicode/releases/tag/rust-v$version"
     }
 
     return [PSCustomObject]@{
         PackageAsset = $packageAsset
         PackageMetadata = $packageMetadata
-        ChecksumMetadata = $null
         InstallLayout = "LegacyPlatformNpm"
     }
 }
@@ -230,25 +159,8 @@ function Test-ArchiveDigest {
     }
 
     if ($actualDigest -ne $ExpectedDigest) {
-        throw "Downloaded Codex archive checksum did not match expected digest. Expected $ExpectedDigest but got $actualDigest."
+        throw "下载文件校验失败，可能传输过程中损坏，请重试。期望值：$ExpectedDigest，实际值：$actualDigest。"
     }
-}
-
-function Get-PackageArchiveDigest {
-    param(
-        [string]$ManifestPath,
-        [string]$AssetName
-    )
-
-    $escapedAssetName = [regex]::Escape($AssetName)
-    foreach ($line in Get-Content -LiteralPath $ManifestPath) {
-        $match = [regex]::Match($line, "^\s*([0-9a-fA-F]{64})\s+$escapedAssetName\s*$")
-        if ($match.Success) {
-            return $match.Groups[1].Value.ToLowerInvariant()
-        }
-    }
-
-    throw "Could not find SHA-256 digest for $AssetName in codex-package_SHA256SUMS."
 }
 
 function Path-Contains {
@@ -331,7 +243,7 @@ function Resolve-VersionFromReleaseMetadata {
     )
 
     if (-not $ReleaseMetadata.tag_name) {
-        throw "Failed to resolve the latest Codex release version."
+        throw "无法确定 NaiCode 的最新版本号。"
     }
 
     $resolvedVersion = Normalize-Version -RawVersion $ReleaseMetadata.tag_name
@@ -339,79 +251,33 @@ function Resolve-VersionFromReleaseMetadata {
     return $resolvedVersion
 }
 
-function Resolve-ReleaseFromGitHub {
-    param(
-        [string]$NormalizedVersion
-    )
+function Resolve-Release {
+    $normalizedVersion = Normalize-Version -RawVersion $Release
+    Assert-ValidReleaseVersion -Version $normalizedVersion
 
-    if ($NormalizedVersion -eq "latest") {
+    if ($normalizedVersion -eq "latest") {
         $requestedRelease = "latest"
-        $metadataUri = "https://api.github.com/repos/openai/codex/releases/latest"
+        $metadataUri = "$BaseUrl/api/releases/latest"
     } else {
-        $resolvedVersion = $NormalizedVersion
+        $resolvedVersion = $normalizedVersion
         $requestedRelease = $resolvedVersion
-        $metadataUri = "https://api.github.com/repos/openai/codex/releases/tags/rust-v$resolvedVersion"
+        $metadataUri = "$BaseUrl/api/releases/tags/rust-v$resolvedVersion"
     }
 
     try {
         $releaseMetadata = Invoke-RestMethod -Uri $metadataUri
     } catch {
-        throw "Could not fetch GitHub release metadata for Codex $requestedRelease. GitHub API may be unavailable or rate limited. $($_.Exception.Message)"
+        throw "无法获取 NaiCode $requestedRelease 的发布信息，请检查网络连接或稍后重试。$($_.Exception.Message)"
     }
 
-    if ($NormalizedVersion -eq "latest") {
+    if ($normalizedVersion -eq "latest") {
         $resolvedVersion = Resolve-VersionFromReleaseMetadata -ReleaseMetadata $releaseMetadata
     }
 
     return [PSCustomObject]@{
         Version = $resolvedVersion
         Metadata = $releaseMetadata
-        Source = "GitHub"
     }
-}
-
-function Resolve-ReleaseFromReleases {
-    param(
-        [string]$NormalizedVersion
-    )
-
-    $metadataUri = if ($NormalizedVersion -eq "latest") {
-        "$ReleasesBaseUri/channels/latest"
-    } else {
-        "$ReleasesBaseUri/releases/$NormalizedVersion/release.json"
-    }
-    try {
-        $metadataResponse = Invoke-WebRequest -UseBasicParsing -Uri $metadataUri -TimeoutSec $ReleasesMetadataTimeoutSec
-        $releaseMetadata = [string]$metadataResponse.Content | ConvertFrom-Json -ErrorAction Stop
-        $resolvedVersion = Resolve-VersionFromReleaseMetadata -ReleaseMetadata $releaseMetadata
-        if ($NormalizedVersion -ne "latest" -and $resolvedVersion -cne $NormalizedVersion) {
-            throw "Release metadata version did not match requested Codex version $NormalizedVersion."
-        }
-        $resolvedRelease = [PSCustomObject]@{
-            Version = $resolvedVersion
-            Metadata = $releaseMetadata
-            Source = "ReleasesOpenAICom"
-        }
-        $null = Resolve-ReleaseAssetSelection -ResolvedRelease $resolvedRelease -Target $target -NpmTag $npmTag
-    } catch {
-        return $null
-    }
-    return $resolvedRelease
-}
-
-function Resolve-Release {
-    $normalizedVersion = Normalize-Version -RawVersion $Release
-    Assert-ValidReleaseVersion -Version $normalizedVersion
-
-    if ($PreferReleasesOpenAICom) {
-        $release = Resolve-ReleaseFromReleases -NormalizedVersion $normalizedVersion
-        if ($null -ne $release) {
-            return $release
-        }
-        Write-WarningStep "releases.openai.com is unavailable; falling back to GitHub Releases."
-    }
-
-    return Resolve-ReleaseFromGitHub -NormalizedVersion $normalizedVersion
 }
 
 function Get-VersionFromBinary {
@@ -441,12 +307,12 @@ function Get-CurrentInstalledVersion {
         [string]$StandaloneCurrentDir
     )
 
-    $standaloneVersion = Get-VersionFromBinary -CodexPath (Join-Path $StandaloneCurrentDir "bin\codex.exe")
+    $standaloneVersion = Get-VersionFromBinary -CodexPath (Join-Path $StandaloneCurrentDir "bin\naicode.exe")
     if (-not [string]::IsNullOrWhiteSpace($standaloneVersion)) {
         return $standaloneVersion
     }
 
-    $standaloneVersion = Get-VersionFromBinary -CodexPath (Join-Path $StandaloneCurrentDir "codex.exe")
+    $standaloneVersion = Get-VersionFromBinary -CodexPath (Join-Path $StandaloneCurrentDir "naicode.exe")
     if (-not [string]::IsNullOrWhiteSpace($standaloneVersion)) {
         return $standaloneVersion
     }
@@ -472,7 +338,8 @@ function Test-OldStandaloneBinLayout {
         return $false
     }
 
-    $requiredFiles = @("codex.exe", "rg.exe")
+    # NaiCode packages ship only the main executable; ripgrep is not bundled.
+    $requiredFiles = @("naicode.exe")
     foreach ($fileName in $requiredFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $VisibleBinDir $fileName) -PathType Leaf)) {
             return $false
@@ -480,11 +347,12 @@ function Test-OldStandaloneBinLayout {
     }
 
     $knownFiles = @(
-        "codex.exe",
+        "naicode.exe",
+        "naicode-code-mode-host.exe",
         "rg.exe",
-        "codex-command-runner.exe",
+        "naicode-command-runner.exe",
         "codex-windows-sandbox.exe",
-        "codex-windows-sandbox-setup.exe"
+        "naicode-windows-sandbox-setup.exe"
     )
     foreach ($child in Get-ChildItem -LiteralPath $VisibleBinDir -Force) {
         if ($child.PSIsContainer) {
@@ -508,14 +376,14 @@ function Move-OldStandaloneBinIfApproved {
         return $null
     }
 
-    Write-Step "We found an older Codex install at $VisibleBinDir"
-    Write-WarningStep "To continue, Codex needs to update the install at this path."
-    if (-not (Prompt-YesNo "Replace it with the current Codex setup now?")) {
-        throw "Cannot replace older standalone install without confirmation: $VisibleBinDir"
+    Write-Step "在 $VisibleBinDir 发现旧版 NaiCode 安装"
+    Write-WarningStep "继续安装需要更新此路径下的旧版安装。"
+    if (-not (Prompt-YesNo "现在用新版 NaiCode 替换它吗？")) {
+        throw "未经确认，无法替换旧版独立安装：$VisibleBinDir"
     }
 
     $backupDir = "$VisibleBinDir.backup.$([DateTimeOffset]::UtcNow.ToUnixTimeSeconds()).$PID"
-    Write-Step "Moving older standalone install to $backupDir"
+    Write-Step "正在把旧版独立安装移动到 $backupDir"
     Move-Item -LiteralPath $VisibleBinDir -Destination $backupDir
     return $backupDir
 }
@@ -724,7 +592,7 @@ function Ensure-Junction {
         if (-not [string]::IsNullOrWhiteSpace($InstallerOwnedTargetPrefix)) {
             $ownedTargetPrefix = [CodexInstaller.JunctionV3]::ResolveDirectory($InstallerOwnedTargetPrefix) + "\"
             if (-not $existingTarget.StartsWith($ownedTargetPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-                throw "Refusing to retarget junction at $LinkPath because it is not managed by this installer."
+                throw "拒绝修改 $LinkPath 处的目录联接：它不由本安装程序管理。"
             }
         }
         if ($existingTarget.Equals([CodexInstaller.JunctionV3]::ResolveDirectory($TargetPath), [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -739,12 +607,12 @@ function Ensure-Junction {
     }
 
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-        throw "Refusing to replace non-junction reparse point at $LinkPath."
+        throw "拒绝替换 $LinkPath 处的非目录联接重解析点。"
     }
 
     if ($item.PSIsContainer) {
         if ((Get-ChildItem -LiteralPath $LinkPath -Force | Select-Object -First 1) -ne $null) {
-            throw "Refusing to replace non-empty directory at $LinkPath with a junction."
+            throw "拒绝用目录联接替换非空目录 $LinkPath。"
         }
 
         Remove-Item -LiteralPath $LinkPath -Force
@@ -752,7 +620,7 @@ function Ensure-Junction {
         return
     }
 
-    throw "Refusing to replace file at $LinkPath with a junction."
+    throw "拒绝用目录联接替换文件 $LinkPath。"
 }
 
 function Test-PackageContentsAreComplete {
@@ -764,23 +632,23 @@ function Test-PackageContentsAreComplete {
         return $false
     }
 
+    # Only the main executable is guaranteed. NaiCode packages carry no manifest
+    # and no bundled ripgrep, and older ones also lack the sandbox helpers, so
+    # requiring them here would make those installs look incomplete.
     $expectedFiles = @(
-        "codex-package.json",
-        "bin\codex.exe",
-        "bin\codex-code-mode-host.exe",
-        "codex-path\rg.exe",
-        "codex-resources\codex-command-runner.exe",
-        "codex-resources\codex-windows-sandbox-setup.exe"
+        "bin\naicode.exe"
     )
-    try {
-        $metadataPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath((Join-Path $PackageDir "codex-package.json"))
-        $metadata = [System.IO.File]::ReadAllText($metadataPath)
-        # Older canonical packages do not advertise or contain the executor.
-        if ([regex]::IsMatch($metadata, '"execServer"\s*:')) {
-            $expectedFiles += "bin\codex-exec-server.exe"
+    $metadataPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath((Join-Path $PackageDir "codex-package.json"))
+    if (Test-Path -LiteralPath $metadataPath -PathType Leaf) {
+        try {
+            $metadata = [System.IO.File]::ReadAllText($metadataPath)
+            # Older canonical packages do not advertise or contain the executor.
+            if ([regex]::IsMatch($metadata, '"execServer"\s*:')) {
+                $expectedFiles += "bin\codex-exec-server.exe"
+            }
+        } catch {
+            return $false
         }
-    } catch {
-        return $false
     }
     foreach ($name in $expectedFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $PackageDir $name) -PathType Leaf)) {
@@ -801,10 +669,7 @@ function Test-LegacyPlatformNpmContentsAreComplete {
     }
 
     $expectedFiles = @(
-        "codex.exe",
-        "codex-resources\codex-command-runner.exe",
-        "codex-resources\codex-windows-sandbox-setup.exe",
-        "codex-resources\rg.exe"
+        "naicode.exe"
     )
     foreach ($name in $expectedFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $PackageDir $name) -PathType Leaf)) {
@@ -828,16 +693,16 @@ function Test-ReleaseIsComplete {
             if (-not (Test-PackageContentsAreComplete -PackageDir $ReleaseDir)) {
                 return $false
             }
-            $codexPath = Join-Path $ReleaseDir "bin\codex.exe"
+            $codexPath = Join-Path $ReleaseDir "bin\naicode.exe"
         }
         "LegacyPlatformNpm" {
             if (-not (Test-LegacyPlatformNpmContentsAreComplete -PackageDir $ReleaseDir)) {
                 return $false
             }
-            $codexPath = Join-Path $ReleaseDir "codex.exe"
+            $codexPath = Join-Path $ReleaseDir "naicode.exe"
         }
         default {
-            throw "Unknown Codex installer layout: $Layout"
+            throw "未知的 NaiCode 安装布局：$Layout"
         }
     }
 
@@ -846,7 +711,7 @@ function Test-ReleaseIsComplete {
 }
 
 function Get-ExistingCodexCommand {
-    $existing = Get-Command codex -ErrorAction SilentlyContinue
+    $existing = Get-Command naicode -ErrorAction SilentlyContinue
     if ($null -eq $existing) {
         return $null
     }
@@ -890,8 +755,8 @@ function Get-ConflictingInstall {
         return $null
     }
 
-    Write-Step "Detected existing $manager-managed Codex at $existingPath"
-    Write-WarningStep "Multiple managed Codex installs can be ambiguous because PATH order decides which one runs."
+    Write-Step "检测到已有的 $manager 版 NaiCode：$existingPath"
+    Write-WarningStep "同时存在多个 NaiCode 安装时，PATH 顺序决定实际运行哪一个。"
 
     return [PSCustomObject]@{
         Manager = $manager
@@ -911,21 +776,21 @@ function Maybe-HandleConflictingInstall {
     $manager = $Conflict.Manager
 
     $uninstallArgs = if ($manager -eq "bun") {
-        @("remove", "-g", "@openai/codex")
+        @("remove", "-g", "naicode")
     } else {
-        @("uninstall", "-g", "@openai/codex")
+        @("uninstall", "-g", "naicode")
     }
     $uninstallCommand = if ($manager -eq "bun") { "bun" } else { "npm" }
 
-    if (Prompt-YesNo "Uninstall the existing $manager-managed Codex now?") {
-        Write-Step "Running: $uninstallCommand $($uninstallArgs -join ' ')"
+    if (Prompt-YesNo "是否现在卸载已有的 $manager 版 NaiCode？") {
+        Write-Step "执行：$uninstallCommand $($uninstallArgs -join ' ')"
         try {
             & $uninstallCommand @uninstallArgs
         } catch {
-            Write-WarningStep "Failed to uninstall the existing $manager-managed Codex. Continuing with the standalone install."
+            Write-WarningStep "卸载已有的 $manager 版 NaiCode 失败，继续独立安装。"
         }
     } else {
-        Write-WarningStep "Leaving the existing $manager-managed Codex installed. PATH order will determine which codex runs."
+        Write-WarningStep "保留已有的 $manager 版 NaiCode。PATH 顺序将决定实际运行哪一个 naicode。"
     }
 }
 
@@ -934,20 +799,20 @@ function Test-VisibleCodexCommand {
         [string]$VisibleBinDir
     )
 
-    $codexCommand = Join-Path $VisibleBinDir "codex.exe"
+    $codexCommand = Join-Path $VisibleBinDir "naicode.exe"
     & $codexCommand --version *> $null
     if ($LASTEXITCODE -ne 0) {
-        throw "Installed Codex command failed verification: $codexCommand --version"
+        throw "安装后的 naicode 命令校验失败：$codexCommand --version"
     }
 }
 
 if ($env:OS -ne "Windows_NT") {
-    Write-Error "install.ps1 supports Windows only. Use install.sh on macOS or Linux."
+    Write-Error "install.ps1 仅支持 Windows。macOS 或 Linux 请使用 install.sh。"
     exit 1
 }
 
 if (-not [Environment]::Is64BitOperatingSystem) {
-    Write-Error "Codex requires a 64-bit version of Windows."
+    Write-Error "NaiCode 需要 64 位 Windows。"
     exit 1
 }
 
@@ -967,13 +832,15 @@ switch ($architecture) {
         $npmTag = "win32-x64"
     }
     default {
-        Write-Error "Unsupported architecture: $architecture"
+        Write-Error "不支持的 CPU 架构：$architecture"
         exit 1
     }
 }
 
+# NaiCode keeps its home in ~/.naicode (the binary resolves CODEX_HOME the same
+# way), so standalone releases stay isolated from an upstream Codex install.
 $codexHome = if ([string]::IsNullOrWhiteSpace($env:CODEX_HOME)) {
-    Join-Path $env:USERPROFILE ".codex"
+    Join-Path $env:USERPROFILE ".naicode"
 } else {
     $env:CODEX_HOME
 }
@@ -983,17 +850,19 @@ $releasesDir = Join-Path $standaloneRoot "releases"
 $currentDir = Join-Path $standaloneRoot "current"
 $deferSelection = $env:CODEX_INSTALL_DEFER_SELECTION -eq "1"
 if ($deferSelection) {
-    if (-not $daemonOnly) { throw "Deferred selection requires a daemon-only installation." }
+    if (-not $daemonOnly) { throw "延迟切换版本仅适用于守护进程专用安装。" }
     $currentDir = Join-Path $standaloneRoot ".migration-current"
 }
 $autoUpdateVersion = Join-Path $standaloneRoot "auto-update-version"
 $lockPath = Join-Path $standaloneRoot "install.lock"
 
-$defaultVisibleBinDir = Join-Path $env:LOCALAPPDATA "Programs\OpenAI\Codex\bin"
-if ([string]::IsNullOrWhiteSpace($env:CODEX_INSTALL_DIR)) {
-    $visibleBinDir = $defaultVisibleBinDir
-} else {
+$defaultVisibleBinDir = Join-Path $env:LOCALAPPDATA "Programs\NaiCode\bin"
+if (-not [string]::IsNullOrWhiteSpace($env:NAICODE_INSTALL_DIR)) {
+    $visibleBinDir = $env:NAICODE_INSTALL_DIR
+} elseif (-not [string]::IsNullOrWhiteSpace($env:CODEX_INSTALL_DIR)) {
     $visibleBinDir = $env:CODEX_INSTALL_DIR
+} else {
+    $visibleBinDir = $defaultVisibleBinDir
 }
 
 $currentVersion = Get-CurrentInstalledVersion -StandaloneCurrentDir $currentDir
@@ -1004,25 +873,23 @@ $releaseName = "$resolvedVersion-$target"
 $releaseDir = Join-Path $releasesDir $releaseName
 
 if (-not [string]::IsNullOrWhiteSpace($currentVersion) -and $currentVersion -ne $resolvedVersion) {
-    Write-Step "Updating Codex CLI from $currentVersion to $resolvedVersion"
+    Write-Step "将 NaiCode 从 $currentVersion 更新到 $resolvedVersion"
 } elseif (-not [string]::IsNullOrWhiteSpace($currentVersion)) {
-    Write-Step "Updating Codex CLI"
+    Write-Step "更新 NaiCode"
 } else {
-    Write-Step "Installing Codex CLI"
+    Write-Step "安装 NaiCode"
 }
-Write-Step "Detected platform: $platformLabel"
-Write-Step "Resolved version: $resolvedVersion"
+Write-Step "检测到平台：$platformLabel"
+Write-Step "目标版本：$resolvedVersion"
 
 $conflictingInstall = if ($daemonOnly) { $null } else { Get-ConflictingInstall -VisibleBinDir $visibleBinDir }
 $oldStandaloneBackup = $null
 
-$checksumAsset = "codex-package_SHA256SUMS"
 $assetSelection = Resolve-ReleaseAssetSelection -ResolvedRelease $resolvedRelease -Target $target -NpmTag $npmTag
 $packageAsset = $assetSelection.PackageAsset
 $packageMetadata = $assetSelection.PackageMetadata
-$checksumMetadata = $assetSelection.ChecksumMetadata
 $installLayout = $assetSelection.InstallLayout
-$tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("codex-install-" + [System.Guid]::NewGuid().ToString("N"))
+$tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("naicode-install-" + [System.Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $tempDir | Out-Null
 $guardRejected = $false
 
@@ -1052,7 +919,7 @@ try {
                             $parentPid = (Get-WmiObject Win32_Process -Filter "ProcessId = $PID" -ErrorAction Stop).ParentProcessId
                             if ([long]$parentPid -le 0) { throw "Missing updater parent process." }
                         } catch {
-                            throw "Cannot verify whether the standalone installer was launched by an older updater."
+                            throw "无法确认本安装程序是否由旧版更新器启动。"
                         }
                     }
                     $oldUpdaterParent = $updaterPid -eq $parentPid
@@ -1070,7 +937,7 @@ try {
             if ($Release -ne "latest" -or [string]::IsNullOrEmpty($previousRelease) -or [string]::IsNullOrEmpty($currentTarget) -or
                 -not (Test-Path -LiteralPath (Join-Path $releasesDir $previousRelease)) -or
                 [CodexInstaller.JunctionV3]::ResolveDirectory($currentDir) -ne [CodexInstaller.JunctionV3]::ResolveDirectory((Join-Path $releasesDir $previousRelease))) {
-                if ($env:CODEX_INSTALL_IF_CURRENT -eq "1") { throw "Daemon selection changed; retry the update." }
+                if ($env:CODEX_INSTALL_IF_CURRENT -eq "1") { throw "守护进程版本选择已变化，请重试更新。" }
                 $script:guardRejected = $true
                 return
             }
@@ -1086,22 +953,37 @@ try {
 
         if (-not (Test-ReleaseIsComplete -ReleaseDir $releaseDir -ExpectedVersion $resolvedVersion -ExpectedTarget $target -Layout $installLayout)) {
             if (Test-Path -LiteralPath $releaseDir) {
-                if ($daemonOnly) { throw "Refusing to overwrite existing daemon release $releaseDir." }
-                Write-WarningStep "Found incomplete existing release at $releaseDir. Reinstalling."
+                if ($daemonOnly) { throw "拒绝覆盖已有的守护进程版本 $releaseDir。" }
+                Write-WarningStep "$releaseDir 处的安装不完整，将重新安装。"
             }
 
             $archivePath = Join-Path $tempDir $packageAsset
-            $checksumPath = Join-Path $tempDir $checksumAsset
             $stagingDir = Join-Path $releasesDir ".staging.$releaseName.$PID"
 
-            Write-Step "Downloading Codex CLI"
-            if ($installLayout -eq "Package") {
-                Invoke-WebRequestWithFallback -Metadata $checksumMetadata -OutFile $checksumPath -ExpectedDigest $checksumMetadata.Sha256 -AssetName $checksumAsset -ReleaseVersion $resolvedVersion -RequiredManifestAsset $packageAsset
-                $expectedPackageDigest = Get-PackageArchiveDigest -ManifestPath $checksumPath -AssetName $packageAsset
+            Write-Step "正在下载 NaiCode（约 330MB，请耐心等待）"
+            $expectedPackageDigest = $packageMetadata.Sha256
+            # codex-package-* archives are hosted directly on the distribution
+            # server to avoid GitHub's slow/blocked CDN in China. npm tarballs
+            # still come from GitHub via the /releases/download/ redirect.
+            $downloadUri = if ($packageAsset -like "codex-package-*") {
+                "$BaseUrl/pkg/naicode/$resolvedVersion/$packageAsset"
             } else {
-                $expectedPackageDigest = $packageMetadata.Sha256
+                $packageMetadata.Url
             }
-            Invoke-WebRequestWithFallback -Metadata $packageMetadata -OutFile $archivePath -ExpectedDigest $expectedPackageDigest -AssetName $packageAsset -ReleaseVersion $resolvedVersion
+            # curl.exe (Windows 10+) supports --continue-at for resumable downloads
+            # and is more reliable than Invoke-WebRequest for large archives.
+            if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+                $curlResult = curl.exe --location --fail --continue-at - `
+                    --retry 5 --retry-delay 3 --retry-connrefused `
+                    --output $archivePath $downloadUri
+                if ($LASTEXITCODE -ne 0) {
+                    throw "curl 下载失败（exit $LASTEXITCODE），请检查网络后重试。"
+                }
+            } else {
+                Invoke-WebRequest -UseBasicParsing -Uri $downloadUri -OutFile $archivePath
+            }
+            Write-Step "正在校验下载文件"
+            Test-ArchiveDigest -ArchivePath $archivePath -ExpectedDigest $expectedPackageDigest
 
             New-Item -ItemType Directory -Force -Path $releasesDir | Out-Null
             if (Test-Path -LiteralPath $stagingDir) {
@@ -1111,7 +993,7 @@ try {
             if ($installLayout -eq "Package") {
                 tar -xzf $archivePath -C $stagingDir
                 if (-not (Test-PackageContentsAreComplete -PackageDir $stagingDir)) {
-                    throw "Downloaded Codex package archive did not contain the expected package layout."
+                    throw "下载的 NaiCode 安装包结构不完整，请重试。"
                 }
             } else {
                 $extractDir = Join-Path $tempDir "extract"
@@ -1121,11 +1003,31 @@ try {
                 $vendorRoot = Join-Path $extractDir "package/vendor/$target"
                 $resourcesDir = Join-Path $stagingDir "codex-resources"
                 New-Item -ItemType Directory -Force -Path $resourcesDir | Out-Null
-                $copyMap = @{
-                    "codex/codex.exe" = "codex.exe"
-                    "codex/codex-command-runner.exe" = "codex-resources\codex-command-runner.exe"
-                    "codex/codex-windows-sandbox-setup.exe" = "codex-resources\codex-windows-sandbox-setup.exe"
-                    "path/rg.exe" = "codex-resources\rg.exe"
+                # The platform npm package keeps the executable under
+                # vendor/<target>/bin, matching what bin/codex.js resolves.
+                # Fall back to the upstream layout for older packages.
+                $copyMap = @{}
+                if (Test-Path -LiteralPath (Join-Path $vendorRoot "bin\naicode.exe")) {
+                    $copyMap["bin\naicode.exe"] = "naicode.exe"
+                    if (Test-Path -LiteralPath (Join-Path $vendorRoot "bin\naicode-code-mode-host.exe")) {
+                        $copyMap["bin\naicode-code-mode-host.exe"] = "naicode-code-mode-host.exe"
+                    }
+                } elseif (Test-Path -LiteralPath (Join-Path $vendorRoot "codex\codex.exe")) {
+                    $copyMap["codex\codex.exe"] = "naicode.exe"
+                } else {
+                    throw "在平台 npm 包中找不到 naicode 可执行文件。"
+                }
+                # Optional extras: copy only when the package actually ships them.
+                # Sandbox helpers live under codex-resources\ in the release package
+                # (see naicode-release.yml); the runtime looks them up there.
+                foreach ($optional in @(
+                    @("path\rg.exe", "codex-resources\rg.exe"),
+                    @("codex-resources\naicode-command-runner.exe", "codex-resources\naicode-command-runner.exe"),
+                    @("codex-resources\naicode-windows-sandbox-setup.exe", "codex-resources\naicode-windows-sandbox-setup.exe")
+                )) {
+                    if (Test-Path -LiteralPath (Join-Path $vendorRoot $optional[0])) {
+                        $copyMap[$optional[0]] = $optional[1]
+                    }
                 }
 
                 foreach ($relativeSource in $copyMap.Keys) {
@@ -1133,7 +1035,7 @@ try {
                 }
 
                 if (-not (Test-LegacyPlatformNpmContentsAreComplete -PackageDir $stagingDir)) {
-                    throw "Downloaded Codex npm archive did not contain the expected legacy platform package layout."
+                    throw "下载的 npm 包结构不完整，请重试。"
                 }
             }
 
@@ -1144,18 +1046,18 @@ try {
         }
 
         if (-not (Test-ReleaseIsComplete -ReleaseDir $releaseDir -ExpectedVersion $resolvedVersion -ExpectedTarget $target -Layout $installLayout)) {
-            throw "Installed Codex command did not report expected version $resolvedVersion."
+            throw "安装后的 naicode 没有报告预期版本 $resolvedVersion。"
         }
 
         New-Item -ItemType Directory -Force -Path $standaloneRoot | Out-Null
         if ($deferSelection -and (Get-Item -LiteralPath (Join-Path $standaloneRoot "current") -Force -ErrorAction SilentlyContinue)) {
-            throw "A dedicated daemon is already selected; retry the update."
+            throw "已选定专用的守护进程版本，请重试更新。"
         }
         if ($daemonOnly -and -not $deferSelection) {
-            $installedCodex = Join-Path $releaseDir $(if ($installLayout -eq "Package") { "bin\codex.exe" } else { "codex.exe" })
+            $installedCodex = Join-Path $releaseDir $(if ($installLayout -eq "Package") { "bin\naicode.exe" } else { "naicode.exe" })
             & $installedCodex app-server daemon pid-update-loop --check-package-ownership | Out-Null
             if ($LASTEXITCODE -ne 0) {
-                throw "The production release does not support daemon-owned packages; the current selection was left unchanged."
+                throw "该正式版本不支持守护进程专属安装包，当前版本选择保持不变。"
             }
         }
         $previousDirectory = $null
@@ -1175,7 +1077,7 @@ try {
                 [System.IO.File]::WriteAllText("$history.tmp.$PID", "$releaseName`n$previousName`n$selectionId`n")
                 Move-Item -LiteralPath "$history.tmp.$PID" -Destination $history -Force -ErrorAction Stop
             } catch {
-                Write-WarningStep "Could not record daemon selection; pruning will be skipped."
+                Write-WarningStep "无法记录守护进程的版本选择，将跳过旧版本清理。"
             }
         }
         if ($Release -eq "latest") {
@@ -1226,9 +1128,9 @@ if ($prioritizeVisibleBin) {
     $newUserPath = Prepend-PathEntry -PathValue $userPath -Entry $visibleBinDir
     if ($newUserPath -cne $userPath) {
         [Environment]::SetEnvironmentVariable("Path", $newUserPath, "User")
-        Write-Step "PATH updated for future PowerShell sessions."
+        Write-Step "已为以后的 PowerShell 会话更新 PATH。"
     } else {
-        Write-Step "$visibleBinDir is already first on PATH."
+        Write-Step "$visibleBinDir 已位于 PATH 最前面。"
     }
 } elseif (-not (Path-Contains -PathValue $userPath -Entry $visibleBinDir)) {
     if ([string]::IsNullOrWhiteSpace($userPath)) {
@@ -1238,11 +1140,11 @@ if ($prioritizeVisibleBin) {
     }
 
     [Environment]::SetEnvironmentVariable("Path", $newUserPath, "User")
-    Write-Step "PATH updated for future PowerShell sessions."
+    Write-Step "已为以后的 PowerShell 会话更新 PATH。"
 } elseif (Path-Contains -PathValue $env:Path -Entry $visibleBinDir) {
-    Write-Step "$visibleBinDir is already on PATH."
+    Write-Step "$visibleBinDir 已在 PATH 中。"
 } else {
-    Write-Step "PATH is already configured for future PowerShell sessions."
+    Write-Step "以后的 PowerShell 会话已配置好 PATH。"
 }
 
 if ($prioritizeVisibleBin) {
@@ -1255,12 +1157,12 @@ if ($prioritizeVisibleBin) {
     }
 }
 
-Write-Step "Current PowerShell session: codex"
-Write-Step "Future PowerShell windows: open a new PowerShell window and run: codex"
-Write-Host "Codex CLI $resolvedVersion installed successfully."
+Write-Step "当前 PowerShell 会话：naicode"
+Write-Step "以后：新开一个 PowerShell 窗口，直接运行 naicode"
+Write-Host "NaiCode $resolvedVersion 安装成功。"
 
-$codexCommand = Join-Path $visibleBinDir "codex.exe"
-if (Prompt-YesNo "Start Codex now?") {
-    Write-Step "Launching Codex"
+$codexCommand = Join-Path $visibleBinDir "naicode.exe"
+if (Prompt-YesNo "现在启动 NaiCode 吗？") {
+    Write-Step "正在启动 NaiCode"
     & $codexCommand
 }

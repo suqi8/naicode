@@ -47,6 +47,18 @@ fn child_menus(runtime: &RuntimeKeymap) -> [(&'static str, SelectionViewParams);
     ]
 }
 
+/// Reads one buffer row as rendered text, skipping the continuation cells after wide glyphs.
+fn buffer_row_text(buf: &Buffer, y: u16) -> String {
+    let mut row = String::new();
+    let mut x = buf.area.x;
+    while x < buf.area.right() {
+        let symbol = buf[(x, y)].symbol();
+        row.push_str(symbol);
+        x += u16::try_from(crate::width::display_width(symbol).max(1)).unwrap_or(1);
+    }
+    row
+}
+
 fn render_menu(view: &ListSelectionView) -> Vec<String> {
     let area = Rect::new(
         /*x*/ 0, /*y*/ 0, /*width*/ 40, /*height*/ 16,
@@ -54,13 +66,7 @@ fn render_menu(view: &ListSelectionView) -> Vec<String> {
     let mut buf = Buffer::empty(area);
     view.render(area, &mut buf);
     (0..area.height)
-        .map(|y| {
-            (0..area.width)
-                .map(|x| buf[(x, y)].symbol())
-                .collect::<String>()
-                .trim_end()
-                .to_owned()
-        })
+        .map(|y| buffer_row_text(&buf, y).trim_end().to_owned())
         .collect()
 }
 
@@ -74,7 +80,7 @@ fn child_menu_hints_and_actions_follow_configured_list_bindings() {
         let mut view =
             ListSelectionView::new(params, AppEventSender::new(tx), runtime.list.clone());
         let rows = render_menu(&view);
-        assert_eq!(rows.last().unwrap().trim(), "f3 select · f2 back");
+        assert_eq!(rows.last().unwrap().trim(), "f3 选择 · f2 返回");
         view.handle_key_event(KeyEvent::from(KeyCode::Enter));
         assert!(rx.try_recv().is_err());
         view.handle_key_event(KeyEvent::from(KeyCode::F(/*n*/ 3)));
@@ -108,7 +114,8 @@ fn disabled_reason_wraps_in_the_description_column() {
     );
     let (tx, _rx) = unbounded_channel();
     let view = ListSelectionView::new(params, AppEventSender::new(tx), runtime.list);
-    let width = 64;
+    // Narrow enough that the Chinese disabled reason wraps inside the description column.
+    let width = 62;
     let area = Rect::new(
         /*x*/ 0,
         /*y*/ 0,
@@ -117,21 +124,15 @@ fn disabled_reason_wraps_in_the_description_column() {
     );
     let mut buf = Buffer::empty(area);
     view.render(area, &mut buf);
-    let rows = buf
-        .content()
-        .chunks(usize::from(width))
-        .map(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-        })
+    let rows = (0..area.height)
+        .map(|y| buffer_row_text(&buf, y))
         .collect::<Vec<_>>();
     let y = rows
         .iter()
-        .position(|row| row.contains("Remove custom binding (disabled)"))
+        .position(|row| row.contains("Remove custom binding (已禁用)"))
         .expect("disabled action stays visible");
-    let reason_start = rows[y].find("No custom root override").unwrap();
-    let continuation_start = rows[y + 1].find("to remove").unwrap();
+    let reason_start = rows[y].find("没有可移除").unwrap();
+    let continuation_start = rows[y + 1].find("覆盖").unwrap();
     assert_eq!(
         crate::width::display_width(&rows[y + 1][..continuation_start]),
         crate::width::display_width(&rows[y][..reason_start])

@@ -50,7 +50,7 @@ async fn cloud_list_respects_the_credential_store_and_trusted_destinations() -> 
         .args(["login", "status"])
         .assert()
         .success()
-        .stderr(contains("Logged in using ChatGPT"));
+        .stderr(contains("已使用 ChatGPT 登录"));
 
     let output = command()?
         .env(

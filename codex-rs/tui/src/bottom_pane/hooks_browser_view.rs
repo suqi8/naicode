@@ -261,10 +261,8 @@ impl HooksBrowserView {
 
     fn event_header_lines() -> Vec<Line<'static>> {
         vec![
-            "Hooks".bold().into(),
-            "Lifecycle hooks from config and enabled plugins."
-                .dim()
-                .into(),
+            "钩子".bold().into(),
+            "来自配置和已启用插件的生命周期钩子。".dim().into(),
         ]
     }
 
@@ -281,13 +279,9 @@ impl HooksBrowserView {
         event_name: HookEventName,
         review_needed_count: usize,
     ) -> Vec<Line<'static>> {
-        let mut lines = vec![format!("{} hooks", event_label(event_name)).bold().into()];
+        let mut lines = vec![format!("{} 钩子", event_label(event_name)).bold().into()];
         match review_needed_message(review_needed_count) {
-            None => lines.push(
-                "Turn hooks on or off. Your changes are saved automatically."
-                    .dim()
-                    .into(),
-            ),
+            None => lines.push("开启或关闭钩子。你的更改会自动保存。".dim().into()),
             Some(message) => lines.push(message.yellow().into()),
         }
         lines
@@ -305,14 +299,14 @@ impl HooksBrowserView {
         let show_review = rows.iter().any(|row| row.needs_review > 0);
         let mut lines = Vec::new();
         let mut header = vec![
-            format!("{:<EVENT_COLUMN_WIDTH$}", "Event").into(),
-            format!("{:<COUNT_COLUMN_WIDTH$}", "Installed").into(),
-            format!("{:<COUNT_COLUMN_WIDTH$}", "Active").into(),
+            pad_to_display_width("事件", EVENT_COLUMN_WIDTH).into(),
+            pad_to_display_width("已安装", COUNT_COLUMN_WIDTH).into(),
+            pad_to_display_width("已启用", COUNT_COLUMN_WIDTH).into(),
         ];
         if show_review {
-            header.push(format!("{:<COUNT_COLUMN_WIDTH$}", "Review").into());
+            header.push(pad_to_display_width("待审查", COUNT_COLUMN_WIDTH).into());
         }
-        header.push("Description".into());
+        header.push("描述".into());
         lines.push(Line::from(header));
         for (idx, row) in rows.into_iter().enumerate() {
             let selected = self.state.selected_idx == Some(idx);
@@ -364,7 +358,7 @@ impl HooksBrowserView {
             return lines;
         }
 
-        lines.push("Issues".bold().into());
+        lines.push("问题".bold().into());
         lines.extend(
             self.entry
                 .warnings
@@ -422,10 +416,10 @@ impl HooksBrowserView {
                     .as_deref()
                     .map(str::trim)
                     .filter(|title| !title.is_empty())
-                    .unwrap_or("Unnamed hook");
+                    .unwrap_or("未命名钩子");
                 let trust_suffix = match hook.trust_status {
-                    HookTrustStatus::Modified => " · modified",
-                    HookTrustStatus::Untrusted => " · new",
+                    HookTrustStatus::Modified => " · 已修改",
+                    HookTrustStatus::Untrusted => " · 新增",
                     HookTrustStatus::Managed | HookTrustStatus::Trusted => "",
                 };
                 let prefix = if self.state.selected_idx == Some(idx) {
@@ -459,18 +453,21 @@ impl HooksBrowserView {
     ) -> Vec<crate::terminal_hyperlinks::HyperlinkLine> {
         let Some(hook) = self.selected_hook(event_name) else {
             return crate::terminal_hyperlinks::plain_hyperlink_lines(vec![
-                "No hooks installed for this event.".dim().into(),
+                "此事件未安装任何钩子。".dim().into(),
             ]);
         };
 
-        let mut lines = vec![detail_line("Event", event_label(event_name))];
+        let mut lines = vec![detail_line("事件", event_label(event_name))];
         if let Some(matcher) = hook.matcher.as_deref() {
             lines.extend(detail_wrapped_lines(
-                "Matcher", matcher, width, /*max_lines*/ None,
+                "匹配器",
+                matcher,
+                width,
+                /*max_lines*/ None,
             ));
         }
         lines.extend(detail_wrapped_lines(
-            "Source",
+            "来源",
             &detail_source_value(hook),
             width,
             /*max_lines*/ None,
@@ -478,41 +475,41 @@ impl HooksBrowserView {
         match &hook.handler {
             HookHandlerMetadata::Command { command, r#async } => {
                 lines.extend(detail_wrapped_lines(
-                    "Command",
+                    "命令",
                     command,
                     width,
                     Some(MAX_COMMAND_DETAIL_LINES),
                 ));
-                lines.push(detail_line("Mode", if *r#async { "Async" } else { "Sync" }));
+                lines.push(detail_line("模式", if *r#async { "异步" } else { "同步" }));
             }
             HookHandlerMetadata::McpTool { server, tool } => {
                 lines.extend(detail_wrapped_lines(
-                    "MCP Server",
+                    "MCP 服务",
                     server,
                     width,
                     /*max_lines*/ None,
                 ));
                 lines.extend(detail_wrapped_lines(
-                    "MCP Tool", tool, width, /*max_lines*/ None,
+                    "MCP 工具", tool, width, /*max_lines*/ None,
                 ));
             }
             HookHandlerMetadata::Prompt {} => {
-                lines.push(detail_line("Handler", "Prompt"));
+                lines.push(detail_line("处理器", "Prompt"));
             }
             HookHandlerMetadata::Agent {} => {
-                lines.push(detail_line("Handler", "Agent"));
+                lines.push(detail_line("处理器", "Agent"));
             }
         }
-        lines.push(detail_line("Timeout", &format!("{}s", hook.timeout_sec)));
+        lines.push(detail_line("超时", &format!("{}s", hook.timeout_sec)));
         if let Some(limit) = hook.additional_context_limit {
             let value = if limit == 0 {
-                "unlimited".to_string()
+                "不限".to_string()
             } else {
-                format!("limit: {limit} approximate tokens")
+                format!("上限约 {limit} tokens")
             };
-            lines.push(detail_line("Context", &value));
+            lines.push(detail_line("上下文", &value));
         }
-        lines.push(detail_line("Trust", hook_trust_label(hook.trust_status)));
+        lines.push(detail_line("信任", hook_trust_label(hook.trust_status)));
         lines
     }
 
@@ -533,25 +530,25 @@ impl HooksBrowserView {
             HooksBrowserPage::Events => {
                 if self.review_needed_total_count() > 0 {
                     spans.extend(key_hint::plain(KeyCode::Char('t')).spans());
-                    spans.push(" trust all · ".dim());
+                    spans.push(" 全部信任 · ".dim());
                     if let Some(accept) = accept {
                         spans.extend(accept.spans());
-                        spans.push(" review · ".dim());
+                        spans.push(" 审查 · ".dim());
                     }
                 } else if let Some(accept) = accept {
                     spans.extend(accept.spans());
-                    spans.push(" details · ".dim());
+                    spans.push(" 详情 · ".dim());
                 }
                 spans.extend(cancel.spans());
-                spans.push(" close".dim());
+                spans.push(" 关闭".dim());
             }
             HooksBrowserPage::Handlers(event_name) => {
                 if let Some(hook) = self.selected_hook(event_name) {
                     if hook.is_managed {
-                        spans.push("Managed (always on) · ".dim());
+                        spans.push("受管（始终开启） · ".dim());
                     } else if hook_needs_review(hook) {
                         spans.extend(key_hint::plain(KeyCode::Char('t')).spans());
-                        spans.push(" trust · ".dim());
+                        spans.push(" 信任 · ".dim());
                     } else {
                         let mut toggle = key_hint::plain(KeyCode::Char(' ')).display_label();
                         if let Some(accept) = accept {
@@ -559,11 +556,11 @@ impl HooksBrowserView {
                             toggle.push_str(&accept.display_label());
                         }
                         spans.extend(key_hint::key_label_spans(&toggle));
-                        spans.push(" toggle · ".dim());
+                        spans.push(" 切换 · ".dim());
                     }
                 }
                 spans.extend(cancel.spans());
-                spans.push(" back".dim());
+                spans.push(" 返回".dim());
             }
         }
         let footer = Line::from(spans);
@@ -648,8 +645,8 @@ fn hook_is_active(hook: &HookMetadata) -> bool {
 fn review_needed_message(count: usize) -> Option<String> {
     match count {
         0 => None,
-        1 => Some("1 hook needs review before it can run.".to_string()),
-        count => Some(format!("{count} hooks need review before they can run.")),
+        1 => Some("有 1 个钩子需先审查才能运行。".to_string()),
+        count => Some(format!("有 {count} 个钩子需先审查才能运行。")),
     }
 }
 
@@ -660,12 +657,18 @@ struct EventRow {
     needs_review: usize,
 }
 
+/// Pads a column header by terminal display width so CJK headers line up with ASCII rows.
+fn pad_to_display_width(text: &str, width: usize) -> String {
+    let padding = width.saturating_sub(crate::width::display_width(text));
+    format!("{text}{}", " ".repeat(padding))
+}
+
 fn hook_trust_label(status: HookTrustStatus) -> &'static str {
     match status {
-        HookTrustStatus::Managed => "Managed",
-        HookTrustStatus::Trusted => "Trusted",
-        HookTrustStatus::Untrusted => "New hook - review required",
-        HookTrustStatus::Modified => "Modified since last trusted - review required",
+        HookTrustStatus::Managed => "受管",
+        HookTrustStatus::Trusted => "已信任",
+        HookTrustStatus::Untrusted => "新钩子 - 需要审查",
+        HookTrustStatus::Modified => "自上次信任后已修改 - 需要审查",
     }
 }
 
@@ -690,33 +693,33 @@ fn event_label(event_name: HookEventName) -> &'static str {
 
 fn event_description(event_name: HookEventName) -> &'static str {
     match event_name {
-        HookEventName::PreToolUse => "Before a tool executes",
-        HookEventName::PermissionRequest => "When permission is requested",
-        HookEventName::PostToolUse => "After a tool executes",
-        HookEventName::PreCompact => "Before context compaction",
-        HookEventName::PostCompact => "After context compaction",
-        HookEventName::PreModelRequest => "Before a model request",
-        HookEventName::PostModelRequest => "After a model request, including failures",
-        HookEventName::SessionStart => "When a new session starts",
-        HookEventName::SessionEnd => "Right before a session ends",
-        HookEventName::UserPromptSubmit => "When the user submits a prompt",
-        HookEventName::SubagentStart => "When a subagent is created",
-        HookEventName::SubagentStop => "Right before a subagent ends its turn",
-        HookEventName::Stop => "Right before Codex ends its turn",
-        HookEventName::Interrupt => "Right before an interrupted turn is aborted",
+        HookEventName::PreToolUse => "工具执行前",
+        HookEventName::PermissionRequest => "请求权限时",
+        HookEventName::PostToolUse => "工具执行后",
+        HookEventName::PreCompact => "上下文压缩前",
+        HookEventName::PostCompact => "上下文压缩后",
+        HookEventName::PreModelRequest => "模型请求前",
+        HookEventName::PostModelRequest => "模型请求后（含失败）",
+        HookEventName::SessionStart => "新会话开始时",
+        HookEventName::SessionEnd => "会话结束前",
+        HookEventName::UserPromptSubmit => "用户提交提示词时",
+        HookEventName::SubagentStart => "创建子代理时",
+        HookEventName::SubagentStop => "子代理结束其回合前",
+        HookEventName::Stop => "NaiCode 结束其回合前",
+        HookEventName::Interrupt => "被中断的回合中止前",
     }
 }
 
 fn hook_source_summary(hook: &HookMetadata) -> String {
     if let Some(id) = &hook.environment_id {
-        return format!("Environment - {id}");
+        return format!("环境 - {id}");
     }
     match hook.source {
         HookSource::Plugin => hook
             .plugin_id
             .as_deref()
-            .map(|plugin_id| format!("Plugin - {plugin_id}"))
-            .unwrap_or_else(|| "Plugin".to_string()),
+            .map(|plugin_id| format!("插件 - {plugin_id}"))
+            .unwrap_or_else(|| "插件".to_string()),
         _ => config_source_label(hook.source).to_string(),
     }
 }
@@ -743,17 +746,17 @@ fn detail_source_value(hook: &HookMetadata) -> String {
 
 fn config_source_label(source: HookSource) -> &'static str {
     match source {
-        HookSource::System => "Admin config",
-        HookSource::User => "User config",
-        HookSource::Project => "Project config",
-        HookSource::Mdm => "Admin config",
-        HookSource::SessionFlags => "Session flags",
+        HookSource::System => "管理员配置",
+        HookSource::User => "用户配置",
+        HookSource::Project => "项目配置",
+        HookSource::Mdm => "管理员配置",
+        HookSource::SessionFlags => "会话标志",
         HookSource::Plugin => unreachable!("plugin hooks are handled by summary_source"),
-        HookSource::CloudRequirements => "Admin config",
-        HookSource::CloudManagedConfig => "Cloud-managed config",
-        HookSource::LegacyManagedConfigFile => "Admin config",
-        HookSource::LegacyManagedConfigMdm => "Admin config",
-        HookSource::Unknown => "Unknown source",
+        HookSource::CloudRequirements => "管理员配置",
+        HookSource::CloudManagedConfig => "云端受管配置",
+        HookSource::LegacyManagedConfigFile => "管理员配置",
+        HookSource::LegacyManagedConfigMdm => "管理员配置",
+        HookSource::Unknown => "未知来源",
     }
 }
 
@@ -783,6 +786,22 @@ mod tests {
     use ratatui::style::Modifier;
     use tokio::sync::mpsc::unbounded_channel;
 
+    /// Joins rendered cells, skipping the cells covered by wide (CJK) glyphs.
+    fn cells_text<'a>(cells: impl IntoIterator<Item = &'a ratatui::buffer::Cell>) -> String {
+        let mut covered = 0;
+        let mut text = String::new();
+        for cell in cells {
+            if covered > 0 {
+                covered -= 1;
+                continue;
+            }
+            let symbol = crate::terminal_hyperlinks::strip_osc8(cell.symbol());
+            covered = crate::width::display_width(&symbol).saturating_sub(1);
+            text.push_str(if symbol.is_empty() { " " } else { symbol.as_str() });
+        }
+        text
+    }
+
     pub(super) fn render_lines(view: &HooksBrowserView, width: u16) -> String {
         let height = view.desired_height(width);
         let area = Rect::new(0, 0, width, height);
@@ -791,16 +810,8 @@ mod tests {
 
         (0..area.height)
             .map(|row| {
-                let rendered = (0..area.width)
-                    .map(|col| {
-                        let symbol = buf[(area.x + col, area.y + row)].symbol();
-                        if symbol.is_empty() {
-                            " ".to_string()
-                        } else {
-                            crate::terminal_hyperlinks::strip_osc8(symbol)
-                        }
-                    })
-                    .collect::<String>();
+                let rendered =
+                    cells_text((0..area.width).map(|col| &buf[(area.x + col, area.y + row)]));
                 let normalized = rendered
                     .replace(&test_path_display("/tmp/hooks.json"), "/tmp/hooks.json")
                     .replace(&test_path_display("/tmp/h.json"), "/tmp/h.json");
@@ -908,7 +919,7 @@ mod tests {
             render_lines(&view, /*width*/ 112),
         );
         view.keymap.accept.clear();
-        assert!(!render_lines(&view, /*width*/ 112).contains("enter details"));
+        assert!(!render_lines(&view, /*width*/ 112).contains("enter 详情"));
     }
 
     #[test]
@@ -922,9 +933,7 @@ mod tests {
         view.render(area, &mut buf);
         let text = (0..area.height)
             .map(|y| {
-                (0..area.width)
-                    .map(|x| buf[(x, y)].symbol())
-                    .collect::<String>()
+                cells_text((0..area.width).map(|x| &buf[(x, y)]))
                     .trim_end()
                     .to_owned()
             })
@@ -938,7 +947,7 @@ mod tests {
         assert_eq!(buf[(0, selected_y)].bg, selection_style().bg.unwrap());
         assert_eq!(buf[(39, selected_y)].bg, selection_style().bg.unwrap());
         assert!(text.contains("Interrupt"));
-        assert!(text.contains("Active/Installed"));
+        assert!(text.contains("已启用/已安装"));
     }
 
     #[test]

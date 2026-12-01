@@ -190,7 +190,7 @@ use uuid::Uuid;
 pub(crate) const JSONRPC_INVALID_REQUEST: i64 = -32600;
 const JSONRPC_METHOD_NOT_FOUND: i64 = -32601;
 const JSONRPC_INVALID_PARAMS: i64 = -32602;
-pub(crate) const EXTERNAL_AGENT_CONFIG_IMPORT_IN_PROGRESS_MESSAGE: &str = "A previous external agent import is still running. Wait for it to finish before importing again.";
+pub(crate) const EXTERNAL_AGENT_CONFIG_IMPORT_IN_PROGRESS_MESSAGE: &str = "上一次外部代理配置导入仍在进行中。请等待其完成后再重新导入。";
 const THREAD_SETTINGS_UPDATE_METHOD: &str = "thread/settings/update";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1435,7 +1435,7 @@ impl AppServerSession {
                 Ok(_) if storage == SideChatStorage::Attached => {
                     match side_context_checkpoint(thread.session.rollout_path.as_deref()).await {
                         Ok(Some(_)) => Ok(()),
-                        Ok(None) => Err("Side conversation context was not saved".to_string()),
+                        Ok(None) => Err("侧边对话上下文未保存".to_string()),
                         Err(err) => Err(err.to_string()),
                     }
                 }
@@ -1448,7 +1448,7 @@ impl AppServerSession {
                     tracing::warn!(%child, %error, "failed to roll back attached side chat");
                 } else {
                     color_eyre::eyre::bail!(
-                        "Failed to prepare side conversation {child}: {message}"
+                        "准备侧边对话 {child} 失败：{message}"
                     );
                 }
             }
@@ -2484,6 +2484,9 @@ pub(crate) fn status_account_display_from_auth_mode(
 ) -> Option<StatusAccountDisplay> {
     match auth_mode {
         Some(AuthMode::ApiKey) => Some(StatusAccountDisplay::ApiKey),
+        Some(AuthMode::RelayOAuthTokens) => {
+            Some(StatusAccountDisplay::RelayOAuth { account_name: None })
+        }
         Some(AuthMode::Chatgpt)
         | Some(AuthMode::ChatgptAuthTokens)
         | Some(AuthMode::AgentIdentity)
@@ -2772,7 +2775,7 @@ pub(crate) fn inherit_thread_start_settings(
         }
         PermissionProfile::External { .. } => {
             return Err(
-                "Cannot inherit an external sandbox without a permission profile".to_string(),
+                "没有权限配置时无法继承外部沙箱".to_string(),
             );
         }
     });
@@ -4662,7 +4665,7 @@ mod tests {
     async fn config_overrides_forward_explicit_summary_verbosity_and_web_search() -> Result<()> {
         let home = tempfile::tempdir()?;
         let workspace = home.path().join("workspace");
-        std::fs::create_dir_all(workspace.join(".codex"))?;
+        std::fs::create_dir_all(workspace.join(".naicode"))?;
         std::fs::write(
             home.path().join("config.toml"),
             format!(
@@ -4704,7 +4707,7 @@ mod tests {
             ),
         ] {
             std::fs::write(
-                workspace.join(".codex/config.toml"),
+                workspace.join(".naicode/config.toml"),
                 if project {
                     "model_reasoning_summary = \"concise\"\nmodel_verbosity = \"low\"\nweb_search = \"disabled\"\n"
                 } else {

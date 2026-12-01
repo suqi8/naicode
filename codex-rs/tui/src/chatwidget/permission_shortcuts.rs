@@ -138,7 +138,7 @@ impl ChatWidget {
             });
         } else {
             self.add_info_message(
-                "No other permission modes are available.".to_string(),
+                "没有其他可用的权限模式。".to_string(),
                 /*hint*/ None,
             );
         }

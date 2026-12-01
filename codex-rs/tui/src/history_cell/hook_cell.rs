@@ -152,9 +152,9 @@ impl HookCell {
             {
                 message.to_string()
             } else if multiple {
-                "Running hooks".to_string()
+                "正在运行多个钩子".to_string()
             } else {
-                "Running hook".to_string()
+                "正在运行钩子".to_string()
             },
         )
     }
@@ -291,15 +291,15 @@ impl HookCell {
             if *status == HookRunStatus::Completed
                 && let Some(mut first_line) = system_message_lines.as_mut().and_then(Iterator::next)
             {
-                first_line.spans.insert(/*index*/ 0, "↳ Hook · ".dim());
+                first_line.spans.insert(/*index*/ 0, "↳ 钩子 · ".dim());
                 lines.push(first_line);
             } else {
                 let header_text = match status {
-                    HookRunStatus::Completed => "Hook completed",
-                    HookRunStatus::Failed => "Hook failed",
-                    HookRunStatus::Blocked => "Blocked by hook",
-                    HookRunStatus::Stopped => "Hook stopped",
-                    HookRunStatus::Running => "Hook running",
+                    HookRunStatus::Completed => "钩子已完成",
+                    HookRunStatus::Failed => "钩子失败",
+                    HookRunStatus::Blocked => "已被钩子阻止",
+                    HookRunStatus::Stopped => "钩子已停止",
+                    HookRunStatus::Running => "钩子运行中",
                 };
                 lines.push(
                     vec![
@@ -558,7 +558,7 @@ mod tests {
             ],
         );
         let lines = cell.display_lines(/*width*/ 80);
-        let expected = vec!["↳ Hook · Heads up from the hook".to_string()];
+        let expected = vec!["↳ 钩子 · Heads up from the hook".to_string()];
 
         assert_eq!(line_texts(&lines), expected);
         assert_eq!(line_texts(&cell.transcript_lines(/*width*/ 80)), expected);
@@ -583,7 +583,7 @@ mod tests {
         assert_eq!(
             line_texts(&cell.raw_lines()),
             vec![
-                "↳ Hook · Styled output".to_string(),
+                "↳ 钩子 · Styled output".to_string(),
                 "    across lines plain".to_string(),
             ],
         );
@@ -610,19 +610,19 @@ mod tests {
     #[test]
     fn running_hook_summary_uses_only_revealed_messages() {
         for (messages, expected) in [
-            (vec![None], "Running hook"),
-            (vec![Some("   ")], "Running hook"),
-            (vec![None, None], "Running hooks"),
+            (vec![None], "正在运行钩子"),
+            (vec![Some("   ")], "正在运行钩子"),
+            (vec![None, None], "正在运行多个钩子"),
             (vec![Some("checking policy")], "checking policy"),
             (
                 vec![Some("  checking policy  "), Some("checking policy")],
                 "checking policy",
             ),
-            (vec![Some("checking policy"), None], "Running hooks"),
-            (vec![None, Some("checking policy")], "Running hooks"),
+            (vec![Some("checking policy"), None], "正在运行多个钩子"),
+            (vec![None, Some("checking policy")], "正在运行多个钩子"),
             (
                 vec![Some("checking policy"), Some("scanning secrets")],
-                "Running hooks",
+                "正在运行多个钩子",
             ),
         ] {
             let mut first = hook_run_summary("0");
@@ -676,7 +676,7 @@ mod tests {
 
             assert_eq!(
                 line_texts(&cell.display_lines(/*width*/ 20)).join("\n"),
-                "• Hook stopped\n  └ first\n    second\n    third\n    fourth\n    fifth",
+                "• 钩子已停止\n  └ first\n    second\n    third\n    fourth\n    fifth",
                 "expected {kind:?} output to remain complete",
             );
         }
@@ -685,9 +685,9 @@ mod tests {
     #[test]
     fn unsuccessful_hooks_use_bold_red_bullets_and_actionable_details() {
         for (status, expected_header) in [
-            (HookRunStatus::Failed, "• Hook failed"),
-            (HookRunStatus::Blocked, "• Blocked by hook"),
-            (HookRunStatus::Stopped, "• Hook stopped"),
+            (HookRunStatus::Failed, "• 钩子失败"),
+            (HookRunStatus::Blocked, "• 已被钩子阻止"),
+            (HookRunStatus::Stopped, "• 钩子已停止"),
         ] {
             let detail = "Policy prevented this action.";
             let cell = completed_hook_cell(
@@ -728,7 +728,7 @@ mod tests {
         assert_eq!(
             line_texts(&cell.display_lines(/*width*/ 80)),
             vec![
-                "↳ Hook · Heads up".to_string(),
+                "↳ 钩子 · Heads up".to_string(),
                 "    \u{301}".to_string(),
                 "    Review generated files".to_string(),
                 "".to_string(),

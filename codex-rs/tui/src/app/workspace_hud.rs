@@ -31,61 +31,61 @@ impl App {
         let can_size = super::side_pane::split_layout(self, tui, area).is_some();
         let can_resize = can_size && side && self.zoomed_thread.is_none();
         let mut groups = [
-            ("Panes", Vec::new()),
-            ("Move", Vec::new()),
-            ("This pane", Vec::new()),
+            ("窗格", Vec::new()),
+            ("移动", Vec::new()),
+            ("当前窗格", Vec::new()),
         ];
         for (action, keys) in pending.actions(&self.keymap.chords) {
             let (group, label) = match action.action {
-                "open_agents" => (0, "Command Center"),
-                "focus_main_composer" => (0, "Main composer"),
-                "focus_sidebar_tabs" => (0, "Open in sidebar"),
-                "focus_sidebar_content" if side => (0, "Hide sidebar"),
-                "focus_sidebar_content" => (0, "Sidebar content"),
-                "resize_panes" if can_size => (2, "Resize panes"),
+                "open_agents" => (0, "指挥中心"),
+                "focus_main_composer" => (0, "主输入框"),
+                "focus_sidebar_tabs" => (0, "在侧边栏中打开"),
+                "focus_sidebar_content" if side => (0, "隐藏侧边栏"),
+                "focus_sidebar_content" => (0, "侧边栏内容"),
+                "resize_panes" if can_size => (2, "调整窗格大小"),
                 "resize_panes" => continue,
-                "minimize_pane_width" if can_size => (2, "Minimum width"),
-                "maximize_pane_width" if can_size => (2, "Maximum width"),
-                "equalize_pane_widths" if can_size => (2, "Equal widths"),
+                "minimize_pane_width" if can_size => (2, "最小宽度"),
+                "maximize_pane_width" if can_size => (2, "最大宽度"),
+                "equalize_pane_widths" if can_size => (2, "等宽"),
                 "minimize_pane_width" | "maximize_pane_width" | "equalize_pane_widths" => continue,
-                "move_divider_left" if can_resize => (2, "Divider left"),
-                "move_divider_right" if can_resize => (2, "Divider right"),
-                "toggle_pane_zoom" if self.zoomed_thread.is_some() => (2, "Restore layout"),
-                "toggle_pane_zoom" => (2, "Zoom pane"),
+                "move_divider_left" if can_resize => (2, "分隔线左移"),
+                "move_divider_right" if can_resize => (2, "分隔线右移"),
+                "toggle_pane_zoom" if self.zoomed_thread.is_some() => (2, "恢复布局"),
+                "toggle_pane_zoom" => (2, "放大窗格"),
                 "move_divider_left" | "move_divider_right" => continue,
                 "close_sidebar_tab" if self.active_side_parent_thread_id().is_some() => {
-                    (2, "Close tab")
+                    (2, "关闭标签页")
                 }
                 "close_sidebar_tab" => continue,
-                "sidebar_up" => (1, "Previous tab"),
-                "sidebar_down" => (1, "Next tab"),
-                "hide_pane" if side => (2, "Hide pane"),
+                "sidebar_up" => (1, "上一个标签页"),
+                "sidebar_down" => (1, "下一个标签页"),
+                "hide_pane" if side => (2, "隐藏窗格"),
                 "focus_pane_left" if (side && can_switch) || (!center && !side && center_open) => {
-                    (1, "Pane left")
+                    (1, "左侧窗格")
                 }
                 "focus_pane_right"
                     if center || (!side && can_switch && self.open_pane_focus().is_some()) =>
                 {
-                    (1, "Pane right")
+                    (1, "右侧窗格")
                 }
                 "hide_pane" | "focus_pane_left" | "focus_pane_right" => continue,
-                "choose_cloud_environment" => (2, "Choose environment"),
-                "open_presets" => (2, "Presets ›"),
-                "find_transcript" => (2, "Find text"),
-                "select_transcript" => (2, "Select transcript"),
-                "mark_markdown" => (2, "Mark Markdown block"),
-                "focus_conversation_composer" => (2, "Composer"),
+                "choose_cloud_environment" => (2, "选择环境"),
+                "open_presets" => (2, "预设 ›"),
+                "find_transcript" => (2, "查找文本"),
+                "select_transcript" => (2, "选择记录"),
+                "mark_markdown" => (2, "标记 Markdown 块"),
+                "focus_conversation_composer" => (2, "输入框"),
                 other => (2, other),
             };
             let key = keys.join(" / ").fg(crate::style::accent_color());
             groups[group].1.push((key, label.replace('_', " ")));
         }
         let origin = if center {
-            "Command Center"
+            "指挥中心"
         } else if side {
-            "Sidebar"
+            "侧边栏"
         } else {
-            "Conversation"
+            "对话"
         };
         Some(ShortcutHud::leader(
             format!("{} · {origin}", pending.prefix.display_label()),

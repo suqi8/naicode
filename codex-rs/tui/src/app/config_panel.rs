@@ -18,7 +18,7 @@ impl App {
         let result = tokio::time::timeout(std::time::Duration::from_secs(5), async {
             if self.reconnect.offline {
                 color_eyre::eyre::bail!(
-                    "Reconnect to the app server to change reasoning summaries"
+                    "请重新连接 app server 后再更改推理摘要"
                 );
             }
             let handle = server.request_handle();
@@ -48,7 +48,7 @@ impl App {
                 .await?
                 .ok_or_else(|| {
                     color_eyre::eyre::eyre!(
-                        "Update the connected app server to change reasoning summaries"
+                        "请更新已连接的 app server 后再更改推理摘要"
                     )
                 })?;
             let mut summary = effective.config.model_reasoning_summary;
@@ -71,7 +71,7 @@ impl App {
             Ok::<_, color_eyre::Report>(summary)
         })
         .await
-        .map_err(|_| color_eyre::eyre::eyre!("server timed out"))
+        .map_err(|_| color_eyre::eyre::eyre!("服务端超时"))
         .and_then(std::convert::identity);
         match result {
             Ok(effective) => {
@@ -79,16 +79,16 @@ impl App {
                     Some((server.backend_id(), effective));
                 let notice = requested.map(|summary| {
                     if effective == Some(summary) {
-                        "Saved · applies to new chats".into()
+                        "已保存 · 对新对话生效".into()
                     } else {
-                        "Saved · overridden by config or launch setting".into()
+                        "已保存 · 被配置或启动参数覆盖".into()
                     }
                 });
                 self.chat_widget.refresh_config_panel(notice);
             }
             Err(error) => {
                 let error = format!(
-                    "Could not confirm reasoning summary setting: {}",
+                    "无法确认推理摘要设置：{}",
                     format_config_error(&error)
                 );
                 self.chat_widget.config_panel_reasoning_summary = None;
@@ -115,7 +115,7 @@ impl App {
         if let Err(error) = result {
             self.chat_widget
                 .refresh_config_panel(/*notice*/ Some(format!(
-                    "Could not save: {}",
+                    "无法保存：{}",
                     format_config_error(&error)
                 )));
             return;
@@ -147,13 +147,13 @@ impl App {
                 .map_err(std::io::Error::other)
         }
         .await
-        .wrap_err_with(|| format!("Failed to rebuild config for cwd {}", config_cwd.display()))
+        .wrap_err_with(|| format!("无法为工作目录 {} 重新构建配置", config_cwd.display()))
         {
             Ok(settings) => settings,
             Err(error) => {
                 self.chat_widget
                     .refresh_config_panel(
-                        /*notice*/ Some(format!("Saved, but could not reload: {error}")),
+                        /*notice*/ Some(format!("已保存，但无法重新加载：{error}")),
                     );
                 return;
             }
@@ -207,7 +207,7 @@ impl App {
             ConfigPreference::ResumeDirectory(mode) => resolved.tui.resume_cwd == mode,
         };
         let notice = if !effective {
-            Some("Saved · overridden by config or system setting")
+            Some("已保存 · 被配置或系统设置覆盖")
         } else if matches!(
             preference,
             ConfigPreference::Toggle {
@@ -215,7 +215,7 @@ impl App {
                 ..
             }
         ) {
-            Some("Saved · applies to new composers")
+            Some("已保存 · 对新输入框生效")
         } else {
             None
         };
@@ -234,7 +234,7 @@ impl App {
     pub(super) fn schedule_config_notification_test(&mut self) {
         if self.config_notification_test_pending.is_some() {
             self.chat_widget.refresh_config_panel(/*notice*/ Some(
-                "Test already scheduled · switch apps".into(),
+                "测试已安排 · 请切换到其他应用".into(),
             ));
             return;
         }
@@ -244,7 +244,7 @@ impl App {
         let generation = self.config_notification_test_generation;
         self.config_notification_test_pending = Some(generation);
         self.chat_widget.refresh_config_panel(
-            /*notice*/ Some("Test scheduled in 5s · switch apps".into()),
+            /*notice*/ Some("将在 5 秒后测试 · 请切换到其他应用".into()),
         );
         let tx = self.app_event_tx.clone();
         tokio::spawn(async move {
@@ -258,15 +258,15 @@ impl App {
             return;
         }
         self.config_notification_test_pending = None;
-        let notice = if !tui.notify_test("Codex notification test") {
-            "Could not send test · check terminal connection"
+        let notice = if !tui.notify_test("NaiCode 通知测试") {
+            "无法发送测试 · 请检查终端连接"
         } else if codex_terminal_detection::terminal_info().name
             == codex_terminal_detection::TerminalName::Ghostty
             && tui.is_terminal_focused()
         {
-            "Test sent · Ghostty hides banners while focused"
+            "测试已发送 · Ghostty 聚焦时会隐藏横幅"
         } else {
-            "Test sent · check terminal/system settings"
+            "测试已发送 · 请检查终端/系统设置"
         };
         if !self
             .chat_widget

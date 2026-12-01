@@ -17,13 +17,13 @@ pub async fn run_mac_app_open_or_install(
 ) -> anyhow::Result<()> {
     if let Some(app_path) = find_existing_codex_app_path(&codex_app_search_dirs()) {
         eprintln!(
-            "Opening Desktop app at {app_path}...",
+            "正在打开桌面应用：{app_path}...",
             app_path = app_path.display()
         );
         open_codex_app(&app_path, &workspace).await?;
         return Ok(());
     }
-    eprintln!("Desktop app not found; downloading installer...");
+    eprintln!("未找到桌面应用，正在下载安装程序...");
     let download_url = download_url_override.unwrap_or_else(|| {
         let default_url = if is_apple_silicon_mac() {
             CODEX_DMG_URL_ARM64
@@ -34,9 +34,9 @@ pub async fn run_mac_app_open_or_install(
     });
     let installed_app = download_and_install_codex_to_user_applications(&download_url)
         .await
-        .context("failed to download/install Desktop app")?;
+        .context("下载或安装桌面应用失败")?;
     eprintln!(
-        "Launching Desktop app from {installed_app}...",
+        "正在从 {installed_app} 启动桌面应用...",
         installed_app = installed_app.display()
     );
     open_codex_app(&installed_app, &workspace).await?;
@@ -102,7 +102,7 @@ fn is_codex_app_bundle(app_path: &Path) -> bool {
 async fn open_codex_app(app_path: &Path, workspace: &Path) -> anyhow::Result<()> {
     verify_codex_app_bundle(app_path).await?;
     eprintln!(
-        "Opening workspace {workspace}...",
+        "正在打开工作区 {workspace}...",
         workspace = workspace.display()
     );
     let url = codex_new_thread_url(workspace);
@@ -112,14 +112,14 @@ async fn open_codex_app(app_path: &Path, workspace: &Path) -> anyhow::Result<()>
         .arg(&url)
         .status()
         .await
-        .context("failed to invoke `open`")?;
+        .context("调用 `open` 失败")?;
 
     if status.success() {
         return Ok(());
     }
 
     anyhow::bail!(
-        "`open -a {app_path} {url}` exited with {status}",
+        "`open -a {app_path} {url}` 已退出，状态：{status}",
         app_path = app_path.display(),
         url = url
     );
@@ -135,14 +135,14 @@ async fn verify_codex_app_bundle(app_path: &Path) -> anyhow::Result<()> {
         .arg(app_path)
         .output()
         .await
-        .context("failed to verify Desktop app signature")?;
+        .context("校验桌面应用签名失败")?;
 
     if output.status.success() {
         return Ok(());
     }
 
     anyhow::bail!(
-        "Desktop app at {} failed OpenAI signature verification (team {OPENAI_APPLE_TEAM_IDENTIFIER}, bundle {CODEX_BUNDLE_IDENTIFIER}): {}",
+        "位于 {} 的桌面应用未通过 OpenAI 签名校验（团队 {OPENAI_APPLE_TEAM_IDENTIFIER}，包标识 {CODEX_BUNDLE_IDENTIFIER}）：{}",
         app_path.display(),
         String::from_utf8_lossy(&output.stderr).trim()
     );
@@ -160,25 +160,25 @@ async fn download_and_install_codex_to_user_applications(dmg_url: &str) -> anyho
     let temp_dir = Builder::new()
         .prefix("codex-app-installer-")
         .tempdir()
-        .context("failed to create temp dir")?;
+        .context("创建临时目录失败")?;
     let tmp_root = temp_dir.path().to_path_buf();
     let _temp_dir = temp_dir;
 
     let dmg_path = tmp_root.join("Codex.dmg");
     download_dmg(dmg_url, &dmg_path).await?;
 
-    eprintln!("Mounting Desktop app installer...");
+    eprintln!("正在挂载桌面应用安装程序...");
     let mount_point = mount_dmg(&dmg_path).await?;
     eprintln!(
-        "Installer mounted at {mount_point}.",
+        "安装程序已挂载到 {mount_point}。",
         mount_point = mount_point.display()
     );
     let result = async {
-        let app_in_volume = find_codex_app_in_mount(&mount_point)
-            .context("failed to locate Codex.app in mounted dmg")?;
+        let app_in_volume =
+            find_codex_app_in_mount(&mount_point).context("在已挂载的 DMG 中找不到 Codex.app")?;
         verify_codex_app_bundle(&app_in_volume)
             .await
-            .context("refusing to install an unverified Desktop app")?;
+            .context("拒绝安装未通过校验的桌面应用")?;
         install_codex_app_bundle(&app_in_volume).await
     }
     .await;
@@ -186,7 +186,7 @@ async fn download_and_install_codex_to_user_applications(dmg_url: &str) -> anyho
     let detach_result = detach_dmg(&mount_point).await;
     if let Err(err) = detach_result {
         eprintln!(
-            "warning: failed to detach dmg at {mount_point}: {err}",
+            "警告：卸载位于 {mount_point} 的 DMG 失败：{err}",
             mount_point = mount_point.display()
         );
     }
@@ -197,12 +197,12 @@ async fn download_and_install_codex_to_user_applications(dmg_url: &str) -> anyho
 async fn install_codex_app_bundle(app_in_volume: &Path) -> anyhow::Result<PathBuf> {
     for applications_dir in candidate_applications_dirs()? {
         eprintln!(
-            "Installing Desktop app into {applications_dir}...",
+            "正在将桌面应用安装到 {applications_dir}...",
             applications_dir = applications_dir.display()
         );
         std::fs::create_dir_all(&applications_dir).with_context(|| {
             format!(
-                "failed to create applications dir {applications_dir}",
+                "创建应用程序目录 {applications_dir} 失败",
                 applications_dir = applications_dir.display()
             )
         })?;
@@ -216,14 +216,14 @@ async fn install_codex_app_bundle(app_in_volume: &Path) -> anyhow::Result<PathBu
             Ok(()) => return Ok(dest_app),
             Err(err) => {
                 eprintln!(
-                    "warning: failed to install Codex.app to {applications_dir}: {err}",
+                    "警告：无法将 Codex.app 安装到 {applications_dir}：{err}",
                     applications_dir = applications_dir.display()
                 );
             }
         }
     }
 
-    anyhow::bail!("failed to install Codex.app to any applications directory");
+    anyhow::bail!("无法将 Codex.app 安装到任何应用程序目录");
 }
 
 fn candidate_applications_dirs() -> anyhow::Result<Vec<PathBuf>> {
@@ -233,7 +233,7 @@ fn candidate_applications_dirs() -> anyhow::Result<Vec<PathBuf>> {
 }
 
 async fn download_dmg(url: &str, dest: &Path) -> anyhow::Result<()> {
-    eprintln!("Downloading installer...");
+    eprintln!("正在下载安装程序...");
     let status = Command::new("curl")
         .arg("-fL")
         .arg("--retry")
@@ -245,12 +245,12 @@ async fn download_dmg(url: &str, dest: &Path) -> anyhow::Result<()> {
         .arg(url)
         .status()
         .await
-        .context("failed to invoke `curl`")?;
+        .context("调用 `curl` 失败")?;
 
     if status.success() {
         return Ok(());
     }
-    anyhow::bail!("curl download failed with {status}");
+    anyhow::bail!("curl 下载失败，状态：{status}");
 }
 
 async fn mount_dmg(dmg_path: &Path) -> anyhow::Result<PathBuf> {
@@ -261,11 +261,11 @@ async fn mount_dmg(dmg_path: &Path) -> anyhow::Result<PathBuf> {
         .arg(dmg_path)
         .output()
         .await
-        .context("failed to invoke `hdiutil attach`")?;
+        .context("调用 `hdiutil attach` 失败")?;
 
     if !output.status.success() {
         anyhow::bail!(
-            "`hdiutil attach` failed with {status}: {stderr}",
+            "`hdiutil attach` 执行失败，状态：{status}；错误：{stderr}",
             status = output.status,
             stderr = String::from_utf8_lossy(&output.stderr)
         );
@@ -274,7 +274,7 @@ async fn mount_dmg(dmg_path: &Path) -> anyhow::Result<PathBuf> {
     let stdout = String::from_utf8_lossy(&output.stdout);
     parse_hdiutil_attach_mount_point(&stdout)
         .map(PathBuf::from)
-        .with_context(|| format!("failed to parse mount point from hdiutil output:\n{stdout}"))
+        .with_context(|| format!("无法从 hdiutil 输出中解析挂载点：\n{stdout}"))
 }
 
 async fn detach_dmg(mount_point: &Path) -> anyhow::Result<()> {
@@ -283,12 +283,12 @@ async fn detach_dmg(mount_point: &Path) -> anyhow::Result<()> {
         .arg(mount_point)
         .status()
         .await
-        .context("failed to invoke `hdiutil detach`")?;
+        .context("调用 `hdiutil detach` 失败")?;
 
     if status.success() {
         return Ok(());
     }
-    anyhow::bail!("hdiutil detach failed with {status}");
+    anyhow::bail!("hdiutil detach 执行失败，状态：{status}");
 }
 
 fn find_codex_app_in_mount(mount_point: &Path) -> anyhow::Result<PathBuf> {
@@ -299,11 +299,11 @@ fn find_codex_app_in_mount(mount_point: &Path) -> anyhow::Result<PathBuf> {
 
     for entry in std::fs::read_dir(mount_point).with_context(|| {
         format!(
-            "failed to read {mount_point}",
+            "读取 {mount_point} 失败",
             mount_point = mount_point.display()
         )
     })? {
-        let entry = entry.context("failed to read mount directory entry")?;
+        let entry = entry.context("读取挂载目录条目失败")?;
         let path = entry.path();
         if path.extension().is_some_and(|ext| ext == "app") && path.is_dir() {
             return Ok(path);
@@ -311,7 +311,7 @@ fn find_codex_app_in_mount(mount_point: &Path) -> anyhow::Result<PathBuf> {
     }
 
     anyhow::bail!(
-        "no .app bundle found at {mount_point}",
+        "在 {mount_point} 中找不到 .app 应用包",
         mount_point = mount_point.display()
     );
 }
@@ -322,16 +322,16 @@ async fn copy_app_bundle(src_app: &Path, dest_app: &Path) -> anyhow::Result<()> 
         .arg(dest_app)
         .status()
         .await
-        .context("failed to invoke `ditto`")?;
+        .context("调用 `ditto` 失败")?;
 
     if status.success() {
         return Ok(());
     }
-    anyhow::bail!("ditto copy failed with {status}");
+    anyhow::bail!("ditto 复制失败，状态：{status}");
 }
 
 fn user_applications_dir() -> anyhow::Result<PathBuf> {
-    let home = std::env::var_os("HOME").context("HOME is not set")?;
+    let home = std::env::var_os("HOME").context("未设置 HOME")?;
     Ok(PathBuf::from(home).join("Applications"))
 }
 
@@ -409,7 +409,7 @@ mod tests {
 
         assert!(
             err.to_string()
-                .contains("failed OpenAI signature verification"),
+                .contains("未通过 OpenAI 签名校验"),
             "unexpected verification error: {err}"
         );
     }
@@ -450,7 +450,7 @@ mod tests {
 
         assert!(
             err.to_string()
-                .contains("failed OpenAI signature verification"),
+                .contains("未通过 OpenAI 签名校验"),
             "unexpected verification error: {err}"
         );
     }
@@ -467,7 +467,7 @@ mod tests {
 
         assert!(
             err.to_string()
-                .contains("failed OpenAI signature verification"),
+                .contains("未通过 OpenAI 签名校验"),
             "unexpected launch error: {err}"
         );
     }

@@ -164,7 +164,7 @@ async fn worktree_creation_rejects_running_agent_before_allocation() -> Result<(
             _ => None,
         })
         .expect("running agent message");
-    insta::assert_snapshot!(message, @"■ Cannot change: another agent is running.");
+    insta::assert_snapshot!(message, @"■ 无法切换：另一个智能体正在运行。");
     server.shutdown().await?;
     Ok(())
 }
@@ -385,7 +385,7 @@ async fn misalignment_policy_in_parent_stops_active_side_conversation() -> Resul
     assert!(app.chat_widget.has_misalignment_policy_violation());
     assert!(
         render_bottom_popup(&app.chat_widget, /*width*/ 80)
-            .contains("Chat stopped as a precaution")
+            .contains("出 于 预 防 已 停 止 会 话")
     );
     assert_matches!(op_rx.try_recv(), Ok(Op::Interrupt));
 

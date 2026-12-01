@@ -222,7 +222,7 @@ impl RequestUserInputOverlay {
             &layout.rows,
             &layout.state,
             layout.rows.len().max(1),
-            "No choices",
+            "无可选项",
         );
 
         cursor_y = cursor_y.saturating_add(rows_height);
@@ -304,7 +304,7 @@ impl RequestUserInputOverlay {
                     &option_rows,
                     &options_state,
                     option_rows.len().max(1),
-                    "No options",
+                    "无选项",
                 );
             }
         }
@@ -332,7 +332,7 @@ impl RequestUserInputOverlay {
         let option_tip = if options_hidden {
             let selected = self.selected_option_index().unwrap_or(0).saturating_add(1);
             let total = self.options_len();
-            Some(Line::from(format!("option {selected}/{total}").dim()))
+            Some(Line::from(format!("选项 {selected}/{total}").dim()))
         } else {
             None
         };

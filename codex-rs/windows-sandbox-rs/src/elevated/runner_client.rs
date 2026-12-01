@@ -2,6 +2,7 @@ use crate::app_package::registered_core_requested;
 use crate::app_package::verify_registered_core_runner;
 use crate::desktop::DesktopPolicy;
 use crate::desktop::shared_private_desktop_for_user;
+use crate::helper_materialization::COMMAND_RUNNER_EXE;
 use crate::identity::SandboxCreds;
 use crate::ipc_framed::ErrorPayload;
 use crate::ipc_framed::ErrorStage;
@@ -395,7 +396,7 @@ pub(crate) fn spawn_runner_transport(
         .unwrap_or(&runner_exe)
         .to_str()
         .map(str::to_owned)
-        .unwrap_or_else(|| "codex-command-runner.exe".to_string());
+        .unwrap_or_else(|| COMMAND_RUNNER_EXE.to_string());
     let runner_full_cmd = format!(
         "{} {} {}",
         quote_windows_arg(&runner_cmdline),

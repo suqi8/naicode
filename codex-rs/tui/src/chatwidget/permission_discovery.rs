@@ -24,7 +24,7 @@ fn parse_approval_policy(value: &str) -> Result<AskForApproval, String> {
         "never" => Ok(AskForApproval::Never),
         value => serde_json::from_str(value).map_err(|_| {
             format!(
-                "Unknown approval policy `{value}`. Expected `untrusted`, `on-request`, `never`, or a granular policy."
+                "未知的审批策略 `{value}`。应为 `untrusted`、`on-request`、`never` 或细粒度策略。"
             )
         }),
     }
@@ -35,7 +35,7 @@ fn parse_reviewer(value: &str) -> Result<ApprovalsReviewer, String> {
         "user" => Ok(ApprovalsReviewer::User),
         "auto_review" => Ok(ApprovalsReviewer::AutoReview),
         value => Err(format!(
-            "Unknown permission reviewer `{value}`. Expected `user` or `auto_review`."
+            "未知的权限审核方 `{value}`。应为 `user` 或 `auto_review`。"
         )),
     }
 }
@@ -43,11 +43,11 @@ fn parse_reviewer(value: &str) -> Result<ApprovalsReviewer, String> {
 fn parse_permission_profile_args(args: &str) -> Result<PermissionProfileArgs, String> {
     let parsed = slash_command_args::parse_settings(args, SlashCommand::Permissions)?;
     let profile_id = parsed.positionals.first().cloned().ok_or_else(|| {
-        "Usage: /permissions <profile-id> [--approval-policy=<policy>] [--reviewer=user|auto_review]"
+        "用法：/permissions <profile-id> [--approval-policy=<policy>] [--reviewer=user|auto_review]"
             .to_string()
     })?;
     if let Some(argument) = parsed.positionals.get(1) {
-        return Err(format!("Unexpected permission argument `{argument}`."));
+        return Err(format!("多余的权限参数 `{argument}`。"));
     }
     Ok(PermissionProfileArgs {
         profile_id,
@@ -149,9 +149,9 @@ impl ChatWidget {
         }
         self.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some(VIEW_ID),
-            title: Some("Update Model Permissions".into()),
+            title: Some("更新模型权限".into()),
             items: vec![SelectionItem {
-                name: "Loading permission profiles…".to_string(),
+                name: "正在加载权限档案…".to_string(),
                 is_disabled: true,
                 ..Default::default()
             }],
@@ -218,10 +218,10 @@ impl ChatWidget {
                 let retry_args = self.pending_permission_profile_args().map(str::to_owned);
                 self.bottom_pane.show_selection_view(SelectionViewParams {
                     view_id: Some(VIEW_ID),
-                    title: Some("Update Model Permissions".to_string()),
+                    title: Some("更新模型权限".to_string()),
                     subtitle: Some(message),
                     items: vec![SelectionItem {
-                        name: "Retry".to_string(),
+                        name: "重试".to_string(),
                         actions: vec![Box::new(move |tx| {
                             if let Some(args) = retry_args.clone() {
                                 tx.send(AppEvent::ResolvePermissionProfile { profile_id: args });

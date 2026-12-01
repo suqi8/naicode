@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use anyhow::Context;
 use anyhow::Result;
 use anyhow::anyhow;
+use codex_install_context::CODE_MODE_HOST_EXECUTABLE_NAME;
 use codex_install_context::CodexPackageManifest;
 use codex_install_context::InstallContext;
 
@@ -256,8 +257,8 @@ async fn prepare_from_package(
         for (from, to) in [
             (staged_exe, Path::new(entrypoint)),
             (
-                Path::new("codex-code-mode-host.exe"),
-                Path::new("bin/codex-code-mode-host.exe"),
+                Path::new(CODE_MODE_HOST_EXECUTABLE_NAME),
+                Path::new("bin").join(CODE_MODE_HOST_EXECUTABLE_NAME).as_path(),
             ),
         ] {
             windows::publish_release(&stage.path().join(from), &stage.path().join(to)).await?;
@@ -508,11 +509,7 @@ fn stable_version(value: &str) -> Option<semver::Version> {
 }
 
 fn validate_package(root: &Path, entrypoint: &str) -> Result<()> {
-    let code_mode_host = Path::new(entrypoint).with_file_name(if cfg!(windows) {
-        "codex-code-mode-host.exe"
-    } else {
-        "codex-code-mode-host"
-    });
+    let code_mode_host = Path::new(entrypoint).with_file_name(CODE_MODE_HOST_EXECUTABLE_NAME);
     let code_mode_host = code_mode_host.to_string_lossy();
     let mut names = vec![
         "codex-package.json",
@@ -526,8 +523,8 @@ fn validate_package(root: &Path, entrypoint: &str) -> Result<()> {
     ];
     if cfg!(windows) {
         names.extend([
-            "codex-resources/codex-command-runner.exe",
-            "codex-resources/codex-windows-sandbox-setup.exe",
+            "codex-resources/naicode-command-runner.exe",
+            "codex-resources/naicode-windows-sandbox-setup.exe",
         ]);
     } else if cfg!(target_os = "linux") {
         names.push("codex-resources/bwrap");

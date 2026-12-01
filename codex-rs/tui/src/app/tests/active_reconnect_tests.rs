@@ -759,12 +759,12 @@ async fn reconnect_allows_slow_hydration_but_bounds_a_stalled_server() -> Result
             assert_eq!(app.chat_widget.is_archived_view(), archived);
             if archived {
                 let notice = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-                assert!(notice.contains("This thread was archived"));
-                assert!(notice.contains("Press U to unarchive"));
+                assert!(notice.contains("此会话已归档"));
+                assert!(notice.contains("按 U 取消归档"));
             } else {
                 let history = drain_history(&mut app, &mut tui, &mut session, &mut events).await?;
                 let history =
-                    &history[history.find("• This conversation is unavailable").unwrap()..];
+                    &history[history.find("• 此对话不可用").unwrap()..];
                 assert_snapshot!(
                     "unavailable_conversation",
                     format!(
@@ -791,7 +791,7 @@ async fn reconnect_allows_slow_hydration_but_bounds_a_stalled_server() -> Result
             tokio::time::resume();
             assert_eq!(
                 result.err().expect("resume should time out").to_string(),
-                "Automatic reconnect timed out while resuming the conversation."
+                "自动重连在恢复对话时超时。"
             );
             assert_eq!(elapsed, 120);
             server.abort();

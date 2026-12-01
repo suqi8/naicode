@@ -135,7 +135,7 @@ fn vim_summary_navigation_scrolls_like_arrows() {
             }))
             .unwrap(),
         );
-        assert!(screen(view, /*width*/ 64, /*height*/ 18).contains("scroll"));
+        assert!(screen(view, /*width*/ 64, /*height*/ 18).contains("滚动"));
     }
     navigate(
         &mut views,
@@ -244,13 +244,13 @@ fn configured_question_mark_keeps_its_action_and_hides_help_hint() {
         assert!(
             !footer
                 .iter()
-                .any(|line| line.to_string().contains("? help"))
+                .any(|line| line.to_string().contains("? 帮助"))
         );
         assert!(
             !view
                 .help_lines(/*width*/ 120)
                 .iter()
-                .any(|line| line.to_string().contains("toggle this help"))
+                .any(|line| line.to_string().contains("显示 / 隐藏此帮助"))
         );
         view.handle_key(KeyEvent::new(KeyCode::Char('?'), modifiers));
         assert_eq!((view.is_done, view.show_help), (true, false));

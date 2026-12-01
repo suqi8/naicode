@@ -50,7 +50,9 @@ pub(crate) enum LegacySandboxPolicyProjection<'a> {
 
 const PROTECTED_METADATA_GIT_PATH_NAME: &str = ".git";
 const PROTECTED_METADATA_AGENTS_PATH_NAME: &str = ".agents";
-const PROTECTED_METADATA_CODEX_PATH_NAME: &str = ".codex";
+const PROTECTED_METADATA_CODEX_PATH_NAME: &str = crate::UPSTREAM_PROJECT_CONFIG_DIR_NAME;
+// naicode: the project config directory naicode actually loads; protected like `.codex`.
+const PROTECTED_METADATA_NAICODE_PATH_NAME: &str = crate::PROJECT_CONFIG_DIR_NAME;
 const PROTECTED_METADATA_AWS_PATH_NAME: &str = ".aws";
 
 /// Top-level workspace metadata paths that stay protected under writable roots.
@@ -58,6 +60,7 @@ pub const PROTECTED_METADATA_PATH_NAMES: &[&str] = &[
     PROTECTED_METADATA_GIT_PATH_NAME,
     PROTECTED_METADATA_AGENTS_PATH_NAME,
     PROTECTED_METADATA_CODEX_PATH_NAME,
+    PROTECTED_METADATA_NAICODE_PATH_NAME,
     PROTECTED_METADATA_AWS_PATH_NAME,
 ];
 
@@ -888,10 +891,12 @@ impl FileSystemSandboxPolicy {
                 .map(|path| FileSystemSandboxEntry::new(path.into(), FileSystemAccessMode::Write)),
         );
 
-        append_default_read_only_project_root_subpath_if_no_explicit_rule(&mut entries, ".git");
-        append_default_read_only_project_root_subpath_if_no_explicit_rule(&mut entries, ".agents");
-        append_default_read_only_project_root_subpath_if_no_explicit_rule(&mut entries, ".codex");
-        append_default_read_only_project_root_subpath_if_no_explicit_rule(&mut entries, ".aws");
+        for metadata_name in PROTECTED_METADATA_PATH_NAMES {
+            append_default_read_only_project_root_subpath_if_no_explicit_rule(
+                &mut entries,
+                *metadata_name,
+            );
+        }
         Self::restricted(entries)
     }
 
@@ -2419,13 +2424,18 @@ pub(crate) fn default_read_only_subpaths_for_writable_root(
         subpaths.push(top_level_agents);
     }
 
-    // Keep top-level project metadata under .codex read-only to the agent by
-    // default. For the workspace root itself, protect it even before the
-    // directory exists so first-time creation still goes through the
-    // protected-path approval flow.
-    let top_level_codex = writable_root.join(PROTECTED_METADATA_CODEX_PATH_NAME);
-    if protect_missing_dot_codex || top_level_codex.as_path().is_dir() {
-        subpaths.push(top_level_codex);
+    // Keep top-level project metadata under .codex and .naicode read-only to
+    // the agent by default. For the workspace root itself, protect them even
+    // before the directories exist so first-time creation still goes through
+    // the protected-path approval flow.
+    for project_config_dir_name in [
+        PROTECTED_METADATA_CODEX_PATH_NAME,
+        PROTECTED_METADATA_NAICODE_PATH_NAME,
+    ] {
+        let top_level_project_config = writable_root.join(project_config_dir_name);
+        if protect_missing_dot_codex || top_level_project_config.as_path().is_dir() {
+            subpaths.push(top_level_project_config);
+        }
     }
 
     // AWS profiles can select credential helpers that the application executes.

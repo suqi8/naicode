@@ -26,12 +26,12 @@ pub(super) fn background_terminals_blocker(
                             || source.message.contains("unknown method"))) =>
         {
             Some(if features.enabled(Feature::DaemonUpdates) {
-                "The local Codex service cannot check background terminals. Run `codex app-server daemon update`, then restart Codex."
+                "本地 NaiCode 服务无法检查后台终端。请运行 `naicode app-server daemon update`，然后重启 NaiCode。"
             } else {
-                "The local Codex service cannot check background terminals. Contact your administrator to update it."
+                "本地 NaiCode 服务无法检查后台终端。请联系管理员进行更新。"
             })
         }
-        _ => Some("Active background terminals block /cd."),
+        _ => Some("存在活动的后台终端，无法执行 /cd。"),
     }
 }
 
@@ -70,26 +70,26 @@ impl App {
     ) {
         if self.config.active_project.is_untrusted() {
             self.chat_widget.add_error_message(
-                "Cannot create a worktree from an explicitly untrusted source.".to_string(),
+                "无法从明确标记为不受信任的来源创建工作树。".to_string(),
             );
         } else if crate::uses_remote_workspace_or_environment(
             &self.app_server_target,
             self.environment_manager.as_ref(),
         ) {
             self.chat_widget.add_error_message(
-                "Managed worktrees are only supported for local sessions.".to_string(),
+                "托管工作树仅支持本地会话。".to_string(),
             );
         } else if self
             .primary_thread_id
             .is_none_or(|thread_id| !self.chat_widget.can_change_working_directory(thread_id))
         {
             self.chat_widget.add_error_message(
-                "Creating a worktree requires an idle primary session without queued input."
+                "创建工作树需要主会话处于空闲状态且没有排队的输入。"
                     .to_string(),
             );
         } else if self.pending_managed_worktree_creation {
             self.chat_widget
-                .add_error_message("A worktree is already being created.".to_string());
+                .add_error_message("已有工作树正在创建中。".to_string());
         } else {
             // These source-only checks must precede allocation. The transition repeats them
             // after the background task, since the session can change while Git is running.
@@ -98,11 +98,11 @@ impl App {
                 .iter()
                 .any(|cell| cell.as_any().is::<LoadingCell>())
             {
-                return self.working_directory_error("MCP inventory is still loading.");
+                return self.working_directory_error("MCP 清单仍在加载中。");
             }
             let Some(thread_id) = self.primary_thread_id else {
                 return self.working_directory_error(
-                    "Creating a worktree requires an idle primary session without queued input.",
+                    "创建工作树需要主会话处于空闲状态且没有排队的输入。",
                 );
             };
             let agents = self.agent_navigation.ordered_threads();
@@ -123,7 +123,7 @@ impl App {
                     .iter()
                     .any(|(id, agent)| *id != thread_id && agent.is_running)
             {
-                return self.working_directory_error("Cannot change: another agent is running.");
+                return self.working_directory_error("无法切换：另一个智能体正在运行。");
             }
             let rollout = self.chat_widget.rollout_path();
             let has_rollout = rollout.as_deref().is_some_and(rollout_path_is_resumable);
@@ -144,7 +144,7 @@ impl App {
                             })
                         }))
             {
-                return self.working_directory_error("Conversation history is not saved.");
+                return self.working_directory_error("对话历史未保存。");
             }
             let mut ids: HashSet<_> = self
                 .thread_event_channels
@@ -174,7 +174,7 @@ impl App {
                     .map_err(|error| anyhow::anyhow!(error.to_string()))?;
                 anyhow::ensure!(
                     !source.active_project.is_untrusted(),
-                    "Cannot create a worktree from an explicitly untrusted source."
+                    "无法从明确标记为不受信任的来源创建工作树。"
                 );
                 let host = crate::legacy_core::config::load_config_toml_with_layer_stack(
                     &self.config.codex_home,
@@ -209,7 +209,7 @@ impl App {
                         })
                         .await
                         .unwrap_or_else(|error| {
-                            Err(format!("Worktree creation task failed: {error}"))
+                            Err(format!("工作树创建任务失败：{error}"))
                         });
                         sender.send(AppEvent::ManagedWorktreeCreated(Box::new(
                             ManagedWorktreeCreated {
@@ -250,7 +250,7 @@ impl App {
         if !can_continue {
             return self.retained_worktree_error(
                 &checkout,
-                "Cannot continue into the new worktree while the source session changed or is unavailable.",
+                "源会话已变化或不可用，无法进入新工作树继续。",
             );
         }
         match self
@@ -261,7 +261,7 @@ impl App {
             Ok(_) | Err(_) => {
                 return self.retained_worktree_error(
                     &checkout,
-                    "Cannot continue into the new worktree because source configuration changed.",
+                    "源配置已变化，无法进入新工作树继续。",
                 );
             }
         }
@@ -270,13 +270,13 @@ impl App {
             Ok(_) => {
                 return self.retained_worktree_error(
                     &checkout,
-                    "The new worktree is not trusted; run Codex there.",
+                    "新工作树未被信任；请在该目录中运行 NaiCode。",
                 );
             }
             Err(error) => {
                 return self.retained_worktree_error(
                     &checkout,
-                    format!("Cannot load the new worktree configuration: {error}"),
+                    format!("无法加载新工作树的配置：{error}"),
                 );
             }
         };
@@ -297,7 +297,7 @@ impl App {
         reason: impl std::fmt::Display,
     ) {
         self.working_directory_error(format!(
-            "{reason} A checkout was retained at {}; remove it with `git worktree remove <checkout-path>` from the source repository if it is no longer needed.",
+            "{reason} 已在 {} 保留检出目录；如不再需要，请在源仓库中运行 `git worktree remove <checkout-path>` 将其移除。",
             checkout.root.display()
         ));
     }

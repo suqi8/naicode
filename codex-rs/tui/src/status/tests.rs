@@ -60,6 +60,7 @@ use pretty_assertions::assert_eq;
 use ratatui::prelude::*;
 use std::sync::Arc;
 use tempfile::TempDir;
+use unicode_width::UnicodeWidthStr;
 
 #[test]
 fn stale_monthly_limit_marks_fresh_rolling_snapshot_stale() {
@@ -206,18 +207,24 @@ fn buffer_to_text(buffer: &Buffer, width: u16) -> String {
         .content
         .chunks(usize::from(width))
         .map(|row| {
-            row.iter()
-                .map(|cell| {
-                    let symbol = cell.symbol();
-                    symbol
-                        .strip_prefix("\x1b]8;;")
-                        .and_then(|symbol| symbol.split_once('\x07'))
-                        .and_then(|(_, symbol)| symbol.strip_suffix("\x1b]8;;\x07"))
-                        .unwrap_or(symbol)
-                })
-                .collect::<String>()
-                .trim_end()
-                .to_string()
+            let mut text = String::new();
+            let mut hidden_cells = 0usize;
+            for cell in row {
+                // A wide grapheme also covers the following cell, which only holds a placeholder.
+                if hidden_cells > 0 {
+                    hidden_cells -= 1;
+                    continue;
+                }
+                let symbol = cell.symbol();
+                let symbol = symbol
+                    .strip_prefix("\x1b]8;;")
+                    .and_then(|symbol| symbol.split_once('\x07'))
+                    .and_then(|(_, symbol)| symbol.strip_suffix("\x1b]8;;\x07"))
+                    .unwrap_or(symbol);
+                hidden_cells = symbol.width().saturating_sub(1);
+                text.push_str(symbol);
+            }
+            text.trim_end().to_string()
         })
         .collect::<Vec<_>>();
     sanitize_directory(lines).join("\n")
@@ -1292,8 +1299,8 @@ async fn status_snapshot_shows_unlimited_credits() {
     assert!(
         rendered
             .iter()
-            .any(|line| line.contains("Credits:") && line.contains("Unlimited")),
-        "expected Credits: Unlimited line, got {rendered:?}"
+            .any(|line| line.contains("积分:") && line.contains("不限")),
+        "expected 积分: 不限 line, got {rendered:?}"
     );
 }
 
@@ -1345,7 +1352,7 @@ async fn status_snapshot_shows_positive_credits() {
     assert!(
         rendered
             .iter()
-            .any(|line| line.contains("Credits:") && line.contains("13 credits")),
+            .any(|line| line.contains("积分:") && line.contains("13 积分")),
         "expected Credits line with rounded credits, got {rendered:?}"
     );
 }
@@ -1405,8 +1412,8 @@ async fn status_snapshot_shows_available_credits_without_display_balance() {
         assert!(
             rendered
                 .iter()
-                .any(|line| line.contains("Credits:") && line.contains("Available")),
-            "expected Credits: Available line, got {rendered:?}"
+                .any(|line| line.contains("积分:") && line.contains("可用")),
+            "expected 积分: 可用 line, got {rendered:?}"
         );
     }
 }
@@ -1459,8 +1466,8 @@ async fn status_snapshot_respects_unlimited_without_has_credits_flag() {
     assert!(
         rendered
             .iter()
-            .any(|line| line.contains("Credits:") && line.contains("Unlimited")),
-        "expected Credits: Unlimited line, got {rendered:?}"
+            .any(|line| line.contains("积分:") && line.contains("不限")),
+        "expected 积分: 不限 line, got {rendered:?}"
     );
 }
 
@@ -1957,15 +1964,15 @@ async fn transcript_overlay_remeasures_status_after_rate_limit_refresh() {
     let after = buffer_to_text(&buffer, area.width);
 
     assert!(
-        after.contains("spark limit"),
+        after.contains("spark 限额"),
         "status output was clipped: {after:?}"
     );
     assert!(
-        after.contains("5h limit"),
+        after.contains("5 小时限额"),
         "status output was clipped: {after:?}"
     );
     assert!(
-        after.contains("Weekly limit"),
+        after.contains("每周限额"),
         "status output was clipped: {after:?}"
     );
     insta::assert_snapshot!(
@@ -2173,7 +2180,7 @@ async fn status_snapshot_treats_refreshing_empty_limits_as_unavailable() {
         }
     }
     let sanitized = sanitize_directory(rendered_lines).join("\n");
-    assert!(sanitized.contains("Limits:          not available for this account"));
+    assert!(sanitized.contains("用量限制:        此账户不可用"));
 }
 
 #[tokio::test]
@@ -2446,10 +2453,13 @@ fn reset_timestamps_follow_clock_preference() {
     12:00 AM
     12:00 PM
     11:00 PM
-    12:00 AM on 22 Sep
+    9月22日 12:00 AM
     00:00
     12:00
     23:00
-    00:00 on 22 Sep
+    9月22日 00:00
     ");
 }
+
+#[path = "relay_account_tests.rs"]
+mod relay_account_tests;

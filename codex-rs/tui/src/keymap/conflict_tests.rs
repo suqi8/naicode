@@ -29,9 +29,9 @@ fn conflicting_contexts_report_the_first_conflict_in_validation_order() {
         assert_eq!(
             RuntimeKeymap::from_config(&keymap).expect_err("expected binding conflict"),
             format!(
-                "Ambiguous `tui.keymap.{context}` bindings: `{first}` and `{second}` use the same key. \
-Set unique keys in `~/.codex/config.toml` and retry. \
-See the Codex keymap documentation for supported actions and examples."
+                "`tui.keymap.{context}` 的按键映射存在歧义：`{first}` 和 `{second}` 使用了相同的按键。\
+请在 `~/.naicode/config.toml` 中设置唯一的按键后重试。\
+支持的操作和示例请参见 naicode 按键映射文档。"
             )
         );
         config.remove(context);

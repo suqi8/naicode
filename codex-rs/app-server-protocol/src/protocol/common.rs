@@ -59,6 +59,11 @@ pub enum AuthMode {
     #[ts(rename = "bedrockAccessKeys")]
     #[strum(serialize = "bedrockAccessKeys")]
     BedrockAccessKeys,
+    /// 酸奶中转站 OAuth（短期 access + rotating refresh，由 naicode 管理）。
+    #[serde(rename = "relay_oauth_tokens")]
+    #[ts(rename = "relay_oauth_tokens")]
+    #[strum(serialize = "relay_oauth_tokens")]
+    RelayOAuthTokens,
 }
 
 impl AuthMode {
@@ -70,7 +75,8 @@ impl AuthMode {
             | Self::Headers
             | Self::AgentIdentity
             | Self::BedrockApiKey
-            | Self::BedrockAccessKeys => false,
+            | Self::BedrockAccessKeys
+            | Self::RelayOAuthTokens => false,
         }
     }
 
@@ -82,7 +88,10 @@ impl AuthMode {
             | Self::Headers
             | Self::AgentIdentity
             | Self::PersonalAccessToken => true,
-            Self::ApiKey | Self::BedrockApiKey | Self::BedrockAccessKeys => false,
+            Self::ApiKey
+            | Self::BedrockApiKey
+            | Self::BedrockAccessKeys
+            | Self::RelayOAuthTokens => false,
         }
     }
 }

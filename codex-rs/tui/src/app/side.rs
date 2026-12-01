@@ -12,15 +12,14 @@ use crate::app_event::SideStartMode;
 use crate::app_server_session::SideChatStorage;
 use crate::chatwidget::InterruptedTurnNoticeMode;
 
-const SIDE_RENAME_BLOCK_MESSAGE: &str = "Side conversations cannot be renamed.";
-const SIDE_MAIN_THREAD_UNAVAILABLE_MESSAGE: &str =
-    "'/side' is unavailable until the main thread is ready.";
+const SIDE_RENAME_BLOCK_MESSAGE: &str = "侧边对话无法重命名。";
+const SIDE_MAIN_THREAD_UNAVAILABLE_MESSAGE: &str = "在主会话就绪之前，'/side' 不可用。";
 const SIDE_NO_STARTED_CONVERSATION_MESSAGE: &str = concat!(
-    "'/side' is unavailable until the current conversation has started. ",
-    "Send a message first, then try /side again."
+    "在当前对话开始之前，'/side' 不可用。",
+    "请先发送一条消息，然后再试 /side。"
 );
 const SIDE_ALREADY_OPEN_MESSAGE: &str =
-    "A side conversation is already open. Press ctrl + c to return before starting another.";
+    "已有一个侧边对话在进行中。请按 ctrl + c 返回，然后再开启新的侧边对话。";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum SideParentStatus {
     NeedsInput,
@@ -113,7 +112,7 @@ mod tests {
 
         assert_eq!(
             App::side_start_error_message(&err),
-            "'/side' is unavailable until the current conversation has started. Send a message first, then try /side again."
+            "在当前对话开始之前，'/side' 不可用。请先发送一条消息，然后再试 /side。"
         );
     }
 
@@ -123,7 +122,7 @@ mod tests {
 
         assert_eq!(
             App::side_start_error_message(&err),
-            "Failed to start side conversation: transport disconnected"
+            "启动侧边对话失败：transport disconnected"
         );
     }
 
@@ -548,8 +547,7 @@ impl App {
             return false;
         }
         if let Err(err) = app_server.thread_unsubscribe(thread_id).await {
-            let message =
-                format!("Failed to close side conversation {thread_id}; it is still open: {err}");
+            let message = format!("关闭侧边对话 {thread_id} 失败；它仍处于打开状态：{err}");
             tracing::warn!("{message}");
             self.add_agents_overview_error(message);
             return false;
@@ -660,7 +658,7 @@ impl App {
         interrupt_for_close(app_server, thread_id, turn_id, attachment)
             .await
             .map_err(|err| {
-                format!("Failed to close side conversation {thread_id}; it is still open: {err}")
+                format!("关闭侧边对话 {thread_id} 失败；它仍处于打开状态：{err}")
             })
     }
 
@@ -724,7 +722,7 @@ impl App {
         }) {
             SIDE_NO_STARTED_CONVERSATION_MESSAGE.to_string()
         } else {
-            format!("Failed to start side conversation: {err}")
+            format!("启动侧边对话失败：{err}")
         }
     }
 
@@ -948,7 +946,7 @@ impl App {
                 let child_thread_id = forked.session.thread_id;
                 if let Err(err) = fork.boundary {
                     let message =
-                        format!("Failed to prepare side conversation {child_thread_id}: {err}");
+                        format!("准备侧边对话 {child_thread_id} 失败：{err}");
                     let discarded = self.discard_side_thread(app_server, child_thread_id).await;
                     if let Some(pending) = self
                         .sidebars
@@ -1048,7 +1046,7 @@ impl App {
                     }
                     self.restore_side_user_message(user_message.take());
                     self.chat_widget.add_error_message(format!(
-                        "Failed to switch into side conversation {child_thread_id}: {err}"
+                        "切换到侧边对话 {child_thread_id} 失败：{err}"
                     ));
                     return;
                 }
@@ -1062,9 +1060,8 @@ impl App {
                     self.discard_side_thread_or_keep_visible(tui, app_server, child_thread_id)
                         .await;
                     self.restore_side_user_message(user_message.take());
-                    self.chat_widget.add_error_message(format!(
-                        "Failed to switch into side conversation {child_thread_id}."
-                    ));
+                    self.chat_widget
+                        .add_error_message(format!("切换到侧边对话 {child_thread_id} 失败。"));
                 }
             }
             Err(err) => {

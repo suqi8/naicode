@@ -173,10 +173,11 @@ impl Renderer<'_> {
             {
                 continue;
             }
-            let format = if self.days.len() <= 7 && plot_width / count < 7 {
+            // "12月31日" spans 8 columns; narrower daily slots fall back to the bare day.
+            let format = if self.days.len() <= 7 && plot_width / count < 9 {
                 "%-d"
             } else {
-                "%b %-d"
+                "%-m月%-d日"
             };
             let mut label = self.days[start + index].0.format(format).to_string();
             if label.width() > plot_width {
@@ -185,18 +186,20 @@ impl Renderer<'_> {
             if label.width() > plot_width {
                 continue;
             }
+            // Place by display columns: CJK date labels are wider than their char count.
+            let label_width = label.width();
             let offset = self
                 .layout
                 .center(index)
-                .saturating_sub(label.len() / 2)
-                .clamp(axis_width, width - label.len());
-            if occupied[offset.saturating_sub(/*rhs*/ 1)..(offset + label.len() + 1).min(width)]
+                .saturating_sub(label_width / 2)
+                .clamp(axis_width, width - label_width);
+            if occupied[offset.saturating_sub(/*rhs*/ 1)..(offset + label_width + 1).min(width)]
                 .iter()
                 .any(|used| *used)
             {
                 continue;
             }
-            occupied[offset..offset + label.len()].fill(/*value*/ true);
+            occupied[offset..offset + label_width].fill(/*value*/ true);
             let label = if start + index == self.cursor {
                 label.set_style(accent_style()).underlined()
             } else {

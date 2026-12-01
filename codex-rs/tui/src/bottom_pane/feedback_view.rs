@@ -147,36 +147,36 @@ pub(crate) fn feedback_selection_params(
     app_event_tx: AppEventSender,
 ) -> super::SelectionViewParams {
     super::SelectionViewParams {
-        title: Some("How was this?".to_string()),
+        title: Some("这次体验如何？".to_string()),
         items: vec![
             make_feedback_item(
                 app_event_tx.clone(),
-                "bug",
-                "Crash, error message, hang, or broken UI/behavior",
+                "缺陷",
+                "崩溃、报错、卡顿，或界面/行为异常",
                 FeedbackCategory::Bug,
             ),
             make_feedback_item(
                 app_event_tx.clone(),
-                "bad result",
-                "Output was off-target, incorrect, incomplete, or unhelpful",
+                "结果不佳",
+                "输出偏离目标、错误、不完整或没有帮助",
                 FeedbackCategory::BadResult,
             ),
             make_feedback_item(
                 app_event_tx.clone(),
-                "good result",
-                "Helpful, correct, high‑quality, or delightful result worth celebrating",
+                "结果良好",
+                "有帮助、正确、高质量或令人惊喜、值得肯定的结果",
                 FeedbackCategory::GoodResult,
             ),
             make_feedback_item(
                 app_event_tx.clone(),
-                "safety check",
-                "Benign usage blocked due to safety checks or refusals",
+                "安全检查",
+                "正常用途因安全检查或拒答而被阻止",
                 FeedbackCategory::SafetyCheck,
             ),
             make_feedback_item(
                 app_event_tx,
-                "other",
-                "Slowness, feature suggestion, UX feedback, or anything else",
+                "其他",
+                "运行缓慢、功能建议、体验反馈或其他任何问题",
                 FeedbackCategory::Other,
             ),
         ],
@@ -235,19 +235,19 @@ pub(crate) fn feedback_consent_params(
     });
 
     let disclosure = if can_save {
-        "Saving a ZIP does not submit feedback to OpenAI.\nFiles may contain prompts, commands, and tool output:"
+        "保存为 ZIP 不会向 OpenAI 提交反馈。\n文件中可能包含提示词、命令和工具输出："
     } else {
-        "Files may contain prompts, commands, and tool output:"
+        "文件中可能包含提示词、命令和工具输出："
     };
     let mut header_lines: Vec<Box<dyn crate::render::renderable::Renderable>> = vec![
-        Line::from("Include logs and session history?".bold()).into(),
+        Line::from("附带日志和会话历史？".bold()).into(),
         Line::from("").into(),
         Paragraph::new(disclosure)
             .dim()
             .wrap(Wrap { trim: false })
             .into(),
         Line::from(vec!["  • ".into(), "codex-logs.log".into()]).into(),
-        Line::from(vec!["  • ".into(), "client-logs.txt (if available)".into()]).into(),
+        Line::from(vec!["  • ".into(), "client-logs.txt（如有）".into()]).into(),
         Line::from(vec![
             "  • ".into(),
             DOCTOR_REPORT_ATTACHMENT_FILENAME.into(),
@@ -255,12 +255,12 @@ pub(crate) fn feedback_consent_params(
         .into(),
         Line::from(vec![
             "  • ".into(),
-            format!("{CODEX_APPS_TOOLS_CACHE_ATTACHMENT_FILENAME} (if available)").into(),
+            format!("{CODEX_APPS_TOOLS_CACHE_ATTACHMENT_FILENAME}（如有）").into(),
         ])
         .into(),
         Line::from(vec![
             "  • ".into(),
-            format!("{CODEX_APP_DIRECTORY_CACHE_ATTACHMENT_FILENAME} (if available)").into(),
+            format!("{CODEX_APP_DIRECTORY_CACHE_ATTACHMENT_FILENAME}（如有）").into(),
         ])
         .into(),
     ];
@@ -292,7 +292,7 @@ pub(crate) fn feedback_consent_params(
     }
     if should_show_feedback_connectivity_details(category, feedback_diagnostics) {
         header_lines.push(Line::from("").into());
-        header_lines.push(Line::from("Connectivity diagnostics".bold()).into());
+        header_lines.push(Line::from("连接诊断".bold()).into());
         for diagnostic in feedback_diagnostics.diagnostics() {
             header_lines
                 .push(Line::from(vec!["  - ".into(), diagnostic.headline.clone().into()]).into());
@@ -306,15 +306,15 @@ pub(crate) fn feedback_consent_params(
         footer_hint: Some(standard_popup_hint_line()),
         items: vec![
             super::SelectionItem {
-                name: "Yes".to_string(),
-                description: Some("Include session logs and diagnostics in the report".to_string()),
+                name: "是".to_string(),
+                description: Some("在报告中附带会话日志和诊断信息".to_string()),
                 actions: vec![yes_action],
                 dismiss_on_select: true,
                 ..Default::default()
             },
             super::SelectionItem {
-                name: "No".to_string(),
-                description: Some("Keep only your note and report metadata".to_string()),
+                name: "否".to_string(),
+                description: Some("只保留你的备注和报告元数据".to_string()),
                 actions: vec![no_action],
                 dismiss_on_select: true,
                 ..Default::default()

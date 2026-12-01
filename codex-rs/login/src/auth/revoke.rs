@@ -18,6 +18,8 @@ use super::storage::AuthDotJson;
 use super::util::try_parse_error_message;
 use crate::default_client::create_default_auth_client;
 use crate::outbound_proxy::AuthRouteConfig;
+use crate::relay::api::relay_base_url;
+use crate::relay::api::revoke_relay_refresh_token;
 use crate::token_data::TokenData;
 
 const REVOKE_HTTP_TIMEOUT: Duration = Duration::from_secs(10);
@@ -56,6 +58,18 @@ pub(super) async fn revoke_auth_tokens(
     auth_dot_json: Option<&AuthDotJson>,
     auth_route_config: &AuthRouteConfig,
 ) -> Result<(), std::io::Error> {
+    // 酸奶中转站：撤销 refresh token 所在的会话（幂等），失败由调用方忽略。
+    if let Some(relay) = auth_dot_json
+        .filter(|auth| auth.resolved_mode() == AuthMode::RelayOAuthTokens)
+        .and_then(|auth| auth.relay_oauth.as_ref())
+    {
+        let endpoint = format!("{}/api/cli/oauth/revoke", relay_base_url());
+        let client = create_default_auth_client(&endpoint, auth_route_config)?;
+        return revoke_relay_refresh_token(&client, &endpoint, &relay.refresh_token)
+            .await
+            .map_err(std::io::Error::other);
+    }
+
     let Some((token, kind)) = auth_dot_json.and_then(revocable_token) else {
         return Ok(());
     };

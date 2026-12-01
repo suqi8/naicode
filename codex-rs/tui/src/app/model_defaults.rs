@@ -60,7 +60,7 @@ impl App {
             .persist_model_defaults(
                 request_handle,
                 crate::config_update::build_model_selection_edits(model.as_str(), effort.as_ref()),
-                "default model and reasoning effort",
+                "默认模型和推理强度",
             )
             .await
         {
@@ -70,7 +70,7 @@ impl App {
                     .map(std::string::ToString::to_string)
                     .unwrap_or_else(|| "default".to_string());
                 tracing::info!("Selected model: {model}, Selected effort: {effort_label}");
-                let mut message = format!("Model changed to {model}");
+                let mut message = format!("模型已切换为 {model}");
                 if let Some(label) = Self::reasoning_label_for(&model, effort.as_ref()) {
                     message.push(' ');
                     message.push_str(&label);
@@ -81,7 +81,7 @@ impl App {
                 let error = crate::config_update::format_config_error(&err);
                 tracing::error!(error = %error, "failed to persist model selection");
                 self.chat_widget
-                    .add_error_message(format!("Failed to save default model: {error}"));
+                    .add_error_message(format!("保存默认模型失败：{error}"));
             }
         }
     }
@@ -99,7 +99,7 @@ impl App {
                 .filter(|id| Some(*id) == self.chat_widget.thread_id())
             else {
                 self.chat_widget.add_error_message(
-                    "Open the Cloud conversation before choosing a model.".into(),
+                    "请先打开 Cloud 对话再选择模型。".into(),
                 );
                 return;
             };
@@ -118,7 +118,7 @@ impl App {
                 service_tier.is_none() && model != crate::model_catalog::LUNA_RESERVE_MODEL
             }) else {
                 self.chat_widget.add_error_message(
-                    "Choose a supported Cloud model and effort at the current speed.".into(),
+                    "请选择当前速度下支持的 Cloud 模型和推理强度。".into(),
                 );
                 return;
             };
@@ -129,14 +129,14 @@ impl App {
                     self.chat_widget.sync_service_tier_commands();
                     self.chat_widget.add_info_message(message, /*hint*/ None);
                     if let Some(tier) = dropped_tier {
-                        let tier = if tier == "priority" { "fast" } else { &tier };
+                        let tier = if tier == "priority" { "快速" } else { &tier };
                         self.chat_widget.add_warning_message(format!(
-                            "{model} does not support {tier} speed. Cleared the pending speed change."
+                            "{model} 不支持速度档位 {tier}，已清除待生效的速度更改。"
                         ));
                     }
                 }
                 Err(()) => self.chat_widget.add_error_message(
-                    "The Cloud account changed. Reopen the conversation before choosing a model."
+                    "Cloud 账号已变化，请重新打开对话后再选择模型。"
                         .into(),
                 ),
             }
@@ -178,7 +178,7 @@ impl App {
                 }
                 if app_server.thread_params_mode().settings_owner() == ThreadSettingsOwner::Server {
                     self.chat_widget.add_error_message(
-                        "This cloud conversation does not support changing its model from the TUI."
+                        "此 Cloud 对话不支持在 TUI 中切换模型。"
                             .into(),
                     );
                     return;
@@ -188,7 +188,7 @@ impl App {
                     .is_some_and(|tier| tier != SERVICE_TIER_DEFAULT_REQUEST_VALUE)
                 {
                     self.chat_widget.add_error_message(
-                        "Model selection requires an app server with thread/settings/update support."
+                        "选择模型需要支持 thread/settings/update 的 app server。"
                             .into(),
                     );
                     return;
@@ -238,7 +238,7 @@ impl App {
         let response = crate::config_update::write_config_batch(request_handle, edits).await?;
         if response.status == WriteStatus::OkOverridden {
             self.chat_widget.add_warning_message(format!(
-                "Saved {setting}, but a higher-priority configuration layer overrides the saved value."
+                "已保存{setting}，但更高优先级的配置层覆盖了保存的值。"
             ));
         }
         Ok(())
@@ -250,7 +250,7 @@ fn session_model_confirmation(
     effort: Option<&ReasoningEffort>,
     service_tier: Option<&str>,
 ) -> String {
-    let mut message = format!("Model changed to {model}");
+    let mut message = format!("模型已切换为 {model}");
     if let Some(label) = App::reasoning_label_for(model, effort) {
         message.push(' ');
         message.push_str(&label);
@@ -258,13 +258,13 @@ fn session_model_confirmation(
     if let Some(service_tier) = service_tier {
         message.push(' ');
         message.push_str(if service_tier == SERVICE_TIER_DEFAULT_REQUEST_VALUE {
-            "standard"
+            "标准"
         } else if service_tier == ServiceTier::Fast.request_value() {
-            "fast"
+            "快速"
         } else {
             service_tier
         });
     }
-    message.push_str(" for this session only");
+    message.push_str("（仅限本次会话）");
     message
 }

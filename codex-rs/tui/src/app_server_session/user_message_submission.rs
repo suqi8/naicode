@@ -224,7 +224,7 @@ impl AppServerSession {
         if (!cloud || intent == CloudSubmissionIntent::UseKnownTurn) && active_turn.is_some() {
             if *turn_trigger != "user" {
                 return Err(UserMessageSubmissionFailure::Unhandled(
-                    color_eyre::eyre::eyre!("the fork already has an active turn"),
+                    color_eyre::eyre::eyre!("该分叉已有进行中的轮次"),
                 ));
             }
             let mut retried = false;
@@ -277,7 +277,7 @@ impl AppServerSession {
         if selection.is_some() && !self.cloud_model_catalog_is_current() {
             self.cloud_turn_settings.lock().remove(&thread_id);
             return Err(UserMessageSubmissionFailure::Preflight(
-                "The Cloud account changed. Reopen the conversation before sending.".into(),
+                "Cloud 账号已变更，请重新打开会话后再发送。".into(),
             ));
         }
         let selected_model = selection
@@ -360,7 +360,7 @@ impl AppServerSession {
         .map_err(
             |error| match UserMessageSubmissionFailure::conventional(error, intent) {
                 UserMessageSubmissionFailure::Rejected(error) => {
-                    UserMessageSubmissionFailure::Rejected(error.wrap_err("Failed to start turn"))
+                    UserMessageSubmissionFailure::Rejected(error.wrap_err("启动轮次失败"))
                 }
                 failure => failure,
             },

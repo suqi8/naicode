@@ -325,7 +325,7 @@ async fn editor_process_uses_protected_workspace_fallback_with_default_temporary
     let cwd = root.path().join("workspace");
     fs::create_dir(&codex_home).expect("create Codex home");
     fs::create_dir(&cwd).expect("create workspace");
-    let default_codex_home = dirs::home_dir().expect("home directory").join(".codex");
+    let default_codex_home = dirs::home_dir().expect("home directory").join(".naicode");
     let writable_default_codex_home = AbsolutePathBuf::from_absolute_path(&default_codex_home)
         .expect("absolute default Codex home");
     let policy = FileSystemSandboxPolicy::workspace_write(
@@ -333,10 +333,10 @@ async fn editor_process_uses_protected_workspace_fallback_with_default_temporary
         /*exclude_tmpdir_env_var*/ false,
         /*exclude_slash_tmp*/ false,
     );
-    let workspace_codex_home = cwd.join(".codex");
+    let workspace_codex_home = cwd.join(".naicode");
     let editor_directory = dunce::canonicalize(&cwd)
         .expect("canonicalize workspace")
-        .join(".codex")
+        .join(".naicode")
         .join("editor");
     let editor_command = vec![
         "/bin/sh".to_string(),

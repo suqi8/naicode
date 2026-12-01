@@ -23,12 +23,12 @@ fn turn_start_includes_all_features_and_missing_attribution_is_unavailable() {
                 values: vec![
                     AccountAnalyticsValue {
                         key: "start-composer".to_string(),
-                        label: "User messages".to_string(),
+                        label: "用户消息".to_string(),
                         value: 30.0
                     },
                     AccountAnalyticsValue {
                         key: "unknown".to_string(),
-                        label: "Unknown".to_string(),
+                        label: "未知".to_string(),
                         value: 70.0
                     }
                 ],
@@ -58,7 +58,7 @@ fn signed_credits_keep_daily_activity_when_the_period_nets_to_zero() {
             updated_at: None,
             data: [
                 ("2026-01-08", 0.004, "cli", "CLI"),
-                ("2026-01-09", -0.004, "desktop_app", "Desktop app")
+                ("2026-01-09", -0.004, "desktop_app", "桌面应用")
             ]
             .into_iter()
             .map(|(date, amount, key, label)| AccountAnalyticsDay {
@@ -97,12 +97,12 @@ fn message_surfaces_include_both_desktop_clients_and_unmapped_counts() {
             values: vec![
                 AccountAnalyticsValue {
                     key: "desktop_app".to_string(),
-                    label: "Desktop app".to_string(),
+                    label: "桌面应用".to_string(),
                     value: 5.0
                 },
                 AccountAnalyticsValue {
                     key: "other".to_string(),
-                    label: "Other".to_string(),
+                    label: "其他".to_string(),
                     value: 5.0
                 },
             ],
@@ -214,7 +214,7 @@ fn legacy_consumer_history_keeps_daily_products_and_models() {
             vec![
                 ("major", "major", 98.5),
                 ("one-percent", "one-percent", 1.0),
-                ("other", "Other", 0.5),
+                ("other", "其他", 0.5),
             ],
         ),
     ] {
@@ -324,7 +324,7 @@ fn duplicate_message_dates_preserve_each_records_other_remainder() {
                         },
                         AccountAnalyticsValue {
                             key: "other".into(),
-                            label: "Other".into(),
+                            label: "其他".into(),
                             value: 4.0
                         },
                     ]
@@ -351,7 +351,7 @@ fn unsupported_message_groupings_fail_even_without_records() {
             let response = serde_json::from_value(json!({"data": data})).unwrap();
             assert_eq!(
                 history(response, Report::Messages, grouping, date, date),
-                Err("Unsupported message count grouping.".into())
+                Err("不支持按此方式统计消息数。".into())
             );
         }
     }

@@ -4,6 +4,7 @@ use pretty_assertions::assert_eq;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use unicode_width::UnicodeWidthStr;
 
 #[derive(Debug)]
 struct CountingHistoryCell {
@@ -68,10 +69,19 @@ fn contains_text(buffer: &Buffer, text: &str) -> bool {
         .content
         .chunks(usize::from(buffer.area.width))
         .any(|row| {
-            row.iter()
-                .map(ratatui::buffer::Cell::symbol)
-                .collect::<String>()
-                .contains(text)
+            // Skip the cells hidden behind wide (CJK) graphemes so text reads contiguously.
+            let mut line = String::new();
+            let mut hidden = 0;
+            for cell in row {
+                if hidden > 0 {
+                    hidden -= 1;
+                    continue;
+                }
+                let symbol = cell.symbol();
+                hidden = UnicodeWidthStr::width(symbol).saturating_sub(1);
+                line.push_str(symbol);
+            }
+            line.contains(text)
         })
 }
 
@@ -104,7 +114,7 @@ async fn owned_bottom_pane_preserves_draft_cursor_and_read_only_notice() {
     let (notice, cursor, _) = render_bottom(&widget);
     assert!(contains_text(
         &notice,
-        "This conversation is open in another app"
+        "此会话已在另一个应用中打开"
     ));
     assert_eq!(cursor, None);
 }
@@ -303,7 +313,7 @@ async fn external_writer_notice_uses_current_transcript_shortcut() {
 
     assert!(contains_text(
         &render_frame(&widget, /*width*/ 80),
-        "⌃k transcript"
+        "⌃k 转录记录"
     ));
 }
 

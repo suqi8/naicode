@@ -21,9 +21,17 @@ impl TranscriptView {
         latest_navigation: &str,
     ) -> Option<TranscriptFooter> {
         if let Some(mode) = &self.copy_mode {
+            // Copy-mode labels double as target identifiers; translate only for display.
+            let target = match mode.label {
+                "Whole response" => "整条回复",
+                "User message" => "用户消息",
+                "Code block" => "代码块",
+                "Blockquote" => "引用块",
+                other => other,
+            };
             return Some(TranscriptFooter {
                 text: vec![
-                    Line::from(format!("Copy {}", mode.label.to_lowercase())).bold(),
+                    Line::from(format!("复制{target}")).bold(),
                     navigation_line("↑/↓/j/k select · g/G ends · enter copy · esc close"),
                 ]
                 .into(),
@@ -172,14 +180,14 @@ impl TranscriptView {
             if status.width() > usize::from(width) {
                 status = if self.is_loading_history() {
                     let loading = if navigation.is_empty() {
-                        if "↑ Loading…".width() <= usize::from(width) {
-                            "Loading…"
+                        if "↑ 加载中…".width() <= usize::from(width) {
+                            "加载中…"
                         } else {
                             "…"
                         }
-                    } else if "↑ Loading… · ".width() + navigation.width() <= usize::from(width)
+                    } else if "↑ 加载中… · ".width() + navigation.width() <= usize::from(width)
                     {
-                        "Loading… · "
+                        "加载中… · "
                     } else {
                         "… "
                     };
@@ -188,13 +196,13 @@ impl TranscriptView {
                     spans.extend(navigation_line(navigation).spans);
                     Line::from(spans)
                 } else if self.history == TranscriptHistoryState::Failed {
-                    let mut spans = vec!["Retry: ".dim()];
+                    let mut spans = vec!["重试：".dim()];
                     spans.extend(key_label_spans(&JumpTarget::Beginning.hint_label()));
                     Line::from(spans)
                 } else if navigation.is_empty() {
-                    Line::from("New activity").dim()
+                    Line::from("有新动态").dim()
                 } else if self.unseen_activity {
-                    let mut spans = vec!["New · ".dim()];
+                    let mut spans = vec!["新 · ".dim()];
                     spans.extend(navigation_line(navigation).spans);
                     Line::from(spans)
                 } else {
@@ -228,9 +236,9 @@ impl TranscriptView {
     ) -> Line<'static> {
         if self.is_loading_history() {
             let mut spans = vec!["↑ ".fg(accent_color())];
-            spans.extend(shimmer_text("Loading earlier messages…", motion));
+            spans.extend(shimmer_text("正在加载更早的消息…", motion));
             if self.unseen_activity {
-                spans.push(" · New activity".dim());
+                spans.push(" · 有新动态".dim());
             }
             if !navigation.is_empty() {
                 spans.push(" · ".dim());
@@ -240,18 +248,18 @@ impl TranscriptView {
         }
         if self.selection.is_some() && self.history == TranscriptHistoryState::Failed {
             let mut spans = navigation_line(navigation).spans;
-            spans.push(" · Retry: ".dim());
+            spans.push(" · 重试：".dim());
             spans.extend(key_label_spans(&JumpTarget::Beginning.hint_label()));
             return Line::from(spans);
         }
         let history = match self.history {
             TranscriptHistoryState::Failed => {
-                let mut spans = vec!["Retry history: ".dim()];
+                let mut spans = vec!["重新加载历史：".dim()];
                 spans.extend(key_label_spans(&JumpTarget::Beginning.hint_label()));
-                spans.push(".  ".dim());
+                spans.push("。 ".dim());
                 spans
             }
-            TranscriptHistoryState::Partial => vec!["Earlier messages available.  ".dim()],
+            TranscriptHistoryState::Partial => vec!["有更早的消息可查看。 ".dim()],
             TranscriptHistoryState::LoadingOlder
             | TranscriptHistoryState::LoadingBeginning
             | TranscriptHistoryState::Complete
@@ -259,9 +267,9 @@ impl TranscriptView {
         };
         let activity = if self.unseen_activity {
             if history.is_empty() && navigation.is_empty() {
-                "New activity"
+                "有新动态"
             } else {
-                "New activity · "
+                "有新动态 · "
             }
         } else {
             ""
@@ -334,6 +342,8 @@ pub(super) fn navigation_line(navigation: &str) -> Line<'static> {
             " clear",
             " next",
             " close",
+            // Localized hints supplied by surface owners (e.g. the sidebar's "Esc 关闭").
+            " 关闭",
         ]
         .into_iter()
         .find(|action| hint.ends_with(*action));

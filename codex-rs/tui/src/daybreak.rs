@@ -13,7 +13,7 @@ pub(crate) fn program_for_turn(
 ) -> Result<Option<CyberAccessProgram>, String> {
     if !eligible_account {
         return if enabled {
-            Err("Daybreak requires the OpenAI provider with either ChatGPT sign-in or an API key with Daybreak support enabled. Turn it off to continue.".into())
+            Err("Daybreak 需要使用 OpenAI 提供方，并通过 ChatGPT 登录或使用已开通 Daybreak 支持的 API key。请先关闭 Daybreak 再继续。".into())
         } else {
             Ok(None)
         };
@@ -31,7 +31,7 @@ pub(crate) fn program_for_turn(
         programs
             .daybreak()
             .map(Some)
-            .ok_or_else(|| format!("Daybreak support for model {model} could not be confirmed by the connected server. Use /daybreak to turn it off, or choose a compatible model and server."))
+            .ok_or_else(|| format!("所连接的服务器无法确认模型 {model} 支持 Daybreak。请用 /daybreak 将其关闭，或选择兼容的模型和服务器。"))
     } else {
         Ok(programs.standard())
     }

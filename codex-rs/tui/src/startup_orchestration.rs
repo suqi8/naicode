@@ -6,6 +6,7 @@
 use super::*;
 use codex_terminal_detection::Multiplexer;
 use codex_terminal_detection::TerminalName;
+use crate::daemon_startup::DaemonExclusion;
 
 pub(super) async fn run_main_inner(
     mut cli: Cli,
@@ -15,12 +16,12 @@ pub(super) async fn run_main_inner(
 ) -> std::io::Result<AppExitInfo> {
     if cli.no_daemon && explicit_remote_endpoint.is_some() {
         return Err(std::io::Error::other(
-            "--no-daemon cannot be used with --remote.",
+            "--no-daemon 不能与 --remote 同时使用。",
         ));
     }
     if explicit_remote_endpoint.is_some() && !cli.add_dir.is_empty() {
         return Err(std::io::Error::other(
-            "--add-dir is not supported with --remote. Configure additional workspace roots on the server.",
+            "--add-dir 不能与 --remote 同时使用。请在服务器上配置额外的工作区根目录。",
         ));
     }
     #[cfg(windows)]
@@ -39,12 +40,12 @@ pub(super) async fn run_main_inner(
     if cli.shared.worktree {
         if explicit_remote_endpoint.is_some() {
             return Err(std::io::Error::other(
-                "`--worktree` is only supported for local sessions",
+                "`--worktree` 仅支持本地会话",
             ));
         }
         if cli.fork_picker || cli.fork_last {
             return Err(std::io::Error::other(
-                "`codex fork --worktree` requires an explicit session ID",
+                "`naicode fork --worktree` 需要明确指定会话 ID",
             ));
         }
     }
@@ -81,7 +82,7 @@ pub(super) async fn run_main_inner(
         Ok(v) => v,
         #[allow(clippy::print_stderr)]
         Err(e) => {
-            eprintln!("Error parsing -c overrides: {e}");
+            eprintln!("解析 -c 覆盖项出错：{e}");
             std::process::exit(1);
         }
     };
@@ -92,7 +93,7 @@ pub(super) async fn run_main_inner(
         })
     {
         return Err(std::io::Error::other(
-            "sandbox_workspace_write.writable_roots overrides are not supported with --remote. Configure additional workspace roots on the server.",
+            "--remote 模式下不支持覆盖 sandbox_workspace_write.writable_roots。请在服务器上配置额外的工作区根目录。",
         ));
     }
 
@@ -101,7 +102,7 @@ pub(super) async fn run_main_inner(
     let codex_home = match find_codex_home() {
         Ok(codex_home) => codex_home.to_path_buf(),
         Err(err) => {
-            eprintln!("Error finding codex home: {err}");
+            eprintln!("查找 NaiCode 配置目录出错：{err}");
             std::process::exit(1);
         }
     };
@@ -118,7 +119,7 @@ pub(super) async fn run_main_inner(
             if !socket_path.as_path().try_exists()? {
                 return Err(std::io::Error::new(
                     std::io::ErrorKind::NotFound,
-                    "the requested app-server socket is not available",
+                    "请求的 app-server 套接字不可用",
                 ));
             }
             codex_app_server_client::verified_local_daemon_socket(socket_path.as_path())
@@ -280,7 +281,7 @@ pub(super) async fn run_main_inner(
             || prepared_environment_manager.default_environment_is_remote())
     {
         return Err(std::io::Error::other(
-            "`--worktree` is only supported for local sessions",
+            "`--worktree` 仅支持本地会话",
         ));
     }
     let cwd = cli.cwd.clone();
@@ -306,7 +307,7 @@ pub(super) async fn run_main_inner(
             .and_then(|inner| inner.downcast_ref::<ConfigLoadError>())
         {
             std::io::Error::other(format!(
-                "loading config.toml:\n{}",
+                "加载 config.toml 出错：\n{}",
                 format_config_error_with_source(config_error.config_error())
             ))
         } else {
@@ -460,7 +461,7 @@ pub(super) async fn run_main_inner(
             let provider = selection.provider;
             if provider == "__CANCELLED__" {
                 return Err(std::io::Error::other(
-                    "OSS provider selection was cancelled by user",
+                    "已取消 OSS 模型提供方选择",
                 ));
             }
             if selection.manually_selected {
@@ -601,9 +602,9 @@ pub(super) async fn run_main_inner(
         // These wizards use credentials from the launch environment and rebuild the
         // embedded server with the selected provider after onboarding.
         daemon_exclusion = Some(if config.features.enabled(Feature::GcpSetupWizard) {
-            "GCP sign-in"
+            DaemonExclusion::GcpSignIn
         } else {
-            daemon_startup::GATEWAY_SIGN_IN_EXCLUSION
+            DaemonExclusion::GatewaySignIn
         });
         app_server_target = AppServerTarget::Embedded;
     }
@@ -612,7 +613,7 @@ pub(super) async fn run_main_inner(
         && matches!(&app_server_target, AppServerTarget::Embedded)
         && daemon_startup::uses_wsl_drvfs(&codex_home)
     {
-        daemon_exclusion = Some(daemon_startup::WSL_DRVFS_EXCLUSION);
+        daemon_exclusion = Some(DaemonExclusion::WslDrvfs);
     }
     let mut managed_daemon = false;
     if auto_start_daemon && daemon_exclusion.is_none() {
@@ -648,7 +649,7 @@ pub(super) async fn run_main_inner(
             };
         } else {
             app_server_target = AppServerTarget::Embedded;
-            daemon_exclusion = Some("this Windows launcher");
+            daemon_exclusion = Some(DaemonExclusion::WindowsDetachRestricted);
         }
     }
     let compatibility_warning = daemon_recovery::check(
@@ -661,7 +662,7 @@ pub(super) async fn run_main_inner(
     .await?;
     if compatibility_warning.is_some() {
         app_server_target = AppServerTarget::Embedded;
-        daemon_exclusion = Some("daemon feature settings");
+        daemon_exclusion = Some(DaemonExclusion::DaemonCompatibility);
     }
     if app_server_target.uses_embedded_network_policy() {
         embedded_network_policy.activate(&mut config);
@@ -674,7 +675,8 @@ pub(super) async fn run_main_inner(
             .filter(|_| auto_start_daemon)
             .map(|reason| {
                 format!(
-                    "Running without the shared background server: {reason} requires embedded mode."
+                    "未使用共享后台服务器运行：{} 需要嵌入模式。",
+                    reason.label()
                 )
             })
         });
@@ -711,7 +713,7 @@ pub(super) async fn run_main_inner(
                 .with_restored(crate::tui::TerminalHandoff::Restore, || async {
                     #[allow(clippy::print_stderr)]
                     {
-                        eprintln!("Could not create otel exporter: {e}");
+                        eprintln!("无法创建 otel 导出器：{e}");
                     }
                 })
                 .await;
@@ -720,7 +722,7 @@ pub(super) async fn run_main_inner(
         Err(_) => {
             #[allow(clippy::print_stderr)]
             {
-                eprintln!("Could not create otel exporter: panicked during initialization");
+                eprintln!("无法创建 otel 导出器：初始化时发生 panic");
             }
             startup_draft.tui_mut().recover_after_caught_panic()?;
             None
@@ -746,7 +748,7 @@ pub(super) async fn run_main_inner(
         (AppServerTarget::Cloud, _) => "cloud",
         _ if cli.agents_overview => "agents",
         _ if elevated_warning.is_some() => "elevated_windows",
-        (_, Some("--no-daemon")) => "explicit_no_daemon",
+        (_, Some(DaemonExclusion::NoDaemon)) => "explicit_no_daemon",
         (_, Some(_)) => "incompatible_option",
         _ if auto_start_daemon => "auto_start",
         (AppServerTarget::LocalDaemon { .. }, _) => "existing_daemon",
@@ -811,34 +813,32 @@ pub(super) async fn run_main_inner(
         if app_server_mode == "in_process" {
             let reason = match daemon_exclusion {
                 _ if elevated_warning.is_some() => "windows_elevated",
-                Some("--no-daemon") => "explicit_no_daemon",
-                Some("--profile") => "profile",
-                Some("--oss") => "oss",
-                Some("--strict-config") => "strict_config",
-                Some("--dangerously-bypass-hook-trust") => "bypass_hook_trust",
-                Some("workload identity") => "workload_identity",
-                Some("executor selection (CODEX_EXEC_SERVER_URL)") => "exec_server_url",
-                Some("custom configuration loader") => "custom_config_loader",
-                Some(
-                    "command-line configuration overrides (-c, --enable, --disable, or --search)",
-                ) => {
+                Some(DaemonExclusion::NoDaemon) => "explicit_no_daemon",
+                Some(DaemonExclusion::Profile) => "profile",
+                Some(DaemonExclusion::Oss) => "oss",
+                Some(DaemonExclusion::StrictConfig) => "strict_config",
+                Some(DaemonExclusion::BypassHookTrust) => "bypass_hook_trust",
+                Some(DaemonExclusion::WorkloadIdentity) => "workload_identity",
+                Some(DaemonExclusion::ExecServerUrl) => "exec_server_url",
+                Some(DaemonExclusion::CustomConfigLoader) => "custom_config_loader",
+                Some(DaemonExclusion::ConfigOverride) => {
                     if search_forces_embedded {
                         "search"
                     } else {
                         "config_override"
                     }
                 }
-                Some("GCP sign-in") => "gcp_sign_in",
-                Some(daemon_startup::GATEWAY_SIGN_IN_EXCLUSION) => "gateway_sign_in",
-                Some(daemon_startup::WSL_DRVFS_EXCLUSION) => "wsl_drvfs",
-                Some("this Windows launcher") => "windows_detach_restricted",
-                Some("daemon feature settings") => "daemon_compatibility",
+                Some(DaemonExclusion::GcpSignIn) => "gcp_sign_in",
+                Some(DaemonExclusion::GatewaySignIn) => "gateway_sign_in",
+                Some(DaemonExclusion::WslDrvfs) => "wsl_drvfs",
+                Some(DaemonExclusion::WindowsDetachRestricted) => "windows_detach_restricted",
+                Some(DaemonExclusion::DaemonCompatibility) => "daemon_compatibility",
                 None if selection_reason == "auto_start_disabled" => {
                     "auto_start_disabled_no_daemon"
                 }
                 None if selected_local_daemon => "daemon_connection_failed",
                 None if selection_reason == "agents" => "agents_no_daemon_discovered",
-                Some(_) | None => "unclassified",
+                None => "unclassified",
             };
             let _ = metrics.counter(
                 "codex.tui.embedded_start",
@@ -877,7 +877,7 @@ pub(super) async fn run_main_inner(
         #[allow(clippy::print_stderr)]
         {
             restore_terminal_before_fatal_exit();
-            eprintln!("Error adding directories: {warning}");
+            eprintln!("添加目录出错：{warning}");
             if let Some(worktree) = managed_worktree.as_ref() {
                 worktree.report_startup_failure();
             }
@@ -960,7 +960,7 @@ pub(super) async fn run_main_inner(
             None => {
                 error!("OSS provider unexpectedly not set when oss flag is used");
                 return Err(std::io::Error::other(
-                    "OSS provider not set but oss flag was used",
+                    "使用了 --oss 但未设置 OSS 模型提供方",
                 ));
             }
         };

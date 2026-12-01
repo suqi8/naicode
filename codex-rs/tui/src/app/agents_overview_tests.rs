@@ -604,18 +604,18 @@ async fn overview_keeps_rows_and_routes_actions_to_the_owner() -> Result<()> {
         .await?;
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 72);
     let feedback = [
-        "Unable to complete action",
+        "无法完成操作",
         "Open this task before using that action.",
-        "Return to command center",
+        "返回指挥中心",
     ]
     .into_iter()
     .filter(|line| rendered.contains(line))
     .collect::<Vec<_>>()
     .join("\n");
     insta::assert_snapshot!(feedback, @"
-    Unable to complete action
+    无法完成操作
     Open this task before using that action.
-    Return to command center
+    返回指挥中心
     ");
 
     // The stale-dispatch check replaced the map, not the one-row Remote view.
@@ -1495,7 +1495,7 @@ async fn agents_overview_details_show_available_attention_without_expanding_rows
     .await;
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 96);
     assert!(!rendered.contains("Which dependency version"));
-    assert!(rendered.contains("Waiting for approval."));
+    assert!(rendered.contains("等待批准。"));
     assert!(app.thread_event_channels.is_empty());
     assert!(app.agents_overview.active_refresh.is_none());
 
@@ -1509,7 +1509,7 @@ async fn agents_overview_details_show_available_attention_without_expanding_rows
             thread_id: unloaded.to_string(),
         },
     ));
-    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("Last message"));
+    assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("最后一条消息"));
     app_server.shutdown().await?;
     Ok(())
 }
@@ -2384,7 +2384,7 @@ async fn new_session_selects_its_task_when_the_open_dock_receives_the_row() -> R
         .map(|(dock, _)| dock.trim())
         .find(|line| line.starts_with('›'))
         .expect("selected task in dock");
-    insta::assert_snapshot!(selected_title, @"› ○ Untitled task");
+    insta::assert_snapshot!(selected_title, @"› ○ 未命名任务");
 
     app.open_agents_overview(&server);
     app.handle_workspace_key(&mut tui, &mut server, KeyCode::Down.into())
@@ -3504,7 +3504,7 @@ async fn command_center_handles_resume_failure_and_success() -> Result<()> {
             .is_some()
     );
     assert!(
-        render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("Unable to resume session")
+        render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("无法恢复会话")
     );
     app.chat_widget
         .handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
@@ -3781,7 +3781,7 @@ async fn command_center_refresh_failure_is_inline_and_clears_on_success() -> Res
         .unwrap()
         .to_owned();
     insta::assert_snapshot!(notice, @r"
-  Error loading tasks
+  加载任务出错
     ");
     let request_id = Uuid::new_v4();
     app.agents_overview.active_refresh = Some((request_id, server.backend_id()));
@@ -3813,27 +3813,27 @@ async fn command_center_action_failures_remain_visible() -> Result<()> {
     for (event, expected) in [
         (
             AppEvent::SelectAgentsOverviewThread { thread_id },
-            "is unavailable",
+            "不可用",
         ),
         (
             AppEvent::RenameAgentsOverviewThread {
                 thread_id,
                 name: "New name".into(),
             },
-            "Failed to rename task",
+            "重命名任务失败",
         ),
         (
             AppEvent::StopAgentsOverviewThread { thread_id },
-            "Failed to stop background task",
+            "停止后台任务失败",
         ),
     ] {
         Box::pin(app.handle_event(&mut tui, &mut server, event)).await?;
         let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 96);
-        assert!(rendered.contains("Unable to complete action"), "{rendered}");
+        assert!(rendered.contains("无法完成操作"), "{rendered}");
         assert!(rendered.contains(expected), "{rendered}");
         app.chat_widget.handle_key_event(KeyCode::Esc.into());
         assert!(
-            render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("Agent command center")
+            render_bottom_popup(&app.chat_widget, /*width*/ 96).contains("智能体指挥中心")
         );
     }
     // The retained primary task can also fail in the nested agent-attachment path.
@@ -3845,8 +3845,8 @@ async fn command_center_action_failures_remain_visible() -> Result<()> {
     ))
     .await?;
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 96);
-    assert!(rendered.contains("Unable to complete action"), "{rendered}");
-    assert!(rendered.contains("is no longer available"), "{rendered}");
+    assert!(rendered.contains("无法完成操作"), "{rendered}");
+    assert!(rendered.contains("已不可用"), "{rendered}");
     server.shutdown().await?;
     Ok(())
 }

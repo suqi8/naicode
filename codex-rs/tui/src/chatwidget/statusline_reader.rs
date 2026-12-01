@@ -146,7 +146,7 @@ impl ChatWidget {
         });
         self.bottom_pane.set_status_line_enabled(/*enabled*/ true);
         self.set_status_line(Some(
-            UiTree(Some(UiNode::String("Initializing…".into()))).into(),
+            UiTree(Some(UiNode::String("正在初始化…".into()))).into(),
         ));
         if self.thread_id.is_some() {
             StatuslineReadEvent::send(&self.app_event_tx, token, ReadStep::Start(ready));
@@ -210,10 +210,10 @@ impl ChatWidget {
                         tracing::warn!(?failure, "Status line provider stopped");
                         let message = match failure {
                             Failure::LookupTimedOut | Failure::Read(ReadIssue::TimedOut) => {
-                                "Status line timed out"
+                                "状态栏超时"
                             }
-                            Failure::LookupUnavailable => "Status line unavailable",
-                            Failure::Snapshot | Failure::Read(_) => "Status line failed",
+                            Failure::LookupUnavailable => "状态栏不可用",
+                            Failure::Snapshot | Failure::Read(_) => "状态栏出错",
                         };
                         UiTree(Some(UiNode::String(format!("{message} · /statusline"))))
                     }

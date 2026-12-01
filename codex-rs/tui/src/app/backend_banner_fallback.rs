@@ -101,11 +101,11 @@ impl App {
                 .await;
             let (prefix, suffix) = match switch.reason {
                 AutomaticModelSwitchReason::UsageLimit => {
-                    ("Automatically switched to", " due to usage limits.")
+                    ("由于用量限制，已自动切换到", "。")
                 }
                 AutomaticModelSwitchReason::UsageRecovered => (
-                    "Automatically switched back to",
-                    " because ordinary usage is available again.",
+                    "常规用量已恢复，已自动切回",
+                    "。",
                 ),
             };
             let mut message = format!("{prefix} {}", model_display_name(&target.model));

@@ -35,9 +35,9 @@ fn dashboard_cards_align_and_keep_stable_summary_heights() {
     press(&mut view, KeyCode::Char('z'));
     let wide = screen(&mut view, /*width*/ 144, /*height*/ 64);
     for (left, right) in [
-        ("1 Overview", "2 Usage"),
-        ("3 Messages", "4 Plugins"),
-        ("5 Skills", "6 Chats"),
+        ("1 概览", "2 用量"),
+        ("3 消息", "4 插件"),
+        ("5 技能", "6 会话"),
     ] {
         assert!(
             wide.lines()
@@ -47,7 +47,7 @@ fn dashboard_cards_align_and_keep_stable_summary_heights() {
     assert!(!wide.contains("Coverage from"));
     let before = view.dashboard_lines(/*width*/ 140, /*height*/ 56);
     press(&mut view, KeyCode::Left);
-    view.sections[Section::Plugins].history = Load::Error("Access denied for this report.".into());
+    view.sections[Section::Plugins].history = Load::Error("无权访问此报告。".into());
     let after = view.dashboard_lines(/*width*/ 140, /*height*/ 56);
     assert_eq!((before.0.len(), before.1), (after.0.len(), after.1));
     let edges = |lines: &[ratatui::text::Line<'_>]| {
@@ -68,7 +68,7 @@ fn dashboard_cards_align_and_keep_stable_summary_heights() {
         );
     }
     let narrow = screen(&mut view, /*width*/ 72, /*height*/ 48);
-    assert!(narrow.contains("1 Overview"));
+    assert!(narrow.contains("1 概览"));
     let context = (
         view.section,
         view.sections.0.each_ref().map(|state| state.cursor),

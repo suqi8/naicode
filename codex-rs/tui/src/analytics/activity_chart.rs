@@ -11,6 +11,8 @@ use ratatui::style::Style;
 use ratatui::style::Stylize;
 use ratatui::text::Line;
 use ratatui::text::Span;
+use unicode_width::UnicodeWidthChar;
+use unicode_width::UnicodeWidthStr;
 
 use crate::render::highlight::foreground_style_for_scopes;
 use palette::TokenActivityPalette;
@@ -19,6 +21,8 @@ const WEEK_COUNT: usize = 52;
 const DAY_COUNT: usize = 7;
 const CELL_COUNT: usize = WEEK_COUNT * DAY_COUNT;
 const CHART_LEFT_WIDTH: usize = 4;
+/// Placeholder for a month-label column hidden behind the previous wide glyph.
+const COVERED_CELL: char = '\0';
 
 /// Selects the aggregation represented by the token activity chart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -45,9 +49,9 @@ impl TokenActivityView {
 
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Self::Daily => "Daily",
-            Self::Weekly => "Weekly",
-            Self::Cumulative => "Cumulative",
+            Self::Daily => "每日",
+            Self::Weekly => "每周",
+            Self::Cumulative => "累计",
         }
     }
 }
@@ -62,7 +66,7 @@ pub(super) fn chart_lines(
     let values = daily_values(buckets, today);
     let shown_columns = shown_columns(width);
     if shown_columns == 0 {
-        lines.push("   Widen terminal to show activity graph".dim().into());
+        lines.push("   终端过窄，加宽后可显示活动图".dim().into());
         return lines;
     }
 
@@ -126,7 +130,7 @@ fn weekday_label(view: TokenActivityView, row: usize) -> Span<'static> {
         // as a coarse Y-axis: peak at the top, baseline at the bottom.
         return Span::styled(
             match row {
-                0 => "max ",
+                0 => "峰值",
                 6 => "  0 ",
                 _ => "    ",
             },
@@ -135,13 +139,13 @@ fn weekday_label(view: TokenActivityView, row: usize) -> Span<'static> {
     }
     Span::styled(
         match row {
-            0 => " Su ",
-            1 => " Mo ",
-            2 => " Tu ",
-            3 => " We ",
-            4 => " Th ",
-            5 => " Fr ",
-            6 => " Sa ",
+            0 => " 日 ",
+            1 => " 一 ",
+            2 => " 二 ",
+            3 => " 三 ",
+            4 => " 四 ",
+            5 => " 五 ",
+            6 => " 六 ",
             _ => "    ",
         },
         label_style(),
@@ -149,7 +153,7 @@ fn weekday_label(view: TokenActivityView, row: usize) -> Span<'static> {
 }
 
 fn legend_line(palette: &TokenActivityPalette) -> Line<'static> {
-    let mut spans = vec![Span::styled("   Less ", label_style())];
+    let mut spans = vec![Span::styled("   少 ", label_style())];
     for level in 0..=4 {
         if level > 0 {
             spans.push(" ".into());
@@ -159,7 +163,7 @@ fn legend_line(palette: &TokenActivityPalette) -> Line<'static> {
             palette.for_level(level),
         ));
     }
-    spans.push(Span::styled(" More", label_style()));
+    spans.push(Span::styled(" 多", label_style()));
     spans.into()
 }
 
@@ -169,11 +173,11 @@ fn bar_caption(view: TokenActivityView, values: &[i64]) -> Line<'static> {
     let weeks = weekly_totals(values);
     let (lead, peak) = match view {
         TokenActivityView::Weekly => (
-            "Each column = 1 week · tallest ",
+            "每列 = 1 周 · 最高 ",
             weeks.iter().copied().max().unwrap_or(/*default*/ 0),
         ),
         TokenActivityView::Cumulative => (
-            "Running total · top ",
+            "累计总量 · 最高 ",
             weeks
                 .iter()
                 .fold(/*init*/ 0_i64, |sum, value| sum.saturating_add(*value)),
@@ -181,7 +185,7 @@ fn bar_caption(view: TokenActivityView, values: &[i64]) -> Line<'static> {
         TokenActivityView::Daily => ("", 0),
     };
     if peak <= 0 {
-        return Span::styled("   No token activity in the last 12 months", label_style()).into();
+        return Span::styled("   最近 12 个月没有 token 活动", label_style()).into();
     }
     vec![
         Span::styled(format!("   {lead}"), label_style()),
@@ -199,19 +203,31 @@ fn month_labels(today: NaiveDate, first_column: usize, shown_columns: usize) -> 
         if date.day() > 7 {
             continue;
         }
-        let label = date.format("%b").to_string();
+        let label = date.format("%-m月").to_string();
         let offset = (column - first_column) * 2;
-        if offset < last_end || offset + label.len() > cells.len() {
+        if offset < last_end || offset + label.width() > cells.len() {
             continue;
         }
-        for (index, ch) in label.chars().enumerate() {
-            cells[offset + index] = ch;
+        let mut cell = offset;
+        for ch in label.chars() {
+            cells[cell] = ch;
+            // A wide glyph also covers the next column; mark it so collection skips it.
+            for covered in 1..ch.width().unwrap_or(/*default*/ 1) {
+                cells[cell + covered] = COVERED_CELL;
+            }
+            cell += ch.width().unwrap_or(/*default*/ 1);
         }
-        last_end = offset + label.len() + 1;
+        last_end = offset + label.width() + 1;
     }
     vec![
         "    ".into(),
-        Span::styled(cells.into_iter().collect::<String>(), label_style()),
+        Span::styled(
+            cells
+                .into_iter()
+                .filter(|ch| *ch != COVERED_CELL)
+                .collect::<String>(),
+            label_style(),
+        ),
     ]
     .into()
 }

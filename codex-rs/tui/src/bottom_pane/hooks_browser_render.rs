@@ -18,7 +18,7 @@ impl HooksBrowserView {
         let mut rows = header.split_off(header.len().saturating_sub(events.len()));
         if width < 72 {
             header.pop();
-            header.push("Event               Active/Installed".dim().into());
+            header.push("事件                已启用/已安装".dim().into());
             rows = events
                 .iter()
                 .enumerate()
@@ -141,7 +141,7 @@ impl Renderable for HooksBrowserView {
             HooksBrowserPage::Events => render_line_rows(body, buf, rows, self.state),
             HooksBrowserPage::Handlers(event) => {
                 if rows.is_empty() {
-                    Paragraph::new("  No hooks installed for this event.")
+                    Paragraph::new("  此事件未安装任何钩子。")
                         .dim()
                         .render(body, buf);
                 } else {
@@ -165,9 +165,15 @@ impl Renderable for HooksBrowserView {
     }
 }
 
+/// Pads a detail label to its column by terminal display width, keeping CJK labels aligned.
+fn padded_detail_label(label: &str) -> String {
+    let label_width = label.width().saturating_add(1).max(10);
+    format!("{label}{}", " ".repeat(label_width - label.width()))
+}
+
 pub(super) fn detail_line(label: &str, value: &str) -> crate::terminal_hyperlinks::HyperlinkLine {
     crate::terminal_hyperlinks::annotate_web_urls_in_line(Line::from(vec![
-        format!("{label:<10}").into(),
+        padded_detail_label(label).into(),
         value.to_string().dim(),
     ]))
 }
@@ -178,7 +184,8 @@ pub(super) fn detail_wrapped_lines(
     width: usize,
     max_lines: Option<usize>,
 ) -> Vec<crate::terminal_hyperlinks::HyperlinkLine> {
-    let label_width = label.width().saturating_add(1).max(10);
+    let first_prefix = padded_detail_label(label);
+    let label_width = first_prefix.width();
     let available = width.saturating_sub(label_width).max(1);
     let mut first = true;
     let mut lines = value
@@ -191,14 +198,17 @@ pub(super) fn detail_wrapped_lines(
                 .map(|range| {
                     let prefix = if first {
                         first = false;
-                        format!("{label:<label_width$}")
+                        first_prefix.clone()
                     } else {
                         " ".repeat(label_width)
                     };
+                    // Hyperlink remapping slices the displayed text by bytes, so CJK labels
+                    // must report their UTF-8 length rather than their column width.
+                    let prefix_bytes = prefix.len();
                     crate::wrapping::WrappedLine {
                         line: vec![prefix.into(), text[range.clone()].to_owned().dim()].into(),
                         range,
-                        prefix_bytes: label_width,
+                        prefix_bytes,
                     }
                 })
                 .collect();

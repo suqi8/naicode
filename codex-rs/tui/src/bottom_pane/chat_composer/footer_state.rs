@@ -371,7 +371,7 @@ impl super::ChatComposer {
                 shortcuts.push_span(" · ".set_style(secondary_text_style()));
             }
             shortcuts.extend(key.spans());
-            shortcuts.push_span(" shortcuts".set_style(secondary_text_style()));
+            shortcuts.push_span(" 快捷键".set_style(secondary_text_style()));
             if line.width() + shortcuts.width() <= usize::from(hint_area.width) {
                 line.extend(shortcuts.spans);
             }

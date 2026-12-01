@@ -23,7 +23,7 @@ impl App {
                 || !crate::daybreak::available(&self.chat_widget.model_catalog().models))
         {
             self.chat_widget.add_error_message(
-                "Daybreak availability could not be confirmed for this account.".into(),
+                "无法确认此账号是否可用 Daybreak。".into(),
             );
             return false;
         }
@@ -48,7 +48,7 @@ impl App {
                         .await;
                 if let Err(error) = response {
                     self.chat_widget.add_error_message(format!(
-                        "Failed to save Daybreak for this thread: {error}"
+                        "为此会话保存 Daybreak 设置失败：{error}"
                     ));
                     return false;
                 }
@@ -56,7 +56,7 @@ impl App {
             Ok(_) => {}
             Err(error) => {
                 self.chat_widget.add_error_message(format!(
-                    "Failed to read the thread to save Daybreak: {error}"
+                    "读取会话以保存 Daybreak 设置失败：{error}"
                 ));
                 return false;
             }
@@ -82,7 +82,7 @@ impl App {
             .persist_model_defaults(
                 app_server.request_handle(),
                 edits,
-                "default Daybreak preference",
+                "默认 Daybreak 偏好",
             )
             .await
         {
@@ -105,17 +105,17 @@ impl App {
                         .unwrap_or(false)
                 }
                 Err(error) => self.chat_widget.add_error_message(format!(
-                    "Failed to read the default Daybreak preference: {error}"
+                    "读取默认 Daybreak 偏好失败：{error}"
                 )),
             },
             Err(error) => self.chat_widget.add_error_message(format!(
-                "Failed to save the default Daybreak preference: {error}"
+                "保存默认 Daybreak 偏好失败：{error}"
             )),
         }
         self.chat_widget.add_info_message(
             format!(
-                "Daybreak {}. Applies to new turns.",
-                if enabled { "on" } else { "off" }
+                "Daybreak 已{}，对新轮次生效。",
+                if enabled { "开启" } else { "关闭" }
             ),
             /*hint*/ None,
         );

@@ -23,20 +23,20 @@ pub(super) fn lines(path: &PathUri, error: &Report, width: u16) -> Vec<Line<'sta
                 "No such file or directory"
                 | "The system cannot find the file specified."
                 | "The system cannot find the path specified." => (
-                    "File not found"
+                    "找不到文件"
                         .set_style(style::warning_notice_style())
                         .bold(),
-                    "This file may have moved since the link was added.".to_owned(),
+                    "添加链接后，此文件可能已被移动。".to_owned(),
                 ),
                 "Permission denied" | "Operation not permitted" | "Access is denied." => (
-                    "Permission denied".set_style(failure),
-                    "Check your read access, then reopen the link.".to_owned(),
+                    "权限不足".set_style(failure),
+                    "请检查读取权限，然后重新打开链接。".to_owned(),
                 ),
-                _ => ("Could not open file".set_style(failure), message.to_owned()),
+                _ => ("无法打开文件".set_style(failure), message.to_owned()),
             }
         }
         _ => (
-            "Could not open file".set_style(failure),
+            "无法打开文件".set_style(failure),
             format!("{error:#}"),
         ),
     };
@@ -64,7 +64,7 @@ pub(super) fn lines(path: &PathUri, error: &Report, width: u16) -> Vec<Line<'sta
                     .map(textwrap::core::Word::from),
             )
         }));
-        for part in textwrap::wrap(&format!("in {directory}"), directory_options) {
+        for part in textwrap::wrap(&format!("位于 {directory}"), directory_options) {
             lines.push(Line::from(part.into_owned()).set_style(style::secondary_text_style()));
         }
     }

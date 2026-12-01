@@ -296,7 +296,7 @@ impl WidgetRef for SkillPopup {
             &rows,
             &self.state,
             MAX_POPUP_ROWS,
-            "no matches",
+            "无匹配",
         );
         if let Some(hint_area) = hint_area {
             let hint_area = Rect {
@@ -313,9 +313,9 @@ impl WidgetRef for SkillPopup {
 fn skill_popup_hint_line() -> Line<'static> {
     Line::from(vec![
         key_hint::plain(KeyCode::Enter).into(),
-        " insert · ".dim(),
+        " 插入 · ".dim(),
         key_hint::plain(KeyCode::Esc).into(),
-        " close".dim(),
+        " 关闭".dim(),
     ])
 }
 

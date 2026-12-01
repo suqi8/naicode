@@ -7,14 +7,14 @@ fn policy_preserves_explicit_modes_and_terminal_ownership() {
     use VscodeDetection::Other;
     use VscodeDetection::Unknown;
     use VscodeDetection::VsCode;
-    const SSH_UNAVAILABLE: &str = "Unavailable over SSH; use your terminal's paste command";
-    const VSCODE_UNAVAILABLE: &str = "VS Code handles pasting; use its terminal paste command";
+    const SSH_UNAVAILABLE: &str = "通过 SSH 连接时不可用；请使用终端自带的粘贴命令";
+    const VSCODE_UNAVAILABLE: &str = "粘贴由 VS Code 处理；请使用其终端的粘贴命令";
     const WSL_AUTO_UNAVAILABLE: &str =
-        "Auto cannot identify this WSL terminal; use On or your terminal's paste command";
+        "自动模式无法识别此 WSL 终端；请改为开启，或使用终端自带的粘贴命令";
     const INLINE_UNAVAILABLE: &str =
-        "Unavailable in inline mode; use your terminal's paste command";
+        "内联模式下不可用；请使用终端自带的粘贴命令";
     let on = if cfg!(target_os = "android") {
-        Err("Unavailable on Android")
+        Err("Android 上不可用")
     } else {
         Ok(true)
     };

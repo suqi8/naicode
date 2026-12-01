@@ -63,7 +63,7 @@ impl App {
                     ServerVersionNoticeKind::Different => "≠",
                 };
             Some(format!(
-                "Service v{server} {comparison} Codex CLI v{client_version}{guidance}"
+                "服务 v{server} {comparison} NaiCode CLI v{client_version}{guidance}"
             ))
         });
     }

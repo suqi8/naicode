@@ -55,21 +55,21 @@ use codex_protocol::ThreadId;
 use codex_protocol::user_input::TextElement;
 use unicode_width::UnicodeWidthStr;
 
-const NOTES_PLACEHOLDER: &str = "Add notes";
-const ANSWER_PLACEHOLDER: &str = "Type your answer (optional)";
+const NOTES_PLACEHOLDER: &str = "添加备注";
+const ANSWER_PLACEHOLDER: &str = "输入你的回答（可选）";
 // Keep in sync with ChatComposer's minimum composer height.
 const MIN_COMPOSER_HEIGHT: u16 = 3;
-const SELECT_OPTION_PLACEHOLDER: &str = "Select an option to add notes";
+const SELECT_OPTION_PLACEHOLDER: &str = "选择一个选项以添加备注";
 pub(super) const TIP_SEPARATOR: &str = " | ";
 pub(super) const DESIRED_SPACERS_BETWEEN_SECTIONS: u16 = 2;
-const OTHER_OPTION_LABEL: &str = "None of the above";
-const OTHER_OPTION_DESCRIPTION: &str = "Optionally, add details in notes (tab)";
-const UNANSWERED_CONFIRM_TITLE: &str = "Submit with unanswered questions?";
-const UNANSWERED_CONFIRM_GO_BACK: &str = "Go back";
-const UNANSWERED_CONFIRM_GO_BACK_DESC: &str = "Return to the first unanswered question";
-const UNANSWERED_CONFIRM_SUBMIT: &str = "Proceed";
-const UNANSWERED_CONFIRM_SUBMIT_DESC_SINGULAR: &str = "question";
-const UNANSWERED_CONFIRM_SUBMIT_DESC_PLURAL: &str = "questions";
+const OTHER_OPTION_LABEL: &str = "以上都不是";
+const OTHER_OPTION_DESCRIPTION: &str = "可选，在备注中补充详情（tab）";
+const UNANSWERED_CONFIRM_TITLE: &str = "有未回答的问题，仍要提交吗？";
+const UNANSWERED_CONFIRM_GO_BACK: &str = "返回";
+const UNANSWERED_CONFIRM_GO_BACK_DESC: &str = "返回到第一个未回答的问题";
+const UNANSWERED_CONFIRM_SUBMIT: &str = "继续";
+const UNANSWERED_CONFIRM_SUBMIT_DESC_SINGULAR: &str = "个问题";
+const UNANSWERED_CONFIRM_SUBMIT_DESC_PLURAL: &str = "个问题";
 const AUTO_RESOLUTION_HIDDEN_GRACE: Duration = Duration::from_secs(/*secs*/ 60);
 const AUTO_RESOLUTION_VISIBLE_COUNTDOWN: Duration = Duration::from_secs(/*secs*/ 60);
 
@@ -314,7 +314,7 @@ impl RequestUserInputOverlay {
     fn auto_resolution_countdown_text_at(&self, now: Instant) -> Option<String> {
         match self.auto_resolution_timing_at(now) {
             AutoResolutionTiming::VisibleCountdown { remaining } => Some(format!(
-                "auto-resolves in {}",
+                "{} 后自动处理",
                 format_auto_resolution_remaining(remaining)
             )),
             AutoResolutionTiming::Disabled
@@ -327,15 +327,15 @@ impl RequestUserInputOverlay {
         if self.question_count() > 0 {
             let idx = self.current_index() + 1;
             let total = self.question_count();
-            let base = format!("Question {idx}/{total}");
+            let base = format!("问题 {idx}/{total}");
             let unanswered = self.unanswered_count();
             if unanswered > 0 {
-                format!("{base} ({unanswered} unanswered)")
+                format!("{base}（{unanswered} 个未回答）")
             } else {
                 base
             }
         } else {
-            "No questions".to_string()
+            "没有问题".to_string()
         }
     }
 
@@ -587,15 +587,15 @@ impl RequestUserInputOverlay {
         let notes_visible = self.notes_ui_visible();
         if self.has_options() {
             if self.selected_option_index().is_some() && !notes_visible {
-                tips.push(shortcut("tab", "to add notes"));
+                tips.push(shortcut("tab", "添加备注"));
             }
             if self.selected_option_index().is_some() && notes_visible {
                 tips.push(Line::from(
                     [
                         crate::key_hint::key_label_spans("tab"),
-                        vec![" or ".dim()],
+                        vec![" 或 ".dim()],
                         crate::key_hint::key_label_spans("esc"),
-                        vec![" to clear notes".dim()],
+                        vec![" 清除备注".dim()],
                     ]
                     .concat(),
                 ));
@@ -613,17 +613,17 @@ impl RequestUserInputOverlay {
         };
         if let Some(submit_key) = submit_key {
             let submit_tip = if question_count == 1 {
-                shortcut(&submit_key, "to submit answer")
+                shortcut(&submit_key, "提交回答")
             } else if is_last_question {
-                shortcut(&submit_key, "to submit all")
+                shortcut(&submit_key, "全部提交")
             } else {
-                shortcut(&submit_key, "to submit answer")
+                shortcut(&submit_key, "提交回答")
             };
             tips.push(submit_tip);
         }
         if question_count > 1 {
             if self.has_options() && !self.focus_is_notes() {
-                tips.push(shortcut("←/→", "to navigate questions"));
+                tips.push(shortcut("←/→", "切换问题"));
             } else if !self.has_options() {
                 tips.push(shortcut(
                     &format!(
@@ -631,7 +631,7 @@ impl RequestUserInputOverlay {
                         crate::key_hint::ctrl(KeyCode::Char('p')).display_label(),
                         crate::key_hint::ctrl(KeyCode::Char('n')).display_label()
                     ),
-                    "change question",
+                    "切换问题",
                 ));
             }
         }
@@ -640,7 +640,7 @@ impl RequestUserInputOverlay {
                 && notes_visible
                 && interrupt_key == ShortcutHint::Single(crate::key_hint::plain(KeyCode::Esc)))
         {
-            tips.push(shortcut(&interrupt_key.display_label(), "to interrupt"));
+            tips.push(shortcut(&interrupt_key.display_label(), "中断"));
         }
         tips
     }
@@ -975,7 +975,7 @@ impl RequestUserInputOverlay {
         } else {
             UNANSWERED_CONFIRM_SUBMIT_DESC_PLURAL
         };
-        format!("Submit with {count} unanswered {suffix}")
+        format!("提交时仍有 {count} {suffix}未回答")
     }
 
     fn first_unanswered_index(&self) -> Option<usize> {
@@ -2472,10 +2472,10 @@ mod tests {
         assert_eq!(
             tip_texts,
             vec![
-                "tab to add notes",
-                "enter to submit answer",
-                "←/→ to navigate questions",
-                "esc to interrupt",
+                "tab 添加备注",
+                "enter 提交回答",
+                "←/→ 切换问题",
+                "esc 中断",
             ]
         );
 
@@ -2484,7 +2484,7 @@ mod tests {
         let tip_texts = tips.iter().map(ToString::to_string).collect::<Vec<_>>();
         assert_eq!(
             tip_texts,
-            vec!["tab or esc to clear notes", "enter to submit answer",]
+            vec!["tab 或 esc 清除备注", "enter 提交回答",]
         );
     }
 
@@ -2511,9 +2511,9 @@ mod tests {
         assert_eq!(
             tip_texts,
             vec![
-                "enter to submit all",
-                "⌃p / ⌃n change question",
-                "esc to interrupt",
+                "enter 全部提交",
+                "⌃p / ⌃n 切换问题",
+                "esc 中断",
             ]
         );
     }
@@ -2534,7 +2534,7 @@ mod tests {
 
         let tips = overlay.footer_tips();
         let tip_texts = tips.iter().map(ToString::to_string).collect::<Vec<_>>();
-        assert_eq!(tip_texts, vec!["⌃j to submit answer", "esc to interrupt"]);
+        assert_eq!(tip_texts, vec!["⌃j 提交回答", "esc 中断"]);
     }
 
     #[test]
@@ -2542,21 +2542,21 @@ mod tests {
         for (specs, expected_tips) in [
             (
                 KeybindingsSpec::One(KeybindingSpec("ctrl-x enter".to_string())),
-                vec!["⌃x enter to submit answer", "esc to interrupt"],
+                vec!["⌃x enter 提交回答", "esc 中断"],
             ),
             (
                 KeybindingsSpec::Many(vec![
                     KeybindingSpec("ctrl-enter".to_string()),
                     KeybindingSpec("ctrl-x enter".to_string()),
                 ]),
-                vec!["⌃enter to submit answer", "esc to interrupt"],
+                vec!["⌃enter 提交回答", "esc 中断"],
             ),
             (
                 KeybindingsSpec::Many(vec![
                     KeybindingSpec("ctrl-x enter".to_string()),
                     KeybindingSpec("ctrl-enter".to_string()),
                 ]),
-                vec!["⌃x enter to submit answer", "esc to interrupt"],
+                vec!["⌃x enter 提交回答", "esc 中断"],
             ),
         ] {
             let (tx, _rx) = test_sender();
@@ -2602,9 +2602,9 @@ mod tests {
         assert_eq!(
             tip_texts,
             vec![
-                "tab or esc to clear notes",
-                "enter to submit answer",
-                "f12 to interrupt",
+                "tab 或 esc 清除备注",
+                "enter 提交回答",
+                "f12 中断",
             ]
         );
 
@@ -3269,7 +3269,7 @@ mod tests {
 
         let rows = overlay.option_rows();
         let other_row = rows.last().expect("expected none-of-the-above row");
-        assert_eq!(other_row.name, "  4. None of the above");
+        assert_eq!(other_row.name, "  4. 以上都不是");
         assert_eq!(
             other_row.description.as_deref(),
             Some(OTHER_OPTION_DESCRIPTION)

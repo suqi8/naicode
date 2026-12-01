@@ -193,7 +193,7 @@ async fn space_saves_once_retries_and_preserves_the_current_chat() -> Result<()>
         );
     }
     let retried = render_bottom_popup(&app.chat_widget, /*width*/ 100);
-    assert!(retried.contains("Could not save provider: Reconnect"));
+    assert!(retried.contains("无 法 保 存 提 供 方 ： 请 重 新 连 接"));
     assert!(!app.model_catalog.provider_may_have_changed());
 
     app.chat_widget.handle_key_event(KeyCode::Home.into());
@@ -212,7 +212,7 @@ async fn space_saves_once_retries_and_preserves_the_current_chat() -> Result<()>
     .start(&mut app, &server);
     assert!(std::iter::from_fn(|| events.try_recv().ok()).any(|event| {
         matches!(event, AppEvent::InsertHistoryCell(cell) if cell.display_lines(/*width*/ 100)[0]
-            .to_string().contains("A provider change is already saving."))
+            .to_string().contains("已有提供方更改正在保存。"))
     }));
 
     // Wait for the RPC without dispatching its completion on the original event channel.
@@ -280,7 +280,7 @@ async fn space_saves_once_retries_and_preserves_the_current_chat() -> Result<()>
         })
         .last()
         .expect("provider selection in history");
-    insta::assert_snapshot!(cell.display_lines(/*width*/ 160)[0].to_string(), @"• New chats now use OpenAI.");
+    insta::assert_snapshot!(cell.display_lines(/*width*/ 160)[0].to_string(), @"• 新会话现在将使用 OpenAI。");
     server.shutdown().await?;
     Ok(())
 }
@@ -348,7 +348,7 @@ async fn only_ambiguous_write_failures_invalidate_the_model_catalog() {
         if upgrade {
             handle(&mut app, &mut make_test_tui().unwrap(), &server, written);
             assert!(std::iter::from_fn(|| events.try_recv().ok()).any(|event| {
-                matches!(event, AppEvent::InsertHistoryCell(cell) if cell.display_lines(/*width*/ 120)[0].to_string().contains("Update the connected app server to change the default model provider."))
+                matches!(event, AppEvent::InsertHistoryCell(cell) if cell.display_lines(/*width*/ 120)[0].to_string().contains("请更新所连接的应用服务器以更改默认模型提供方。"))
             }));
         }
         let reconnected =
@@ -376,7 +376,7 @@ fn unsupported_list_method_explains_server_compatibility() {
         };
         assert_eq!(
             rpc::request_error(error),
-            "Update the connected app server to browse model providers."
+            "请更新所连接的应用服务器以浏览模型提供方。"
         );
     }
 }
@@ -397,7 +397,7 @@ async fn list_opened_before_first_attachment_shows_the_attached_provider() -> Re
     );
     assert!(
         render_bottom_popup(&app.chat_widget, /*width*/ 100)
-            .contains("Current chat: No active chat")
+            .contains("当 前 会 话 ： 无 活 动 会 话")
     );
 
     let mut session = test_thread_session(ThreadId::new(), app.config.cwd.to_path_buf());
@@ -416,7 +416,7 @@ async fn list_opened_before_first_attachment_shows_the_attached_provider() -> Re
         &server,
         next_provider_event(&mut events).await,
     );
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("Current chat: ollama"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 100).contains("当 前 会 话 ： ollama"));
     server.shutdown().await?;
     Ok(())
 }
@@ -508,7 +508,7 @@ async fn adding_a_custom_provider_saves_to_the_server_and_preserves_the_default(
     }
     let list = render_bottom_popup(&app.chat_widget, /*width*/ 100);
     assert!(list.contains("Team gateway"));
-    assert!(list.contains("Default for new chats: openai"));
+    assert!(list.contains("新 会 话 默 认 ： openai"));
     server.shutdown().await?;
     Ok(())
 }

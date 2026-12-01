@@ -21,15 +21,15 @@ pub(super) enum Field {
 impl Field {
     pub(super) fn label(self) -> &'static str {
         match self {
-            Self::Name => "Name",
+            Self::Name => "名称",
             Self::Url | Self::ManagedUrl => "Base URL",
-            Self::Variable => "API key variable",
-            Self::ExternalAuth => "External authentication",
-            Self::Profile => "AWS profile",
-            Self::Region => "AWS region",
-            Self::Project => "Project ID",
-            Self::Location => "Location",
-            Self::Credentials => "Credential file (server)",
+            Self::Variable => "API 密钥变量",
+            Self::ExternalAuth => "外部身份验证",
+            Self::Profile => "AWS 配置文件",
+            Self::Region => "AWS 区域",
+            Self::Project => "项目 ID",
+            Self::Location => "位置",
+            Self::Credentials => "凭据文件（服务器）",
         }
     }
 }

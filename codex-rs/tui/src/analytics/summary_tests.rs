@@ -135,13 +135,13 @@ fn summary_scroll_hints_follow_overflow_and_grouping_wraps() {
     let mut view = fixture::view(models::AccountKind::Consumer);
     view.profile = Load::Ready(profile());
     view.select_summary(Some(crate::analytics::TokenActivityView::Daily));
-    assert!(!screen(&mut view, /*width*/ 140, /*height*/ 60).contains("scroll"));
-    assert!(screen(&mut view, /*width*/ 80, /*height*/ 18).contains("scroll"));
+    assert!(!screen(&mut view, /*width*/ 140, /*height*/ 60).contains("滚动"));
+    assert!(screen(&mut view, /*width*/ 80, /*height*/ 18).contains("滚动"));
     let mut groups = Vec::new();
     for _ in 0..4 {
         groups.push(view.sections[Section::Summary].group);
         press(&mut view, KeyCode::Char('g'));
     }
     assert_eq!(groups, vec![0, 1, 2, 0]);
-    assert!(!screen(&mut view, /*width*/ 140, /*height*/ 60).contains("scroll"));
+    assert!(!screen(&mut view, /*width*/ 140, /*height*/ 60).contains("滚动"));
 }

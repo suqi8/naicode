@@ -2,21 +2,21 @@
 
 set -eu
 
-RELEASE="${CODEX_RELEASE:-latest}"
-NON_INTERACTIVE="${CODEX_NON_INTERACTIVE:-false}"
+RELEASE="${NAICODE_RELEASE:-${CODEX_RELEASE:-latest}}"
+NON_INTERACTIVE="${NAICODE_NON_INTERACTIVE:-${CODEX_NON_INTERACTIVE:-false}}"
 DAEMON_ONLY="${CODEX_INSTALL_DAEMON_ONLY:-0}"
-DEFAULT_PREFER_RELEASES_OPENAI_COM="true"
-PREFER_RELEASES_OPENAI_COM="${CODEX_INSTALLER_USE_RELEASES_OPENAI_COM:-$DEFAULT_PREFER_RELEASES_OPENAI_COM}"
-RELEASES_BASE_URL="https://releases.openai.com/codex"
-RELEASES_CONNECT_TIMEOUT=10
-RELEASES_METADATA_TIMEOUT=30
-RELEASES_ASSET_TIMEOUT=300
-release_source="github"
 
-BIN_DIR="${CODEX_INSTALL_DIR:-$HOME/.local/bin}"
-BIN_PATH="$BIN_DIR/codex"
-CODE_MODE_HOST_BIN_PATH="$BIN_DIR/codex-code-mode-host"
-CODEX_HOME_DIR="${CODEX_HOME:-$HOME/.codex}"
+# Where release metadata and tarballs are fetched from. nginx on this host
+# proxies the GitHub API and redirects /releases/download to GitHub, so clients
+# never hit the anonymous GitHub API rate limit directly.
+BASE_URL="${NAICODE_BASE_URL:-https://snai.cc.cd}"
+
+BIN_DIR="${NAICODE_INSTALL_DIR:-${CODEX_INSTALL_DIR:-$HOME/.local/bin}}"
+BIN_PATH="$BIN_DIR/naicode"
+CODE_MODE_HOST_BIN_PATH="$BIN_DIR/naicode-code-mode-host"
+# NaiCode keeps its home in ~/.naicode (the binary resolves CODEX_HOME the same
+# way), so standalone releases stay isolated from an upstream Codex install.
+CODEX_HOME_DIR="${CODEX_HOME:-$HOME/.naicode}"
 STANDALONE_ROOT="$CODEX_HOME_DIR/packages/standalone"
 if [ "$DAEMON_ONLY" = "1" ]; then
   STANDALONE_ROOT="$CODEX_HOME_DIR/packages/app-server-daemon"
@@ -25,7 +25,7 @@ RELEASES_DIR="$STANDALONE_ROOT/releases"
 CURRENT_LINK="$STANDALONE_ROOT/current"
 if [ "${CODEX_INSTALL_DEFER_SELECTION:-0}" = "1" ]; then
   if [ "$DAEMON_ONLY" != "1" ]; then
-    echo "Deferred selection requires a daemon-only installation." >&2
+    echo "延迟切换版本仅适用于守护进程专用安装。" >&2
     exit 1
   fi
   CURRENT_LINK="$STANDALONE_ROOT/.migration-current"
@@ -47,7 +47,7 @@ step() {
 }
 
 warn() {
-  printf 'WARNING: %s\n' "$1" >&2
+  printf '警告：%s\n' "$1" >&2
 }
 
 normalize_version() {
@@ -75,7 +75,7 @@ validate_version() {
   fi
 
   if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-alpha(\.[0-9]+){0,2}|-beta(\.[0-9]+)?)?$'; then
-    echo "Invalid Codex release version: $version. Expected latest or x.y.z[-alpha[.N[.M]]|-beta[.N]]." >&2
+    echo "版本号无效：$version。应为 latest 或 x.y.z[-alpha[.N[.M]]|-beta[.N]] 格式。" >&2
     return 1
   fi
 }
@@ -85,7 +85,7 @@ parse_args() {
     case "$1" in
       --release)
         if [ "$#" -lt 2 ]; then
-          echo "--release requires a value." >&2
+          echo "--release 需要指定版本号。" >&2
           exit 1
         fi
         RELEASE="$2"
@@ -93,18 +93,18 @@ parse_args() {
         ;;
       --help | -h)
         cat <<EOF
-Usage: install.sh [--release VERSION]
+用法：install.sh [--release VERSION]
 
-Environment:
-  CODEX_RELEASE          Version to install; overridden by --release.
-  CODEX_NON_INTERACTIVE  Set to 1, true, or yes to skip prompts.
-  CODEX_INSTALLER_USE_RELEASES_OPENAI_COM
-                         Set to 0, false, or no to use GitHub Releases.
+环境变量：
+  NAICODE_RELEASE          要安装的版本（兼容 CODEX_RELEASE）；--release 优先。
+  NAICODE_NON_INTERACTIVE  设为 1、true 或 yes 时跳过所有提示（兼容 CODEX_NON_INTERACTIVE）。
+  NAICODE_INSTALL_DIR      naicode 命令所在目录，默认 ~/.local/bin（兼容 CODEX_INSTALL_DIR）。
+  NAICODE_BASE_URL         下载源，默认 https://snai.cc.cd。
 EOF
         exit 0
         ;;
       *)
-        echo "Unknown argument: $1" >&2
+        echo "未知参数：$1" >&2
         exit 1
         ;;
     esac
@@ -117,30 +117,16 @@ download_file() {
   output="$2"
 
   if command -v curl >/dev/null 2>&1; then
-    case "$url" in
-      "$RELEASES_BASE_URL"/*)
-        curl -fsSL --connect-timeout "$RELEASES_CONNECT_TIMEOUT" --max-time "$RELEASES_ASSET_TIMEOUT" "$url" -o "$output"
-        ;;
-      *)
-        curl -fsSL "$url" -o "$output"
-        ;;
-    esac
+    curl -fsSL "$url" -o "$output"
     return
   fi
 
   if command -v wget >/dev/null 2>&1; then
-    case "$url" in
-      "$RELEASES_BASE_URL"/*)
-        wget -q -t 1 -T "$RELEASES_ASSET_TIMEOUT" -O "$output" "$url"
-        ;;
-      *)
-        wget -q -O "$output" "$url"
-        ;;
-    esac
+    wget -q -O "$output" "$url"
     return
   fi
 
-  echo "curl or wget is required to install Codex." >&2
+  echo "curl 或 wget 是安装 NaiCode 所必须的工具。" >&2
   exit 1
 }
 
@@ -148,64 +134,17 @@ download_text() {
   url="$1"
 
   if command -v curl >/dev/null 2>&1; then
-    case "$url" in
-      "$RELEASES_BASE_URL"/*)
-        curl -fsSL --connect-timeout "$RELEASES_CONNECT_TIMEOUT" --max-time "$RELEASES_METADATA_TIMEOUT" "$url"
-        ;;
-      *)
-        curl -fsSL "$url"
-        ;;
-    esac
+    curl -fsSL "$url"
     return
   fi
 
   if command -v wget >/dev/null 2>&1; then
-    case "$url" in
-      "$RELEASES_BASE_URL"/*)
-        wget -q -t 1 -T "$RELEASES_METADATA_TIMEOUT" -O - "$url"
-        ;;
-      *)
-        wget -q -O - "$url"
-        ;;
-    esac
+    wget -q -O - "$url"
     return
   fi
 
-  echo "curl or wget is required to install Codex." >&2
+  echo "curl 或 wget 是安装 NaiCode 所必须的工具。" >&2
   exit 1
-}
-
-download_file_with_fallback() {
-  primary_url="$1"
-  fallback_url="$2"
-  output="$3"
-  expected_digest="$4"
-  fallback_asset="$5"
-  required_manifest_asset="${6:-}"
-
-  if download_file "$primary_url" "$output" &&
-    verify_archive_digest "$output" "$expected_digest" &&
-    { [ -z "$required_manifest_asset" ] || package_archive_digest "$required_manifest_asset" "$output" >/dev/null; }; then
-    return
-  fi
-
-  if [ -z "$fallback_url" ]; then
-    return 1
-  fi
-
-  warn "Could not download or verify $primary_url; retrying from GitHub Releases."
-  download_file "$fallback_url" "$output"
-  if verify_archive_digest "$output" "$expected_digest" &&
-    { [ -z "$required_manifest_asset" ] || package_archive_digest "$required_manifest_asset" "$output" >/dev/null; }; then
-    return
-  fi
-
-  resolve_release_from_github "$resolved_version"
-  fallback_digest="$(release_asset_digest "$fallback_asset")"
-  verify_archive_digest "$output" "$fallback_digest"
-  if [ -n "$required_manifest_asset" ]; then
-    package_archive_digest "$required_manifest_asset" "$output" >/dev/null
-  fi
 }
 
 parse_release_metadata() {
@@ -320,49 +259,32 @@ release_url_for_asset() {
   asset="$1"
   resolved_version="$2"
 
-  printf 'https://github.com/openai/codex/releases/download/rust-v%s/%s\n' "$resolved_version" "$asset"
-}
-
-releases_url_for_asset() {
-  asset="$1"
-  resolved_version="$2"
-
-  printf '%s/releases/%s/%s\n' "$RELEASES_BASE_URL" "$resolved_version" "$asset"
+  # codex-package-* archives are stored directly on the distribution server.
+  # This avoids GitHub's slow/blocked CDN for users in China. npm tarballs
+  # (codex-npm-*) still redirect to GitHub via the /releases/download/ path.
+  case "$asset" in
+    codex-package-*)
+      printf '%s/pkg/naicode/%s/%s\n' "$BASE_URL" "$resolved_version" "$asset"
+      ;;
+    *)
+      printf '%s/releases/download/rust-v%s/%s\n' "$BASE_URL" "$resolved_version" "$asset"
+      ;;
+  esac
 }
 
 release_metadata_url() {
   resolved_version="$1"
 
-  printf 'https://api.github.com/repos/openai/codex/releases/tags/rust-v%s\n' "$resolved_version"
+  printf '%s/api/releases/tags/rust-v%s\n' "$BASE_URL" "$resolved_version"
 }
 
-parse_downloaded_release_metadata() {
-  requested_release="$1"
-  source_name="$2"
-  if ! release_metadata="$(printf '%s\n' "$release_json" | parse_release_metadata)"; then
-    echo "Could not parse $source_name release metadata for Codex $requested_release." >&2
-    return 1
-  fi
-}
+resolve_release() {
+  normalized_version="$(normalize_version "$RELEASE")"
+  validate_version "$normalized_version"
 
-resolve_metadata_version() {
-  release_tag="$(printf '%s\n' "$release_metadata" | awk -F '\t' '$1 == "tag_name" { print $2; exit }')"
-  case "$release_tag" in
-    rust-v*) metadata_version="${release_tag#rust-v}" ;;
-    *) metadata_version="" ;;
-  esac
-  if [ -z "$metadata_version" ]; then
-    echo "Failed to resolve the latest Codex release version." >&2
-    return 1
-  fi
-  validate_version "$metadata_version"
-}
-
-resolve_release_from_github() {
-  normalized_version="$1"
   if [ "$normalized_version" = "latest" ]; then
     requested_release="latest"
-    metadata_url="https://api.github.com/repos/openai/codex/releases/latest"
+    metadata_url="$BASE_URL/api/releases/latest"
   else
     resolved_version="$normalized_version"
     requested_release="$resolved_version"
@@ -370,64 +292,28 @@ resolve_release_from_github() {
   fi
 
   if ! release_json="$(download_text "$metadata_url")"; then
-    echo "Could not fetch GitHub release metadata for Codex $requested_release. GitHub API may be unavailable or rate limited." >&2
+    echo "无法获取 NaiCode $requested_release 的发布信息，请检查网络连接或稍后重试。" >&2
     exit 1
   fi
 
-  parse_downloaded_release_metadata "$requested_release" "GitHub"
+  if ! release_metadata="$(printf '%s\n' "$release_json" | parse_release_metadata)"; then
+    echo "无法解析 NaiCode $requested_release 的发布信息。" >&2
+    exit 1
+  fi
 
   if [ "$normalized_version" = "latest" ]; then
-    resolve_metadata_version
-    resolved_version="$metadata_version"
+    release_tag="$(printf '%s\n' "$release_metadata" | awk -F '\t' '$1 == "tag_name" { print $2; exit }')"
+    case "$release_tag" in
+      rust-v*) resolved_version="${release_tag#rust-v}" ;;
+      *) resolved_version="" ;;
+    esac
+    if [ -z "$resolved_version" ]; then
+      echo "无法确定 NaiCode 的最新版本号。" >&2
+      exit 1
+    fi
+    validate_version "$resolved_version"
   fi
 
-  release_source="github"
-}
-
-resolve_release_from_releases() {
-  normalized_version="$1"
-
-  if [ "$normalized_version" = "latest" ]; then
-    requested_release="latest"
-    metadata_url="$RELEASES_BASE_URL/channels/latest"
-  else
-    requested_release="$normalized_version"
-    metadata_url="$RELEASES_BASE_URL/releases/$normalized_version/release.json"
-  fi
-
-  if ! release_json="$(download_text "$metadata_url")"; then
-    return 1
-  fi
-
-  if ! parse_downloaded_release_metadata "$requested_release" "releases.openai.com"; then
-    return 1
-  fi
-  if ! resolve_metadata_version; then
-    return 1
-  fi
-  if [ "$normalized_version" != "latest" ] && [ "$metadata_version" != "$normalized_version" ]; then
-    echo "Release metadata version did not match requested Codex version $normalized_version." >&2
-    return 1
-  fi
-  resolved_version="$metadata_version"
-  release_source="releases.openai.com"
-}
-
-resolve_release() {
-  normalized_version="$(normalize_version "$RELEASE")"
-  validate_version "$normalized_version"
-
-  case "$PREFER_RELEASES_OPENAI_COM" in
-    1 | [Tt][Rr][Uu][Ee] | [Yy][Ee][Ss])
-      if resolve_release_from_releases "$normalized_version" &&
-        select_release_assets; then
-        return
-      fi
-      warn "releases.openai.com is unavailable; falling back to GitHub Releases."
-      ;;
-  esac
-
-  resolve_release_from_github "$normalized_version"
   select_release_assets
 }
 
@@ -466,7 +352,7 @@ release_asset_digest() {
 
   digest="$(release_asset_digest_or_empty "$asset" || true)"
   if [ -z "$digest" ]; then
-    echo "Could not find SHA-256 digest for release asset $asset." >&2
+    echo "找不到发布文件 $asset 的 SHA-256 校验值。" >&2
     exit 1
   fi
 
@@ -474,61 +360,23 @@ release_asset_digest() {
 }
 
 select_release_assets() {
-  package_asset="codex-package-$vendor_target.tar.gz"
-  checksum_asset="codex-package_SHA256SUMS"
-  download_fallback_url=""
-  checksum_fallback_url=""
-
-  if release_asset_exists "$package_asset" &&
-    release_asset_exists "$checksum_asset"; then
+  # NaiCode releases name the package tarball with the version embedded,
+  # e.g. codex-package-1.2.8086-x86_64-unknown-linux-musl.tar.gz, and carry no
+  # SHA256SUMS manifest: the per-asset digest in the release metadata is the
+  # checksum source for every layout.
+  package_asset="codex-package-${resolved_version}-${vendor_target}.tar.gz"
+  if release_asset_exists "$package_asset"; then
     install_layout="package"
     asset="$package_asset"
   elif release_asset_exists "codex-npm-$npm_tag-$resolved_version.tgz"; then
     install_layout="legacy-platform-npm"
     asset="codex-npm-$npm_tag-$resolved_version.tgz"
   else
-    echo "Could not find Codex package or platform npm release assets for Codex $resolved_version." >&2
-    return 1
+    echo "找不到 NaiCode $resolved_version 对应 $vendor_target 平台的安装包。" >&2
+    echo "可在 https://github.com/suqi8/naicode/releases/tag/rust-v$resolved_version 查看可用的发布文件。" >&2
+    exit 1
   fi
-
-  if [ "$release_source" = "releases.openai.com" ]; then
-    download_url="$(releases_url_for_asset "$asset" "$resolved_version")"
-    download_fallback_url="$(release_url_for_asset "$asset" "$resolved_version")"
-    if [ "$install_layout" = "package" ]; then
-      checksum_url="$(releases_url_for_asset "$checksum_asset" "$resolved_version")"
-      checksum_fallback_url="$(release_url_for_asset "$checksum_asset" "$resolved_version")"
-    fi
-  else
-    download_url="$(release_url_for_asset "$asset" "$resolved_version")"
-    if [ "$install_layout" = "package" ]; then
-      checksum_url="$(release_url_for_asset "$checksum_asset" "$resolved_version")"
-    fi
-  fi
-}
-
-package_archive_digest() {
-  asset="$1"
-  manifest_path="$2"
-
-  digest="$(awk -v asset="$asset" '
-    $2 == asset && length($1) == 64 && $1 !~ /[^0-9a-fA-F]/ {
-      print tolower($1)
-      found = 1
-      exit
-    }
-    END {
-      if (!found) {
-        exit 1
-      }
-    }
-  ' "$manifest_path" 2>/dev/null || true)"
-
-  if [ -z "$digest" ]; then
-    echo "Could not find SHA-256 digest for $asset in codex-package_SHA256SUMS." >&2
-    return 1
-  fi
-
-  printf '%s\n' "$digest"
+  download_url="$(release_url_for_asset "$asset" "$resolved_version")"
 }
 
 file_sha256() {
@@ -549,7 +397,7 @@ file_sha256() {
     return
   fi
 
-  echo "sha256sum, shasum, or openssl is required to verify the Codex download." >&2
+  echo "校验下载文件需要 sha256sum、shasum 或 openssl 中的任意一个。" >&2
   exit 1
 }
 
@@ -559,16 +407,16 @@ verify_archive_digest() {
   actual_digest="$(file_sha256 "$archive_path")"
 
   if [ "$actual_digest" != "$expected_digest" ]; then
-    echo "Downloaded Codex archive checksum did not match expected digest." >&2
-    echo "expected: $expected_digest" >&2
-    echo "actual:   $actual_digest" >&2
+    echo "下载文件校验失败，可能传输过程中损坏，请重试。" >&2
+    echo "期望值：$expected_digest" >&2
+    echo "实际值：$actual_digest" >&2
     return 1
   fi
 }
 
 require_command() {
   if ! command -v "$1" >/dev/null 2>&1; then
-    echo "$1 is required to install Codex." >&2
+    echo "$1 是安装 NaiCode 所必须的工具。" >&2
     exit 1
   fi
 }
@@ -609,8 +457,8 @@ add_to_path() {
 
   profile="$(pick_profile)"
   path_profile="$profile"
-  begin_marker="# >>> Codex installer >>>"
-  end_marker="# <<< Codex installer <<<"
+  begin_marker="# >>> NaiCode installer >>>"
+  end_marker="# <<< NaiCode installer <<<"
   # Escape the directory for double quotes. Quote ! separately for interactive shells.
   path_prefix=$(printf '%s:\n' "$BIN_DIR" | LC_ALL=C sed 's/[\\"$`]/\\&/g; s/!/"\\!"/g')
   path_line="export PATH=\"$path_prefix\$PATH\""
@@ -729,7 +577,7 @@ acquire_install_lock() {
 
   while ! mkdir "$LOCK_DIR" 2>/dev/null; do
     if mkdir_lock_is_stale; then
-      warn "Removing stale installer lock at $LOCK_DIR"
+      warn "正在移除过期的安装锁：$LOCK_DIR"
       rm -rf "$LOCK_DIR"
       continue
     fi
@@ -757,7 +605,7 @@ cleanup_stale_install_artifacts() {
   find "$STANDALONE_ROOT" -mindepth 1 -maxdepth 1 -name '.current.*' -exec rm -f {} +
 
   if [ "$DAEMON_ONLY" != "1" ] && [ -d "$BIN_DIR" ]; then
-    find "$BIN_DIR" -mindepth 1 -maxdepth 1 -name '.codex.*' -exec rm -f {} +
+    find "$BIN_DIR" -mindepth 1 -maxdepth 1 -name '.naicode.*' -exec rm -f {} +
   fi
 }
 
@@ -777,14 +625,15 @@ record_standalone_releases_in_use() {
         printf 'n%s\n' "$executable" >> "$tmp_dir/in-use" || return 1
       elif [ -d "$process" ]; then
         # Even same-user ssh-agent/systemd processes may deny exe inspection.
-        # Only an unreadable Codex or bundled helper prevents safe pruning.
+        # Only an unreadable NaiCode/Codex binary or bundled helper prevents
+        # safe pruning.
         process_name="$(cat "$process/comm" 2>/dev/null)" || {
           [ ! -d "$process" ] && continue
           return 1
         }
         # Linux truncates comm to 15 bytes, including the code-mode host.
         case "$process_name" in
-          codex* | rg | bwrap)
+          naicode* | codex* | rg | bwrap)
             # A zombie has no files left open, even if its parent never reaps it.
             grep -Eq '^State:[[:space:]]*Z' "$process/status" 2>/dev/null && continue
             [ ! -d "$process" ] && continue
@@ -803,7 +652,7 @@ record_standalone_releases_in_use() {
     while read -r process_uid process_name; do
       [ "$process_uid" = "$current_uid" ] && continue
       case "${process_name##*/}" in
-        codex* | rg | bwrap) return 1 ;;
+        naicode* | codex* | rg | bwrap) return 1 ;;
       esac
     done < "$tmp_dir/processes"
     if /usr/sbin/lsof -nP -F n +D "$releases" > "$tmp_dir/in-use" 2> "$tmp_dir/lsof-error"; then
@@ -893,7 +742,7 @@ prune_standalone_releases() (
     target="$(printf '%s\n' "$metadata" | awk -F '\t' '$1 == "target" {print $2}')"
     entrypoint="$(printf '%s\n' "$metadata" | awk -F '\t' '$1 == "entrypoint" {print $2}')"
     [ "${candidate##*/}" = "$version-$target" ] && [ "$version" != "latest" ] &&
-      [ "$entrypoint" = "bin/codex" ] && [ -f "$candidate/bin/codex" ] || continue
+      [ "$entrypoint" = "bin/naicode" ] && [ -f "$candidate/bin/naicode" ] || continue
     validate_version "$version" >/dev/null 2>&1 || continue
     case "$target" in
       aarch64-apple-darwin | x86_64-apple-darwin | aarch64-unknown-linux-musl | x86_64-unknown-linux-musl) ;;
@@ -902,8 +751,8 @@ prune_standalone_releases() (
 
     # Reject symlinks (except the installer's own alias), special files and
     # mounts before rm -r. find -xdev alone would not protect nested mounts.
-    [ "$(readlink "$candidate/codex" 2>/dev/null)" = "bin/codex" ] || continue
-    if ! find "$candidate" -xdev ! -type f ! -type d ! -path "$candidate/codex" -print > "$tmp_dir/unowned"; then
+    [ "$(readlink "$candidate/naicode" 2>/dev/null)" = "bin/naicode" ] || continue
+    if ! find "$candidate" -xdev ! -type f ! -type d ! -path "$candidate/naicode" -print > "$tmp_dir/unowned"; then
       continue
     fi
     [ ! -s "$tmp_dir/unowned" ] || continue
@@ -971,23 +820,23 @@ replace_path_with_symlink() {
 }
 
 version_from_binary() {
-  codex_path="$1"
+  naicode_path="$1"
 
-  if [ ! -x "$codex_path" ]; then
+  if [ ! -x "$naicode_path" ]; then
     return 1
   fi
 
-  "$codex_path" --version 2>/dev/null | sed -n 's/.* \([0-9][0-9A-Za-z.+-]*\)$/\1/p' | head -n 1
+  "$naicode_path" --version 2>/dev/null | sed -n 's/.* \([0-9][0-9A-Za-z.+-]*\)$/\1/p' | head -n 1
 }
 
 current_installed_version() {
-  version="$(version_from_binary "$CURRENT_LINK/bin/codex" || true)"
+  version="$(version_from_binary "$CURRENT_LINK/bin/naicode" || true)"
   if [ -n "$version" ]; then
     printf '%s\n' "$version"
     return 0
   fi
 
-  version="$(version_from_binary "$CURRENT_LINK/codex" || true)"
+  version="$(version_from_binary "$CURRENT_LINK/naicode" || true)"
   if [ -n "$version" ]; then
     printf '%s\n' "$version"
     return 0
@@ -997,7 +846,7 @@ current_installed_version() {
 }
 
 resolve_existing_codex() {
-  command -v codex 2>/dev/null || true
+  command -v naicode 2>/dev/null || true
 }
 
 classify_existing_codex() {
@@ -1007,15 +856,8 @@ classify_existing_codex() {
     return 1
   fi
 
-  case "$existing_path" in
-    /opt/homebrew/* | /usr/local/*)
-      if [ "$os" = "darwin" ]; then
-        printf 'brew\n'
-        return 0
-      fi
-      ;;
-  esac
-
+  # NaiCode publishes no Homebrew cask, so a binary under a Homebrew prefix is
+  # not a cask install and must not be reported as one.
   if [ -f "$existing_path" ] &&
     LC_ALL=C head -n 1 "$existing_path" 2>/dev/null |
       LC_ALL=C grep -aFx '#!/usr/bin/env node' >/dev/null 2>&1; then
@@ -1068,23 +910,23 @@ prompt_yes_no() {
 
 print_launch_instructions() {
   if [ "$path_action" = "already" ]; then
-    step "$BIN_DIR is already on PATH"
-    step "Current terminal: codex"
+    step "$BIN_DIR 已在 PATH 中"
+    step "当前终端：naicode"
   else
-    step "Current terminal: $path_line && codex"
+    step "当前终端：$path_line && naicode"
   fi
-  step "Future terminals: open a new terminal and run: codex"
+  step "以后：新开一个终端，直接运行 naicode"
 
   case "$path_action" in
-    added) step "PATH was added to $path_profile" ;;
-    updated) step "PATH was updated in $path_profile" ;;
-    configured) step "PATH is already configured in $path_profile" ;;
+    added) step "已把 PATH 写入 $path_profile" ;;
+    updated) step "已更新 $path_profile 里的 PATH" ;;
+    configured) step "$path_profile 里已配置好 PATH" ;;
   esac
 }
 
 maybe_launch_codex_now() {
-  if prompt_yes_no "Start Codex now?"; then
-    step "Launching Codex"
+  if prompt_yes_no "现在启动 NaiCode 吗？"; then
+    step "正在启动 NaiCode"
     "$BIN_PATH"
   fi
 }
@@ -1099,8 +941,8 @@ detect_conflicting_install() {
 
   conflict_manager="$manager"
   conflict_path="$existing_path"
-  step "Detected existing $manager-managed Codex at $existing_path"
-  warn "Multiple managed Codex installs can be ambiguous because PATH order decides which one runs."
+  step "检测到已有的 $manager 版 NaiCode：$existing_path"
+  warn "同时存在多个 NaiCode 安装时，PATH 顺序决定实际运行哪一个。"
 }
 
 handle_conflicting_install() {
@@ -1109,24 +951,21 @@ handle_conflicting_install() {
   fi
 
   case "$conflict_manager" in
-    brew)
-      uninstall_cmd="brew uninstall --cask codex"
-      ;;
     bun)
-      uninstall_cmd="bun remove -g @openai/codex"
+      uninstall_cmd="bun remove -g naicode"
       ;;
     *)
-      uninstall_cmd="npm uninstall -g @openai/codex"
+      uninstall_cmd="npm uninstall -g naicode"
       ;;
   esac
 
-  if prompt_yes_no "Uninstall the existing $conflict_manager-managed Codex now?"; then
-    step "Running: $uninstall_cmd"
+  if prompt_yes_no "是否现在卸载已有的 $conflict_manager 版 NaiCode？"; then
+    step "执行：$uninstall_cmd"
     if ! sh -c "$uninstall_cmd"; then
-      warn "Failed to uninstall the existing $conflict_manager-managed Codex. Continuing with the standalone install."
+      warn "卸载已有的 $conflict_manager 版 NaiCode 失败，继续独立安装。"
     fi
   else
-    warn "Leaving the existing $conflict_manager-managed Codex installed. PATH order will determine which codex runs."
+    warn "保留已有的 $conflict_manager 版 NaiCode。PATH 顺序将决定实际运行哪一个 naicode。"
   fi
 }
 
@@ -1139,17 +978,26 @@ install_package_release() {
   rm -rf "$stage_release"
   mkdir -p "$stage_release"
   tar -xzf "$archive_path" -C "$stage_release"
-  chmod 0755 \
-    "$stage_release/bin/codex" \
-    "$stage_release/bin/codex-code-mode-host" \
-    "$stage_release/codex-path/rg"
-  if [ -f "$stage_release/codex-resources/bwrap" ]; then
-    chmod 0755 "$stage_release/codex-resources/bwrap"
+
+  # bin/naicode is the only file every package is guaranteed to carry. The
+  # helper binaries and bundled ripgrep are optional, so chmod them only when
+  # the archive actually shipped them instead of failing the whole install.
+  if [ ! -f "$stage_release/bin/naicode" ]; then
+    echo "安装包缺少 bin/naicode。" >&2
+    exit 1
   fi
-  if [ -f "$stage_release/bin/codex-exec-server" ]; then
-    chmod 0755 "$stage_release/bin/codex-exec-server"
-  fi
-  ln -sf "bin/codex" "$stage_release/codex"
+  chmod 0755 "$stage_release/bin/naicode"
+  for optional in \
+    "bin/naicode-code-mode-host" \
+    "bin/codex-exec-server" \
+    "codex-path/rg" \
+    "codex-resources/rg" \
+    "codex-resources/bwrap"; do
+    if [ -f "$stage_release/$optional" ]; then
+      chmod 0755 "$stage_release/$optional"
+    fi
+  done
+  ln -sf "bin/naicode" "$stage_release/naicode"
 
   if [ -e "$release_dir" ] || [ -L "$release_dir" ]; then
     rm -rf "$release_dir"
@@ -1170,9 +1018,29 @@ install_legacy_platform_npm_release() {
   mkdir -p "$stage_release/codex-resources" "$extract_dir"
   tar -xzf "$archive_path" -C "$extract_dir"
 
-  cp "$vendor_root/codex/codex" "$stage_release/codex"
-  cp "$vendor_root/path/rg" "$stage_release/codex-resources/rg"
-  chmod 0755 "$stage_release/codex" "$stage_release/codex-resources/rg"
+  # The platform npm packages keep the executable under vendor/<target>/bin,
+  # matching what bin/codex.js resolves at runtime.
+  if [ -f "$vendor_root/bin/naicode" ]; then
+    cp "$vendor_root/bin/naicode" "$stage_release/naicode"
+  elif [ -f "$vendor_root/codex/codex" ]; then
+    cp "$vendor_root/codex/codex" "$stage_release/naicode"
+  else
+    echo "在平台 npm 包中找不到 naicode 可执行文件。" >&2
+    exit 1
+  fi
+  chmod 0755 "$stage_release/naicode"
+
+  if [ -f "$vendor_root/bin/naicode-code-mode-host" ]; then
+    cp "$vendor_root/bin/naicode-code-mode-host" "$stage_release/naicode-code-mode-host"
+    chmod 0755 "$stage_release/naicode-code-mode-host"
+  fi
+  for rg_src in "$vendor_root/path/rg" "$vendor_root/codex-path/rg"; do
+    if [ -f "$rg_src" ]; then
+      cp "$rg_src" "$stage_release/codex-resources/rg"
+      chmod 0755 "$stage_release/codex-resources/rg"
+      break
+    fi
+  done
   if [ -f "$vendor_root/codex-resources/bwrap" ]; then
     cp "$vendor_root/codex-resources/bwrap" "$stage_release/codex-resources/bwrap"
     chmod 0755 "$stage_release/codex-resources/bwrap"
@@ -1194,36 +1062,27 @@ release_dir_is_complete() {
     [ "$(basename "$release_dir")" = "$expected_version-$expected_target" ] ||
     return 1
 
+  # Only the main executable is required. NaiCode packages do not bundle
+  # ripgrep, bwrap, or a package manifest, so requiring them here would make
+  # every install look incomplete and re-download on each run.
   case "$layout" in
     package)
-      [ -f "$release_dir/codex-package.json" ] &&
-        [ -x "$release_dir/bin/codex" ] &&
-        [ -x "$release_dir/bin/codex-code-mode-host" ] &&
-        [ -x "$release_dir/codex" ] &&
-        [ -x "$release_dir/codex-path/rg" ] ||
-        return 1
+      [ -x "$release_dir/bin/naicode" ] && [ -x "$release_dir/naicode" ] || return 1
       # Older canonical packages do not advertise or contain the executor.
-      if grep -Eq '"execServer"[[:space:]]*:' "$release_dir/codex-package.json"; then
+      if [ -f "$release_dir/codex-package.json" ] &&
+        grep -Eq '"execServer"[[:space:]]*:' "$release_dir/codex-package.json"; then
         [ -x "$release_dir/bin/codex-exec-server" ] || return 1
       fi
       ;;
     legacy-platform-npm)
-      [ -x "$release_dir/codex" ] &&
-        [ -x "$release_dir/codex-resources/rg" ] ||
-        return 1
+      [ -x "$release_dir/naicode" ] || return 1
       ;;
     *)
       return 1
       ;;
   esac
 
-  case "$layout:$expected_target" in
-    package:*linux* | legacy-platform-npm:*linux*)
-      [ -x "$release_dir/codex-resources/bwrap" ] || return 1
-      ;;
-  esac
-
-  installed_version="$(version_from_binary "$release_dir/bin/codex" || version_from_binary "$release_dir/codex" || true)"
+  installed_version="$(version_from_binary "$release_dir/bin/naicode" || version_from_binary "$release_dir/naicode" || true)"
   [ "$installed_version" = "$expected_version" ]
 }
 
@@ -1237,35 +1096,37 @@ update_current_link() {
 release_codex_relative_path() {
   release_dir="$1"
 
-  if [ -x "$release_dir/bin/codex" ]; then
-    printf 'bin/codex\n'
+  if [ -x "$release_dir/bin/naicode" ]; then
+    printf 'bin/naicode\n'
   else
-    printf 'codex\n'
+    printf 'naicode\n'
   fi
 }
 
 update_visible_command() {
   release_dir="$1"
   mkdir -p "$BIN_DIR"
-  tmp_link="$BIN_DIR/.codex.$$"
+  tmp_link="$BIN_DIR/.naicode.$$"
   codex_relative_path="$(release_codex_relative_path "$release_dir")"
 
   replace_path_with_symlink "$BIN_PATH" "$CURRENT_LINK/$codex_relative_path" "$tmp_link"
 
-  if [ "$os" = "darwin" ] && [ -x "$release_dir/bin/codex-code-mode-host" ]; then
+  if [ "$os" = "darwin" ] && [ -x "$release_dir/bin/naicode-code-mode-host" ]; then
     replace_path_with_symlink \
       "$CODE_MODE_HOST_BIN_PATH" \
-      "$CURRENT_LINK/bin/codex-code-mode-host" \
+      "$CURRENT_LINK/bin/naicode-code-mode-host" \
       "$tmp_link"
   elif [ "$(readlink "$CODE_MODE_HOST_BIN_PATH" 2>/dev/null || true)" = \
-    "$CURRENT_LINK/bin/codex-code-mode-host" ]; then
+    "$CURRENT_LINK/bin/naicode-code-mode-host" ]; then
     rm -f "$CODE_MODE_HOST_BIN_PATH"
   fi
 }
 
 verify_visible_command() {
   "$BIN_PATH" --version >/dev/null
-  if [ "$os" = "darwin" ] && [ "$install_layout" = "package" ]; then
+  # The code-mode host is optional in NaiCode packages; only verify the link
+  # when this release shipped one.
+  if [ "$os" = "darwin" ] && [ -x "$release_dir/bin/naicode-code-mode-host" ]; then
     [ -x "$CODE_MODE_HOST_BIN_PATH" ]
   fi
 }
@@ -1283,7 +1144,7 @@ case "$(uname -s)" in
     os="linux"
     ;;
   *)
-    echo "install.sh supports macOS and Linux. Use install.ps1 on Windows." >&2
+    echo "install.sh 仅支持 macOS 和 Linux。Windows 请使用 install.ps1。" >&2
     exit 1
     ;;
 esac
@@ -1296,7 +1157,7 @@ case "$(uname -m)" in
     arch="aarch64"
     ;;
   *)
-    echo "Unsupported architecture: $(uname -m)" >&2
+    echo "不支持的 CPU 架构：$(uname -m)" >&2
     exit 1
     ;;
 esac
@@ -1335,14 +1196,14 @@ release_dir="$RELEASES_DIR/$release_name"
 current_version="$(current_installed_version)"
 
 if [ -n "$current_version" ] && [ "$current_version" != "$resolved_version" ]; then
-  step "Updating Codex CLI from $current_version to $resolved_version"
+  step "将 NaiCode 从 $current_version 更新到 $resolved_version"
 elif [ -n "$current_version" ]; then
-  step "Updating Codex CLI"
+  step "更新 NaiCode"
 else
-  step "Installing Codex CLI"
+  step "安装 NaiCode"
 fi
-step "Detected platform: $platform_label"
-step "Resolved version: $resolved_version"
+step "检测到平台：$platform_label"
+step "目标版本：$resolved_version"
 
 if [ "$DAEMON_ONLY" != "1" ]; then
   detect_conflicting_install
@@ -1362,7 +1223,7 @@ trap 'exit 143' TERM
 acquire_install_lock
 if [ "${CODEX_INSTALL_DEFER_SELECTION:-0}" = "1" ] &&
   { [ -e "$STANDALONE_ROOT/current" ] || [ -L "$STANDALONE_ROOT/current" ]; }; then
-  echo "A dedicated daemon is already selected; retry the update." >&2
+  echo "已选定专用的守护进程版本，请重试更新。" >&2
   exit 1
 fi
 updater_record="$CODEX_HOME_DIR/app-server-daemon/app-server-updater.pid"
@@ -1390,7 +1251,7 @@ if [ "${CODEX_INSTALL_IF_LATEST:-}" != "1" ] && [ "${CODEX_INSTALL_IF_CURRENT:-}
     { [ -z "$parent_pid" ] || { [ "$updater_pid" = "$parent_pid" ] &&
       { [ -z "$recorded_start" ] || [ -z "$actual_start" ]; }; }; } &&
     kill -0 "$updater_pid" 2>/dev/null; then
-    warn "Cannot verify whether an older updater launched this installer; skipping latest update."
+    warn "无法确认本安装程序是否由旧版更新器启动，跳过 latest 更新。"
     exit 0
   fi
 fi
@@ -1404,7 +1265,7 @@ if [ "${CODEX_INSTALL_IF_LATEST:-}" = "1" ] || [ "${CODEX_INSTALL_IF_CURRENT:-}"
   if [ "$RELEASE" != "latest" ] || [ -z "$guarded_release" ] ||
     [ "$current_release_dir" != "$releases_dir/$guarded_release" ]; then
     if [ "${CODEX_INSTALL_IF_CURRENT:-}" = "1" ]; then
-      echo "Daemon selection changed; retry the update." >&2
+      echo "守护进程版本选择已变化，请重试更新。" >&2
       exit 1
     fi
     exit 0
@@ -1421,26 +1282,21 @@ cleanup_stale_install_artifacts
 if ! release_dir_is_complete "$release_dir" "$resolved_version" "$vendor_target" "$install_layout"; then
   if [ -e "$release_dir" ] || [ -L "$release_dir" ]; then
     if [ "$DAEMON_ONLY" = "1" ]; then
-      echo "Refusing to overwrite existing daemon release $release_dir." >&2
+      echo "拒绝覆盖已有的守护进程版本 $release_dir。" >&2
       exit 1
     fi
-    warn "Found incomplete existing release at $release_dir; reinstalling."
+    warn "$release_dir 处的安装不完整，将重新安装。"
   fi
 
   archive_path="$tmp_dir/$asset"
-  checksum_path="$tmp_dir/$checksum_asset"
 
-  step "Downloading Codex CLI"
-  if [ "$install_layout" = "package" ]; then
-    checksum_digest="$(release_asset_digest "$checksum_asset")"
-    download_file_with_fallback "$checksum_url" "$checksum_fallback_url" "$checksum_path" "$checksum_digest" "$checksum_asset" "$asset"
-    expected_digest="$(package_archive_digest "$asset" "$checksum_path")"
-  else
-    expected_digest="$(release_asset_digest "$asset")"
-  fi
-  download_file_with_fallback "$download_url" "$download_fallback_url" "$archive_path" "$expected_digest" "$asset"
+  expected_digest="$(release_asset_digest "$asset")"
+  step "正在下载 NaiCode（约 330MB，请耐心等待）"
+  download_file "$download_url" "$archive_path"
+  step "正在校验下载文件"
+  verify_archive_digest "$archive_path" "$expected_digest"
 
-  step "Installing standalone package to $release_dir"
+  step "正在安装到 $release_dir"
   if [ "$install_layout" = "package" ]; then
     install_package_release "$release_dir" "$archive_path"
   else
@@ -1448,16 +1304,16 @@ if ! release_dir_is_complete "$release_dir" "$resolved_version" "$vendor_target"
   fi
 fi
 if ! release_dir_is_complete "$release_dir" "$resolved_version" "$vendor_target" "$install_layout"; then
-  echo "Installed Codex command did not report expected version $resolved_version." >&2
+  echo "安装后的 naicode 没有报告预期版本 $resolved_version。" >&2
   exit 1
 fi
 if [ "$DAEMON_ONLY" = "1" ] && [ "${CODEX_INSTALL_DEFER_SELECTION:-0}" != "1" ]; then
-  installed_codex="$release_dir/codex"
+  installed_codex="$release_dir/naicode"
   if [ "$install_layout" = "package" ]; then
-    installed_codex="$release_dir/bin/codex"
+    installed_codex="$release_dir/bin/naicode"
   fi
   if ! "$installed_codex" app-server daemon pid-update-loop --check-package-ownership >/dev/null 2>&1; then
-    echo "The production release does not support daemon-owned packages; the current selection was left unchanged." >&2
+    echo "该正式版本不支持守护进程专属安装包，当前版本选择保持不变。" >&2
     exit 1
   fi
 fi
@@ -1475,7 +1331,7 @@ if [ "${CODEX_INSTALL_DEFER_SELECTION:-0}" != "1" ]; then
       printf '%s\n%s\n%s\n' "$release_name" "${previous_dir##*/}" "$selection_id" > "$history.tmp.$$"
       mv -f "$history.tmp.$$" "$history"
     ); then
-      warn "Could not record installation selection; pruning will be skipped."
+      warn "无法记录本次安装的版本选择，将跳过旧版本清理。"
     fi
   fi
 else
@@ -1496,11 +1352,11 @@ update_visible_command "$release_dir"
 add_to_path
 verify_visible_command
 if ! prune_standalone_releases; then
-  warn "Could not safely inspect old Codex releases; skipped remaining cleanup."
+  warn "无法安全检查旧版 NaiCode，已跳过剩余清理。"
 fi
 release_install_lock
 handle_conflicting_install
 print_launch_instructions
 
-printf 'Codex CLI %s installed successfully.\n' "$resolved_version"
+printf 'NaiCode %s 安装成功。\n' "$resolved_version"
 maybe_launch_codex_now

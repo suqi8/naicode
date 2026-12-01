@@ -29,7 +29,7 @@ impl McpToolCallCell {
             .filter(|title| !title.is_empty())
             .unwrap_or_else(|| format!("{}.{}", self.invocation.server, self.invocation.tool));
         if let Some(environment_id) = &self.invocation.environment_id {
-            label.push_str(&format!(" (environment {environment_id})"));
+            label.push_str(&format!("（环境 {environment_id}）"));
         }
         label
     }
@@ -37,8 +37,8 @@ impl McpToolCallCell {
     pub(super) fn compact_mcp_lines(&self, width: u16) -> Vec<HyperlinkLine> {
         let status = self.success();
         let (marker, verb) = match status {
-            Some(true) => ("•".green().bold(), "Called"),
-            Some(false) => ("•".red().bold(), "Failed"),
+            Some(true) => ("•".green().bold(), "已调用"),
+            Some(false) => ("•".red().bold(), "调用失败"),
             None => (
                 activity_indicator(
                     Some(self.start_time),
@@ -46,7 +46,7 @@ impl McpToolCallCell {
                     ReducedMotionIndicator::StaticBullet,
                 )
                 .unwrap_or_else(|| "•".dim()),
-                "Calling",
+                "正在调用",
             ),
         };
         let mut lines = vec![clipped_line(
@@ -105,7 +105,7 @@ impl McpToolCallCell {
                             && block.text().is_some()
                             && details.len() < DETAIL_PREVIEW_LINES
                         {
-                            details.push_front("Returned image".to_owned());
+                            details.push_front("返回了图片".to_owned());
                         }
                         if details.len() == DETAIL_PREVIEW_LINES {
                             break;
@@ -117,9 +117,9 @@ impl McpToolCallCell {
                     if error.lines().take(DETAIL_PREVIEW_LINES + 1).count() <= DETAIL_PREVIEW_LINES
                     {
                         if let Some(first) = details.front_mut() {
-                            first.insert_str(0, "Error: ");
+                            first.insert_str(0, "错误：");
                         } else {
-                            details.push_front("Error: ".to_owned());
+                            details.push_front("错误：".to_owned());
                         }
                     }
                 }

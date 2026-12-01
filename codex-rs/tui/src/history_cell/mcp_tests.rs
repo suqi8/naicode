@@ -162,7 +162,7 @@ fn mcp_preview_shares_one_limit_across_blocks_and_preserves_transcript() {
             json!({"type": "text", "text": "third\nfourth\nfifth"}),
         ])),
     );
-    assert_eq!(cell.tool_call_labels(), ["Called search.lookup"]);
+    assert_eq!(cell.tool_call_labels(), ["已调用 search.lookup"]);
     let display = cell.display_lines(/*width*/ 80);
     let transcript = cell.transcript_lines(/*width*/ 80);
     insta::assert_snapshot!(format!(
@@ -189,7 +189,7 @@ fn mcp_preview_shares_one_limit_across_blocks_and_preserves_transcript() {
             .map(ToString::to_string)
             .collect::<Vec<_>>(),
         [
-            "Called search.lookup({\"title\":\"Search query\"})",
+            "已调用 search.lookup({\"title\":\"Search query\"})",
             "first",
             "second",
             "third",
@@ -383,11 +383,11 @@ fn projected_content_preserves_full_rendering() {
             .collect::<Vec<_>>(),
         vec![
             format_text(text),
-            "Returned image".to_string(),
-            "<audio content>".to_string(),
-            "embedded resource: file:///text.txt".to_string(),
-            "embedded resource: file:///blob.bin".to_string(),
-            "link: file:///linked.txt".to_string(),
+            "返回了图片".to_string(),
+            "<音频内容>".to_string(),
+            "嵌入资源：file:///text.txt".to_string(),
+            "嵌入资源：file:///blob.bin".to_string(),
+            "链接：file:///linked.txt".to_string(),
             format_text(&malformed.to_string()),
             format_text(&invalid_metadata.to_string()),
             format_text(&unknown.to_string()),
@@ -406,7 +406,7 @@ fn projected_image_marker_still_requires_a_complete_image() {
 
     let projected = McpToolResult::new(result(vec![invalid.clone()]), McpResultKind::Standard);
     assert!(!projected.has_image);
-    assert_eq!(projected.content[0].render(), "Returned image");
+    assert_eq!(projected.content[0].render(), "返回了图片");
 
     let projected = McpToolResult::new(result(vec![invalid, valid]), McpResultKind::Standard);
     assert!(projected.has_image);
@@ -441,7 +441,7 @@ fn code_mode_preserves_text_fields_on_nontext_and_unknown_blocks() {
             .take(2)
             .map(ToString::to_string)
             .collect::<Vec<_>>(),
-        vec!["  └ Returned", "    image"],
+        vec!["  └ 返回了图片", "    image-side"],
     );
 
     let compact = cell.compact_hyperlink_lines(/*width*/ 80);
@@ -467,20 +467,20 @@ fn code_mode_preserves_text_fields_on_nontext_and_unknown_blocks() {
         .join("\n");
     insta::assert_snapshot!(format!("compact:\n{compact}\n\nhistory:\n{display}\n\ntranscript:\n{transcript}"), @r#"
     compact:
-    • Called Inspect results
-      └ Returned image
+    • 已调用 Inspect results
+      └ 返回了图片
         image-side output
         unknown-side output
 
     history:
     • Inspect results
-      └ Returned image
+      └ 返回了图片
         image-side output
         unknown-side output
 
     transcript:
-    • Called node_repl.js({"title":"Inspect results"})
-      └ Returned image
+    • 已调用 node_repl.js({"title":"Inspect results"})
+      └ 返回了图片
         Script completed
         Output:
         image-side output
@@ -491,7 +491,7 @@ fn code_mode_preserves_text_fields_on_nontext_and_unknown_blocks() {
     assert_eq!(
         cell.raw_lines(),
         vec![
-            Line::from("Called node_repl.js({\"title\":\"Inspect results\"})"),
+            Line::from("已调用 node_repl.js({\"title\":\"Inspect results\"})"),
             Line::from("Script completed"),
             Line::from("Output:"),
             Line::from("image-side output"),
@@ -526,14 +526,14 @@ fn code_mode_preserves_text_fields_on_nontext_and_unknown_blocks() {
         .join("\n");
     insta::assert_snapshot!(format!("history:\n{display}\n\ntranscript:\n{transcript}"), @r"
     history:
-    • Called cua_repl.js
-      └ Returned image
+    • 已调用 cua_repl.js
+      └ 返回了图片
         image-side output
         unknown-side output
 
     transcript:
-    • Called cua_repl.js()
-      └ Returned image
+    • 已调用 cua_repl.js()
+      └ 返回了图片
         Script completed
         Output:
         image-side output
@@ -556,7 +556,7 @@ fn titled_image_call_keeps_error_and_full_title_when_narrow() {
         },
         /*animations_enabled*/ false,
     );
-    assert_eq!(cell.tool_call_labels(), [format!("Calling {title}")]);
+    assert_eq!(cell.tool_call_labels(), [format!("正在调用 {title}")]);
     assert_eq!(
         cell.display_lines(/*width*/ 80)[0].to_string(),
         format!("• {title}")
@@ -588,7 +588,7 @@ fn titled_image_call_keeps_error_and_full_title_when_narrow() {
             .contains(title)
     );
     cell.invocation.arguments = Some(json!({"title": "   "}));
-    assert_eq!(cell.tool_call_labels(), ["Failed node_repl.js"]);
+    assert_eq!(cell.tool_call_labels(), ["调用失败 node_repl.js"]);
 }
 
 /// Reconstruct only from explicit provenance, checking every displayed source slice on the way.

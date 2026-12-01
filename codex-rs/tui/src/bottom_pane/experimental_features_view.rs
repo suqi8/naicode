@@ -77,7 +77,7 @@ impl ExperimentalFeaturesView {
     ) -> Self {
         let mut view = Self {
             discovery_status: if catalog_rx.is_some() {
-                "Loading server experiments…"
+                "正在加载服务器实验功能…"
             } else {
                 ""
             }
@@ -101,10 +101,10 @@ impl ExperimentalFeaturesView {
     fn header(&self, width: u16) -> impl Renderable {
         let mut header = ColumnRenderable::new();
         header.push(
-            Paragraph::new(Line::from("Experimental features".bold())).wrap(Wrap { trim: false }),
+            Paragraph::new(Line::from("实验性功能".bold())).wrap(Wrap { trim: false }),
         );
         for text in [
-            "Checked features are configured on. Some experimental features take effect only in new tasks or after restarting the Codex server.",
+            "已勾选的功能在配置中处于开启状态。部分实验性功能仅在新任务中或重启 NaiCode 服务后生效。",
             self.discovery_status.as_str(),
         ].into_iter().filter(|text| !text.is_empty()) {
             for line in textwrap::wrap(text, usize::from(width.max(1))) {
@@ -124,9 +124,9 @@ impl ExperimentalFeaturesView {
 
     fn current_hint(&self) -> Line<'static> {
         if self.write_rx.is_some() {
-            Line::from("Saving… Closing this popup will not cancel the write.")
+            Line::from("正在保存…关闭此弹窗不会取消写入。")
         } else if !self.unconfirmed.is_empty() {
-            Line::from("Selections retained. Save to retry, or cancel to close.")
+            Line::from("已保留所选项。保存以重试，或取消以关闭。")
         } else {
             self.footer_hint.clone()
         }
@@ -146,7 +146,7 @@ impl ExperimentalFeaturesView {
                 ' '
             };
             let marker = if item.enabled { 'x' } else { ' ' };
-            let read_only = if item.writable { "" } else { " (read-only)" };
+            let read_only = if item.writable { "" } else { " (只读)" };
             let name = format!("{prefix} [{marker}] {}{read_only}", item.name);
             rows.push(GenericDisplayRow {
                 selection_style: Some(super::picker_style::selection_style()),
@@ -216,7 +216,7 @@ impl ExperimentalFeaturesView {
             // A failed response can follow a committed write. Keep these keys dirty
             // so reverting to the old baseline still sends a corrective write.
             self.unconfirmed = updates.iter().map(|(key, _)| key.clone()).collect();
-            self.discovery_status = "Saving experimental features…".to_string();
+            self.discovery_status = "正在保存实验性功能…".to_string();
             self.app_event_tx.send(AppEvent::SaveExperimentalFeatures {
                 thread_id: self.thread_id,
                 updates,
@@ -235,7 +235,7 @@ impl BottomPaneView for ExperimentalFeaturesView {
                 Ok(result) => result,
                 Err(oneshot::error::TryRecvError::Empty) => return false,
                 Err(oneshot::error::TryRecvError::Closed) => Err(
-                    "Saving was interrupted. Reopen /experimental to check configured values."
+                    "保存被中断。请重新打开 /experimental 查看已配置的值。"
                         .to_string(),
                 ),
             };
@@ -273,7 +273,7 @@ impl BottomPaneView for ExperimentalFeaturesView {
             Ok(result) => result,
             Err(oneshot::error::TryRecvError::Empty) => return false,
             Err(oneshot::error::TryRecvError::Closed) => {
-                Err("Discovery was interrupted".to_string())
+                Err("实验功能发现被中断".to_string())
             }
         };
         self.catalog_rx = None;
@@ -305,7 +305,7 @@ impl BottomPaneView for ExperimentalFeaturesView {
                     count += 1;
                 }
                 self.discovery_status = if count == 0 {
-                    "No server experiments available."
+                    "暂无可用的服务器实验功能。"
                 } else {
                     ""
                 }
@@ -314,7 +314,7 @@ impl BottomPaneView for ExperimentalFeaturesView {
             }
             Err(error) => {
                 tracing::warn!(%error, "experimental feature discovery failed");
-                self.discovery_status = "Server experiments unavailable. Reopen /experimental to retry; restart this Codex client if requests remain unanswered.".to_string();
+                self.discovery_status = "服务器实验功能不可用。请重新打开 /experimental 重试；若请求一直无响应，请重启 NaiCode 客户端。".to_string();
             }
         }
         true
@@ -409,7 +409,7 @@ impl Renderable for ExperimentalFeaturesView {
                 &rows,
                 &self.state,
                 MAX_POPUP_ROWS,
-                "  No experimental features available for now",
+                "  暂无可用的实验性功能",
             );
         }
 
@@ -441,16 +441,16 @@ impl Renderable for ExperimentalFeaturesView {
 }
 
 fn experimental_popup_hint_line(keymap: &ListKeymap) -> Line<'static> {
-    let mut spans = vec![key_hint::plain(KeyCode::Char(' ')).into(), " toggle".into()];
+    let mut spans = vec![key_hint::plain(KeyCode::Char(' ')).into(), " 切换".into()];
     if let Some(accept) = keymap.primary_hint(ListAction::Accept) {
         spans.push(" · ".into());
         spans.extend(accept.spans());
-        spans.push(" save".into());
+        spans.push(" 保存".into());
     }
     if let Some(cancel) = keymap.primary_hint(ListAction::Cancel) {
         spans.push(" · ".into());
         spans.extend(cancel.spans());
-        spans.push(" cancel".into());
+        spans.push(" 取消".into());
     }
     Line::from(spans)
 }

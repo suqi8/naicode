@@ -88,7 +88,7 @@ impl ChatWidget {
 
     pub(crate) fn show_paste_pending(&mut self) {
         self.bottom_pane.show_footer_flash(
-            "Paste pending. Review the draft before sending."
+            "粘贴尚未完成，发送前请检查草稿。"
                 .dim()
                 .into(),
             Duration::from_secs(/*secs*/ 3),
@@ -97,8 +97,8 @@ impl ChatWidget {
 
     pub(super) fn show_clipboard_flash(&mut self, result: &CopyResult) {
         let line = match result {
-            Ok(status) => Line::from(status.message("selection").dim()),
-            Err(error) => Line::from(format!("Copy failed: {error}").red()),
+            Ok(status) => Line::from(status.message("选中内容").dim()),
+            Err(error) => Line::from(format!("复制失败：{error}").red()),
         };
         self.bottom_pane
             .show_footer_flash(line, Duration::from_secs(/*secs*/ 3));
@@ -117,7 +117,7 @@ impl ChatWidget {
             match self.pending_clipboard.take() {
                 Some(PendingCopy::Message(_, label)) => match &completion.1 {
                     Ok(status) => self.add_info_message(status.message(&label), /*hint*/ None),
-                    Err(error) => self.add_error_message(format!("Copy failed: {error}")),
+                    Err(error) => self.add_error_message(format!("复制失败：{error}")),
                 },
                 Some(PendingCopy::Selection(_)) => self.show_clipboard_flash(&completion.1),
                 None => {}

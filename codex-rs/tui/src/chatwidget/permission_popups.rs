@@ -74,7 +74,7 @@ impl ChatWidget {
                 continue;
             }
             let base_name = if preset.id == "auto" && windows_degraded_sandbox_enabled {
-                format!("{ASK_FOR_APPROVAL_LABEL} (non-admin sandbox)")
+                format!("{ASK_FOR_APPROVAL_LABEL}（非管理员沙箱）")
             } else if preset.id == "auto" {
                 ASK_FOR_APPROVAL_LABEL.to_string()
             } else {
@@ -166,9 +166,9 @@ impl ChatWidget {
 
         let footer_note = show_elevate_sandbox_hint.then(|| {
             vec![
-                "The non-admin sandbox protects your files and prevents network access under most circumstances. However, it carries greater risk if prompt injected. To upgrade to the default sandbox, run ".dim(),
+                "非管理员沙箱在大多数情况下能保护你的文件并阻止网络访问，但遭遇提示词注入时风险更大。要升级到默认沙箱，请运行 ".dim(),
                 "/setup-default-sandbox".fg(accent_color()),
-                ".".dim(),
+                "。".dim(),
             ]
             .into()
         });
@@ -176,7 +176,7 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(SelectionViewParams {
             footer_note,
             items,
-            title: Some("Update Model Permissions".into()),
+            title: Some("更新模型权限".into()),
             ..SelectionViewParams::picker()
         });
     }
@@ -184,19 +184,19 @@ impl ChatWidget {
     pub(crate) fn open_auto_review_denials_popup(&mut self) {
         if self.review.recent_auto_review_denials.is_empty() {
             self.add_info_message(
-                "No recent auto-review denials in this thread.".to_string(),
-                Some("Denials are recorded after auto-review rejects an action.".to_string()),
+                "此线程中没有最近的自动审阅拒绝记录。".to_string(),
+                Some("自动审阅拒绝某个操作后会记录下来。".to_string()),
             );
             return;
         }
         let Some(thread_id) = self.thread_id() else {
-            self.add_error_message("That thread is no longer available.".to_string());
+            self.add_error_message("该线程已不可用。".to_string());
             return;
         };
 
         let mut items = vec![SelectionItem {
-            name: "Action".to_string(),
-            description: Some("Rationale".to_string()),
+            name: "操作".to_string(),
+            description: Some("理由".to_string()),
             is_disabled: true,
             search_value: Some(String::new()),
             ..Default::default()
@@ -208,10 +208,7 @@ impl ChatWidget {
                 .map(|event| {
                     let id = event.id.clone();
                     let summary = auto_review_denials::action_summary(&event.action);
-                    let rationale = event
-                        .rationale
-                        .as_deref()
-                        .unwrap_or("Auto-review did not include a rationale");
+                    let rationale = event.rationale.as_deref().unwrap_or("自动审阅未提供理由");
                     SelectionItem {
                         name: summary.clone(),
                         description: Some(rationale.to_string()),
@@ -232,8 +229,8 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(SelectionViewParams {
             header: Box::new(
                 Paragraph::new(vec![
-                    Line::from("Auto-review Denials".bold()),
-                    Line::from("Select a denied action to approve.".dim()),
+                    Line::from("自动审阅拒绝记录".bold()),
+                    Line::from("选择一个被拒绝的操作以批准。".dim()),
                 ])
                 .wrap(Wrap { trim: false }),
             ),
@@ -248,7 +245,7 @@ impl ChatWidget {
 
     pub(crate) fn approve_recent_auto_review_denial(&mut self, thread_id: ThreadId, id: String) {
         let Some(event) = self.review.recent_auto_review_denials.take(&id) else {
-            self.add_error_message("That auto-review denial is no longer available.".to_string());
+            self.add_error_message("该自动审阅拒绝记录已不可用。".to_string());
             return;
         };
 
@@ -257,11 +254,8 @@ impl ChatWidget {
             op: AppCommand::approve_guardian_denied_action(event),
         });
         self.add_info_message(
-            "Approval recorded for one retry of the selected auto-review denial.".to_string(),
-            Some(
-                "The model will see the approval context; the retry still goes through auto-review."
-                    .to_string(),
-            ),
+            "已为所选的自动审阅拒绝记录批准一次重试。".to_string(),
+            Some("模型会看到批准上下文；该重试仍会经过自动审阅。".to_string()),
         );
     }
 
@@ -291,10 +285,7 @@ impl ChatWidget {
             ));
             tx.send(AppEvent::UpdateApprovalsReviewer(approvals_reviewer));
             tx.send(AppEvent::InsertHistoryCell(Box::new(
-                history_cell::new_info_event(
-                    format!("Permissions updated to {label}"),
-                    /*hint*/ None,
-                ),
+                history_cell::new_info_event(format!("权限已更新为 {label}"), /*hint*/ None),
             )));
         })]
     }
@@ -436,30 +427,30 @@ impl ChatWidget {
                     && model.model_specialty.as_deref() == Some(MODEL_SPECIALTY_CYBER)
             })
         });
-        let title_line = Line::from("Enable full access?").bold();
+        let title_line = Line::from("启用完全访问权限？").bold();
         let info_lines = if is_cyber_model {
             let recommendation = if auto_review_available(&self.config) {
-                "We strongly recommend selecting \"Approve for me\" instead, and customizing the reviewer policy for your use case."
+                "强烈建议改选「自动批准」，并按你的使用场景自定义审阅策略。"
             } else {
-                "We strongly recommend selecting \"Ask for approval\" instead."
+                "强烈建议改选「请求批准」。"
             };
             vec![
                 Line::default(),
                 Line::from(
-                    "When Codex runs with full access, it can edit any file on your computer and run commands with network, without your approval.",
+                    "当 NaiCode 以完全访问权限运行时，它无需你批准即可编辑你电脑上的任何文件，并运行联网命令。",
                 ),
                 Line::default(),
                 Line::from(vec![
-                    "Cyber models carry a higher risk of dangerous actions.".red(),
-                    " Ensure proper safeguards are in place before granting full access. ".into(),
+                    "网络安全（Cyber）模型执行危险操作的风险更高。".red(),
+                    "授予完全访问权限前，请确保已有适当的防护措施。".into(),
                     recommendation.into(),
                 ]),
             ]
         } else {
             vec![Line::from(vec![
-                "When Codex runs with full access, it can edit any file on your computer and run commands with network, without your approval. "
+                "当 NaiCode 以完全访问权限运行时，它无需你批准即可编辑你电脑上的任何文件，并运行联网命令。"
                     .into(),
-                "Exercise caution when enabling full access. This significantly increases the risk of data loss, leaks, or unexpected behavior."
+                "启用完全访问权限时请谨慎，这会大幅增加数据丢失、泄露或意外行为的风险。"
                     .red(),
             ])]
         };
@@ -493,15 +484,15 @@ impl ChatWidget {
 
         let items = vec![
             SelectionItem {
-                name: "Yes, continue anyway".to_string(),
-                description: Some("Apply full access for this session".to_string()),
+                name: "是，仍然继续".to_string(),
+                description: Some("为本次会话应用完全访问权限".to_string()),
                 actions: accept_actions,
                 dismiss_on_select: true,
                 ..Default::default()
             },
             SelectionItem {
-                name: "Cancel".to_string(),
-                description: Some("Go back without enabling full access".to_string()),
+                name: "取消".to_string(),
+                description: Some("返回且不启用完全访问权限".to_string()),
                 actions: deny_actions,
                 dismiss_on_select: true,
                 ..Default::default()

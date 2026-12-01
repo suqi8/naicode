@@ -58,7 +58,7 @@ pub(crate) async fn authenticate_gateway(
         .await;
         let widget = screen
             .auth_widget_mut()
-            .ok_or_eyre("The gateway login screen is unavailable.")?;
+            .ok_or_eyre("网关登录界面不可用。")?;
         match login {
             Login::Primary
                 if widget
@@ -122,7 +122,7 @@ impl AuthModeWidget {
                     .await?;
                 color_eyre::eyre::ensure!(
                     status.provider_id == provider_id,
-                    "The selected gateway changed during sign-in."
+                    "登录过程中所选网关发生了变化。"
                 );
                 // Startup shows the device code for the selected chat before it requests models.
                 if status.required

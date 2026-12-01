@@ -45,13 +45,13 @@ pub(crate) fn historical_tool_fallback(
             || replay_command_args(command).is_none() =>
         {
             let status_label = match status {
-                CommandExecutionStatus::InProgress => "In progress at last update",
-                CommandExecutionStatus::Completed => "Completed",
-                CommandExecutionStatus::Failed => "Failed",
-                CommandExecutionStatus::Declined => "Declined",
+                CommandExecutionStatus::InProgress => "上次更新时仍在进行",
+                CommandExecutionStatus::Completed => "已完成",
+                CommandExecutionStatus::Failed => "失败",
+                CommandExecutionStatus::Declined => "已拒绝",
             };
             let mut status_line = if *source == CommandExecutionSource::UnifiedExecInteraction {
-                format!("Terminal interaction · {status_label}")
+                format!("终端交互 · {status_label}")
             } else {
                 status_label.to_string()
             };
@@ -60,7 +60,7 @@ pub(crate) fn historical_tool_fallback(
                 CommandExecutionStatus::Completed | CommandExecutionStatus::Failed
             ) && let Some(code) = exit_code
             {
-                status_line.push_str(&format!(" · exit {code}"));
+                status_line.push_str(&format!(" · 退出码 {code}"));
             }
             let mut lines: Vec<Line<'static>> = vec![
                 vec!["$ ".dim(), command.clone().into()].into(),
@@ -85,15 +85,15 @@ pub(crate) fn historical_tool_fallback(
             ..
         } if *status == McpToolCallStatus::InProgress || (result.is_none() && error.is_none()) => {
             let status = match status {
-                McpToolCallStatus::InProgress => "In progress at last update",
-                McpToolCallStatus::Completed => "Completed · result unavailable",
-                McpToolCallStatus::Failed => "Failed · result unavailable",
+                McpToolCallStatus::InProgress => "上次更新时仍在进行",
+                McpToolCallStatus::Completed => "已完成 · 结果不可用",
+                McpToolCallStatus::Failed => "失败 · 结果不可用",
             };
             let server = crate::app_server_approval_conversions::mcp_server_label(
                 server,
                 environment_id.as_deref(),
             );
-            vec![format!("mcp tool: {server}/{tool} · {status}").dim().into()]
+            vec![format!("MCP 工具：{server}/{tool} · {status}").dim().into()]
         }
         ThreadItemPayload::CollabAgentToolCall {
             tool:
@@ -106,12 +106,12 @@ pub(crate) fn historical_tool_fallback(
             ..
         } if *status != CollabAgentToolCallStatus::Completed => {
             let status = match status {
-                CollabAgentToolCallStatus::InProgress => "In progress at last update",
-                CollabAgentToolCallStatus::Failed => "Failed",
-                CollabAgentToolCallStatus::Interrupted => "Interrupted",
-                CollabAgentToolCallStatus::Completed => "Completed",
+                CollabAgentToolCallStatus::InProgress => "上次更新时仍在进行",
+                CollabAgentToolCallStatus::Failed => "失败",
+                CollabAgentToolCallStatus::Interrupted => "已中断",
+                CollabAgentToolCallStatus::Completed => "已完成",
             };
-            vec![format!("agent tool: {tool:?} · {status}").dim().into()]
+            vec![format!("智能体工具：{tool:?} · {status}").dim().into()]
         }
         _ => return None,
     };
@@ -121,7 +121,7 @@ pub(crate) fn historical_tool_fallback(
             status: CommandExecutionStatus::Declined,
             command,
             ..
-        } => cell.with_tool_label(format!("Declined · {command}")),
+        } => cell.with_tool_label(format!("已拒绝 · {command}")),
         ThreadItemPayload::CommandExecution { .. } => cell.with_tool_header(/*count*/ 2),
         _ => cell.with_tool_header(/*count*/ 1),
     })
@@ -238,7 +238,7 @@ impl McpHistory {
                     meta: None,
                 })
             }
-            (None, None) => Err("MCP tool call completed without a result".to_string()),
+            (None, None) => Err("MCP 工具调用已完成，但没有返回结果".to_string()),
         };
         Some(Self {
             id,

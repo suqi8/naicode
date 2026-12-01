@@ -194,12 +194,12 @@ async fn daemon_feature_compatibility_respects_required_and_optional_attachment(
                 continue;
             }
             let reason = match scenario {
-                "explicit enable" => "This session requires api_key_model_discovery to be enabled",
+                "explicit enable" => "本会话要求启用 api_key_model_discovery",
                 "conflicting client" | "old requirements server" | "mixed flags" => {
-                    "This session requires api_key_model_discovery to be disabled"
+                    "本会话要求禁用 api_key_model_discovery"
                 }
-                "missing enabled" => "This session requires zz_missing to be enabled",
-                "unsupported RPC" => "Experimental feature request failed",
+                "missing enabled" => "本会话要求启用 zz_missing",
+                "unsupported RPC" => "实验功能请求失败",
                 _ => unreachable!(),
             };
             let restartable = scenario != "unsupported RPC";
@@ -207,7 +207,7 @@ async fn daemon_feature_compatibility_respects_required_and_optional_attachment(
                 let warning = result?.expect("optional attachment should fall back");
                 assert_eq!(
                     warning,
-                    format!("Running without the shared background server: {reason}.")
+                    format!("未使用共享后台服务器运行：{reason}。")
                 );
             } else {
                 let error = result.unwrap_err();
@@ -225,7 +225,7 @@ async fn daemon_feature_compatibility_respects_required_and_optional_attachment(
                 assert_eq!(
                     error,
                     format!(
-                        "Cannot use the shared background server: {reason}.\n{}",
+                        "无法使用共享后台服务器：{reason}。\n{}",
                         daemon_startup::FAILURE_HINT
                     )
                 );
@@ -316,7 +316,7 @@ async fn daemon_startup_falls_back_only_for_implicit_endpoints() -> color_eyre::
             assert!(result.is_err());
             if scenario == "required daemon" {
                 let message = result.err().unwrap().to_string();
-                assert!(message.contains("rerun the same command with --no-daemon"));
+                assert!(message.contains("加上 --no-daemon 重新运行同一条命令"));
                 assert!(message.contains("failed to connect to remote app server"));
             }
             assert_eq!(target, original_target);
@@ -363,7 +363,8 @@ fn daemon_eligibility_preserves_launch_options_and_explains_exclusions() {
                 &LoaderOverrides::default(),
                 /*workload_identity_selected*/ false,
                 /*exec_server_url*/ None
-            ),
+            )
+            .map(daemon_startup::DaemonExclusion::label),
             expected
         );
     }
@@ -379,26 +380,27 @@ fn daemon_eligibility_preserves_launch_options_and_explains_exclusions() {
             LoaderOverrides::default(),
             false,
             None,
-            "command-line configuration overrides (-c, --enable, --disable, or --search)",
+            "命令行配置覆盖（-c、--enable、--disable 或 --search）",
         ),
-        (&[][..], loader, false, None, "custom configuration loader"),
+        (&[][..], loader, false, None, "自定义配置加载器"),
         (
             &[][..],
             LoaderOverrides::default(),
             true,
             None,
-            "workload identity",
+            "工作负载身份",
         ),
         (
             &[][..],
             LoaderOverrides::default(),
             false,
             Some(std::ffi::OsStr::new("executor")),
-            "executor selection (CODEX_EXEC_SERVER_URL)",
+            "指定执行器（CODEX_EXEC_SERVER_URL）",
         ),
     ] {
         assert_eq!(
-            daemon_startup::exclusion(&cli, kv, &loader, workload, executor),
+            daemon_startup::exclusion(&cli, kv, &loader, workload, executor)
+                .map(daemon_startup::DaemonExclusion::label),
             Some(expected)
         );
     }
@@ -408,14 +410,14 @@ fn daemon_eligibility_preserves_launch_options_and_explains_exclusions() {
 fn daemon_exclusion_warning_snapshot() {
     use crate::history_cell::HistoryCell;
     let cell = crate::history_cell::StartupWarningsCell::new(vec![
-        "Running without the shared background server: --strict-config requires embedded mode."
+        "未使用共享后台服务器运行：--strict-config 需要嵌入模式。"
             .into(),
         format!(
-            "Running without the shared background server: {} requires embedded mode.",
+            "未使用共享后台服务器运行：{} 需要嵌入模式。",
             daemon_startup::WSL_DRVFS_EXCLUSION
         ),
         format!(
-            "Running without the shared background server: {} requires embedded mode.",
+            "未使用共享后台服务器运行：{} 需要嵌入模式。",
             daemon_startup::GATEWAY_SIGN_IN_EXCLUSION
         ),
     ]);

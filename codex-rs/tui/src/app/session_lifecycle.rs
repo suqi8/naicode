@@ -177,7 +177,7 @@ impl App {
 
         if self.agent_navigation.is_empty() {
             self.chat_widget
-                .add_info_message("No agents available yet.".to_string(), /*hint*/ None);
+                .add_info_message("暂无可用的代理。".to_string(), /*hint*/ None);
             return;
         }
 
@@ -215,7 +215,7 @@ impl App {
                 let uuid = thread_id.to_string();
                 SelectionItem {
                     name: if is_pending {
-                        format!("{name} (needs approval)")
+                        format!("{name}（需要审批）")
                     } else {
                         name.clone()
                     },
@@ -235,7 +235,7 @@ impl App {
 
         SelectionViewParams {
             view_id: Some(AGENT_PICKER_VIEW_ID),
-            title: Some("Subagents".to_string()),
+            title: Some("子代理".to_string()),
             subtitle: Some(AgentNavigationState::picker_subtitle()),
             footer_hint: Some(standard_popup_hint_line()),
             items,
@@ -705,7 +705,7 @@ impl App {
             .is_some_and(|side| side.close_request.is_some())
         {
             self.chat_widget.add_info_message(
-                "Side chat is still closing. Try again in a moment.".to_string(),
+                "侧边对话仍在关闭，请稍后再试。".to_string(),
                 /*hint*/ None,
             );
             return Ok(());
@@ -755,7 +755,7 @@ impl App {
                 .await)
         {
             self.add_agents_overview_error(format!(
-                "Agent thread {thread_id} is no longer available."
+                "代理线程 {thread_id} 已不可用。"
             ));
             return Ok(());
         }
@@ -773,7 +773,7 @@ impl App {
                 }
                 Err(err) => {
                     self.add_agents_overview_error(format!(
-                        "Failed to attach to agent thread {thread_id}: {err}"
+                        "无法连接到代理线程 {thread_id}：{err}"
                     ));
                     return Ok(());
                 }
@@ -844,7 +844,7 @@ impl App {
         self.active_thread_id = None;
         let Some((receiver, mut snapshot)) = self.activate_thread_for_replay(thread_id).await
         else {
-            self.add_agents_overview_error(format!("Agent thread {thread_id} is already active."));
+            self.add_agents_overview_error(format!("代理线程 {thread_id} 已处于活动状态。"));
             if let Some(previous_thread_id) = previous_thread_id {
                 self.activate_thread_channel(previous_thread_id).await;
             }
@@ -879,7 +879,7 @@ impl App {
         // after the refresh while the activated thread channel is still retained.
         let Some(channel) = self.thread_event_channels.get(&thread_id) else {
             self.add_agents_overview_error(format!(
-                "Agent thread {thread_id} is no longer available."
+                "代理线程 {thread_id} 已不可用。"
             ));
             return Ok(());
         };
@@ -978,10 +978,10 @@ impl App {
             self.chat_widget.pause_unavailable_thread();
             let message = if attached_replay_only {
                 format!(
-                    "Agent thread {thread_id} could not be resumed live. Replaying saved transcript."
+                    "代理线程 {thread_id} 无法实时恢复，正在回放已保存的记录。"
                 )
             } else {
-                format!("Agent thread {thread_id} is closed. Replaying saved transcript.")
+                format!("代理线程 {thread_id} 已关闭，正在回放已保存的记录。")
             };
             self.chat_widget.add_info_message(message, /*hint*/ None);
         }
@@ -1307,7 +1307,7 @@ impl App {
                         .any(|preset| preset.model == model)
                 {
                     self.chat_widget.add_to_history(history_cell::new_visible_warning_event(format!(
-                        "Your ChatGPT model list doesn't include `{model}`. Check the spelling or use /model to choose another model."
+                        "当前模型列表中没有 `{model}`。请检查拼写，或使用 /model 选择其他模型。"
                     )));
                 }
                 if let Some(notice) = self.pending_server_version_notice.take() {
@@ -1436,7 +1436,7 @@ impl App {
     ) {
         if self.reconnect.offline {
             self.chat_widget.add_error_message(
-                "Reconnect to the app server to create a custom statusline.".into(),
+                "请重新连接 app server 后再创建自定义状态栏。".into(),
             );
             return;
         }
@@ -1454,7 +1454,7 @@ impl App {
             return;
         }
         let cwd = self.chat_widget.config_ref().cwd.to_path_buf();
-        let mut draft = UserMessage::from("Help me build and enable a custom statusline.");
+        let mut draft = UserMessage::from("帮我构建并启用一个自定义状态栏。");
         if let Ok(skills) = app_server
             .skills_list(SkillsListParams {
                 cwds: vec![cwd.clone()],
@@ -1475,7 +1475,7 @@ impl App {
                 })
             {
                 draft.text =
-                    "Use $create-statusline to help me build and enable a custom statusline."
+                    "使用 $create-statusline 帮我构建并启用一个自定义状态栏。"
                         .into();
                 draft.mention_bindings.push(MentionBinding {
                     sigil: '$',
@@ -1574,7 +1574,7 @@ impl App {
             Err(err) => {
                 let _ = app_server.thread_unsubscribe(thread_id).await;
                 self.chat_widget
-                    .add_error_message(format!("Failed to hand off the approved plan: {err:#}"));
+                    .add_error_message(format!("移交已批准的计划失败：{err:#}"));
             }
         }
         tui.frame_requester().schedule_frame();
@@ -1628,7 +1628,7 @@ impl App {
                     started.session.thread_name = Some(name);
                     None
                 }
-                Err(err) => Some(format!("Failed to name the new session: {err}")),
+                Err(err) => Some(format!("为新会话命名失败：{err}")),
             }
         } else {
             None
@@ -1666,7 +1666,7 @@ impl App {
             }
             self.agents_overview.blank_sessions.remove(&thread_id);
             self.chat_widget.add_error_message(format!(
-                "Failed to attach to fresh app-server thread: {err}"
+                "连接到新的 app-server 会话失败：{err}"
             ));
         } else {
             if let Some(err) = name_error {
@@ -1674,7 +1674,7 @@ impl App {
             }
             if let Some(err) = account_error {
                 self.chat_widget.add_error_message(format!(
-                    "Could not load account details for this chat: {err}"
+                    "无法加载此对话的账号信息：{err}"
                 ));
             }
         }
@@ -1735,6 +1735,11 @@ impl App {
         // resume/fork flows pass `None` so they cannot replay old history and then auto-submit a new
         // user turn by accident.
         let new_visit = self.primary_thread_id != Some(started.session.thread_id);
+        // naicode: 欢迎框属于「新建会话」语义：/new 与切换后端新建会话显示，/clear、恢复、分叉不显示。
+        let show_welcome = matches!(
+            presentation,
+            ThreadAttachPresentation::FreshWithDraft | ThreadAttachPresentation::FreshAfterClear
+        );
         if !matches!(
             presentation,
             ThreadAttachPresentation::SessionLineageAfterClear
@@ -1775,10 +1780,11 @@ impl App {
             },
         );
         self.reset_thread_event_state().await;
-        let mut init = self.chatwidget_init_for_forked_or_resumed_thread(
+        let mut init = self.chatwidget_init_for_thread(
             tui,
             self.config.clone(),
             initial_user_message,
+            show_welcome,
         );
         if let Some(account) = account {
             self.apply_session_account(&mut init, account);

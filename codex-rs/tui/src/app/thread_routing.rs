@@ -302,7 +302,7 @@ impl App {
         };
 
         self.chat_widget.add_info_message(
-            format!("Already viewing {}.", target_session.display_label()),
+            format!("已在查看 {}。", target_session.display_label()),
             /*hint*/ None,
         );
         true
@@ -590,7 +590,7 @@ impl App {
                 self.chat_widget.reset_realtime_conversation();
             }
             self.chat_widget
-                .add_error_message("No active thread is available.".to_string());
+                .add_error_message("没有可用的活动线程。".to_string());
             return Ok(());
         };
 
@@ -617,7 +617,7 @@ impl App {
                 self.chat_widget.reset_realtime_conversation();
             }
             self.chat_widget.add_error_message(
-                "This conversation is read-only or unavailable; no operation was sent.".into(),
+                "此会话为只读或不可用，未发送任何操作。".into(),
             );
             return Ok(());
         }
@@ -670,7 +670,7 @@ impl App {
         }
 
         self.chat_widget
-            .add_error_message(format!("Not available in TUI yet for thread {thread_id}."));
+            .add_error_message(format!("线程 {thread_id} 暂不支持在 TUI 中执行此操作。"));
         Ok(())
     }
 
@@ -833,7 +833,7 @@ impl App {
                                 let notification =
                                     ServerNotification::Warning(WarningNotification {
                                         thread_id: Some(thread_id.to_string()),
-                                        message: format!("Failed to interrupt turn: {error}"),
+                                        message: format!("中断对话轮次失败：{error}"),
                                     });
                                 let should_send = {
                                     let mut store = thread_event_store.lock().await;
@@ -880,7 +880,7 @@ impl App {
                 let name = name.to_string();
                 if let Err(error) = app_server.thread_set_name(thread_id, name.clone()).await {
                     self.chat_widget
-                        .add_error_message(format!("Failed to rename thread: {error}"));
+                        .add_error_message(format!("重命名会话失败：{error}"));
                     return Ok(true);
                 }
                 self.chat_widget.display_thread_name(thread_id, name);
@@ -1070,7 +1070,7 @@ impl App {
 
         if let Err(err) = reply.resolve(resolution.result).await {
             self.chat_widget.add_error_message(format!(
-                "Failed to resolve app-server request for thread {thread_id}: {err}"
+                "处理会话 {thread_id} 的 app-server 请求失败：{err}"
             ));
         }
         if ThreadEventStore::op_can_change_pending_replay_state(op) {
@@ -2256,15 +2256,13 @@ impl App {
                 .await?;
             if self.active_thread_id == Some(primary_thread_id) {
                 self.chat_widget.add_info_message(
-                    format!(
-                        "Agent thread {closed_thread_id} closed. Switched back to main thread."
-                    ),
+                    format!("Agent 线程 {closed_thread_id} 已关闭。已切换回主线程。"),
                     /*hint*/ None,
                 );
             } else {
                 self.clear_active_thread().await;
                 self.chat_widget.add_error_message(format!(
-                    "Agent thread {closed_thread_id} closed. Failed to switch back to main thread {primary_thread_id}.",
+                    "Agent 线程 {closed_thread_id} 已关闭。切换回主线程 {primary_thread_id} 失败。",
                 ));
             }
             return Ok(());

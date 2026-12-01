@@ -58,7 +58,7 @@ pub(super) fn parse(
     boolean_settings: &[&str],
 ) -> Result<ParsedCommandArgs, String> {
     let mut words = shlex::split(args)
-        .ok_or_else(|| "Invalid command arguments. Check the quoting.".to_string())?
+        .ok_or_else(|| "命令参数无效，请检查引号。".to_string())?
         .into_iter()
         .peekable();
     let mut parsed = ParsedCommandArgs::default();
@@ -88,10 +88,10 @@ pub(super) fn parse(
                     && existing_value != value
                 {
                     let name = argument.name.trim_start_matches("--");
-                    return Err(format!("Specify only one of --{name} or --no-{name}."));
+                    return Err(format!("--{name} 与 --no-{name} 只能指定其一。"));
                 }
                 return Err(format!(
-                    "Command setting `{}` was provided more than once.",
+                    "命令设置 `{}` 被重复指定。",
                     argument.name
                 ));
             }
@@ -126,7 +126,7 @@ fn parse_named_argument(
             .filter(|value| !value.is_empty())
             .map(str::to_owned)
             .or_else(|| words.next_if(|value| !value.starts_with("--")))
-            .ok_or_else(|| format!("Command setting `{name}` requires a value."))?;
+            .ok_or_else(|| format!("命令设置 `{name}` 需要一个值。"))?;
         return Ok(NamedArgument {
             name: name.to_string(),
             value: NamedArgumentValue::Value(value),
@@ -134,7 +134,7 @@ fn parse_named_argument(
     }
     if switches.contains(&name) {
         if inline_value.is_some() {
-            return Err(format!("Command setting `{name}` does not take a value."));
+            return Err(format!("命令设置 `{name}` 不接受值。"));
         }
         return Ok(NamedArgument {
             name: name.to_string(),
@@ -146,7 +146,7 @@ fn parse_named_argument(
         let negative = format!("--no-{setting}");
         if name == positive || name == negative {
             if inline_value.is_some() {
-                return Err(format!("Command setting `{name}` does not take a value."));
+                return Err(format!("命令设置 `{name}` 不接受值。"));
             }
             return Ok(NamedArgument {
                 name: positive,
@@ -156,7 +156,7 @@ fn parse_named_argument(
             });
         }
     }
-    Err(format!("Unknown command setting `{name}`."))
+    Err(format!("未知的命令设置 `{name}`。"))
 }
 
 #[cfg(test)]

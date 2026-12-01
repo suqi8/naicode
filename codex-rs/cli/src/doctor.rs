@@ -1299,7 +1299,7 @@ fn auth_check(config: &Config) -> DoctorCheck {
                 DoctorCheck::new("auth.credentials", "auth", status, summary).details(details);
             if status == CheckStatus::Fail {
                 check =
-                    check.remediation("Run codex login again or provide a supported auth env var.");
+                    check.remediation("Run naicode login again or provide a supported auth env var.");
             }
             check
         }
@@ -1317,7 +1317,7 @@ fn auth_check(config: &Config) -> DoctorCheck {
             "no Codex credentials were found",
         )
         .details(details)
-        .remediation("Run codex login or provide an API key through a supported auth env var."),
+        .remediation("Run naicode login or provide an API key through a supported auth env var."),
         Err(err) => DoctorCheck::new(
             "auth.credentials",
             "auth",
@@ -1325,7 +1325,7 @@ fn auth_check(config: &Config) -> DoctorCheck {
             "stored credentials could not be read",
         )
         .detail(err.to_string())
-        .remediation("Fix auth storage access or run codex login again."),
+        .remediation("Fix auth storage access or run naicode login again."),
     }
 }
 
@@ -1394,6 +1394,7 @@ fn stored_auth_mode(auth: &codex_login::AuthDotJson) -> &'static str {
         AuthMode::PersonalAccessToken => "personal_access_token",
         AuthMode::BedrockApiKey => "bedrock_api_key",
         AuthMode::BedrockAccessKeys => "bedrock_access_keys",
+        AuthMode::RelayOAuthTokens => "relay_oauth_tokens",
     }
 }
 
@@ -1407,6 +1408,8 @@ fn stored_auth_mode_value(auth: &AuthDotJson) -> AuthMode {
         AuthMode::BedrockApiKey
     } else if auth.bedrock_access_keys.is_some() {
         AuthMode::BedrockAccessKeys
+    } else if auth.relay_oauth.is_some() {
+        AuthMode::RelayOAuthTokens
     } else if auth.openai_api_key.is_some() {
         AuthMode::ApiKey
     } else {
@@ -1499,6 +1502,17 @@ fn stored_auth_issues(
                 }
             }
             None => issues.push("Bedrock access key auth is missing AWS access keys"),
+        },
+        AuthMode::RelayOAuthTokens => match auth.relay_oauth.as_ref() {
+            Some(tokens) => {
+                if tokens.access_token.trim().is_empty() {
+                    issues.push("relay OAuth auth is missing an access token");
+                }
+                if tokens.refresh_token.trim().is_empty() {
+                    issues.push("relay OAuth auth is missing a refresh token");
+                }
+            }
+            None => issues.push("relay OAuth auth is missing token data"),
         },
     }
     issues
@@ -2572,6 +2586,7 @@ fn auth_mode_name(auth: &CodexAuth) -> &'static str {
         AuthMode::PersonalAccessToken => "personal_access_token",
         AuthMode::BedrockApiKey => "bedrock_api_key",
         AuthMode::BedrockAccessKeys => "bedrock_access_keys",
+        AuthMode::RelayOAuthTokens => "relay_oauth_tokens",
     }
 }
 
@@ -2721,9 +2736,12 @@ fn provider_auth_reachability_mode_from_auth(
         return ProviderAuthReachabilityMode::Chatgpt;
     }
     match stored_auth.map(stored_auth_mode_value) {
-        Some(AuthMode::ApiKey | AuthMode::BedrockApiKey | AuthMode::BedrockAccessKeys) => {
-            ProviderAuthReachabilityMode::ApiKey
-        }
+        Some(
+            AuthMode::ApiKey
+            | AuthMode::BedrockApiKey
+            | AuthMode::BedrockAccessKeys
+            | AuthMode::RelayOAuthTokens,
+        ) => ProviderAuthReachabilityMode::ApiKey,
         Some(
             AuthMode::Chatgpt
             | AuthMode::ChatgptAuthTokens
@@ -3805,6 +3823,7 @@ mod tests {
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         };
 
         assert_eq!(
@@ -3825,6 +3844,7 @@ mod tests {
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         };
 
         assert_eq!(
@@ -3847,6 +3867,7 @@ mod tests {
             personal_access_token: Some("at-test".to_string()),
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         };
 
         assert_eq!(stored_auth_mode(&auth), "personal_access_token");
@@ -3871,6 +3892,7 @@ mod tests {
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         };
 
         assert_eq!(

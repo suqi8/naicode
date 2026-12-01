@@ -253,6 +253,28 @@ fn map_api_error_maps_cloudflare_blocked_response_to_user_message() {
 }
 
 #[test]
+fn map_api_error_maps_relay_group_not_allowed_to_user_message() {
+    let err = map_api_error(ApiError::Transport(TransportError::Http {
+        retry_after: None,
+        status: http::StatusCode::FORBIDDEN,
+        url: Some("https://relay.example/v1/responses".to_string()),
+        headers: None,
+        body: Some(
+            r#"{"error":{"code":"group_not_allowed","message":"group vip is disabled","type":"cli_oauth"}}"#
+                .to_string(),
+        ),
+    }));
+
+    let CodexErrorDetails::UnexpectedStatus(err) = err.details() else {
+        panic!("expected CodexErrorDetails::UnexpectedStatus, got {err:?}");
+    };
+    assert_eq!(
+        err.user_message.as_deref(),
+        Some("当前分组已不可用，请用 /model 重新选择分组")
+    );
+}
+
+#[test]
 fn map_api_error_maps_cyber_policy_from_400_body() {
     let body = serde_json::json!({
         "error": {

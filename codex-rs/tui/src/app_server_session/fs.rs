@@ -68,9 +68,7 @@ impl AppServerSession {
             })
             .and_then(|envs| envs.first())
             .and_then(|primary| primary.cwd.to_inferred_path_uri())
-            .ok_or_else(|| {
-                color_eyre::eyre::eyre!("File previews require a workspace on the app-server host")
-            })
+            .ok_or_else(|| color_eyre::eyre::eyre!("文件预览需要 app-server 主机上的工作区"))
     }
 
     pub(crate) async fn read_document(
@@ -86,12 +84,12 @@ impl AppServerSession {
     }
 
     pub(crate) fn preview_text(bytes: Vec<u8>) -> Result<String> {
-        let text = String::from_utf8(bytes).wrap_err("Not a UTF-8 text file")?;
+        let text = String::from_utf8(bytes).wrap_err("不是 UTF-8 文本文件")?;
         color_eyre::eyre::ensure!(
             !text
                 .chars()
                 .any(|ch| ch.is_control() && !matches!(ch, '\t' | '\n' | '\r')),
-            "Not a text file"
+            "不是文本文件"
         );
         Ok(text)
     }
@@ -104,19 +102,19 @@ impl AppServerSession {
     ) -> Result<Vec<u8>> {
         color_eyre::eyre::ensure!(
             resolved_path.infer_path_convention() == Some(PathConvention::Posix),
-            "File previews on Windows hosts are unavailable"
+            "Windows 主机上暂不支持文件预览"
         );
         let workspace = self.preview_workspace(source).await?;
         color_eyre::eyre::ensure!(
             resolve_preview_path(original_path, &workspace)? == *resolved_path,
-            "Workspace changed. Reopen the file to try again."
+            "工作区已变化，请重新打开文件后重试。"
         );
         // fs/readFile follows symlinks. Only a server-side open can enforce no-follow.
         let path = AppServerPath::from_app_server(resolved_path.inferred_native_path_string());
         let bytes = self.file_system().fs_read_file_path(&path).await?;
         color_eyre::eyre::ensure!(
             self.preview_workspace(source).await? == workspace,
-            "Workspace changed. Reopen the file to try again."
+            "工作区已变化，请重新打开文件后重试。"
         );
         Ok(bytes)
     }
@@ -133,7 +131,7 @@ fn resolve_preview_path(path: &AppServerPath, cwd: &PathUri) -> Result<PathUri> 
         .resolve_against(cwd, /*user_home_dir*/ None)?;
     color_eyre::eyre::ensure!(
         !path.to_url().has_host(),
-        "File previews require a path on the app-server host"
+        "文件预览需要 app-server 主机上的路径"
     );
     Ok(path)
 }
@@ -255,9 +253,9 @@ impl AppServerFileSystem {
     ) -> Result<T> {
         let request_id = RequestId::String(format!("tui-fs-{}", Uuid::new_v4()));
         match &self.request_handle {
-            AppServerRequestHandle::Cloud(_) => Err(color_eyre::eyre::eyre!(
-                "{method} is unavailable for this backend"
-            )),
+            AppServerRequestHandle::Cloud(_) => {
+                Err(color_eyre::eyre::eyre!("当前后端不支持 {method}"))
+            }
             AppServerRequestHandle::Remote(handle) => {
                 let response = handle
                     .request_json_rpc(JSONRPCRequest {

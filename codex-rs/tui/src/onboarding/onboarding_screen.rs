@@ -46,6 +46,8 @@ use crate::legacy_core::config::Config;
 use crate::onboarding::auth::AuthModeWidget;
 use crate::onboarding::auth::SignInOption;
 use crate::onboarding::auth::SignInState;
+use crate::onboarding::auth::copyable_login_link;
+use crate::onboarding::auth::prefers_device_code_login;
 use crate::onboarding::bedrock::BedrockState;
 use crate::onboarding::keys;
 use crate::onboarding::trust_directory::TrustDirectorySelection;
@@ -175,10 +177,13 @@ impl OnboardingScreen {
         let show_windows_create_sandbox_hint = false;
         if show_login_screen {
             let highlighted_mode =
-                if auth_config.is_login_method_allowed(ForcedLoginMethod::Chatgpt) {
-                    SignInOption::ChatGpt
-                } else {
+                if !auth_config.is_login_method_allowed(ForcedLoginMethod::Chatgpt) {
                     SignInOption::OtherMethods
+                } else if prefers_device_code_login() {
+                    // naicode：远程/无界面时浏览器回调到不了本机，默认高亮设备码登录。
+                    SignInOption::RelayDeviceCode
+                } else {
+                    SignInOption::ChatGpt
                 };
             if let Some(app_server_request_handle) = app_server_request_handle {
                 steps.push(Step::Auth(AuthModeWidget {
@@ -600,11 +605,11 @@ pub(crate) fn render_gateway_device_prompt(
     super::auth::render_device_code_prompt(
         area,
         buf,
-        "  Sign in to your gateway".into(),
+        "  登录你的网关".into(),
         Some((&prompt.verification_url, &prompt.user_code)),
         [
-            "  1. Open this link in a browser",
-            "  2. Enter this one-time code when prompted",
+            "  1. 在浏览器中打开此链接",
+            "  2. 出现提示时输入此一次性代码",
         ],
         keys::CANCEL[0],
     );
@@ -735,10 +740,8 @@ async fn run_onboarding_screen_inner(
                                 && keys::COPY_LINK.is_pressed(key_event)
                                 && let Some(Step::Auth(widget)) = onboarding_screen.current_steps().last()
                                 && let Ok(state) = widget.sign_in_state.read()
-                                && let SignInState::ChatGptContinueInBrowser(state) = &*state
-                                && !state.auth_url.is_empty()
                             {
-                                Some((state.login_id.clone(), Arc::<str>::from(state.auth_url.as_str())))
+                                copyable_login_link(&state)
                             } else {
                                 None
                             };
@@ -747,12 +750,12 @@ async fn run_onboarding_screen_inner(
                                 let message = match result {
                                     Ok(CopyStatus::Pending(id)) => {
                                         pending_copy = Some((id, login_id));
-                                        "Copying link…".to_string()
+                                        "正在复制链接…".to_string()
                                     }
-                                    Ok(CopyStatus::Busy) => "Clipboard busy; try again".to_string(),
-                                    Ok(CopyStatus::Confirmed) => "Copied link to clipboard".to_string(),
-                                    Ok(CopyStatus::Unconfirmed) => "Copy requested; check your clipboard".to_string(),
-                                    Err(error) => format!("Could not copy link: {error}"),
+                                    Ok(CopyStatus::Busy) => "剪贴板正忙，请重试".to_string(),
+                                    Ok(CopyStatus::Confirmed) => "已将链接复制到剪贴板".to_string(),
+                                    Ok(CopyStatus::Unconfirmed) => "已发出复制请求，请检查剪贴板".to_string(),
+                                    Err(error) => format!("无法复制链接：{error}"),
                                 };
                                 if let Some(Step::Auth(widget)) = onboarding_screen.current_steps_mut().into_iter().last() {
                                     *widget.error.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(message);
@@ -783,14 +786,14 @@ async fn run_onboarding_screen_inner(
                             {
                                 if let Some(Step::Auth(widget)) = onboarding_screen.current_steps_mut().into_iter().last()
                                     && widget.sign_in_state.read().is_ok_and(|state| {
-                                        matches!(&*state, SignInState::ChatGptContinueInBrowser(state) if state.login_id == *login_id)
+                                        copyable_login_link(&state).is_some_and(|(current, _)| current == *login_id)
                                     })
                                 {
                                     let message = match result {
-                                        Ok(CopyStatus::Confirmed) => "Copied link to clipboard".to_string(),
-                                        Ok(CopyStatus::Unconfirmed) => "Copy requested; check your clipboard".to_string(),
-                                        Ok(CopyStatus::Busy | CopyStatus::Pending(_)) => "Clipboard busy; try again".to_string(),
-                                        Err(error) => format!("Could not copy link: {error}"),
+                                        Ok(CopyStatus::Confirmed) => "已将链接复制到剪贴板".to_string(),
+                                        Ok(CopyStatus::Unconfirmed) => "已发出复制请求，请检查剪贴板".to_string(),
+                                        Ok(CopyStatus::Busy | CopyStatus::Pending(_)) => "剪贴板正忙，请重试".to_string(),
+                                        Err(error) => format!("无法复制链接：{error}"),
                                     };
                                     *widget.error.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(message);
                                 }
@@ -966,12 +969,12 @@ async fn persist_selected_trust(
                 })
                 .await
                 .map(|_| ())
-                .wrap_err("config/batchWrite failed while persisting remote project trust")
+                .wrap_err("保存远程项目信任设置时 config/batchWrite 失败")
         }
         (Some(request_handle), None) => write_trusted_project(request_handle, &trust_target)
             .await
             .map(|_| ()),
-        (None, _) => Err(color_eyre::eyre::eyre!("app server unavailable")),
+        (None, _) => Err(color_eyre::eyre::eyre!("应用服务器不可用")),
     };
 
     match result {
@@ -985,7 +988,7 @@ async fn persist_selected_trust(
             if let Step::TrustDirectory(widget) = &mut onboarding_screen.steps[trust_step_index] {
                 widget.selection = None;
                 widget.error = Some(format!(
-                    "Failed to set trust for {}: {error}",
+                    "为 {} 设置信任失败：{error}",
                     trust_target.display()
                 ));
             }
@@ -1193,7 +1196,7 @@ mod tests {
             widget
                 .error
                 .as_deref()
-                .is_some_and(|error| error.contains("app server unavailable"))
+                .is_some_and(|error| error.contains("应用服务器不可用"))
         );
     }
 }

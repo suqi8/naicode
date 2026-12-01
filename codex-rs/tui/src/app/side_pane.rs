@@ -32,7 +32,7 @@ use ratatui::widgets::StatefulWidgetRef;
 use std::time::Duration;
 
 pub(super) const GAP: u16 = 1;
-pub(super) const RESIZE_HINT: &str = "Resize · ←/h →/l · Shift+←/→ 10 cols · Enter/Esc done";
+pub(super) const RESIZE_HINT: &str = "调整大小 · ←/h →/l · Shift+←/→ 10 列 · Enter/Esc 完成";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct ResizeTarget {
@@ -362,7 +362,7 @@ impl App {
                     .await
         {
             self.chat_widget
-                .add_error_message(format!("Could not save sidebar width: {err}"));
+                .add_error_message(format!("无法保存侧边栏宽度：{err}"));
             return false;
         }
         self.local_settings.tui.sidebar_width_percent = Some(percent);

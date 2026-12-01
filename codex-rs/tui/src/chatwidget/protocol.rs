@@ -62,18 +62,19 @@ impl ChatWidget {
             ServerNotification::McpServerOauthLoginCompleted(notification) => {
                 if notification.success {
                     self.add_info_message(
-                        format!("Signed in to {}.", notification.name),
+                        format!("已登录 {}。", notification.name),
                         /*hint*/ None,
                     );
                 } else {
                     self.add_error_message(
                         notification
                             .error
-                            .unwrap_or_else(|| "MCP sign-in failed.".to_string()),
+                            .unwrap_or_else(|| "MCP 登录失败。".to_string()),
                     );
                 }
             }
             ServerNotification::ThreadTokenUsageUpdated(notification) => {
+                self.token_info_turn_id = Some(notification.turn_id.clone());
                 self.set_token_info(Some(token_usage_info_from_app_server(
                     notification.token_usage,
                 )));
@@ -123,6 +124,7 @@ impl ChatWidget {
                     );
                 }
                 self.turn_lifecycle.last_turn_id = Some(notification.turn.id);
+                self.token_info_turn_id = None;
                 self.last_non_retry_error = None;
                 if !matches!(replay_kind, Some(ReplayKind::ResumeInitialMessages)) {
                     self.warning_display_state.startup_complete = true;
@@ -246,7 +248,7 @@ impl ChatWidget {
                                 && let Some(attempt) =
                                     error.message.strip_prefix("Reconnecting... ")
                             {
-                                format!("Server is busy, reconnecting {attempt}")
+                                format!("服务器繁忙，正在重新连接 {attempt}")
                             } else {
                                 error.message
                             };
@@ -323,8 +325,7 @@ impl ChatWidget {
             ServerNotification::StrictReviewRequired(_) => {
                 self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
                     history_cell::new_warning_event(
-                        "This request requires additional safety checks, some tool calls might take extra time"
-                            .to_string(),
+                        "此请求需要额外的安全检查，部分工具调用可能会耗费更多时间".to_string(),
                     ),
                 )));
                 self.request_redraw();
@@ -467,6 +468,55 @@ impl ChatWidget {
         self.thread_usage.replaying_turn_completion = was_replaying_turn_completion;
     }
 
+    fn turn_usage_summary_line(&self, turn_id: &str) -> Option<Line<'static>> {
+        if self.token_info_turn_id.as_deref() != Some(turn_id) {
+            return None;
+        }
+        let usage = &self.token_info.as_ref()?.last_token_usage;
+        if usage.is_zero() {
+            return None;
+        }
+
+        let balance = self
+            .rate_limit_snapshots_by_limit_id
+            .get("codex")
+            .or_else(|| self.rate_limit_snapshots_by_limit_id.values().next())
+            .and_then(|snapshot| snapshot.credits.as_ref())
+            .and_then(|credits| {
+                if credits.unlimited {
+                    Some("不限额".to_string())
+                } else {
+                    credits.balance.clone()
+                }
+            });
+
+        let mut text = format!(
+            "  本轮 {} tokens · 入 {}",
+            format_tokens_compact(usage.total_tokens),
+            format_tokens_compact(usage.input_tokens),
+        );
+        if usage.cached_input_tokens > 0 {
+            text.push_str(&format!(
+                "（缓存 {}）",
+                format_tokens_compact(usage.cached_input_tokens)
+            ));
+        }
+        text.push_str(&format!(
+            " · 出 {}",
+            format_tokens_compact(usage.output_tokens)
+        ));
+        if usage.reasoning_output_tokens > 0 {
+            text.push_str(&format!(
+                " · 推理 {}",
+                format_tokens_compact(usage.reasoning_output_tokens)
+            ));
+        }
+        if let Some(balance) = balance {
+            text.push_str(&format!(" · 余额 {balance}"));
+        }
+        Some(Line::from(text.dim()))
+    }
+
     pub(super) fn handle_turn_completed_notification(
         &mut self,
         notification: TurnCompletedNotification,
@@ -525,6 +575,12 @@ impl ChatWidget {
                     completion,
                     replay_kind.is_some(),
                 );
+                if replay_kind.is_none()
+                    && let Some(line) = self.turn_usage_summary_line(&notification.turn.id)
+                {
+                    self.add_plain_history_lines(vec![line]);
+                }
+                self.token_info_turn_id = None;
             }
             TurnStatus::Interrupted => {
                 if replay_kind.is_none() {

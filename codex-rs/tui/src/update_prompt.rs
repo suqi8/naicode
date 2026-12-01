@@ -39,7 +39,7 @@ use ratatui::widgets::Wrap;
 #[cfg(not(debug_assertions))]
 use tokio_stream::StreamExt;
 
-const RELEASE_NOTES_URL: &str = "https://github.com/openai/codex/releases/latest";
+const RELEASE_NOTES_URL: &str = "https://github.com/suqi8/naicode/releases/latest";
 
 #[cfg(not(debug_assertions))]
 pub(crate) enum UpdatePromptOutcome {
@@ -211,7 +211,7 @@ impl WidgetRef for &UpdatePromptScreen {
         column.push(
             /*flex*/ 0,
             Paragraph::new(Line::from(vec![
-                "Update available".bold(),
+                "有可用更新".bold(),
                 " · ".dim(),
                 format!(
                     "{current} → {latest}",
@@ -226,7 +226,7 @@ impl WidgetRef for &UpdatePromptScreen {
         column.push(
             /*flex*/ 1,
             Paragraph::new(Line::from(vec![
-                "Release notes: ".dim(),
+                "发行说明：".dim(),
                 RELEASE_NOTES_URL.dim().underlined(),
             ]))
             .wrap(Wrap { trim: false })
@@ -241,9 +241,9 @@ impl WidgetRef for &UpdatePromptScreen {
             /*flex*/ 1,
             picker_option_list(
                 vec![
-                    format!("Update now (runs `{update_command}`)"),
-                    "Skip".to_string(),
-                    "Skip until next version".to_string(),
+                    format!("立即更新（运行 `{update_command}`）"),
+                    "跳过".to_string(),
+                    "在下个版本前不再提醒".to_string(),
                 ],
                 selected_index,
             ),
@@ -252,9 +252,9 @@ impl WidgetRef for &UpdatePromptScreen {
             /*flex*/ 0,
             Paragraph::new(Line::from(vec![
                 key_hint::plain(KeyCode::Enter).into(),
-                " continue · ".dim(),
+                " 继续 · ".dim(),
                 key_hint::plain(KeyCode::Esc).into(),
-                " skip".dim(),
+                " 跳过".dim(),
             ]))
             .wrap(Wrap { trim: false })
             .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
@@ -356,9 +356,9 @@ mod tests {
             .draw(|frame| frame.render_widget_ref(&screen, frame.area()))
             .expect("render resized update picker");
         let rendered = terminal.backend().to_string();
-        assert!(rendered.contains("› 3. Skip until next version"));
+        assert!(rendered.contains("› 3. 在下个版本前不再提醒"));
         let words = rendered.split_whitespace().collect::<Vec<_>>().join(" ");
-        assert!(words.contains("enter continue · esc skip"));
+        assert!(words.contains("enter 继续 · esc 跳过"));
         assert_eq!(screen.selection(), None);
         insta::assert_snapshot!(format!("update_picker_selected_{width}x{height}"), rendered);
         screen.handle_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));

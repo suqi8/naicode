@@ -265,7 +265,7 @@ impl ChatWidget {
         if self.realtime_conversation.phase == RealtimeConversationPhase::Stopping {
             self.realtime_conversation.startup_retry = StartupRetry::Used;
             self.add_info_message(
-                "Voice conversation is still stopping.".to_string(),
+                "语音对话仍在停止中。".to_string(),
                 /*hint*/ None,
             );
             return;
@@ -283,7 +283,7 @@ impl ChatWidget {
 
         if self.side_conversation_active() {
             self.add_error_message(
-                "Voice mode is unavailable in side conversations. Return to the main thread first."
+                "侧边会话中无法使用语音模式，请先返回主会话。"
                     .to_string(),
             );
             return;
@@ -296,14 +296,14 @@ impl ChatWidget {
 
         if !RealtimeWebrtcSession::is_supported() {
             self.add_error_message(
-                "Voice requires macOS, an MSVC-based Windows build, or a glibc-based Linux build."
+                "语音功能需要 macOS、基于 MSVC 的 Windows 版本或基于 glibc 的 Linux 版本。"
                     .to_string(),
             );
             return;
         }
 
         let Some(thread_id) = self.thread_id() else {
-            self.add_error_message("Start a conversation before using voice mode.".to_string());
+            self.add_error_message("请先开始会话，再使用语音模式。".to_string());
             return;
         };
 
@@ -421,7 +421,7 @@ impl ChatWidget {
             Ok(offer) => offer,
             Err(error) => {
                 self.on_realtime_error(
-                    format!("Failed to start voice mode: {}", error.message),
+                    format!("启动语音模式失败：{}", error.message),
                     error.cause.into(),
                 );
                 return;
@@ -434,10 +434,10 @@ impl ChatWidget {
             offer.handle.close();
             let (message, cause) = match failure {
                 Some((cause, error)) => {
-                    (format!("Voice conversation failed: {error}"), cause.into())
+                    (format!("语音对话失败：{error}"), cause.into())
                 }
                 None => (
-                    format!("Failed to restore microphone mute: {error}"),
+                    format!("恢复麦克风静音失败：{error}"),
                     RealtimeFailureCause::AudioControls,
                 ),
             };
@@ -537,7 +537,7 @@ impl ChatWidget {
                     self.reset_realtime_conversation();
                 } else {
                     self.add_info_message(
-                        "Voice connection timed out. Retrying once after cleanup.".into(),
+                        "语音连接超时，清理后将重试一次。".into(),
                         /*hint*/ None,
                     );
                 }
@@ -550,11 +550,11 @@ impl ChatWidget {
                 .and_then(RealtimeWebrtcSessionHandle::take_error);
             let (message, cause) = match stored_error {
                 Some((cause, message)) => (
-                    format!("Voice conversation failed: {message}"),
+                    format!("语音对话失败：{message}"),
                     cause.into(),
                 ),
                 None => (
-                    format!("Failed to connect voice mode: {error}"),
+                    format!("连接语音模式失败：{error}"),
                     error.into(),
                 ),
             };
@@ -606,8 +606,8 @@ impl ChatWidget {
         self.frame_requester
             .schedule_frame_in(MICROPHONE_METER_INTERVAL);
         self.add_info_message(
-            "Voice conversation started.".to_string(),
-            Some("Use /voice mute to mute or /voice to stop.".to_string()),
+            "语音对话已开始。".to_string(),
+            Some("使用 /voice mute 静音，或 /voice 停止。".to_string()),
         );
     }
 
@@ -1090,7 +1090,7 @@ impl ChatWidget {
         }) {
             self.restore_undelivered_realtime_speech(delivery_id);
             self.on_realtime_error(
-                "Failed to deliver the voice response.".to_string(),
+                "语音回复发送失败。".to_string(),
                 RealtimeFailureCause::SpeechDelivery,
             );
         } else {
@@ -1813,7 +1813,7 @@ impl ChatWidget {
             self.realtime_conversation.microphone_muted = muted;
             if retry_after_early_close {
                 self.add_info_message(
-                    "Voice connection closed during startup. Retrying once.".into(),
+                    "语音连接在启动期间关闭，将重试一次。".into(),
                     /*hint*/ None,
                 );
             }
@@ -1824,7 +1824,7 @@ impl ChatWidget {
             && reason != "error"
             && !(failed && reason == "requested")
         {
-            let message = format!("Voice conversation ended: {reason}");
+            let message = format!("语音对话已结束：{reason}");
             if self.app_event_tx.voice_only.load(Ordering::Relaxed) && reason != "requested" {
                 self.add_realtime_error(message);
             } else {

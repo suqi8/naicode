@@ -19,14 +19,14 @@ impl App {
             Ok(()) => {
                 self.local_settings.tui.fullscreen_transcript = enabled;
                 self.chat_widget.local_settings.tui.fullscreen_transcript = enabled;
-                let mode = if enabled { "Fullscreen" } else { "Scrollback" };
+                let mode = if enabled { "全屏" } else { "终端滚动" };
                 self.chat_widget.add_info_message(
-                    format!("Saved TUI mode: {mode}. Restart Codex to apply; launch overrides still apply."),
+                    format!("已保存 TUI 模式：{mode}。重启 NaiCode 后生效；启动参数中的覆盖设置仍然优先。"),
                     /*hint*/ None,
                 );
             }
             Err(error) => self.chat_widget.add_error_message(format!(
-                "Failed to save TUI mode: {}",
+                "保存 TUI 模式失败：{}",
                 format_config_error(&error),
             )),
         }

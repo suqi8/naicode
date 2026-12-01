@@ -117,34 +117,31 @@ pub struct ResponseIncompleteError {
 #[strum_discriminants(serde(rename_all = "snake_case"))]
 #[strum_discriminants(doc = "The payload-free semantic category used for analytics.")]
 pub enum CodexErrorDetails {
-    #[error("turn aborted. Something went wrong? Hit `/feedback` to report the issue.")]
+    #[error("本次对话已中止，请尝试重新发送")]
     TurnAborted,
 
-    #[error("budget reached")]
+    #[error("预算已耗尽")]
     SessionBudgetExceeded,
 
     /// Returned by ResponsesClient when the SSE stream disconnects or errors out **after** the HTTP
     /// handshake has succeeded but **before** it finished emitting `response.completed`.
     ///
     /// The Session loop treats this as a transient error and will automatically retry the turn.
-    #[error("stream disconnected before completion: {0}")]
+    #[error("流式请求中断：{0}")]
     Stream(String),
     /// The peer's WebSocket message size limit requires sending this request over HTTP.
     #[error("websocket request exceeds the peer's message size limit")]
     WebsocketMessageTooLarge,
     /// A response stopped by the content filter. Sampling retries need developer guidance.
-    #[error(
-        "stream disconnected before completion: Incomplete response returned, reason: content_filter"
-    )]
+    #[error("流式请求中断：响应不完整，原因：content_filter")]
     ContentFilter,
     #[error(transparent)]
     ResponseIncomplete(Box<ResponseIncompleteError>),
     /// A retryable upstream rate limit received inside the response stream.
-    #[error("rate limit exceeded: {0}")]
+    #[error("请求频率超限：{0}")]
     RateLimitExceeded(String),
-    // The iOS input-limit classifier matches this message's ASCII prefix.
     #[error(
-        "Codex ran out of room in the model's context window. Start a new thread or clear earlier history before retrying."
+        "上下文窗口已满，请开启新对话或清除部分历史记录后重试"
     )]
     ContextWindowExceeded,
     #[error("no thread with id: {0}")]
@@ -156,7 +153,7 @@ pub enum CodexErrorDetails {
     /// Returned by run_command_stream when the spawned child process timed out (10s).
     #[error("timeout waiting for child process to exit")]
     Timeout,
-    #[error("request timed out")]
+    #[error("请求超时")]
     RequestTimeout,
     /// Returned by run_command_stream when the child could not be spawned (its stdout/stderr pipes
     /// could not be captured). Analogous to the previous `CodexError::Spawn` variant.
@@ -164,7 +161,7 @@ pub enum CodexErrorDetails {
     Spawn,
     /// Returned by run_command_stream when the user pressed Ctrl-C (SIGINT). Session uses this to
     /// surface a polite FunctionCallOutput back to the model instead of crashing the CLI.
-    #[error("interrupted (Ctrl-C). Something went wrong? Hit `/feedback` to report the issue.")]
+    #[error("已被 Ctrl-C 中断")]
     Interrupted,
     /// The account cannot use Codex in the selected workspace.
     #[error("{0}")]
@@ -208,12 +205,12 @@ pub enum CodexErrorDetails {
     InvalidImageRequest(),
     #[error("{0}")]
     UsageLimitReached(UsageLimitReachedError),
-    #[error("Selected model is at capacity. Please try a different model.")]
+    #[error("所选模型已满负载，请换一个模型重试")]
     ServerOverloaded,
     /// Policy-restricted capacity follows the same retry advice as ordinary overloads.
-    #[error("Policy-restricted capacity is unavailable. Please try again later.")]
+    #[error("受策略限制的算力暂不可用，请稍后重试")]
     PolicyCapacityUnavailable,
-    #[error("Flex capacity unavailable.")]
+    #[error("Flex 算力暂不可用")]
     FlexUnavailable,
     #[error("{message}")]
     CyberPolicy { message: String },
@@ -228,19 +225,19 @@ pub enum CodexErrorDetails {
     ResponseStreamFailed(ResponseStreamFailed),
     #[error("{0}")]
     ConnectionFailed(ConnectionFailedError),
-    #[error("Quota exceeded. Check your plan and billing details.")]
+    #[error("额度已用尽，请检查套餐和账单信息")]
     QuotaExceeded,
-    #[error("Your API {} has reached its spend limit.", match .0 {
+    #[error("API {} 已达到消费上限", match .0 {
         SpendLimitScope::ApiKey => "key",
-        SpendLimitScope::Project => "project",
-        SpendLimitScope::Organization => "organization",
+        SpendLimitScope::Project => "项目",
+        SpendLimitScope::Organization => "组织",
     })]
     APISpendLimitExceeded(SpendLimitScope),
     #[error(
         "To use Codex with your ChatGPT plan, upgrade to Plus: https://chatgpt.com/explore/plus."
     )]
     UsageNotIncluded,
-    #[error("We’re currently experiencing high demand, which may cause temporary errors.")]
+    #[error("服务端当前负载较高，可能出现临时错误")]
     InternalServerError,
     /// Retry limit exceeded.
     #[error("{0}")]

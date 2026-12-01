@@ -372,7 +372,9 @@ fn actor_authorization(
         CodexAuth::Headers(_)
         | CodexAuth::AgentIdentity(_)
         | CodexAuth::BedrockApiKey(_)
-        | CodexAuth::BedrockAccessKeys(_) => return Err(RuntimeAuthError::Unsupported),
+        | CodexAuth::BedrockAccessKeys(_)
+        // 中转站 OAuth 凭据不是 OpenAI 平台凭据，不能注册 runtime。
+        | CodexAuth::RelayOAuth(_) => return Err(RuntimeAuthError::Unsupported),
     })
 }
 

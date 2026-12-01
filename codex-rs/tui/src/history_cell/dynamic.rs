@@ -82,7 +82,7 @@ impl DynamicToolCallCell {
         data.interrupted = true;
         data.output
             .get_or_insert_with(Vec::new)
-            .push("Interrupted before this tool returned a result.".to_owned());
+            .push("工具返回结果前已中断。".to_owned());
     }
 }
 
@@ -119,10 +119,10 @@ impl DynamicToolCallData {
                         .map(|item| match item {
                             DynamicToolCallOutputContentItem::InputText { text } => text,
                             DynamicToolCallOutputContentItem::InputImage { .. } => {
-                                "<image content>".to_owned()
+                                "<图片内容>".to_owned()
                             }
                             DynamicToolCallOutputContentItem::InputAudio { .. } => {
-                                "<audio content>".to_owned()
+                                "<音频内容>".to_owned()
                             }
                         })
                         .collect()
@@ -138,12 +138,12 @@ impl DynamicToolCallData {
 
     fn header(&self) -> Line<'static> {
         let (marker, verb) = if self.interrupted {
-            ("•".red().bold(), "Interrupted")
+            ("•".red().bold(), "已中断")
         } else {
             match self.status {
-                DynamicToolCallStatus::InProgress => ("•".dim(), "Calling"),
-                DynamicToolCallStatus::Completed => ("•".green(), "Called"),
-                DynamicToolCallStatus::Failed => ("•".red().bold(), "Failed"),
+                DynamicToolCallStatus::InProgress => ("•".dim(), "正在调用"),
+                DynamicToolCallStatus::Completed => ("•".green(), "已调用"),
+                DynamicToolCallStatus::Failed => ("•".red().bold(), "调用失败"),
             }
         };
         let mut line = Line::from(vec![
@@ -161,13 +161,13 @@ impl DynamicToolCallData {
 
     fn output_lines(&self) -> Vec<Line<'static>> {
         match &self.output {
-            Some(output) if output.is_empty() => vec![Line::from("(no output)".dim())],
+            Some(output) if output.is_empty() => vec![Line::from("（无输出）".dim())],
             Some(output) => output
                 .iter()
                 .flat_map(|text| raw_lines_from_source(text))
                 .collect(),
             None if self.is_active() => Vec::new(),
-            None => vec![Line::from("(output unavailable)".dim())],
+            None => vec![Line::from("（输出不可用）".dim())],
         }
     }
 }
@@ -226,7 +226,7 @@ impl HistoryCell for DynamicToolCallCell {
         };
         if skip > 0 {
             lines.push(clipped_line(
-                format!("  … {skip} earlier lines hidden").dim().into(),
+                format!("  … 已隐藏前 {skip} 行").dim().into(),
                 width,
             ));
         }
@@ -248,7 +248,7 @@ impl HistoryCell for DynamicToolCallCell {
         let mut lines = vec![data.header().into()];
         let args = serde_json::to_string_pretty(&data.arguments)
             .unwrap_or_else(|_| data.arguments.to_string());
-        let details = raw_lines_from_source(&format!("Arguments: {args}"))
+        let details = raw_lines_from_source(&format!("参数：{args}"))
             .into_iter()
             .chain(data.output_lines())
             .collect();
@@ -267,10 +267,7 @@ impl HistoryCell for DynamicToolCallCell {
             .read()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut lines = vec![data.header()];
-        lines.extend(raw_lines_from_source(&format!(
-            "Arguments: {}",
-            data.arguments
-        )));
+        lines.extend(raw_lines_from_source(&format!("参数：{}", data.arguments)));
         lines.extend(data.output_lines());
         super::plain_lines(lines)
     }

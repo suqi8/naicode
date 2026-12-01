@@ -44,9 +44,9 @@ pub(crate) fn fetch(
                         },
                     )
                     .await
-                    .map_err(|_| "Experimental feature request failed".to_string())?;
+                    .map_err(|_| "实验功能请求失败".to_string())?;
                 if response.data.len() > 100 {
-                    return Err("Experimental feature page exceeds requested limit".to_string());
+                    return Err("实验功能列表单页超出请求上限".to_string());
                 }
                 features.extend(
                     response
@@ -59,15 +59,15 @@ pub(crate) fn fetch(
                     return Ok(features);
                 };
                 if !cursors.insert(next.clone()) {
-                    return Err("Experimental feature pagination repeated a cursor".to_string());
+                    return Err("实验功能分页出现重复游标".to_string());
                 }
             }
-            Err("Experimental feature discovery exceeded 10 pages".to_string())
+            Err("实验功能列表超过 10 页".to_string())
         };
         tokio::select! {
             _ = response_tx.closed() => {},
             result = tokio::time::timeout(Duration::from_secs(/*secs*/ 5), discovery) => {
-                let result = result.unwrap_or_else(|_| Err("Experimental feature discovery timed out".to_string()));
+                let result = result.unwrap_or_else(|_| Err("获取实验功能列表超时".to_string()));
                 let _ = response_tx.send(result);
             }
         }
@@ -95,7 +95,7 @@ pub(crate) async fn write(
     );
     let features = rx
         .await
-        .map_err(|_| "Feature discovery was interrupted")??;
+        .map_err(|_| "获取功能列表被中断")??;
     let edits = updates
         .iter()
         .map(|(name, enabled)| {
@@ -103,7 +103,7 @@ pub(crate) async fn write(
                 .iter()
                 .find(|feature| feature.name == *name)
                 .ok_or_else(|| {
-                    format!("The server did not advertise experimental feature `{name}`")
+                    format!("服务器未提供实验功能 `{name}`")
                 })?;
             // Quote the server's key as a single TOML path segment.
             let key = format!("features.{}", serde_json::json!(name));
@@ -129,8 +129,8 @@ pub(crate) async fn write(
                 reload_user_config: true,
             },
         })).await
-        .map_err(|_| "Saving experimental features timed out; the write may still finish. Reopen /experimental to check.")?
-        .map_err(|_| "Failed to save experimental features. Reopen /experimental to check configured values before retrying.")?;
+        .map_err(|_| "保存实验功能超时，写入可能仍会完成。请重新打开 /experimental 查看。")?
+        .map_err(|_| "保存实验功能失败。请重新打开 /experimental 确认当前配置后再重试。")?;
     let (tx, rx) = oneshot::channel();
     fetch(
         request_handle,
@@ -140,9 +140,9 @@ pub(crate) async fn write(
     );
     let features = rx
         .await
-        .map_err(|_| "Features were saved, but readback was interrupted")?
+        .map_err(|_| "功能已保存，但读回配置时被中断")?
         .map_err(|error| {
-            format!("Features were saved, but configured values could not be refreshed: {error}")
+            format!("功能已保存，但无法刷新当前配置值：{error}")
         })?;
     let overridden = response.status == WriteStatus::OkOverridden
         || updates.iter().any(|(name, enabled)| {
@@ -152,7 +152,7 @@ pub(crate) async fn write(
         });
     Ok(FeatureWriteResult {
         features,
-        warning: overridden.then(|| "Changes were saved, but the configured values differ from your selections. A higher-priority setting may override them.".to_string()),
+        warning: overridden.then(|| "更改已保存，但当前配置值与你的选择不一致，可能被更高优先级的设置覆盖。".to_string()),
     })
 }
 

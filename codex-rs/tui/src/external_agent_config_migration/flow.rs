@@ -17,7 +17,7 @@ use super::source::ExternalAgentConfigMigrationSource;
 use super::source::run_external_agent_config_source_prompt;
 
 pub(crate) const EXTERNAL_AGENT_CONFIG_MIGRATION_NO_ITEMS_MESSAGE: &str =
-    "No compatible setup was found to import.";
+    "未找到可导入的兼容配置。";
 
 pub(crate) enum ExternalAgentConfigMigrationFlowOutcome {
     Started(Vec<Line<'static>>),
@@ -70,7 +70,7 @@ impl ExternalAgentConfigDetection {
             ExternalAgentConfigDetectionOutcome::NoItems
         } else {
             ExternalAgentConfigDetectionOutcome::Failed(format!(
-                "Could not check for importable setup: {}",
+                "无法检查可导入的配置：{}",
                 self.errors.join("; ")
             ))
         }
@@ -145,12 +145,12 @@ fn external_agent_config_migration_started_lines(
     let mut lines = vec![
         vec![
             "• ".dim(),
-            "Import started.".cyan(),
-            " You can keep working while it finishes.".into(),
+            "导入已开始。".cyan(),
+            " 导入过程中你可以继续操作。".into(),
         ]
         .into(),
-        vec!["  ".into(), "Imported setup will apply to new chats.".dim()].into(),
-        vec!["  ".into(), "Importing:".cyan().bold()].into(),
+        vec!["  ".into(), "导入的配置将应用于新的对话。".dim()].into(),
+        vec!["  ".into(), "正在导入：".cyan().bold()].into(),
     ];
     lines.extend(
         import_summaries
@@ -167,7 +167,7 @@ fn external_agent_config_migration_started_lines(
                     let mut name_summary = shown_names.join(", ");
                     if names.len() > shown_names.len() {
                         name_summary
-                            .push_str(&format!(", +{} more", names.len() - shown_names.len()));
+                            .push_str(&format!("，另有 {} 项", names.len() - shown_names.len()));
                     }
                     line.extend([" — ".dim(), name_summary.into()]);
                 }
@@ -194,25 +194,25 @@ pub(crate) fn external_agent_config_migration_finished_lines(
         .map(|type_result| type_result.failures.len())
         .sum::<usize>();
     let failed_count = if failed_count == 0 {
-        format!("{failed_count} failed").green()
+        format!("{failed_count} 项失败").green()
     } else {
-        format!("{failed_count} failed").red()
+        format!("{failed_count} 项失败").red()
     };
     let mut lines = vec![
         vec![
             "• ".dim(),
-            "Import finished: ".into(),
-            format!("{imported_count} imported").green(),
-            ", ".into(),
+            "导入完成：".into(),
+            format!("{imported_count} 项已导入").green(),
+            "，".into(),
             failed_count,
-            ".".into(),
+            "。".into(),
         ]
         .into(),
     ];
     if !notification.item_type_results.is_empty() {
-        lines.push(vec!["  ".into(), "Results by type:".cyan().bold()].into());
+        lines.push(vec!["  ".into(), "按类型统计的结果：".cyan().bold()].into());
         lines.extend(notification.item_type_results.iter().map(|type_result| {
-            let failed_count = format!("{} failed", type_result.failures.len());
+            let failed_count = format!("{} 项失败", type_result.failures.len());
             let failed_count = if type_result.failures.is_empty() {
                 failed_count.green()
             } else {
@@ -221,9 +221,9 @@ pub(crate) fn external_agent_config_migration_finished_lines(
             vec![
                 "    ".into(),
                 external_agent_config_migration_type_label(type_result.item_type).cyan(),
-                ": ".into(),
-                format!("{} imported", type_result.successes.len()).green(),
-                ", ".into(),
+                "：".into(),
+                format!("{} 项已导入", type_result.successes.len()).green(),
+                "，".into(),
                 failed_count,
             ]
             .into()
@@ -232,7 +232,7 @@ pub(crate) fn external_agent_config_migration_finished_lines(
     lines.push(
         vec![
             "  ".into(),
-            "Run /import again to check for additional items.".dim(),
+            "再次运行 /import 可检查是否还有其他项目。".dim(),
         ]
         .into(),
     );
@@ -242,12 +242,9 @@ pub(crate) fn external_agent_config_migration_finished_lines(
 fn remaining_items_handoff(remaining_item_count: usize) -> Option<String> {
     match remaining_item_count {
         0 => None,
-        1 => Some(
-            "1 additional item remains. After it finishes, run /import again to review it."
-                .to_string(),
-        ),
+        1 => Some("还剩 1 个项目。完成后请再次运行 /import 进行查看。".to_string()),
         _ => Some(format!(
-            "{remaining_item_count} additional items remain. After it finishes, run /import again to review them."
+            "还剩 {remaining_item_count} 个项目。完成后请再次运行 /import 进行查看。"
         )),
     }
 }
@@ -314,7 +311,7 @@ pub(crate) async fn handle_external_agent_config_migration_prompt(
         .into_iter()
         .find(|detected| detected.source == selected_source)
     else {
-        return Err("Selected import source is no longer available.".to_string());
+        return Err("所选的导入来源已不可用。".to_string());
     };
     let detected_items = detected_source.items;
 
@@ -356,7 +353,7 @@ pub(crate) async fn handle_external_agent_config_migration_prompt(
                             cwd = ?cwd,
                             "failed to import external agent config migration items"
                         );
-                        error = Some(format!("Import failed: {err}"));
+                        error = Some(format!("导入失败：{err}"));
                     }
                 }
             }

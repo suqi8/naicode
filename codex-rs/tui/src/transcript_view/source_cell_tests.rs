@@ -49,7 +49,7 @@ fn plan_copy_retains_checkboxes_but_omits_wrapping_gutters() {
     let width = 38;
     let lines = cell.display_hyperlink_lines(width);
     let layout = TextLayout::new(lines.clone(), width);
-    let expected_text = format!("• Updated Plan\n{note}\n✔ {step}");
+    let expected_text = format!("• 更新计划\n{note}\n✔ {step}");
     assert_eq!(layout.text(), expected_text);
     assert_eq!(layout.rewrap(/*width*/ 20).text(), expected_text);
 
@@ -106,7 +106,7 @@ fn question_copy_retains_answer_labels_masks_secrets_and_keeps_unanswered_suffix
     let lines = cell.display_hyperlink_lines(width);
     let layout = TextLayout::new(lines.clone(), width);
     let expected = format!(
-        "• Questions 2/3 answered (interrupted)\n• {question}\nanswer: {answer}\n• Which token?\nanswer: ••••••\n• Where next? (unanswered)\n↳ interrupted with 1 unanswered"
+        "• 问题 已回答 2/3（已中断）\n• {question}\n回答： {answer}\n• Which token?\n回答： ••••••\n• Where next?（未回答）\n↳ 已中断，仍有 1 个未回答"
     );
     assert_eq!(layout.text(), expected);
     assert_eq!(layout.rewrap(/*width*/ 24).text(), expected);
@@ -120,7 +120,7 @@ fn recap_copy_preserves_hard_lines_and_reflows_only_soft_wraps() {
     let next_action = "Review https://example.com/integration/report before continuing.";
     let cell = ThreadRecapHistoryCell::new(recap.to_owned())
         .with_next_action(Some(next_action.to_owned()));
-    let expected_text = format!("{recap}\nNext: {next_action}");
+    let expected_text = format!("{recap}\n下一步：{next_action}");
     let retained = TextLayout::new(
         cell.display_hyperlink_lines(/*width*/ 80),
         /*width*/ 80,
@@ -199,7 +199,7 @@ fn recap_tabs_preserve_url_wrapping_and_source_across_resize() {
             .iter()
             .map(|row| row.line.line.to_string())
             .collect::<Vec<_>>(),
-        ["  ↳ Recap:      ", "           https://example.com"],
+        ["  ↳ 回顾：      ", "          https://example.com"],
     );
     let area = Rect::new(
         /*x*/ 0,

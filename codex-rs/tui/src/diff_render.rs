@@ -460,13 +460,13 @@ fn render_changes_block(
     let total_added: usize = rows.iter().map(|r| r.added).sum();
     let total_removed: usize = rows.iter().map(|r| r.removed).sum();
     let file_count = rows.len();
-    let noun = if file_count == 1 { "file" } else { "files" };
+    let noun = "个文件";
     let mut header_spans: Vec<RtSpan<'static>> = vec!["• ".dim()];
     if let [row] = &rows[..] {
         let verb = match row.change {
-            FileChange::Add { .. } => "Added",
-            FileChange::Delete { .. } => "Deleted",
-            _ => "Edited",
+            FileChange::Add { .. } => "已添加",
+            FileChange::Delete { .. } => "已删除",
+            _ => "已编辑",
         };
         header_spans.push(verb.bold());
         header_spans.push(" ".into());
@@ -474,7 +474,7 @@ fn render_changes_block(
         header_spans.push(" ".into());
         header_spans.extend(render_line_count_summary(row.added, row.removed));
     } else {
-        header_spans.push("Edited".bold());
+        header_spans.push("已编辑".bold());
         header_spans.push(format!(" {file_count} {noun} ").into());
         header_spans.extend(render_line_count_summary(total_added, total_removed));
     }

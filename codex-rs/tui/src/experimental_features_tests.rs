@@ -112,10 +112,10 @@ async fn experimental_features_rpc_paginates_thread_config_and_bounds_bad_server
             assert_eq!(
                 error,
                 match scenario {
-                    "cycle" => "Experimental feature pagination repeated a cursor",
-                    "limit" => "Experimental feature discovery exceeded 10 pages",
-                    "error" => "Experimental feature request failed",
-                    "timeout" => "Experimental feature discovery timed out",
+                    "cycle" => "实验功能分页出现重复游标",
+                    "limit" => "实验功能列表超过 10 页",
+                    "error" => "实验功能请求失败",
+                    "timeout" => "获取实验功能列表超时",
                     _ => unreachable!(),
                 }
             );
@@ -133,7 +133,7 @@ async fn experimental_features_rpc_paginates_thread_config_and_bounds_bad_server
                 );
                 assert_eq!(
                     rx.await.unwrap(),
-                    Err("Experimental feature request failed".to_string())
+                    Err("实验功能请求失败".to_string())
                 );
             }
         }
@@ -244,9 +244,9 @@ async fn experimental_feature_writes_use_server_defaults_and_refresh_configured_
             scenario => {
                 let error = result.unwrap_err();
                 assert!(error.contains(match scenario {
-                    "readback_error" => "saved, but configured values could not be refreshed",
-                    "write_timeout" => "write may still finish",
-                    _ => "Failed to save experimental features.",
+                    "readback_error" => "已保存，但无法刷新当前配置值",
+                    "write_timeout" => "写入可能仍会完成",
+                    _ => "保存实验功能失败。",
                 }));
             }
         }

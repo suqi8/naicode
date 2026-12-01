@@ -15,7 +15,7 @@ use codex_app_server_protocol::RequestId;
 use uuid::Uuid;
 
 pub(crate) const UNCONFIRMED_CREATE: &str =
-    "Could not confirm the save. Check the provider list before adding it again.";
+    "无法确认是否已保存。请先检查提供方列表，再决定是否重新添加。";
 
 pub(crate) enum ProviderWrite {
     Saved(ModelProviderSummary),
@@ -84,14 +84,14 @@ pub(crate) fn override_reason(response: ConfigWriteResponse) -> String {
     response
         .overridden_metadata
         .map(|metadata| metadata.message)
-        .unwrap_or_else(|| "A higher-priority setting overrides this choice.".into())
+        .unwrap_or_else(|| "该选择被优先级更高的设置覆盖。".into())
 }
 
 pub(super) fn request_error(err: TypedRequestError) -> String {
     if unsupported_method(&err) {
-        return "Update the connected app server to browse model providers.".into();
+        return "请更新所连接的应用服务器以浏览模型提供方。".into();
     }
-    format!("Could not load model providers: {err}")
+    format!("无法加载模型提供方：{err}")
 }
 
 pub(super) fn unsupported_method(err: &TypedRequestError) -> bool {

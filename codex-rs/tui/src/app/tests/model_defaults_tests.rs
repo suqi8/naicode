@@ -364,9 +364,9 @@ async fn cloud_speed_tracks_the_model_staged_for_the_next_turn() -> Result<()> {
                     }
                     _ => None,
                 })
-                .find(|line| line.contains("Cleared the pending speed change."))
+                .find(|line| line.contains("已清除待生效的速度更改。"))
                 .expect("speed warning before submission");
-            insta::assert_snapshot!(warning, @"⚠ standard-model does not support ultrafast speed. Cleared the pending speed change.");
+            insta::assert_snapshot!(warning, @"⚠ standard-model 不支持速度档位 ultrafast，已清除待生效的速度更改。");
         }
 
         assert!(commands.try_recv().is_err());
@@ -491,7 +491,7 @@ async fn cloud_model_selection_waits_for_native_admission() -> Result<()> {
         insta::allow_duplicates! {
             insta::assert_snapshot!(
                 messages.join("\n"),
-                @"• Model changed to gpt-5.6-terra high for this session only"
+                @"• 模型已切换为 gpt-5.6-terra high（仅限本次会话）"
             );
         }
         app.chat_widget.apply_external_edit("continue".into());
@@ -559,7 +559,7 @@ async fn cloud_model_selection_waits_for_native_admission() -> Result<()> {
             let status = lines_to_single_string(&status.display_lines(/*width*/ 120));
             let model = status
                 .lines()
-                .find_map(|line| line.split_once("Model:"))
+                .find_map(|line| line.split_once("模型:"))
                 .expect("model row in /status")
                 .1
                 .trim()
@@ -568,7 +568,7 @@ async fn cloud_model_selection_waits_for_native_admission() -> Result<()> {
             insta::allow_duplicates! {
                 insta::assert_snapshot!(format!("{status_line}\nModel: {model}"), @r"
                 Cloud Terra high
-                Model: Cloud Terra (reasoning high)
+                Model: Cloud Terra (推理 high)
                 ");
             }
             app.chat_widget
@@ -585,14 +585,14 @@ async fn cloud_model_selection_waits_for_native_admission() -> Result<()> {
             insta::allow_duplicates! {
                 insta::assert_snapshot!(
                     messages.join("\n"),
-                    @"• Model changed to gpt-5.6-terra medium for this session only"
+                    @"• 模型已切换为 gpt-5.6-terra medium（仅限本次会话）"
                 );
             }
             app.chat_widget.open_model_popup();
             let popup = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-            let label = popup.lines().find(|line| line.contains("Accepted for"));
+            let label = popup.lines().find(|line| line.contains("后续轮次将使用"));
             insta::allow_duplicates! {
-                insta::assert_snapshot!(label.unwrap().trim(), @"Accepted for future turns: gpt-5.6-terra · High");
+                insta::assert_snapshot!(label.unwrap().trim(), @"后续轮次将使用：gpt-5.6-terra · 高");
             }
             app.chat_widget.handle_thread_session(test_thread_session(
                 thread_id,
@@ -693,7 +693,7 @@ async fn model_default_saves_report_server_outcomes_and_target_server_profile() 
                 AppEvent::InsertHistoryCell(cell) => {
                     if outcome == "rejected" {
                         let text = lines_to_single_string(&cell.transcript_lines(/*width*/ 200));
-                        if text.contains("Failed to save default service tier") {
+                        if text.contains("保存默认服务层级失败") {
                             service_tier_error = Some(
                                 text.replace(&profile_path.display().to_string(), "<config-path>"),
                             );
@@ -706,11 +706,11 @@ async fn model_default_saves_report_server_outcomes_and_target_server_profile() 
             .collect::<Vec<_>>()
             .join("\n");
         assert_eq!(
-            messages.matches("higher-priority").count(),
+            messages.matches("更高优先级").count(),
             if outcome == "overridden" { 4 } else { 0 }
         );
         assert_eq!(
-            messages.matches("Failed to save").count(),
+            messages.matches("失败：").count(),
             if outcome == "rejected" { 4 } else { 0 }
         );
         if outcome == "overridden" {
@@ -723,8 +723,8 @@ async fn model_default_saves_report_server_outcomes_and_target_server_profile() 
                 service_tier_error.expect("expected a service-tier save error")
             );
             assert_eq!(persisted, "[broken");
-            assert!(!messages.contains("Model changed"));
-            assert!(!messages.contains("Service tier set"));
+            assert!(!messages.contains("模型已切换为"));
+            assert!(!messages.contains("服务层级已设置为"));
         } else {
             assert_eq!(
                 toml::from_str::<toml::Value>(&persisted)?,

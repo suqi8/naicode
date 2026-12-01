@@ -98,11 +98,7 @@ async fn remote_preview_requests_the_source_thread_and_validates_text() -> Resul
         }
     );
     assert!(!error.to_string().contains("private diagnostic marker"));
-    for expected in [
-        "Not a UTF-8 text file",
-        "Not a text file",
-        "Workspace changed",
-    ] {
+    for expected in ["不是 UTF-8 文本文件", "不是文本文件", "工作区已变化"] {
         let error = session
             .read_document(source, &path, &resolved)
             .await

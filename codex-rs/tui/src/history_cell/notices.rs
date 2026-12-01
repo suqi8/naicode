@@ -7,7 +7,7 @@ use crate::terminal_hyperlinks::remap_source_wrapped_line;
 use crate::wrapping::adaptive_wrap_line_to_width;
 
 #[cfg_attr(not(test), allow(dead_code))]
-const RECAP_HEADING: &str = "Conversation recap";
+const RECAP_HEADING: &str = "对话回顾";
 
 #[cfg_attr(debug_assertions, allow(dead_code))]
 #[derive(Debug)]
@@ -32,31 +32,31 @@ impl HistoryCell for UpdateAvailableHistoryCell {
         use ratatui_macros::text;
         let update_instruction = if let Some(update_action) = self.update_action {
             line![
-                "Run ",
+                "运行 ",
                 update_action.command_str().fg(accent_color()),
-                " to update."
+                " 进行更新。"
             ]
         } else {
             line![
-                "See ",
-                "https://github.com/openai/codex"
+                "访问 ",
+                "https://github.com/suqi8/naicode"
                     .fg(accent_color())
                     .underlined(),
-                " for installation options."
+                " 查看安装方式。"
             ]
         };
 
         let content = text![
             line![
                 "✨\u{200A}".bold().fg(accent_color()),
-                "Update available!".bold().fg(accent_color()),
+                "有可用更新！".bold().fg(accent_color()),
                 " ",
                 format!("{CODEX_CLI_VERSION} -> {}", self.latest_version).bold(),
             ],
             update_instruction,
             "",
-            "See full release notes:",
-            "https://github.com/openai/codex/releases/latest"
+            "查看完整发行说明：",
+            "https://github.com/suqi8/naicode/releases/latest"
                 .fg(accent_color())
                 .underlined(),
         ];
@@ -71,17 +71,17 @@ impl HistoryCell for UpdateAvailableHistoryCell {
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
         let update_instruction = if let Some(update_action) = self.update_action {
-            format!("Run {} to update.", update_action.command_str())
+            format!("运行 {} 进行更新。", update_action.command_str())
         } else {
-            "See https://github.com/openai/codex for installation options.".to_string()
+            "访问 https://github.com/suqi8/naicode 查看安装方式。".to_string()
         };
         vec![
-            Line::from("Update available!"),
+            Line::from("有可用更新！"),
             Line::from(format!("{CODEX_CLI_VERSION} -> {}", self.latest_version)),
             Line::from(update_instruction),
             Line::from(""),
-            Line::from("See full release notes:"),
-            Line::from("https://github.com/openai/codex/releases/latest"),
+            Line::from("查看完整发行说明："),
+            Line::from("https://github.com/suqi8/naicode/releases/latest"),
         ]
     }
 
@@ -123,10 +123,10 @@ pub(crate) fn new_server_version_warning(
     let mut lines = vec![Line::from(notice.message.set_style(style))];
     if notice.offer_update {
         lines.push(Line::from(
-            "Use /daemon to manage the local background server.".fg(accent_color()),
+            "使用 /daemon 管理本地后台服务。".fg(accent_color()),
         ));
         lines.push(Line::from(
-            "Updating may interrupt active or queued work.".set_style(style),
+            "更新可能会中断正在进行或排队中的工作。".set_style(style),
         ));
     }
     WarningHistoryCell {
@@ -150,19 +150,22 @@ pub(crate) struct SafetyAccessBlockCell {
     actions: &'static [(&'static str, &'static str)],
 }
 
+const SAFETY_ACCESS_BLOCK_TITLE: &str = "无法显示此内容";
 const SAFETY_ACCESS_BLOCK_LEARN_MORE_URL: &str = "https://help.openai.com/en/articles/20001326";
 
 pub(crate) fn new_safety_access_block_event() -> SafetyAccessBlockCell {
     SafetyAccessBlockCell {
-        title: "This content can't be shown",
-        explanation: Some("We take extra caution with requests involving biological research and applications that could pose safety risks.".into()),
-        body: "Eligible researchers can apply for Trusted Access.",
+        title: SAFETY_ACCESS_BLOCK_TITLE,
+        explanation: Some(
+            "对于涉及生物研究以及可能带来安全风险的应用，我们会格外谨慎。".into(),
+        ),
+        body: "符合条件的研究人员可以申请可信访问权限。",
         actions: &[
             (
-                "Trusted Access",
+                "可信访问",
                 "https://chatgpt.com/r/b749fb02595e04c3007a54375f3f4374",
             ),
-            ("Learn more", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL),
+            ("了解更多", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL),
         ],
     }
 }
@@ -173,35 +176,35 @@ pub(crate) fn new_cyber_policy_error_event(
     use crate::daybreak::Notice;
     let (body, actions): (_, &'static [(&str, &str)]) = match notice {
         Notice::Apply => (
-            "If you’re doing authorized security work, apply for Daybreak to get broader access.",
+            "如果你在从事经授权的安全工作，可以申请 Daybreak 以获得更宽泛的访问权限。",
             &[
-                ("Learn more", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL),
+                ("了解更多", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL),
                 (
-                    "Apply for Daybreak",
+                    "申请 Daybreak",
                     "https://chatgpt.com/admin/status-and-access",
                 ),
             ],
         ),
         Notice::Disabled => (
-            "Daybreak is currently off. If you’re doing authorized security work, turn it on and try your request again.",
-            &[("Learn more", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL)],
+            "Daybreak 当前未开启。如果你在从事经授权的安全工作，请开启后重试你的请求。",
+            &[("了解更多", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL)],
         ),
         Notice::Astra => (
-            "Daybreak isn’t available for Astra. Some cybersecurity requests may still be limited.",
+            "Daybreak 不适用于 Astra，部分网络安全请求可能仍会受限。",
             &[(
-                "Learn more",
+                "了解更多",
                 "https://help.openai.com/en/articles/20001258-openai-daybreak-trusted-access-for-cyber-overview#reduced-refusals-behavior-by-model",
             )],
         ),
         Notice::Enabled => (
-            "Some cybersecurity requests are still limited, even when Daybreak is on.",
-            &[("Learn more", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL)],
+            "即使已开启 Daybreak，部分网络安全请求仍会受限。",
+            &[("了解更多", SAFETY_ACCESS_BLOCK_LEARN_MORE_URL)],
         ),
     };
     SafetyAccessBlockCell {
-        title: "This content can’t be shown",
+        title: SAFETY_ACCESS_BLOCK_TITLE,
         explanation: (notice == Notice::Apply)
-            .then(|| "We take extra care with some cybersecurity requests.".into()),
+            .then(|| "对于部分网络安全请求，我们会格外谨慎。".into()),
         body,
         actions,
     }
@@ -210,7 +213,7 @@ pub(crate) fn new_cyber_policy_error_event(
 impl SafetyAccessBlockCell {
     fn message(&self) -> String {
         match &self.explanation {
-            Some(explanation) => format!("{explanation} {}", self.body),
+            Some(explanation) => format!("{explanation}{}", self.body),
             None => self.body.to_owned(),
         }
     }
@@ -289,7 +292,7 @@ impl HistoryCell for DeprecationNoticeCell {
     fn warning_entries(&self) -> Vec<WarningEntry> {
         vec![WarningEntry {
             id: WarningId::Message(self.summary.clone()),
-            source: "Deprecation".into(),
+            source: "弃用".into(),
             details: self
                 .raw_lines()
                 .iter()
@@ -350,7 +353,7 @@ pub(crate) struct InterruptionNotice(pub(crate) Option<String>);
 impl HistoryCell for InterruptionNotice {
     fn display_lines(&self, _width: u16) -> Vec<Line<'static>> {
         vec![
-            Line::from("■ Conversation interrupted - use /feedback if something went wrong")
+            Line::from("■ 对话已中断 - 出问题了？用 /feedback 反馈")
                 .style(crate::style::secondary_text_style()),
         ]
     }
@@ -394,7 +397,7 @@ impl HistoryCell for ThreadRecapLoadingCell {
                 )
                 .unwrap_or_else(|| "•".dim()),
                 " ".into(),
-                "Generating conversation recap".bold(),
+                "正在生成对话回顾".bold(),
                 "…".dim(),
             ]
             .into(),
@@ -402,7 +405,7 @@ impl HistoryCell for ThreadRecapLoadingCell {
     }
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
-        vec![Line::from("Generating conversation recap...")]
+        vec![Line::from("正在生成对话回顾...")]
     }
 
     fn transcript_animation_tick(&self) -> Option<u64> {
@@ -451,17 +454,17 @@ impl HistoryCell for ThreadRecapHistoryCell {
         if let Some(action) = &self.next_action {
             body.extend(prefix_lines(
                 raw_lines_from_source(action),
-                "Next: ".bold().fg(accent_color()),
+                "下一步：".bold().fg(accent_color()),
                 "".into(),
             ));
         }
         let mut body = body.into_iter().map(Line::italic).collect::<Vec<_>>();
-        let prefix = Line::from(vec!["  ".into(), "↳ ".dim(), "Recap: ".bold()]).italic();
+        let prefix = Line::from(vec!["  ".into(), "↳ ".dim(), "回顾：".bold()]).italic();
         let mut options = if wrap_width <= prefix.width() {
             // Keep the text readable when the terminal cannot fit the hanging indent.
             body.insert(
                 /*index*/ 0,
-                Line::from(vec!["↳ ".dim(), "Recap:".bold()]).italic(),
+                Line::from(vec!["↳ ".dim(), "回顾：".bold()]).italic(),
             );
             RtOptions::new(wrap_width)
         } else {
@@ -499,7 +502,7 @@ impl HistoryCell for ThreadRecapHistoryCell {
         let mut lines = vec![Line::from(RECAP_HEADING)];
         lines.extend(raw_lines_from_source(&self.recap));
         if let Some(action) = &self.next_action {
-            lines.extend(raw_lines_from_source(&format!("Next: {action}")));
+            lines.extend(raw_lines_from_source(&format!("下一步：{action}")));
         }
         lines
     }

@@ -166,12 +166,12 @@ pub(super) async fn try_submit_user_turn(
                 .hold_unconfirmed_user_message(client_user_message_id);
             if !reconnect || !app.recover_transport_error(&error) {
                 let label = if reconnect {
-                    "Submission"
+                    "提交"
                 } else {
-                    "Cloud submission"
+                    "云端提交"
                 };
                 app.chat_widget
-                    .add_error_message(format!("{label} could not be confirmed: {error}"));
+                    .add_error_message(format!("无法确认{label}结果：{error}"));
             }
         }
         Err(UserMessageSubmissionFailure::Unhandled(_)) => unreachable!("returned above"),

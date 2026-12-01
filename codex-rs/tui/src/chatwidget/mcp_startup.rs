@@ -16,8 +16,8 @@ use codex_app_server_protocol::McpServerStatusUpdatedNotification;
 
 use super::ChatWidget;
 
-const MCP_STARTUP_SINGLE_HEADER_PREFIX: &str = "Booting MCP server:";
-const MCP_STARTUP_MULTI_HEADER_PREFIX: &str = "Starting MCP servers";
+const MCP_STARTUP_SINGLE_HEADER_PREFIX: &str = "正在启动 MCP 服务器：";
+const MCP_STARTUP_MULTI_HEADER_PREFIX: &str = "正在启动多个 MCP 服务器";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum McpStartupStatus {
@@ -104,11 +104,11 @@ impl ChatWidget {
         let first = to_show.first()?;
         Some(if total > 1 {
             format!(
-                "{MCP_STARTUP_MULTI_HEADER_PREFIX} ({completed}/{total}): {}",
-                to_show.join(", ")
+                "{MCP_STARTUP_MULTI_HEADER_PREFIX}（{completed}/{total}）：{}",
+                to_show.join("、")
             )
         } else {
-            format!("{MCP_STARTUP_SINGLE_HEADER_PREFIX} {first}")
+            format!("{MCP_STARTUP_SINGLE_HEADER_PREFIX}{first}")
         })
     }
 
@@ -148,8 +148,8 @@ impl ChatWidget {
             cancelled.sort();
             self.add_mcp_startup_warning(
                 vec![format!(
-                    "MCP startup interrupted. The following servers were not initialized: {}",
-                    cancelled.join(", ")
+                    "MCP 启动被中断。以下服务器未初始化：{}",
+                    cancelled.join("、")
                 )],
                 cancelled,
                 /*failure_reason*/ None,
@@ -158,10 +158,7 @@ impl ChatWidget {
         if !failed.is_empty() {
             failed.sort();
             self.add_mcp_startup_warning(
-                vec![format!(
-                    "MCP startup incomplete (failed: {})",
-                    failed.join(", ")
-                )],
+                vec![format!("MCP 启动未完成（失败：{}）", failed.join("、"))],
                 failed,
                 /*failure_reason*/ None,
             );
@@ -243,7 +240,7 @@ impl ChatWidget {
                             format!("{server}: {error}")
                         }
                         Some(error) => error,
-                        None => format!("MCP client for `{server}` failed to start"),
+                        None => format!("`{server}` 的 MCP 客户端启动失败"),
                     },
                 }
             }

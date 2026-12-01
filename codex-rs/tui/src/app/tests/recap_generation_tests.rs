@@ -305,7 +305,7 @@ async fn manual_recap_works_when_auto_recap_disabled() -> Result<()> {
     };
     let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
     assert!(
-        rendered.contains("Could not generate a recap. Please try again."),
+        rendered.contains("无法生成回顾，请重试。"),
         "rendered error: {rendered:?}"
     );
 
@@ -371,7 +371,7 @@ async fn cloud_recap_stays_idle_and_reports_manual_unavailability() -> Result<()
         .collect::<Vec<_>>();
     insta::assert_snapshot!(
         messages.join("\n"),
-        @"■ Conversation recaps are not available for cloud conversations."
+        @"■ 云端对话不支持对话回顾。"
     );
     Ok(())
 }

@@ -493,9 +493,7 @@ use ratatui::style::Color;
 const LARGE_PASTE_CHAR_THRESHOLD: usize = 1000;
 
 fn user_input_too_large_message(actual_chars: usize) -> String {
-    format!(
-        "Message exceeds the maximum length of {MAX_USER_INPUT_TEXT_CHARS} characters ({actual_chars} provided)."
-    )
+    format!("消息超过最大长度 {MAX_USER_INPUT_TEXT_CHARS} 个字符（已提供 {actual_chars} 个）。")
 }
 
 /// Result returned when the user interacts with the text area.
@@ -1771,7 +1769,7 @@ impl ChatComposer {
     pub(crate) fn set_parent_owned_thread(&mut self) {
         self.blocks_direct_input = true;
         self.sync_slash_argument_popup(/*allow*/ true);
-        self.placeholder_text = "Viewing sub-agent — direct input is disabled".to_string();
+        self.placeholder_text = "正在查看子代理 — 直接输入已禁用".to_string();
     }
 
     /// Move the cursor to the end of the current text buffer.
@@ -3183,9 +3181,7 @@ impl ChatComposer {
                 .slash_input()
                 .validate_submission(&text, input_starts_with_space)
         {
-            let message = format!(
-                r#"Unrecognized command '/{name}'. Type "/" for a list of supported commands."#
-            );
+            let message = format!(r#"无法识别的命令 '/{name}'。输入 "/" 查看支持的命令列表。"#);
             self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
                 history_cell::new_info_event(message, /*hint*/ None),
             )));
@@ -3222,7 +3218,7 @@ impl ChatComposer {
             if self.footer.hint_override.is_some() {
                 self.show_footer_flash(
                     Line::from(
-                        format!("Message too long; limit {MAX_USER_INPUT_TEXT_CHARS} characters")
+                        format!("消息过长，上限为 {MAX_USER_INPUT_TEXT_CHARS} 个字符")
                             .red(),
                     ),
                     Duration::from_secs(5),
@@ -3551,10 +3547,7 @@ impl ChatComposer {
         {
             return false;
         }
-        let message = format!(
-            "'/{}' is disabled while a task is in progress.",
-            command.command()
-        );
+        let message = format!("任务进行期间 '/{}' 不可用。", command.command());
         self.app_event_tx.send(AppEvent::InsertHistoryCell(Box::new(
             history_cell::new_error_event(message),
         )));
@@ -3747,7 +3740,7 @@ impl ChatComposer {
     fn shell_mode_footer_line(&self) -> Option<Line<'static>> {
         self.is_bang_shell_command()
             .then_some(())
-            .map(|_| Line::from(vec![Span::from("Shell mode").light_red()]))
+            .map(|_| Line::from(vec![Span::from("Shell 模式").light_red()]))
     }
 
     /// Handles keys that mutate the textarea, including paste-burst detection.
@@ -4391,29 +4384,29 @@ impl ChatComposer {
                     .unwrap_or((plugin.config_name.as_str(), ""));
                 let mut capability_labels = Vec::new();
                 if plugin.has_skills {
-                    capability_labels.push("skills".to_string());
+                    capability_labels.push("技能".to_string());
                 }
                 if !plugin.mcp_server_names.is_empty() {
                     let mcp_server_count = plugin.mcp_server_names.len();
                     capability_labels.push(if mcp_server_count == 1 {
-                        "1 MCP server".to_string()
+                        "1 个 MCP 服务器".to_string()
                     } else {
-                        format!("{mcp_server_count} MCP servers")
+                        format!("{mcp_server_count} 个 MCP 服务器")
                     });
                 }
                 if !plugin.app_connector_ids.is_empty() {
                     let app_count = plugin.app_connector_ids.len();
                     capability_labels.push(if app_count == 1 {
-                        "1 app".to_string()
+                        "1 个应用".to_string()
                     } else {
-                        format!("{app_count} apps")
+                        format!("{app_count} 个应用")
                     });
                 }
                 let description = plugin.description.clone().or_else(|| {
                     Some(if capability_labels.is_empty() {
-                        "Plugin".to_string()
+                        "插件".to_string()
                     } else {
-                        format!("Plugin · {}", capability_labels.join(" · "))
+                        format!("插件 · {}", capability_labels.join(" · "))
                     })
                 });
                 let mut search_terms = vec![plugin_name.to_string(), plugin.config_name.clone()];
@@ -4491,7 +4484,7 @@ impl ChatComposer {
     }
 
     pub(crate) fn show_shutdown_in_progress(&mut self) {
-        self.set_input_enabled(/*enabled*/ false, Some("Shutting down...".to_string()));
+        self.set_input_enabled(/*enabled*/ false, Some("正在关闭……".to_string()));
         self.footer.quit_shortcut_expires_at = None;
         self.footer.mode = FooterMode::ComposerEmpty;
         self.footer.hint_override = Some(Vec::new());
@@ -4994,7 +4987,7 @@ impl ChatComposer {
                 self.draft
                     .input_disabled_placeholder
                     .as_deref()
-                    .unwrap_or("Input disabled.")
+                    .unwrap_or("输入已禁用。")
                     .to_string()
             };
             if !textarea_rect.is_empty() {
@@ -5178,8 +5171,12 @@ mod tests {
 
         let row_to_string = |y: u16| {
             let mut row = String::new();
-            for x in 0..area.width {
-                row.push(buf[(x, y)].symbol().chars().next().unwrap_or(' '));
+            let mut x = 0;
+            while x < area.width {
+                let symbol = buf[(x, y)].symbol();
+                row.push(symbol.chars().next().unwrap_or(' '));
+                // Skip the cell each wide (CJK) glyph covers so text reads as rendered.
+                x += u16::try_from(crate::width::display_width(symbol).max(1)).unwrap_or(1);
             }
             row
         };
@@ -5187,7 +5184,7 @@ mod tests {
         let mut hint_row: Option<(u16, String)> = None;
         for y in 0..area.height {
             let row = row_to_string(y);
-            if row.contains("? for shortcuts") {
+            if row.contains("? 查看快捷键") {
                 hint_row = Some((y, row));
                 break;
             }
@@ -5534,7 +5531,7 @@ mod tests {
             .map(|x| buf[(x, footer_y)].symbol().chars().next().unwrap_or(' '))
             .collect::<String>();
         let shell_label_x = footer_text
-            .find("Shell mode")
+            .find("Shell")
             .expect("expected shell mode footer label");
         assert_eq!(
             buf[(shell_label_x as u16, footer_y)].style().fg,
@@ -9818,7 +9815,7 @@ mod tests {
                     .map(|line| line.to_string())
                     .collect::<Vec<_>>()
                     .join("\n");
-                assert!(message.contains("disabled while a task is in progress"));
+                assert!(message.contains("任务进行期间 '/compact' 不可用"));
                 found_error = true;
                 break;
             }

@@ -58,9 +58,9 @@ pub(crate) async fn validate_resume_target(
         let parent_hint = thread
             .parent_thread_id
             .map_or_else(String::new, |parent_id| {
-                format!("\nResume its parent session instead: codex resume {parent_id}")
+                format!("\n请改为恢复其父会话：naicode resume {parent_id}")
             });
-        color_eyre::eyre::bail!("Cannot resume a Guardian review thread.{parent_hint}");
+        color_eyre::eyre::bail!("无法恢复 Guardian 审查会话。{parent_hint}");
     }
     Ok(())
 }
@@ -96,7 +96,7 @@ pub(crate) async fn resolve_cwd_for_resume_or_fork(
     let Some(history_cwd) = history_cwd else {
         if matches!(cwd_context.mode, Some(ResumeCwdMode::Session)) {
             color_eyre::eyre::bail!(
-                "failed to determine the working directory recorded for the selected session"
+                "无法确定所选会话记录的工作目录"
             );
         }
         return Ok(ResolveCwdOutcome::Continue(None));
@@ -233,7 +233,7 @@ mod tests {
 
         assert_eq!(
             error.to_string(),
-            "failed to determine the working directory recorded for the selected session"
+            "无法确定所选会话记录的工作目录"
         );
         Ok(())
     }

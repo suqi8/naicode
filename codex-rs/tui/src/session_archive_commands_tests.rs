@@ -193,7 +193,7 @@ async fn archives_by_sqlite_name() -> color_eyre::Result<()> {
                 .is_some_and(|metadata| metadata.archived_at.is_some()),
         ),
         (
-            format!("Archived session saved-session ({thread_id})."),
+            format!("已归档会话 saved-session（{thread_id}）。"),
             true,
         ),
     );
@@ -245,7 +245,7 @@ async fn unarchives_by_sqlite_name() -> color_eyre::Result<()> {
                 .is_some_and(|metadata| metadata.archived_at.is_some()),
         ),
         (
-            format!("Unarchived session saved-session ({thread_id})."),
+            format!("已取消归档会话 saved-session（{thread_id}）。"),
             false,
         ),
     );
@@ -312,8 +312,8 @@ async fn refuses_action_with_stale_sqlite_collection() -> color_eyre::Result<()>
     let config = build_config(&temp_dir).await?;
     let runtime = state_runtime(&config).await?;
     let cases = [
-        (false, SessionArchiveAction::Archive, "active"),
-        (true, SessionArchiveAction::Unarchive, "archived"),
+        (false, SessionArchiveAction::Archive, "活动"),
+        (true, SessionArchiveAction::Unarchive, "已归档"),
     ];
     let mut paths = Vec::new();
     for (listed_archived, _, _) in cases {
@@ -352,7 +352,7 @@ async fn refuses_action_with_stale_sqlite_collection() -> color_eyre::Result<()>
         .expect_err("a stale row must not select a rollout in the wrong collection");
         assert_eq!(
             error.to_string(),
-            format!("No {scope} session found matching '{name}'.")
+            format!("未找到与 '{name}' 匹配的{scope}会话。")
         );
     }
     app_server.shutdown().await?;
@@ -408,7 +408,7 @@ async fn trusts_sqlite_name_over_legacy_index_for_delete() -> color_eyre::Result
     .expect_err("stale legacy names must not select renamed threads");
     assert_eq!(
         error.to_string(),
-        "No active session found matching 'old-session'."
+        "未找到与 'old-session' 匹配的活动会话。"
     );
     let message = run_session_archive_action_with_app_server(
         &mut app_server,
@@ -429,7 +429,7 @@ async fn trusts_sqlite_name_over_legacy_index_for_delete() -> color_eyre::Result
                 .map_err(std::io::Error::other)?,
         ),
         (
-            format!("Deleted session new-session ({thread_id})."),
+            format!("已删除会话 new-session（{thread_id}）。"),
             false,
             None,
         ),

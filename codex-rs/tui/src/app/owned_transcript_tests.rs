@@ -349,21 +349,21 @@ async fn shortcut_action_list_leaves_room_for_the_owned_transcript() -> Result<(
         .lines()
         .filter(|row| {
             row.contains("Conversation remains visible")
-                || row.contains("Keyboard shortcuts")
-                || row.contains("resize to see all")
-                || row.contains("/keymap customize")
-                || row.contains("Ask Codex")
-                || row.contains("esc close")
+                || row.contains("键 盘 快 捷 键")
+                || row.contains("调 大 窗 口")
+                || row.contains("/keymap 自 定 义")
+                || row.contains("让  NaiCode")
+                || row.contains("esc 关 闭")
         })
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(visible_lines, @"
     Conversation remains visible
-      Keyboard shortcuts
-      … resize to see all
-      /keymap customize
-    › Ask Codex to do anything
-      ? / esc close
+      键 盘 快 捷 键
+      … 调 大 窗 口 以 查 看 全 部
+      /keymap 自 定 义
+    › 让  NaiCode 帮 你 做 任 何 事
+      ? / esc 关 闭
     ");
 
     assert!(
@@ -374,7 +374,7 @@ async fn shortcut_action_list_leaves_room_for_the_owned_transcript() -> Result<(
     let buffer = crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal);
     let screen = buffer_text(buffer);
     assert!(screen.contains("Conversation remains visible"));
-    assert!(screen.contains("Keyboard unavailable"));
+    assert!(screen.contains("键 盘 图 不 可 用"));
 
     tui.set_owned_screen(/*owned*/ false)?;
     Ok(())

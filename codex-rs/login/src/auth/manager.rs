@@ -1,5 +1,9 @@
+mod relay_oauth;
 mod workspace_routing;
 mod workspace_switching;
+use relay_oauth::RelayRefreshCoordinator;
+pub use relay_oauth::RelayRequestError;
+use relay_oauth::relay_refresh_coordinator;
 pub use workspace_switching::WorkspaceLogin;
 pub use workspace_switching::WorkspaceSwitch;
 
@@ -73,6 +77,7 @@ pub use crate::auth::storage::AgentIdentityStorage;
 pub use crate::auth::storage::AuthDotJson;
 pub use crate::auth::storage::AuthKeyringBackendKind;
 use crate::auth::storage::AuthStorageBackend;
+pub use crate::auth::storage::RelayOAuthTokens;
 use crate::auth::storage::auth_storage_commit_guard;
 use crate::auth::storage::create_auth_storage;
 use crate::default_client::create_client;
@@ -118,6 +123,8 @@ pub enum CodexAuth {
     PersonalAccessToken(PersonalAccessTokenAuth),
     BedrockApiKey(BedrockApiKeyAuth),
     BedrockAccessKeys(BedrockAccessKeysAuth),
+    /// 酸奶中转站 OAuth：持久化的短期 access token + 可轮换 refresh token。
+    RelayOAuth(RelayOAuthAuth),
 }
 
 /// Policy for resolving Agent Identity auth from a broader Codex auth snapshot.
@@ -216,6 +223,81 @@ impl Debug for ApiKeyAuth {
 pub struct ChatgptAuth {
     state: ChatgptAuthState,
     storage: Arc<dyn AuthStorageBackend>,
+}
+
+/// 酸奶中转站 OAuth 认证态。持有当前 auth.json 快照（含 relay token）与用于
+/// 刷新/换 token 的持久化后端；刷新在 #34 阶段接入 core 的 401 状态机。
+#[derive(Clone)]
+pub struct RelayOAuthAuth {
+    auth_dot_json: Arc<Mutex<AuthDotJson>>,
+    storage: Arc<dyn AuthStorageBackend>,
+}
+
+impl std::fmt::Debug for RelayOAuthAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RelayOAuthAuth").finish_non_exhaustive()
+    }
+}
+
+impl PartialEq for RelayOAuthAuth {
+    fn eq(&self, other: &Self) -> bool {
+        let a = self
+            .auth_dot_json
+            .lock()
+            .ok()
+            .and_then(|g| g.relay_oauth.clone());
+        let b = other
+            .auth_dot_json
+            .lock()
+            .ok()
+            .and_then(|g| g.relay_oauth.clone());
+        a == b
+    }
+}
+
+impl RelayOAuthAuth {
+    /// 返回当前 relay OAuth token 集的克隆。
+    pub fn tokens(&self) -> std::io::Result<RelayOAuthTokens> {
+        let guard = self
+            .auth_dot_json
+            .lock()
+            .map_err(|_| std::io::Error::other("relay auth 锁毒化"))?;
+        guard
+            .relay_oauth
+            .clone()
+            .ok_or_else(|| std::io::Error::other("relay OAuth 凭据缺失"))
+    }
+
+    fn same_rotation_snapshot(&self, other: &Self) -> bool {
+        match (self.tokens(), other.tokens()) {
+            (Ok(a), Ok(b)) => {
+                a.session_id == b.session_id
+                    && a.access_token == b.access_token
+                    && a.refresh_token == b.refresh_token
+                    && a.expires_at == b.expires_at
+            }
+            _ => false,
+        }
+    }
+
+    /// 原子更新内存与持久化中的 relay OAuth token pair（refresh rotation）。
+    pub fn persist_tokens(&self, tokens: RelayOAuthTokens) -> std::io::Result<()> {
+        // 与其他凭据写入一样，先拿存储提交锁（含跨进程 auth.lock），再改内存。
+        let _commit = self.storage.lock_for_write()?;
+        let mut guard = self
+            .auth_dot_json
+            .lock()
+            .map_err(|_| std::io::Error::other("relay auth 锁毒化"))?;
+        let mut auth = guard.clone();
+        auth.auth_mode = Some(AuthMode::RelayOAuthTokens);
+        auth.openai_api_key = None;
+        auth.tokens = None;
+        auth.relay_oauth = Some(tokens);
+        // 先原子落盘/写凭据库成功，再发布到内存，等待请求不会看到半套 token。
+        self.storage.save(&auth)?;
+        *guard = auth;
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -454,6 +536,18 @@ impl CodexAuth {
                 "externally provided auth cannot be loaded from auth storage.",
             ));
         }
+        if auth_mode == AuthMode::RelayOAuthTokens {
+            if auth_dot_json.relay_oauth.is_none() {
+                return Err(std::io::Error::other("relay OAuth 凭据缺失"));
+            }
+            let storage_mode = auth_dot_json.storage_mode(auth_credentials_store_mode);
+            let storage =
+                create_auth_storage(codex_home.to_path_buf(), storage_mode, keyring_backend_kind);
+            return Ok(Self::RelayOAuth(RelayOAuthAuth {
+                auth_dot_json: Arc::new(Mutex::new(auth_dot_json)),
+                storage,
+            }));
+        }
 
         let storage_mode = auth_dot_json.storage_mode(auth_credentials_store_mode);
         let provenance = auth_dot_json
@@ -501,6 +595,9 @@ impl CodexAuth {
             AuthMode::BedrockApiKey => unreachable!("bedrock api key mode is handled above"),
             AuthMode::BedrockAccessKeys => {
                 unreachable!("bedrock access keys mode is handled above")
+            }
+            AuthMode::RelayOAuthTokens => {
+                unreachable!("relay OAuth mode is handled above")
             }
         }
     }
@@ -587,6 +684,7 @@ impl CodexAuth {
             Self::PersonalAccessToken(_) => AuthMode::PersonalAccessToken,
             Self::BedrockApiKey(_) => AuthMode::BedrockApiKey,
             Self::BedrockAccessKeys(_) => AuthMode::BedrockAccessKeys,
+            Self::RelayOAuth(_) => AuthMode::RelayOAuthTokens,
         }
     }
 
@@ -601,6 +699,7 @@ impl CodexAuth {
             Self::PersonalAccessToken(_) => AuthMode::PersonalAccessToken,
             Self::BedrockApiKey(_) => AuthMode::BedrockApiKey,
             Self::BedrockAccessKeys(_) => AuthMode::BedrockAccessKeys,
+            Self::RelayOAuth(_) => AuthMode::RelayOAuthTokens,
         }
     }
 
@@ -627,7 +726,7 @@ impl CodexAuth {
     fn supports_unauthorized_recovery(&self) -> bool {
         matches!(
             self,
-            Self::Chatgpt(_) | Self::ChatgptAuthTokens(_) | Self::Headers(_)
+            Self::Chatgpt(_) | Self::ChatgptAuthTokens(_) | Self::Headers(_) | Self::RelayOAuth(_)
         )
     }
 
@@ -641,7 +740,8 @@ impl CodexAuth {
             | Self::AgentIdentity(_)
             | Self::PersonalAccessToken(_)
             | Self::BedrockApiKey(_)
-            | Self::BedrockAccessKeys(_) => None,
+            | Self::BedrockAccessKeys(_)
+            | Self::RelayOAuth(_) => None,
         }
     }
 
@@ -684,6 +784,8 @@ impl CodexAuth {
             Self::BedrockApiKey(_) | Self::BedrockAccessKeys(_) => Err(std::io::Error::other(
                 "Bedrock API key auth does not expose a Codex bearer token",
             )),
+            // 返回当前 relay access token；到期前主动刷新在 #34 的 core 401 状态机接入。
+            Self::RelayOAuth(auth) => Ok(auth.tokens()?.access_token),
         }
     }
 
@@ -698,6 +800,7 @@ impl CodexAuth {
                 .map(ToOwned::to_owned),
             Self::AgentIdentity(auth) => Some(auth.account_id().to_string()),
             Self::PersonalAccessToken(auth) => Some(auth.account_id().to_string()),
+            Self::RelayOAuth(auth) => auth.tokens().ok().and_then(|t| t.account_id),
             _ => self.get_current_token_data().and_then(|t| t.account_id),
         }
     }
@@ -787,7 +890,8 @@ impl CodexAuth {
             | Self::AgentIdentity(_)
             | Self::PersonalAccessToken(_)
             | Self::BedrockApiKey(_)
-            | Self::BedrockAccessKeys(_) => return None,
+            | Self::BedrockAccessKeys(_)
+            | Self::RelayOAuth(_) => return None,
         };
         #[expect(clippy::unwrap_used)]
         state.auth_dot_json.lock().unwrap().clone()
@@ -835,7 +939,8 @@ impl CodexAuth {
             | Self::Headers(_)
             | Self::PersonalAccessToken(_)
             | Self::BedrockApiKey(_)
-            | Self::BedrockAccessKeys(_) => Ok(None),
+            | Self::BedrockAccessKeys(_)
+            | Self::RelayOAuth(_) => Ok(None),
             Self::Chatgpt(_) => {
                 if policy == AgentIdentityAuthPolicy::JwtOnly {
                     return Ok(None);
@@ -911,6 +1016,7 @@ impl CodexAuth {
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         };
 
         let state = ChatgptAuthState {
@@ -1134,6 +1240,7 @@ pub fn login_with_api_key(
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
     save_auth(
         codex_home,
@@ -1169,6 +1276,7 @@ pub async fn login_with_access_token(
                 personal_access_token: Some(access_token.to_string()),
                 bedrock_api_key: None,
                 bedrock_access_keys: None,
+                relay_oauth: None,
             }
         }
         CodexAccessToken::AgentIdentityJwt(jwt) => {
@@ -1188,6 +1296,7 @@ pub async fn login_with_access_token(
                 personal_access_token: None,
                 bedrock_api_key: None,
                 bedrock_access_keys: None,
+                relay_oauth: None,
             }
         }
     };
@@ -1403,7 +1512,10 @@ fn validate_auth_restrictions(
     };
     if matches!(
         auth,
-        CodexAuth::ApiKey(_) | CodexAuth::BedrockApiKey(_) | CodexAuth::BedrockAccessKeys(_)
+        CodexAuth::ApiKey(_)
+            | CodexAuth::BedrockApiKey(_)
+            | CodexAuth::BedrockAccessKeys(_)
+            | CodexAuth::RelayOAuth(_)
     ) {
         return Ok(());
     }
@@ -1469,7 +1581,8 @@ async fn enforce_login_restrictions_with_agent_identity_authapi_base_url(
         let method_violation = match (required_method, auth.auth_mode()) {
             (ForcedLoginMethod::Api, AuthMode::ApiKey)
             | (ForcedLoginMethod::Api, AuthMode::BedrockApiKey)
-            | (ForcedLoginMethod::Api, AuthMode::BedrockAccessKeys) => None,
+            | (ForcedLoginMethod::Api, AuthMode::BedrockAccessKeys)
+            | (ForcedLoginMethod::Api, AuthMode::RelayOAuthTokens) => None,
             (ForcedLoginMethod::Chatgpt, AuthMode::Chatgpt)
             | (ForcedLoginMethod::Chatgpt, AuthMode::ChatgptAuthTokens)
             | (ForcedLoginMethod::Chatgpt, AuthMode::Headers)
@@ -1485,7 +1598,8 @@ async fn enforce_login_restrictions_with_agent_identity_authapi_base_url(
             ),
             (ForcedLoginMethod::Chatgpt, AuthMode::ApiKey)
             | (ForcedLoginMethod::Chatgpt, AuthMode::BedrockApiKey)
-            | (ForcedLoginMethod::Chatgpt, AuthMode::BedrockAccessKeys) => Some(
+            | (ForcedLoginMethod::Chatgpt, AuthMode::BedrockAccessKeys)
+            | (ForcedLoginMethod::Chatgpt, AuthMode::RelayOAuthTokens) => Some(
                 "ChatGPT login is required, but an API key is currently being used. Logging out."
                     .to_string(),
             ),
@@ -1505,7 +1619,8 @@ async fn enforce_login_restrictions_with_agent_identity_authapi_base_url(
         let chatgpt_account_id = match &auth {
             CodexAuth::ApiKey(_)
             | CodexAuth::BedrockApiKey(_)
-            | CodexAuth::BedrockAccessKeys(_) => {
+            | CodexAuth::BedrockAccessKeys(_)
+            | CodexAuth::RelayOAuth(_) => {
                 return Ok(());
             }
             CodexAuth::Headers(_)
@@ -1942,6 +2057,7 @@ impl AuthDotJson {
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         })
     }
 
@@ -1957,6 +2073,9 @@ impl AuthDotJson {
         }
         if self.bedrock_access_keys.is_some() {
             return AuthMode::BedrockAccessKeys;
+        }
+        if self.relay_oauth.is_some() {
+            return AuthMode::RelayOAuthTokens;
         }
         if self.openai_api_key.is_some() {
             return AuthMode::ApiKey;
@@ -2018,6 +2137,8 @@ enum UnauthorizedRecoveryStep {
     Reload,
     RefreshToken,
     ExternalRefresh,
+    /// 中转站 OAuth 没有 account id：在刷新锁内重读存储，未被换过才刷新。
+    RelayRefresh,
     Done,
 }
 
@@ -2053,6 +2174,7 @@ pub struct UnauthorizedRecovery {
     manager: Arc<AuthManager>,
     step: UnauthorizedRecoveryStep,
     expected_account_id: Option<String>,
+    relay_snapshot: Option<RelayOAuthTokens>,
     mode: UnauthorizedRecoveryMode,
 }
 
@@ -2076,7 +2198,16 @@ impl UnauthorizedRecovery {
         } else {
             UnauthorizedRecoveryMode::Managed
         };
+        let relay_snapshot = match (mode, cached_auth.as_ref()) {
+            (UnauthorizedRecoveryMode::Managed, Some(CodexAuth::RelayOAuth(relay_auth))) => {
+                relay_auth.tokens().ok()
+            }
+            _ => None,
+        };
         let step = match mode {
+            UnauthorizedRecoveryMode::Managed if relay_snapshot.is_some() => {
+                UnauthorizedRecoveryStep::RelayRefresh
+            }
             UnauthorizedRecoveryMode::Managed => UnauthorizedRecoveryStep::Reload,
             UnauthorizedRecoveryMode::External => UnauthorizedRecoveryStep::ExternalRefresh,
         };
@@ -2084,6 +2215,7 @@ impl UnauthorizedRecovery {
             manager,
             step,
             expected_account_id,
+            relay_snapshot,
             mode,
         }
     }
@@ -2159,6 +2291,7 @@ impl UnauthorizedRecovery {
             UnauthorizedRecoveryStep::Reload => "reload",
             UnauthorizedRecoveryStep::RefreshToken => "refresh_token",
             UnauthorizedRecoveryStep::ExternalRefresh => "external_refresh",
+            UnauthorizedRecoveryStep::RelayRefresh => "relay_refresh",
             UnauthorizedRecoveryStep::Done => "done",
         }
     }
@@ -2217,6 +2350,17 @@ impl UnauthorizedRecovery {
                     auth_state_changed: Some(true),
                 });
             }
+            UnauthorizedRecoveryStep::RelayRefresh => {
+                self.step = UnauthorizedRecoveryStep::Done;
+                if let Some(stale) = self.relay_snapshot.as_ref() {
+                    self.manager
+                        .refresh_relay_guarded(stale, RefreshReason::UnauthorizedRecovery)
+                        .await?;
+                }
+                return Ok(UnauthorizedRecoveryStepResult {
+                    auth_state_changed: Some(true),
+                });
+            }
             UnauthorizedRecoveryStep::Done => {}
         }
         Ok(UnauthorizedRecoveryStepResult {
@@ -2250,6 +2394,7 @@ pub struct AuthManager {
     refresh_lock: Arc<Semaphore>,
     // Writers hold refresh_lock; cancellation retains the attempted generation.
     unsettled_chatgpt_refresh: Mutex<Option<TokenData>>,
+    relay_refresh_coordinator: Arc<RelayRefreshCoordinator>,
     agent_identity_lock: Semaphore,
     agent_identity_bootstrap_cooldown: Mutex<AgentIdentityBootstrapCooldown>,
     external_auth: RwLock<Option<Arc<dyn ExternalAuth>>>,
@@ -2402,6 +2547,7 @@ impl AuthManager {
         let agent_identity_authapi_base_url =
             agent_identity_authapi_base_url(chatgpt_base_url.as_deref()).ok();
         let (auth_change_tx, _auth_change_rx) = watch::channel(0);
+        let relay_refresh_coordinator = relay_refresh_coordinator(&codex_home);
         Self {
             codex_home,
             inner: RwLock::new(CachedAuth {
@@ -2421,6 +2567,7 @@ impl AuthManager {
             agent_identity_authapi_base_url,
             refresh_lock: Arc::new(Semaphore::new(/*permits*/ 1)),
             unsettled_chatgpt_refresh: Mutex::new(None),
+            relay_refresh_coordinator,
             agent_identity_lock: Semaphore::new(/*permits*/ 1),
             agent_identity_bootstrap_cooldown: Mutex::default(),
             external_auth: RwLock::new(None),
@@ -2484,6 +2631,7 @@ impl AuthManager {
             permanent_refresh_failure: None,
         };
         let (auth_change_tx, _auth_change_rx) = watch::channel(0);
+        let relay_refresh_coordinator = relay_refresh_coordinator(&runtime.codex_home);
 
         Arc::new(Self {
             codex_home: runtime.codex_home,
@@ -2505,6 +2653,7 @@ impl AuthManager {
             agent_identity_authapi_base_url: default_agent_identity_authapi_base_url(),
             refresh_lock: Arc::new(Semaphore::new(/*permits*/ 1)),
             unsettled_chatgpt_refresh: Mutex::new(None),
+            relay_refresh_coordinator,
             agent_identity_lock: Semaphore::new(/*permits*/ 1),
             agent_identity_bootstrap_cooldown: Mutex::default(),
             external_auth: RwLock::new(external_auth),
@@ -2522,6 +2671,7 @@ impl AuthManager {
             permanent_refresh_failure: None,
         };
         let (auth_change_tx, _auth_change_rx) = watch::channel(0);
+        let relay_refresh_coordinator = relay_refresh_coordinator(&codex_home);
         Arc::new(Self {
             codex_home,
             inner: RwLock::new(cached),
@@ -2538,6 +2688,7 @@ impl AuthManager {
             agent_identity_authapi_base_url: default_agent_identity_authapi_base_url(),
             refresh_lock: Arc::new(Semaphore::new(/*permits*/ 1)),
             unsettled_chatgpt_refresh: Mutex::new(None),
+            relay_refresh_coordinator,
             agent_identity_lock: Semaphore::new(/*permits*/ 1),
             agent_identity_bootstrap_cooldown: Mutex::default(),
             external_auth: RwLock::new(None),
@@ -2579,6 +2730,7 @@ impl AuthManager {
             ),
             refresh_lock: Arc::new(Semaphore::new(/*permits*/ 1)),
             unsettled_chatgpt_refresh: Mutex::new(None),
+            relay_refresh_coordinator: relay_refresh_coordinator(Path::new("non-existent")),
             agent_identity_lock: Semaphore::new(/*permits*/ 1),
             agent_identity_bootstrap_cooldown: Mutex::default(),
             external_auth: RwLock::new(None),
@@ -2619,6 +2771,7 @@ impl AuthManager {
             agent_identity_authapi_base_url: default_agent_identity_authapi_base_url(),
             refresh_lock: Arc::new(Semaphore::new(/*permits*/ 1)),
             unsettled_chatgpt_refresh: Mutex::new(None),
+            relay_refresh_coordinator: relay_refresh_coordinator(Path::new("non-existent")),
             agent_identity_lock: Semaphore::new(/*permits*/ 1),
             agent_identity_bootstrap_cooldown: Mutex::default(),
             external_auth: RwLock::new(Some(Arc::new(BearerTokenRefresher::new(config, env)))),
@@ -3052,6 +3205,12 @@ impl AuthManager {
                 (AuthMode::PersonalAccessToken, AuthMode::PersonalAccessToken) => a == b,
                 (AuthMode::BedrockApiKey, AuthMode::BedrockApiKey) => a == b,
                 (AuthMode::BedrockAccessKeys, AuthMode::BedrockAccessKeys) => a == b,
+                (AuthMode::RelayOAuthTokens, AuthMode::RelayOAuthTokens) => match (a, b) {
+                    (CodexAuth::RelayOAuth(a), CodexAuth::RelayOAuth(b)) => {
+                        a.same_rotation_snapshot(b)
+                    }
+                    _ => false,
+                },
                 _ => false,
             },
             _ => false,
@@ -3208,10 +3367,26 @@ impl AuthManager {
         let previous = guard.auth.as_ref();
         let changed = !AuthManager::auths_equal(previous, new_auth.as_ref());
         let auth_changed_for_refresh = !Self::auths_equal_for_refresh(previous, new_auth.as_ref());
-        let owner_changed = auth_changed_for_refresh && !same_owner(previous, new_auth.as_ref());
-        let source_changed =
-            auth_changed_for_refresh && !super::source::same_source(previous, new_auth.as_ref());
-        let login_changed = auth_changed_for_refresh && !same_login(previous, new_auth.as_ref());
+        // Relay OAuth rotates its token pair within one server session; a rotation is not a
+        // new owner, source or login (relay auth carries no ChatGPT user id to compare).
+        let relay_rotation = match (previous, new_auth.as_ref()) {
+            (Some(CodexAuth::RelayOAuth(previous)), Some(CodexAuth::RelayOAuth(current))) => {
+                matches!(
+                    (previous.tokens(), current.tokens()),
+                    (Ok(previous), Ok(current))
+                        if !previous.session_id.trim().is_empty()
+                            && previous.session_id == current.session_id
+                )
+            }
+            _ => false,
+        };
+        let owner_changed =
+            auth_changed_for_refresh && !relay_rotation && !same_owner(previous, new_auth.as_ref());
+        let source_changed = auth_changed_for_refresh
+            && !relay_rotation
+            && !super::source::same_source(previous, new_auth.as_ref());
+        let login_changed =
+            auth_changed_for_refresh && !relay_rotation && !same_login(previous, new_auth.as_ref());
         if owner_changed && self.owns_network_policy {
             self.auth_route_config
                 .application_network_policy()
@@ -3515,6 +3690,20 @@ impl AuthManager {
         reason: RefreshReason,
         expected_auth: Option<&CodexAuth>,
     ) -> Result<(), RefreshTokenError> {
+        // Relay OAuth serializes rotation with its own per-home coordinator.
+        let cached_auth = self.auth_cached();
+        if !self.has_external_auth()
+            && let Some(CodexAuth::RelayOAuth(cached_relay)) = cached_auth.as_ref()
+        {
+            let stale = match expected_auth {
+                Some(CodexAuth::RelayOAuth(expected)) => expected.tokens(),
+                // 凭据已换成别的登录方式，没有需要刷新的 relay token。
+                Some(_) => return Ok(()),
+                None => cached_relay.tokens(),
+            }
+            .map_err(RefreshTokenError::Transient)?;
+            return self.refresh_relay_guarded(&stale, reason).await;
+        }
         let _refresh_guard = self.refresh_lock.acquire().await.map_err(|_| {
             RefreshTokenError::Permanent(RefreshTokenFailedError::new(
                 RefreshTokenFailedReason::Other,
@@ -3611,6 +3800,10 @@ impl AuthManager {
                     ))
                     .await
                 }
+                Some(CodexAuth::RelayOAuth(relay_auth)) => {
+                    let stale = relay_auth.tokens().map_err(RefreshTokenError::Transient)?;
+                    self.refresh_relay_guarded(&stale, reason).await
+                }
                 Some(
                     CodexAuth::ApiKey(_)
                     | CodexAuth::ChatgptAuthTokens(_)
@@ -3623,7 +3816,10 @@ impl AuthManager {
                 | None => Ok(()),
             }
         };
+        // Relay refresh failures are re-checked against storage by the relay coordinator,
+        // so they are not cached as a permanent failure for the current snapshot.
         if let Some(attempted_auth) = attempted_auth.as_ref()
+            && !matches!(attempted_auth, CodexAuth::RelayOAuth(_))
             && let Err(RefreshTokenError::Permanent(error)) = &result
         {
             self.record_permanent_refresh_failure_if_unchanged(attempted_auth, error);
@@ -3651,9 +3847,14 @@ impl AuthManager {
 
     pub async fn logout_with_revoke(&self) -> std::io::Result<bool> {
         self.ensure_logout_allowed()?;
-        let auth_dot_json = self
-            .auth_cached()
-            .and_then(|auth| auth.get_current_auth_json());
+        let auth_dot_json = self.auth_cached().and_then(|auth| match &auth {
+            CodexAuth::RelayOAuth(relay_auth) => relay_auth
+                .auth_dot_json
+                .lock()
+                .ok()
+                .map(|guard| guard.clone()),
+            _ => auth.get_current_auth_json(),
+        });
         if let Err(err) = revoke_auth_tokens(auth_dot_json.as_ref(), &self.auth_route_config).await
         {
             tracing::warn!("failed to revoke auth tokens during logout: {err}");
@@ -3696,6 +3897,14 @@ impl AuthManager {
     }
 
     fn proactive_refresh_reason(auth: &CodexAuth) -> Option<RefreshReason> {
+        // Relay OAuth 使用服务端明确返回的 expires_at，并在到期前 60 秒主动刷新。
+        if let CodexAuth::RelayOAuth(relay_auth) = auth {
+            return relay_auth
+                .tokens()
+                .is_ok_and(|tokens| tokens.expires_at <= Utc::now().timestamp() + 60)
+                .then_some(RefreshReason::ProactiveExpiry);
+        }
+
         let chatgpt_auth = match auth {
             CodexAuth::Chatgpt(chatgpt_auth) => chatgpt_auth,
             _ => return None,

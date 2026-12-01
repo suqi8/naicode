@@ -55,8 +55,8 @@ pub(crate) fn reasoning_summary(
         ReasoningSummary::None,
     ];
     SelectionViewParams {
-        title: Some("Reasoning summary".into()),
-        subtitle: Some("Choose the reasoning summary style for new chats".into()),
+        title: Some("推理摘要".into()),
+        subtitle: Some("为新对话选择推理摘要风格".into()),
         footer_hint: Some(picker_hint_line_for_keymap(keymap)),
         initial_selected_idx: choices.iter().position(|choice| *choice == current),
         allow_input_when_disconnected: true,
@@ -93,7 +93,7 @@ pub(crate) fn effects_with_toggle_states(
     keymap: &ListKeymap,
     toggle_states: &[Option<SelectionToggleState>],
 ) -> SelectionViewParams {
-    let footer_hint = [(ListAction::Accept, "toggle"), (ListAction::Cancel, "back")]
+    let footer_hint = [(ListAction::Accept, "切换"), (ListAction::Cancel, "返回")]
         .into_iter()
         .filter_map(|(action, label)| {
             keymap
@@ -103,13 +103,13 @@ pub(crate) fn effects_with_toggle_states(
         .collect::<Vec<_>>();
     let settings = [
         (
-            "Animations",
-            "Animate the welcome screen, working indicator, and transitions",
+            "动画",
+            "为欢迎界面、工作指示器和界面切换启用动画",
             ConfigToggle::Animations,
         ),
         (
-            "Composer stars",
-            "Show stars briefly for new Astra tasks",
+            "输入框星星",
+            "新建 Astra 任务时短暂显示星星",
             ConfigToggle::ComposerStars,
         ),
     ];
@@ -121,8 +121,8 @@ pub(crate) fn effects_with_toggle_states(
         .unwrap_or(tui.animations);
     SelectionViewParams {
         view_id: Some(EFFECTS_VIEW_ID),
-        title: Some("Effects".to_string()),
-        subtitle: Some("Configure visual effects".to_string()),
+        title: Some("特效".to_string()),
+        subtitle: Some("配置视觉特效".to_string()),
         footer_hint: Some(footer_hint_items_line(&footer_hint)),
         allow_input_when_disconnected: true,
         items: settings
@@ -152,7 +152,7 @@ pub(crate) fn effects_with_toggle_states(
                     toggle_placeholder: (!available).then_some(SELECTION_TOGGLE_UNAVAILABLE_PREFIX),
                     description: available.then(|| description.to_string()),
                     disabled_reason: (!available)
-                        .then(|| "Turn on Animations to show Astra task stars".to_string()),
+                        .then(|| "开启「动画」后才能显示 Astra 任务星星".to_string()),
                     dismiss_on_select: false,
                     ..Default::default()
                 }
@@ -176,8 +176,8 @@ pub(crate) fn mouse_scroll_speed(
         }
     };
     SelectionViewParams {
-        title: Some("Mouse scroll speed".to_string()),
-        subtitle: Some("Choose a mouse-wheel speed for the fullscreen transcript".to_string()),
+        title: Some("鼠标滚动速度".to_string()),
+        subtitle: Some("选择全屏对话记录中的鼠标滚轮速度".to_string()),
         footer_hint: Some(picker_hint_line_for_keymap(keymap)),
         initial_selected_idx: Some(selected),
         allow_input_when_disconnected: true,
@@ -185,7 +185,7 @@ pub(crate) fn mouse_scroll_speed(
             .into_iter()
             .map(|speed| SelectionItem {
                 name: if speed == 1.0 {
-                    "1× (default)".to_string()
+                    "1×（默认）".to_string()
                 } else {
                     format!("{speed}×")
                 },
@@ -211,14 +211,12 @@ pub(crate) fn notification_condition(
 
     let current = tui.notification_settings.condition;
     let conditions = [
-        ("Unfocused", NotificationCondition::Unfocused),
-        ("Always", NotificationCondition::Always),
+        ("未聚焦时", NotificationCondition::Unfocused),
+        ("始终", NotificationCondition::Always),
     ];
     SelectionViewParams {
-        title: Some("Notify when".to_string()),
-        subtitle: Some(
-            "Notify only while you are away or while this terminal is focused too".to_string(),
-        ),
+        title: Some("通知时机".to_string()),
+        subtitle: Some("仅在你离开时通知，或在终端处于焦点时也通知".to_string()),
         footer_hint: Some(picker_hint_line_for_keymap(keymap)),
         initial_selected_idx: conditions
             .iter()
@@ -250,14 +248,14 @@ pub(crate) fn copy_on_select(
 
     let current = tui.copy_on_select;
     let modes = [
-        ("Auto (default)", CopyOnSelect::Auto),
-        ("On", CopyOnSelect::Always),
-        ("Off", CopyOnSelect::Never),
+        ("自动（默认）", CopyOnSelect::Auto),
+        ("开", CopyOnSelect::Always),
+        ("关", CopyOnSelect::Never),
     ];
     SelectionViewParams {
-        title: Some("Copy on select".to_string()),
+        title: Some("选中即复制".to_string()),
         subtitle: Some(
-            "Copy transcript, footer, and composer selections on release; Auto follows terminal defaults"
+            "松开鼠标时复制对话记录、页脚和输入框中的选中内容；「自动」跟随终端默认设置"
                 .to_string(),
         ),
         footer_hint: Some(picker_hint_line_for_keymap(keymap)),
@@ -289,12 +287,12 @@ pub(crate) fn right_click_paste(
 
     let current = tui.right_click_paste;
     let modes = [
-        ("Auto (default)", RightClickPaste::Auto),
-        ("On", RightClickPaste::On),
-        ("Off", RightClickPaste::Off),
+        ("自动（默认）", RightClickPaste::Auto),
+        ("开", RightClickPaste::On),
+        ("关", RightClickPaste::Off),
     ];
     SelectionViewParams {
-        title: Some("Right-click paste".to_string()),
+        title: Some("右键粘贴".to_string()),
         subtitle: Some(super::RIGHT_CLICK_PASTE_DESCRIPTION.to_string()),
         footer_hint: Some(picker_hint_line_for_keymap(keymap)),
         initial_selected_idx: modes.iter().position(|(_, mode)| *mode == current),
@@ -325,15 +323,12 @@ pub(crate) fn session_picker_layout(
 
     let current = tui.session_picker_view.unwrap_or_default();
     let modes = [
-        ("Dense", SessionPickerViewMode::Dense),
-        ("Comfortable", SessionPickerViewMode::Comfortable),
+        ("紧凑", SessionPickerViewMode::Dense),
+        ("宽松", SessionPickerViewMode::Comfortable),
     ];
     SelectionViewParams {
-        title: Some("Session picker layout".to_string()),
-        subtitle: Some(
-            "Choose tighter rows or a roomier list when resuming and forking conversations"
-                .to_string(),
-        ),
+        title: Some("会话选择器布局".to_string()),
+        subtitle: Some("恢复和分叉对话时，选择紧凑的行或宽松的列表".to_string()),
         footer_hint: Some(picker_hint_line_for_keymap(keymap)),
         initial_selected_idx: modes.iter().position(|(_, mode)| *mode == current),
         allow_input_when_disconnected: true,
@@ -364,16 +359,13 @@ pub(crate) fn resume_directory(
 
     let current = tui.resume_cwd;
     let modes = [
-        ("Ask", None),
-        ("Current directory", Some(ResumeCwdMode::Current)),
-        ("Session directory", Some(ResumeCwdMode::Session)),
+        ("每次询问", None),
+        ("当前目录", Some(ResumeCwdMode::Current)),
+        ("会话目录", Some(ResumeCwdMode::Session)),
     ];
     SelectionViewParams {
-        title: Some("Resume directory".to_string()),
-        subtitle: Some(
-            "Choose the working directory when resuming, with --cd taking precedence for this session"
-                .to_string(),
-        ),
+        title: Some("恢复目录".to_string()),
+        subtitle: Some("选择恢复会话时使用的工作目录；本次会话中 --cd 参数优先".to_string()),
         footer_hint: Some(picker_hint_line_for_keymap(keymap)),
         initial_selected_idx: modes.iter().position(|(_, mode)| *mode == current),
         allow_input_when_disconnected: true,
@@ -388,7 +380,7 @@ pub(crate) fn resume_directory(
                         ResumeCurrentAvailability::RequiresCwdOverride
                     )
                 {
-                    Some("Requires --cd for remote sessions".to_string())
+                    Some("远程会话需要指定 --cd".to_string())
                 } else {
                     None
                 },
@@ -422,9 +414,9 @@ impl Renderable for ConfigPanelHeader {
 }
 
 fn header(notice: Option<String>) -> Box<dyn Renderable> {
-    let subtitle = notice.unwrap_or_else(|| "Changes save automatically".to_string());
+    let subtitle = notice.unwrap_or_else(|| "更改会自动保存".to_string());
     Box::new(ConfigPanelHeader(vec![
-        Line::from("Configuration".bold()),
+        Line::from("配置".bold()),
         Line::from(subtitle.dim()),
     ]))
 }
@@ -448,16 +440,16 @@ fn hint(
         .collect::<Vec<_>>()
         .join("/");
     if !keys.is_empty() {
-        items.push((keys, "group".into()));
+        items.push((keys, "切换分组".into()));
     }
     if let Some(search) = search {
-        items.push((search.display_label(), "search".into()));
+        items.push((search.display_label(), "搜索".into()));
     }
     items.extend(
         accept_label
             .map(|label| (ListAction::Accept, label))
             .into_iter()
-            .chain([(ListAction::Cancel, "clear search/close")])
+            .chain([(ListAction::Cancel, "清除搜索/关闭")])
             .filter_map(|(action, label)| key_label(action).map(|key| (key, label.into()))),
     );
     footer_hint_items_line(&items)
@@ -483,10 +475,10 @@ fn setting_item(
         } => (Some(*unavailable_reason), None),
         ConfigSettingValue::Unavailable { reason } => (Some(*reason), None),
         ConfigSettingValue::Toggle { .. } | ConfigSettingValue::DependentToggle { .. } => {
-            (None, Some("toggle"))
+            (None, Some("切换"))
         }
-        ConfigSettingValue::Editor { .. } => (None, Some("open")),
-        ConfigSettingValue::NotificationTest => (None, Some("test")),
+        ConfigSettingValue::Editor { .. } => (None, Some("打开")),
+        ConfigSettingValue::NotificationTest => (None, Some("测试")),
     };
     let value_label = setting.value.label();
     let description = unavailable.unwrap_or(setting.description);
@@ -494,7 +486,7 @@ fn setting_item(
         &accept_label
             .map(|label| ("enter".to_string(), label.to_string()))
             .into_iter()
-            .chain([("esc".to_string(), "clear search".to_string())])
+            .chain([("esc".to_string(), "清除搜索".to_string())])
             .collect::<Vec<_>>(),
     );
     let description = match context {
@@ -503,9 +495,11 @@ fn setting_item(
             format!("{} · {description}", setting.section.title())
         }
     };
+    // Pad by display width so CJK value labels keep the description column aligned.
+    let value_padding = " ".repeat(20usize.saturating_sub(UnicodeWidthStr::width(value_label.as_str())));
     SelectionItem {
         name: setting.label.to_string(),
-        category_tag: Some(format!("{value_label:<20}")),
+        category_tag: Some(format!("{value_label}{value_padding}")),
         description: Some(description),
         is_disabled: unavailable.is_some(),
         footer_hint: Some(hint(keymap, search_hint, accept_label)),
@@ -555,7 +549,7 @@ pub(super) fn picker(
         footer_hint: Some(hint(&keymap, search_hint, /*accept_label*/ None)),
         is_searchable: true,
         search_mode: SearchMode::OnDemand(search),
-        search_placeholder: Some("Type to search settings".to_string()),
+        search_placeholder: Some("输入以搜索设置".to_string()),
         search_items: settings
             .iter()
             .map(|setting| setting_item(setting, &keymap, search_hint, SettingItemContext::Search))

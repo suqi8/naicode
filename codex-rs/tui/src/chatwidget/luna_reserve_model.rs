@@ -22,7 +22,7 @@ impl ChatWidget {
         let Some(mut preset) = preset.cloned() else {
             self.bottom_pane.dismiss_view_by_id(view_id);
             self.add_info_message(
-                "Luna model settings are unavailable; please try /model again in a moment."
+                "Luna 模型设置暂不可用，请稍后再试一次 /model。"
                     .to_string(),
                 /*hint*/ None,
             );
@@ -42,8 +42,8 @@ impl ChatWidget {
             }));
         })];
         let header = self.model_menu_header(
-            "Select Model",
-            "Other models return when ordinary usage is available again.",
+            "选择模型",
+            "普通用量恢复后，其他模型将重新可选。",
         );
         self.show_model_selection_view(
             vec![LUNA_RESERVE_MODEL.to_string()],

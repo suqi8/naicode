@@ -113,10 +113,9 @@ impl ToolOutputPreview {
     pub(crate) fn finish_hyperlink_lines(mut self) -> Vec<HyperlinkLine> {
         if self.omitted > 0 {
             let omitted = self.omitted;
-            let unit = if omitted == 1 { "line" } else { "lines" };
             self.lines.push(
                 truncate_line_with_ellipsis_if_overflow(
-                    format!("+{omitted} {unit} ({})", transcript_hint())
+                    format!("+{omitted} 行（{}）", transcript_hint())
                         .dim()
                         .into(),
                     self.width,

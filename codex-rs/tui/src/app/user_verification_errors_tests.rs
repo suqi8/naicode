@@ -14,7 +14,7 @@ fn user_verification_errors_use_typed_reasons_without_raw_provider_diagnostics()
     };
     assert_eq!(
         verification_failure(&error).message,
-        "No user-verification credential is available in the local Codex binary."
+        "本地 NaiCode 程序中没有可用的用户验证凭据。"
     );
     let malformed = TypedRequestError::Server {
         method: "userVerification/verify".to_string(),
@@ -28,7 +28,7 @@ fn user_verification_errors_use_typed_reasons_without_raw_provider_diagnostics()
     };
     assert_eq!(
         verification_failure(&malformed).message,
-        "The local Codex binary could not complete user verification."
+        "本地 NaiCode 程序无法完成用户验证。"
     );
 }
 
@@ -37,11 +37,11 @@ fn unavailable_reasons_use_device_and_session_neutral_copy() {
     for (reason, expected) in [
         (
             "biometricsUnavailable",
-            "Biometric verification is currently unavailable on this device.",
+            "此设备当前无法使用生物识别验证。",
         ),
         (
             "providerUnavailable",
-            "User verification is unavailable for this request.",
+            "此请求无法进行用户验证。",
         ),
     ] {
         let error = TypedRequestError::Server {

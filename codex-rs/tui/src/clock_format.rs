@@ -17,8 +17,8 @@ impl ClockFormat {
 
     pub(crate) fn date_time_format(self) -> &'static str {
         match self {
-            Self::TwelveHour => "%b %-d %-I:%M %p",
-            Self::TwentyFourHour => "%b %-d %H:%M",
+            Self::TwelveHour => "%-m月%-d日 %-I:%M %p",
+            Self::TwentyFourHour => "%-m月%-d日 %H:%M",
         }
     }
 

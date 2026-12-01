@@ -128,16 +128,16 @@ fn bindings(props: &FooterProps) -> [(&'static str, Vec<Entry>); 3] {
         key_hint::ctrl(K::Char('v'))
     };
     let compose = vec![
-        Entry::key(key_hint::plain(K::Char('/')), "Commands"),
-        Entry::key(key_hint::plain(K::Char('@')), "Mention files"),
-        Entry::key(key_hint::plain(K::Char('!')), "Shell command"),
-        Entry::hint(hints.insert_newline, "New line"),
-        Entry::key(paste, "Paste image"),
-        Entry::hint(hints.external_editor, "External editor"),
-        Entry::hint(hints.history_search, "Search history"),
+        Entry::key(key_hint::plain(K::Char('/')), "命令"),
+        Entry::key(key_hint::plain(K::Char('@')), "提及文件"),
+        Entry::key(key_hint::plain(K::Char('!')), "Shell 命令"),
+        Entry::hint(hints.insert_newline, "换行"),
+        Entry::key(paste, "粘贴图片"),
+        Entry::hint(hints.external_editor, "外部编辑器"),
+        Entry::hint(hints.history_search, "搜索历史"),
         Entry {
             keys: [hints.edit_previous, None],
-            action: "Edit last message",
+            action: "编辑上一条消息",
             repeat_label: !props.esc_backtrack_hint,
         },
     ];
@@ -146,52 +146,52 @@ fn bindings(props: &FooterProps) -> [(&'static str, Vec<Entry>); 3] {
         Entry::hint(
             hints.queue,
             if props.is_task_running || props.queue_submissions {
-                "Queue message"
+                "加入消息队列"
             } else {
-                "Send message"
+                "发送消息"
             },
         ),
         Entry::hint(
             props
                 .collaboration_modes_enabled
                 .then_some(key_hint::shift(K::Tab).into()),
-            "Change mode",
+            "切换模式",
         ),
-        Entry::hint(hints.reasoning_down, "Less reasoning"),
-        Entry::hint(hints.reasoning_up, "More reasoning"),
-        Entry::hint(hints.toggle_voice, "Voice"),
-        Entry::hint(hints.agents, "Agents (empty prompt)"),
+        Entry::hint(hints.reasoning_down, "降低推理强度"),
+        Entry::hint(hints.reasoning_up, "提高推理强度"),
+        Entry::hint(hints.toggle_voice, "语音"),
+        Entry::hint(hints.agents, "代理（输入为空时）"),
         Entry::pair(
-            "Subagents (empty prompt)",
+            "子代理（输入为空时）",
             [previous_agent_shortcut(), next_agent_shortcut()],
         ),
-        Entry::hint(hints.focus_activity, "Inspect activity"),
+        Entry::hint(hints.focus_activity, "查看活动"),
         Entry::key(
             key_hint::ctrl(K::Char('c')),
             if props.is_task_running {
-                "Interrupt"
+                "中断"
             } else {
-                "Quit"
+                "退出"
             },
         ),
     ];
 
     let alt_shift = KeyModifiers::ALT | KeyModifiers::SHIFT;
     let transcript = vec![
-        Entry::hint(hints.show_transcript, "Open transcript"),
-        Entry::hint(hints.find_transcript, "Find text"),
+        Entry::hint(hints.show_transcript, "打开会话记录"),
+        Entry::hint(hints.find_transcript, "查找文本"),
         Entry::pair(
-            "Scroll",
+            "滚动",
             [key_hint::plain(K::PageUp), key_hint::plain(K::PageDown)],
         ),
-        Entry::key(key_hint::ctrl(K::Char(' ')), "Start selection"),
+        Entry::key(key_hint::ctrl(K::Char(' ')), "开始选择"),
         Entry::pair(
-            "Top / latest",
+            "顶部 / 最新",
             [key_hint::ctrl(K::Home), key_hint::ctrl(K::End)],
         ),
         // Keep both jump alternatives: the terminal may be on another OS over SSH.
         Entry::pair(
-            "Top / latest",
+            "顶部 / 最新",
             [
                 KeyBinding::new(K::Char(','), alt_shift),
                 KeyBinding::new(K::Char('.'), alt_shift),
@@ -200,9 +200,9 @@ fn bindings(props: &FooterProps) -> [(&'static str, Vec<Entry>); 3] {
     ];
 
     [
-        ("Compose", compose),
-        ("Session", session),
-        ("Transcript (open first)", transcript),
+        ("输入", compose),
+        ("会话", session),
+        ("会话记录（需先打开）", transcript),
     ]
 }
 
@@ -235,7 +235,7 @@ fn guide_lines(props: &FooterProps, width: u16, height: usize) -> Vec<Line<'stat
         return Vec::new();
     };
     let width_usize = usize::from(width.max(1));
-    let heading = Line::from("Keyboard shortcuts".bold());
+    let heading = Line::from("键盘快捷键".bold());
     let footer = footer_lines(width_usize);
     let groups = bindings(props);
     let keys = props.key_hints.shortcut_guide;
@@ -251,19 +251,19 @@ fn guide_lines(props: &FooterProps, width: u16, height: usize) -> Vec<Line<'stat
         let empty = actions.is_empty();
         let diagram = keyboard::lines(&mut actions, width);
         let mut title = heading.clone();
-        title.extend([Span::raw("  "), "Base".fg(accent_color())]);
+        title.extend([Span::raw("  "), "基础层".fg(accent_color())]);
         if !actions.is_empty() {
-            title.push_span(" · More keys in list".set_style(secondary_text_style()));
+            title.push_span(" · 更多按键见列表".set_style(secondary_text_style()));
         }
         title.extend(
             keys.view
-                .map(|key| format!("  ·  {key}: List").set_style(secondary_text_style())),
+                .map(|key| format!("  ·  {key} 查看列表").set_style(secondary_text_style())),
         );
         let mut result = word_wrap_lines([title], width_usize);
         result.extend(diagram);
         if empty {
             result.push(Line::from(
-                "No shortcuts in this layer".set_style(secondary_text_style()),
+                "此层没有快捷键".set_style(secondary_text_style()),
             ));
         }
         if result.len() + footer.len() <= height {
@@ -301,14 +301,14 @@ fn guide_lines(props: &FooterProps, width: u16, height: usize) -> Vec<Line<'stat
         ShortcutView::List if keyboard_fits_width(width) => {
             heading.extend(
                 keys.view
-                    .map(|key| format!("  ·  {key}: Keyboard").set_style(secondary_text_style())),
+                    .map(|key| format!("  ·  {key} 查看键盘图").set_style(secondary_text_style())),
             );
         }
         ShortcutView::Keyboard => {
-            heading.push_span("  ·  Keyboard unavailable".set_style(secondary_text_style()));
+            heading.push_span("  ·  键盘图不可用".set_style(secondary_text_style()));
             heading.extend(
                 keys.view
-                    .map(|key| format!("  ·  {key}: List").set_style(secondary_text_style())),
+                    .map(|key| format!("  ·  {key} 查看列表").set_style(secondary_text_style())),
             );
         }
         ShortcutView::List => {}
@@ -331,10 +331,10 @@ pub(super) fn close_hint(props: &FooterProps, width: u16) -> Line<'static> {
         line.push_span(" / ".set_style(secondary_text_style()));
     }
     line.extend(key_hint::plain(KeyCode::Esc).spans());
-    line.push_span(" close".set_style(secondary_text_style()));
+    line.push_span(" 关闭".set_style(secondary_text_style()));
     if line.width() > usize::from(width) {
         line = Line::from(key_hint::plain(KeyCode::Esc).spans());
-        line.push_span(" close".set_style(secondary_text_style()));
+        line.push_span(" 关闭".set_style(secondary_text_style()));
     }
     line
 }
@@ -343,7 +343,7 @@ fn footer_lines(width: usize) -> Vec<Line<'static>> {
     word_wrap_lines(
         [Line::from(vec![
             "/keymap".fg(accent_color()),
-            " customize".set_style(secondary_text_style()),
+            " 自定义".set_style(secondary_text_style()),
         ])],
         width,
     )
@@ -358,7 +358,7 @@ pub(super) fn render(props: &FooterProps, area: Rect, buf: &mut Buffer) {
         let body_height = height.saturating_sub(footer.len());
         lines.truncate(body_height.saturating_sub(/*rhs*/ 1));
         if body_height > 0 {
-            lines.push(Line::from("… resize to see all").dim());
+            lines.push(Line::from("… 调大窗口以查看全部").dim());
         }
         lines.extend(footer);
     }

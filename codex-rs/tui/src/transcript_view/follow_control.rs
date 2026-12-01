@@ -61,18 +61,18 @@ impl TranscriptView {
         }
         let labels = if self.unseen_activity {
             [
-                " New activity · ↓ Back to bottom · esc ",
-                " New activity · ↓ Bottom ",
-                " New · ↓ Bottom ",
-                " ↓ Bottom ",
+                " 有新动态 · ↓ 回到底部 · esc ",
+                " 有新动态 · ↓ 底部 ",
+                " 新 · ↓ 底部 ",
+                " ↓ 底部 ",
                 " ↓ ",
             ]
         } else {
             [
-                " ↓ Back to bottom · esc ",
-                " ↓ Back to bottom ",
-                " ↓ Bottom · esc ",
-                " ↓ Bottom ",
+                " ↓ 回到底部 · esc ",
+                " ↓ 回到底部 ",
+                " ↓ 底部 · esc ",
+                " ↓ 底部 ",
                 " ↓ ",
             ]
         };

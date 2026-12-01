@@ -90,7 +90,7 @@ async fn app_server_exec_approval_request_splits_shell_wrapped_command() {
     handle_exec_approval_request(&mut chat, "approval-1", request);
     assert_snapshot!(
         chat.pending_notification.as_ref().expect("approval notification").display(),
-        @r#"Approval requested: python3 -c 'print("Hello, world!")'"#
+        @r#"请求审批：python3 -c 'print("Hello, world!")'"#
     );
 }
 
@@ -125,7 +125,7 @@ async fn app_server_write_stdin_approval_renders_terminal_input() {
     handle_exec_approval_request(&mut chat, "approval-1", event);
     assert_snapshot!(
         chat.pending_notification.as_ref().expect("approval notification").display(),
-        @"Approval requested: send terminal input"
+        @"请求审批：发送终端输入"
     );
 
     let area = Rect::new(0, 0, 80, chat.desired_height(/*width*/ 80));
@@ -234,7 +234,7 @@ async fn network_exec_approval_history_describes_session_host_allowance() {
     handle_exec_approval_request(&mut chat, "sub-network", request);
     assert_snapshot!(
         chat.pending_notification.as_ref().expect("approval notification").display(),
-        @"Approval requested: network access to example.com"
+        @"请求审批：网络访问 example.com"
     );
     chat.handle_key_event(KeyEvent::new(KeyCode::Char('a'), KeyModifiers::NONE));
 

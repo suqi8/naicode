@@ -564,7 +564,7 @@ async fn check_thread_title_generation(scenario: TitleScenario) -> color_eyre::R
     } else {
         let popup = render_bottom_popup(&app.chat_widget, /*width*/ 80);
         assert!(popup.contains("Fix login timeout"));
-        assert!(!popup.contains("Generating a title suggestion"));
+        assert!(!popup.contains("正 在 生 成 标 题 建 议"));
         assert_eq!(
             app_server
                 .thread_read(thread_id, /*include_turns*/ false)

@@ -886,7 +886,7 @@ impl TestCodexBuilder {
         let code_mode_host_program = self
             .code_mode_host_program
             .take()
-            .or_else(|| codex_utils_cargo_bin::cargo_bin("codex-code-mode-host").ok());
+            .or_else(|| codex_utils_cargo_bin::cargo_bin("naicode-code-mode-host").ok());
         let factory =
             match &self.models_manager {
                 Some(models) => codex_core::test_support::fixed_model_catalog(Arc::clone(models)),

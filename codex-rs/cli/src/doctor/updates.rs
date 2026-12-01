@@ -33,8 +33,9 @@ use super::network;
 const MAX_VERSION_RESPONSE_BYTES: usize = 1024 * 1024;
 
 const VERSION_FILE_NAME: &str = "version.json";
-const GITHUB_LATEST_RELEASE_URL: &str = "https://api.github.com/repos/openai/codex/releases/latest";
-const HOMEBREW_CASK_API_URL: &str = "https://formulae.brew.sh/api/cask/codex.json";
+// Release metadata is served through snai.cc.cd, which proxies the GitHub API
+// and avoids the anonymous 60 req/hour rate limit.
+const GITHUB_LATEST_RELEASE_URL: &str = "https://snai.cc.cd/api/releases/latest";
 #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
 const DESKTOP_UPDATE_URL: &str = "https://persistent.oaistatic.com/codex-app-prod/appcast-x64.xml";
 #[cfg(all(target_os = "macos", not(target_arch = "x86_64")))]
@@ -389,11 +390,13 @@ fn push_cached_version_details(details: &mut Vec<String>, version_file: &Path) {
 
 fn update_action_label(context: &InstallContext) -> &'static str {
     match &context.method {
-        InstallMethod::Npm => "npm install -g @openai/codex",
-        InstallMethod::Bun => "bun install -g @openai/codex",
-        InstallMethod::VitePlus => "vp install -g @openai/codex",
-        InstallMethod::Pnpm => "pnpm add -g @openai/codex",
-        InstallMethod::Brew => "brew upgrade --cask codex",
+        InstallMethod::Npm => "npm install -g naicode",
+        InstallMethod::Bun => "bun install -g naicode",
+        InstallMethod::VitePlus => "vp install -g naicode",
+        InstallMethod::Pnpm => "pnpm add -g naicode",
+        // NaiCode publishes no Homebrew cask, so a Homebrew-prefix install has
+        // no supported update path.
+        InstallMethod::Brew => "unsupported (no Homebrew cask)",
         InstallMethod::Standalone { .. } => "standalone installer",
         InstallMethod::Other => "manual or unknown",
     }
@@ -401,17 +404,11 @@ fn update_action_label(context: &InstallContext) -> &'static str {
 
 async fn fetch_latest_version(
     client: &RouteAwareClientPool,
-    context: &InstallContext,
+    _context: &InstallContext,
 ) -> Result<String, String> {
-    match &context.method {
-        InstallMethod::Brew => fetch_homebrew_cask_version(client).await,
-        InstallMethod::Npm
-        | InstallMethod::Bun
-        | InstallMethod::VitePlus
-        | InstallMethod::Pnpm
-        | InstallMethod::Standalone { .. }
-        | InstallMethod::Other => fetch_latest_github_release_version(client).await,
-    }
+    // Every install channel resolves the latest version from the same release
+    // metadata; there is no cask to consult.
+    fetch_latest_github_release_version(client).await
 }
 
 async fn fetch_latest_github_release_version(
@@ -429,17 +426,6 @@ async fn fetch_latest_github_release_version(
         .ok_or_else(|| format!("failed to parse latest tag {}", info.tag_name))
 }
 
-async fn fetch_homebrew_cask_version(client: &RouteAwareClientPool) -> Result<String, String> {
-    #[derive(Deserialize)]
-    struct HomebrewCaskInfo {
-        version: String,
-    }
-
-    http_get_json::<HomebrewCaskInfo>(client, HOMEBREW_CASK_API_URL)
-        .await
-        .map(|info| info.version)
-}
-
 async fn http_get_json<T>(client: &RouteAwareClientPool, url: &str) -> Result<T, String>
 where
     T: for<'de> Deserialize<'de>,
@@ -449,7 +435,7 @@ where
             .request(Method::GET, url)
             .header(
                 http::header::USER_AGENT,
-                concat!("codex-doctor/", env!("CARGO_PKG_VERSION")),
+                concat!("naicode-doctor/", env!("CARGO_PKG_VERSION")),
             )
             .send()
             .await
@@ -691,14 +677,21 @@ mod tests {
                 method: InstallMethod::Npm,
                 package_layout: None,
             }),
-            "npm install -g @openai/codex"
+            "npm install -g naicode"
         );
         assert_eq!(
             update_action_label(&InstallContext {
                 method: InstallMethod::Pnpm,
                 package_layout: None,
             }),
-            "pnpm add -g @openai/codex"
+            "pnpm add -g naicode"
+        );
+        assert_eq!(
+            update_action_label(&InstallContext {
+                method: InstallMethod::Brew,
+                package_layout: None,
+            }),
+            "unsupported (no Homebrew cask)"
         );
         assert_eq!(
             update_action_label(&InstallContext {

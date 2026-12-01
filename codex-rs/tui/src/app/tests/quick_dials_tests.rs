@@ -137,7 +137,7 @@ async fn quick_dials_respect_profile_and_external_ownership() -> Result<()> {
             }
             _ => None,
         })
-        .filter(|message| message.contains("defined outside your user config"))
+        .filter(|message| message.contains("定义在用户配置之外"))
         .count();
     assert_eq!(errors, 2);
     Ok(())
@@ -189,7 +189,7 @@ async fn quick_dial_write_failure_leaves_file_and_memory_unchanged() -> Result<(
         })
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(messages.contains("Failed to update preset 4"));
-    assert!(!messages.contains("Saved preset 4"));
+    assert!(messages.contains("更新预设 4 失败"));
+    assert!(!messages.contains("已保存预设 4"));
     Ok(())
 }

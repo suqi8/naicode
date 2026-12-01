@@ -255,7 +255,8 @@ fn selected_other_renders_as_a_dim_placeholder() {
             .layout_sections(crate::bottom_pane::selection_popup_common::menu_surface_inset(area))
             .options_area,
     );
-    for offset in 0..5 {
+    // Wide placeholder glyphs reset the cells they cover, so check each glyph cell.
+    for offset in (0..crate::width::display_width(OTHER_OPTION_LABEL) as u16).step_by(2) {
         assert_eq!(buffer[(input.x + offset, input.y)].modifier, Modifier::DIM);
     }
     insta::assert_snapshot!("selected_other_placeholder", buffer_text(&buffer));
@@ -367,7 +368,7 @@ fn question_inline_history_search() {
 fn question_other_remains_visible_at_nine_columns_and_distinguishes_named_other() {
     let mut editor = editor();
     editor.navigate(/*forward*/ true);
-    editor.state.pending[1].question.options = Some(vec!["Other".into()]);
+    editor.state.pending[1].question.options = Some(vec![OTHER_OPTION_LABEL.into()]);
     editor.handle_paste("other".into());
     editor.on_ctrl_c();
     editor.handle_key_event(KeyEvent::from(KeyCode::Up));
@@ -558,7 +559,7 @@ fn question_wrapped_other_shares_the_text_indent() {
     editor.composer.clear_for_ctrl_c();
     editor.handle_paste(" \n ".into());
     editor.select_option(/*index*/ 0);
-    assert_eq!(editor.other_label(), "Other");
+    assert_eq!(editor.other_label(), OTHER_OPTION_LABEL);
     editor.select_option(/*index*/ 1);
     editor
         .composer
@@ -596,7 +597,7 @@ fn existing_cross_context_keymaps_load_without_misleading_submit_hints() {
         let mut editor = editor();
         editor.navigate(/*forward*/ true);
         editor.set_keymap(&keymap);
-        insta::allow_duplicates! { insta::assert_snapshot!(editor.footer_lines(/*width*/ 100, /*option_tip*/ None)[0].to_string(), @"⌃] skip   ⇧→ prev question"); }
+        insta::allow_duplicates! { insta::assert_snapshot!(editor.footer_lines(/*width*/ 100, /*option_tip*/ None)[0].to_string(), @"⌃] 跳过   ⇧→ 上一题"); }
         editor.handle_key_event(KeyEvent::from(KeyCode::F(12)));
         assert!(editor.submission.is_none());
     }

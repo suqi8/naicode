@@ -22,7 +22,7 @@ pub(super) enum SessionCollection {
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum AmbiguousSessionName {
     #[error(
-        "Multiple sessions match '{name}' (including {first_id} and {second_id}); use a session UUID to disambiguate."
+        "有多个会话匹配“{name}”（包括 {first_id} 和 {second_id}）；请改用会话 UUID 指定。"
     )]
     Multiple {
         name: String,
@@ -30,7 +30,7 @@ pub(crate) enum AmbiguousSessionName {
         second_id: String,
     },
     #[error(
-        "Cannot verify a unique session label across server pages; matching session UUID: {0}. Use it only if this is the session you want."
+        "无法跨服务器分页确认会话名称唯一；匹配的会话 UUID：{0}。请确认这就是你要的会话后再使用它。"
     )]
     Paginated(String),
 }

@@ -461,14 +461,14 @@ impl ChatWidget {
         if self.interrupted_turn_notice_mode != InterruptedTurnNoticeMode::Suppress {
             if send_pending_steers_immediately {
                 self.add_to_history(history_cell::new_info_event(
-                    "Model interrupted to submit steer instructions.".to_owned(),
+                    "已中断模型以提交引导指令。".to_owned(),
                     /*hint*/ None,
                 ));
             } else {
                 match reason {
                     TurnAbortReason::BudgetLimited => {
                         self.add_to_history(history_cell::new_error_event(
-                            "Goal budget reached - the turn was stopped.".to_string(),
+                            "已达到目标预算，本轮次已停止。".to_string(),
                         ))
                     }
                     TurnAbortReason::Interrupted => self.add_to_history(
@@ -815,8 +815,8 @@ impl ChatWidget {
             self.input_queue.startup_submission = input_state.startup_submission;
             if self.input_queue.startup_submission.is_some() {
                 self.bottom_pane.set_footer_hint_override(Some(vec![
-                    ("Waiting for startup".into(), String::new()),
-                    ("esc".into(), "cancel".into()),
+                    ("正在等待启动".into(), String::new()),
+                    ("esc".into(), "取消".into()),
                 ]));
             }
             self.input_queue.recovered_queue = input_state.recovered_queue;

@@ -108,7 +108,7 @@ impl AnalyticsView {
             return;
         }
         if self.show_help {
-            "Usage shortcuts".bold().render(area, buf);
+            "用量页快捷键".bold().render(area, buf);
             return;
         }
         if self.visible_sections().is_empty() {
@@ -123,20 +123,20 @@ impl AnalyticsView {
             let interval = if dates.start().year() != dates.end().year() && width < 50 {
                 format!(
                     "{}–{}",
-                    dates.start().format("%m/%d/%Y"),
-                    dates.end().format("%m/%d/%Y")
+                    dates.start().format("%Y/%m/%d"),
+                    dates.end().format("%Y/%m/%d")
                 )
             } else if dates.start().year() == dates.end().year() {
                 format!(
                     "{}–{}",
-                    dates.start().format("%b %-d"),
-                    dates.end().format("%b %-d, %Y")
+                    dates.start().format("%Y年%-m月%-d日"),
+                    dates.end().format("%-m月%-d日")
                 )
             } else {
                 format!(
                     "{}–{}",
-                    dates.start().format("%b %-d, %Y"),
-                    dates.end().format("%b %-d, %Y")
+                    dates.start().format("%Y年%-m月%-d日"),
+                    dates.end().format("%Y年%-m月%-d日")
                 )
             };
             rows[0].push((
@@ -145,15 +145,15 @@ impl AnalyticsView {
                     key_hint::plain(KeyCode::Char('r')).into(),
                     " ".dim(),
                     if range == 0 {
-                        "7d".set_style(accent_style()).bold()
+                        "7天".set_style(accent_style()).bold()
                     } else {
-                        "7d".dim()
+                        "7天".dim()
                     },
                     "/".dim(),
                     if range == 1 {
-                        "30d".set_style(accent_style()).bold()
+                        "30天".set_style(accent_style()).bold()
                     } else {
-                        "30d".dim()
+                        "30天".dim()
                     },
                     format!(" · {interval}").into(),
                 ]),
@@ -180,7 +180,7 @@ impl AnalyticsView {
                     " ".dim(),
                     self.token_model
                         .clone()
-                        .unwrap_or_else(|| "All models".into())
+                        .unwrap_or_else(|| "全部模型".into())
                         .into(),
                 ]),
             ));
@@ -190,7 +190,7 @@ impl AnalyticsView {
                 Control::TaskMetric,
                 Line::from(vec![
                     key_hint::plain(KeyCode::Char('s')).into(),
-                    " sort: ".dim(),
+                    " 排序：".dim(),
                     super::task_panel::METRICS[self.task_metric()].into(),
                 ]),
             ));
@@ -212,25 +212,25 @@ impl AnalyticsView {
             }
             plan_window.spans.extend([
                 if self.plan.window == 0 {
-                    "5-hour".set_style(accent_style()).bold()
+                    "5 小时".set_style(accent_style()).bold()
                 } else {
-                    "5-hour".dim()
+                    "5 小时".dim()
                 },
                 " / ".dim(),
                 if self.plan.window == 1 {
-                    "Weekly".set_style(accent_style()).bold()
+                    "每周".set_style(accent_style()).bold()
                 } else {
-                    "Weekly".dim()
+                    "每周".dim()
                 },
             ]);
             rows[row].push((Control::PlanWindow, plan_window));
         }
         if !self.zoomed {
-            let mut dashboard = Line::from("Dashboard".bold());
+            let mut dashboard = Line::from("仪表盘".bold());
             if let Some(hint) = self.keymap.primary_hint(crate::keymap::ListAction::Accept) {
                 dashboard.spans.push(" · ".dim());
                 dashboard.spans.extend(hint.spans());
-                dashboard.spans.push(" focus".dim());
+                dashboard.spans.push(" 聚焦".dim());
             }
             rows[0].insert(/*index*/ 0, (Control::Dashboard, dashboard));
         }
@@ -279,7 +279,7 @@ impl AnalyticsView {
         let metadata = updated
             .map(|updated| {
                 format!(
-                    "Updated · {} UTC",
+                    "更新于 {} UTC",
                     updated.format(self.clock_format.date_time_format())
                 )
             })

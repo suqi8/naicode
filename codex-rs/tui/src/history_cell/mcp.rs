@@ -41,9 +41,9 @@ mod tests;
 
 fn mcp_auth_status_label(status: McpAuthStatus) -> &'static str {
     match status {
-        McpAuthStatus::Unknown => "Unknown",
-        McpAuthStatus::Unsupported => "Unsupported",
-        McpAuthStatus::NotLoggedIn => "Not logged in",
+        McpAuthStatus::Unknown => "未知",
+        McpAuthStatus::Unsupported => "不支持",
+        McpAuthStatus::NotLoggedIn => "未登录",
         McpAuthStatus::BearerToken => "Bearer token",
         McpAuthStatus::OAuth => "OAuth",
     }
@@ -127,7 +127,7 @@ impl McpToolCallCell {
     pub(crate) fn mark_failed(&mut self) {
         let elapsed = self.start_time.elapsed();
         self.duration = Some(elapsed);
-        self.result = Some(Err("interrupted".to_string()));
+        self.result = Some(Err("已中断".to_string()));
     }
 
     pub(crate) fn freeze_snapshot(&mut self) {
@@ -164,9 +164,9 @@ impl McpToolCallCell {
             .unwrap_or_else(|| "•".dim()),
         };
         let header_text = if status.is_some() {
-            "Called"
+            "已调用"
         } else {
-            "Calling"
+            "正在调用"
         };
 
         let title = self
@@ -248,7 +248,7 @@ impl McpToolCallCell {
                         && block.is_image
                         && block.text().is_some()
                     {
-                        let marker = HyperlinkLine::new("Returned image".dim().into());
+                        let marker = HyperlinkLine::new("返回了图片".dim().into());
                         if mode == McpToolCallRenderMode::Display {
                             preview.push_hyperlink_line(marker);
                         } else {
@@ -278,7 +278,7 @@ impl McpToolCallCell {
                 }
             }
             Some(Err(error)) => {
-                let text = format!("Error: {error}");
+                let text = format!("错误：{error}");
                 for segment in text.lines() {
                     if mode == McpToolCallRenderMode::Display {
                         preview.push_line(Line::from(segment.dim()));
@@ -353,9 +353,9 @@ impl McpToolCallCell {
 impl HistoryCell for McpToolCallCell {
     fn tool_call_labels(&self) -> Vec<String> {
         let verb = match self.success() {
-            Some(true) => "Called",
-            Some(false) => "Failed",
-            None => "Calling",
+            Some(true) => "已调用",
+            Some(false) => "调用失败",
+            None => "正在调用",
         };
         vec![format!("{verb} {}", self.compact_tool_name())]
     }
@@ -386,9 +386,9 @@ impl HistoryCell for McpToolCallCell {
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
         let header_text = if self.success().is_some() {
-            "Called"
+            "已调用"
         } else {
-            "Calling"
+            "正在调用"
         };
         let mut lines = vec![Line::from(format!(
             "{header_text} {}",
@@ -403,7 +403,7 @@ impl HistoryCell for McpToolCallCell {
                         lines.extend(raw_lines_from_source(text));
                     }
                 }
-                Err(err) => lines.push(Line::from(format!("Error: {err}"))),
+                Err(err) => lines.push(Line::from(format!("错误：{err}"))),
             }
         }
 
@@ -443,19 +443,19 @@ pub(crate) fn new_active_mcp_tool_call(
 }
 /// Render a summary of configured MCP servers from the current `Config`.
 pub(crate) fn empty_mcp_output() -> WebHyperlinkHistoryCell {
-    let mut docs_line = HyperlinkLine::new(Line::from("    See the "));
+    let mut docs_line = HyperlinkLine::new(Line::from("    请查看 "));
     docs_line.push_span(
-        "MCP docs".underlined(),
+        "MCP 文档".underlined(),
         Some("https://developers.openai.com/codex/mcp"),
     );
-    docs_line.push_span(" to configure them.".into(), /*destination*/ None);
+    docs_line.push_span(" 进行配置。".into(), /*destination*/ None);
 
     let lines = vec![
         HyperlinkLine::new("/mcp".magenta().into()),
         HyperlinkLine::from(""),
-        HyperlinkLine::new(vec!["🔌  ".into(), "MCP Tools".bold()].into()),
+        HyperlinkLine::new(vec!["🔌  ".into(), "MCP 工具".bold()].into()),
         HyperlinkLine::from(""),
-        HyperlinkLine::new("  • No MCP servers configured.".italic().into()),
+        HyperlinkLine::new("  • 未配置任何 MCP 服务器。".italic().into()),
         docs_line.style(Style::default().add_modifier(Modifier::DIM)),
     ];
 
@@ -651,7 +651,7 @@ pub(crate) fn new_mcp_tools_output_from_statuses(
     let mut lines: Vec<Line<'static>> = vec![
         "/mcp".magenta().into(),
         "".into(),
-        vec!["🔌  ".into(), "MCP Tools".bold()].into(),
+        vec!["🔌  ".into(), "MCP 工具".bold()].into(),
         "".into(),
     ];
 
@@ -660,51 +660,47 @@ pub(crate) fn new_mcp_tools_output_from_statuses(
 
     let has_any_tools = statuses.iter().any(|status| !status.tools.is_empty());
     if !has_any_tools && matches!(detail, McpServerStatusDetail::Full) {
-        lines.push("  • No MCP tools available.".italic().into());
+        lines.push("  • 没有可用的 MCP 工具。".italic().into());
         lines.push("".into());
     }
 
     for status in statuses {
         let (label, style) = match status.runtime_status {
             Some(McpServerConnectionStatus::Connected) => {
-                ("connected", status_style(StatusTone::Success))
+                ("已连接", status_style(StatusTone::Success))
             }
-            Some(McpServerConnectionStatus::Starting) => ("starting", accent_style()),
+            Some(McpServerConnectionStatus::Starting) => ("启动中", accent_style()),
             Some(McpServerConnectionStatus::AuthenticationRequired) => (
-                "authentication required",
+                "需要鉴权",
                 status_style(StatusTone::Attention),
             ),
             Some(McpServerConnectionStatus::Failed) => {
-                ("failed", status_style(StatusTone::Failure))
+                ("失败", status_style(StatusTone::Failure))
             }
-            Some(McpServerConnectionStatus::NotStarted) => ("not started", Style::default().dim()),
-            Some(McpServerConnectionStatus::Disabled) => ("disabled", Style::default().dim()),
-            Some(McpServerConnectionStatus::Cancelled) => ("cancelled", Style::default().dim()),
+            Some(McpServerConnectionStatus::NotStarted) => ("未启动", Style::default().dim()),
+            Some(McpServerConnectionStatus::Disabled) => ("已禁用", Style::default().dim()),
+            Some(McpServerConnectionStatus::Cancelled) => ("已取消", Style::default().dim()),
             None if matches!(
                 status.auth_status,
                 codex_app_server_protocol::McpAuthStatus::NotLoggedIn
             ) =>
             {
-                (
-                    "authentication required",
-                    status_style(StatusTone::Attention),
-                )
+                ("需要鉴权", status_style(StatusTone::Attention))
             }
-            None => ("unknown", Style::default().dim()),
+            None => ("未知", Style::default().dim()),
         };
         let count = status.tools.len();
-        let unit = if count == 1 { "tool" } else { "tools" };
         let name = match &status.environment_id {
-            Some(environment_id) => format!("{} (environment {environment_id})", status.name),
+            Some(environment_id) => format!("{}（环境 {environment_id}）", status.name),
             None => status.name.clone(),
         };
         lines.push(
             vec![
                 "  • ".set_style(style),
                 name.bold(),
-                ": ".into(),
+                "：".into(),
                 label.set_style(style),
-                format!(" ({count} {unit})").dim(),
+                format!("（{count} 个工具）").dim(),
             ]
             .into(),
         );
@@ -720,7 +716,7 @@ pub(crate) fn new_mcp_tools_output_from_statuses(
         };
         lines.push(
             vec![
-                "    • Auth: ".into(),
+                "    • 鉴权： ".into(),
                 mcp_auth_status_label(auth_status).into(),
             ]
             .into(),
@@ -729,17 +725,17 @@ pub(crate) fn new_mcp_tools_output_from_statuses(
         let mut names = status.tools.keys().cloned().collect::<Vec<_>>();
         names.sort();
         if names.is_empty() {
-            lines.push("    • Tools: (none)".into());
+            lines.push("    • 工具： （无）".into());
         } else {
-            lines.push(vec!["    • Tools: ".into(), names.join(", ").into()].into());
+            lines.push(vec!["    • 工具： ".into(), names.join(", ").into()].into());
         }
 
         if matches!(detail, McpServerStatusDetail::Full) {
             let server_resources = status.resources.clone();
             if server_resources.is_empty() {
-                lines.push("    • Resources: (none)".into());
+                lines.push("    • 资源： （无）".into());
             } else {
-                let mut spans: Vec<Span<'static>> = vec!["    • Resources: ".into()];
+                let mut spans: Vec<Span<'static>> = vec!["    • 资源： ".into()];
 
                 for (idx, resource) in server_resources.iter().enumerate() {
                     if idx > 0 {
@@ -757,9 +753,9 @@ pub(crate) fn new_mcp_tools_output_from_statuses(
 
             let server_templates = status.resource_templates.clone();
             if server_templates.is_empty() {
-                lines.push("    • Resource templates: (none)".into());
+                lines.push("    • 资源模板： （无）".into());
             } else {
-                let mut spans: Vec<Span<'static>> = vec!["    • Resource templates: ".into()];
+                let mut spans: Vec<Span<'static>> = vec!["    • 资源模板： ".into()];
 
                 for (idx, template) in server_templates.iter().enumerate() {
                     if idx > 0 {
@@ -781,7 +777,7 @@ pub(crate) fn new_mcp_tools_output_from_statuses(
 
     if matches!(detail, McpServerStatusDetail::ToolsAndAuthOnly) {
         lines.push("".into());
-        lines.push("  Use /mcp verbose for tools and resources.".dim().into());
+        lines.push("  使用 /mcp verbose 查看工具和资源。".dim().into());
     }
 
     PlainHistoryCell { lines }
@@ -819,7 +815,7 @@ impl HistoryCell for McpInventoryLoadingCell {
                 )
                 .unwrap_or_else(|| "•".dim()),
                 " ".into(),
-                "Loading MCP inventory".bold(),
+                "正在加载 MCP 清单".bold(),
                 "…".dim(),
             ]
             .into(),
@@ -827,7 +823,7 @@ impl HistoryCell for McpInventoryLoadingCell {
     }
 
     fn raw_lines(&self) -> Vec<Line<'static>> {
-        vec![Line::from("Loading MCP inventory...")]
+        vec![Line::from("正在加载 MCP 清单...")]
     }
 
     fn transcript_animation_tick(&self) -> Option<u64> {
@@ -861,7 +857,7 @@ fn format_mcp_invocation(invocation: &McpInvocation) -> Line<'_> {
         ")".into(),
     ];
     if let Some(environment_id) = &invocation.environment_id {
-        invocation_spans.push(format!(" (environment {environment_id})").dim());
+        invocation_spans.push(format!("（环境 {environment_id}）").dim());
     }
     invocation_spans.into()
 }

@@ -6,13 +6,13 @@ use crate::bottom_pane::SelectionItem;
 use crate::bottom_pane::SelectionViewParams;
 use crate::bottom_pane::popup_consts::standard_popup_hint_line;
 
-pub(super) const PLAN_IMPLEMENTATION_TITLE: &str = "Implement this plan?";
-const PLAN_IMPLEMENTATION_YES: &str = "Yes, implement this plan";
-const PLAN_IMPLEMENTATION_CLEAR_CONTEXT: &str = "Yes, clear context and implement";
-const PLAN_IMPLEMENTATION_NO: &str = "No, stay in Plan mode";
+pub(super) const PLAN_IMPLEMENTATION_TITLE: &str = "实现此计划？";
+const PLAN_IMPLEMENTATION_YES: &str = "是，实现此计划";
+const PLAN_IMPLEMENTATION_CLEAR_CONTEXT: &str = "是，清除上下文并实现";
+const PLAN_IMPLEMENTATION_NO: &str = "否，留在 Plan 模式";
 pub(super) const PLAN_IMPLEMENTATION_CODING_MESSAGE: &str = "Implement the plan.";
-pub(super) const PLAN_IMPLEMENTATION_DEFAULT_UNAVAILABLE: &str = "Default mode unavailable";
-pub(super) const PLAN_IMPLEMENTATION_NO_APPROVED_PLAN: &str = "No approved plan available";
+pub(super) const PLAN_IMPLEMENTATION_DEFAULT_UNAVAILABLE: &str = "Default 模式不可用";
+pub(super) const PLAN_IMPLEMENTATION_NO_APPROVED_PLAN: &str = "没有已批准的计划";
 
 /// Builds the confirmation prompt shown after a plan is approved in Plan mode.
 ///
@@ -62,8 +62,8 @@ pub(super) fn selection_view_params(
     };
 
     let clear_context_description = clear_context_usage_label.map_or_else(
-        || "Fresh thread with this plan".to_string(),
-        |label| format!("Start a fresh thread (current context: {label})"),
+        || "用此计划开启新线程".to_string(),
+        |label| format!("开启新线程（当前上下文：{label}）"),
     );
 
     SelectionViewParams {
@@ -73,7 +73,7 @@ pub(super) fn selection_view_params(
         items: vec![
             SelectionItem {
                 name: PLAN_IMPLEMENTATION_YES.to_string(),
-                description: Some("Switch to Default and start coding".to_string()),
+                description: Some("切换到 Default 模式并开始编码".to_string()),
                 selected_description: None,
                 is_current: false,
                 actions: implement_actions,
@@ -93,7 +93,7 @@ pub(super) fn selection_view_params(
             },
             SelectionItem {
                 name: PLAN_IMPLEMENTATION_NO.to_string(),
-                description: Some("Continue planning with the model".to_string()),
+                description: Some("继续与模型一起规划".to_string()),
                 selected_description: None,
                 is_current: false,
                 actions: Vec::new(),

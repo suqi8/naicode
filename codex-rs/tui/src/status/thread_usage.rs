@@ -41,11 +41,20 @@ pub(crate) fn thread_cost_micros(usage: &ThreadUsage, plan_type: Option<PlanType
     }
 }
 
+/// naicode：预估费用按 OpenAI 美元价估算，对酸奶中转站账户不准，中转站登录时隐藏。
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum EstimatedCostVisibility {
+    #[default]
+    Shown,
+    Hidden,
+}
+
 /// Shared state updates a committed `/status` card when its asynchronous estimate arrives.
 #[derive(Debug, Default)]
 pub(crate) struct StatusThreadUsage {
     billing: RwLock<CardBilling>,
     reserve_label_width: AtomicBool,
+    cost_visibility: EstimatedCostVisibility,
 }
 
 #[derive(Debug, Default)]
@@ -55,6 +64,13 @@ struct CardBilling {
 }
 
 impl StatusThreadUsage {
+    pub(crate) fn new(cost_visibility: EstimatedCostVisibility) -> Self {
+        Self {
+            cost_visibility,
+            ..Self::default()
+        }
+    }
+
     pub(crate) fn reserve_label_width(&self) {
         self.reserve_label_width
             .store(/*val*/ true, Ordering::Relaxed);
@@ -112,9 +128,11 @@ impl StatusThreadUsage {
             return Vec::new();
         };
 
+        let cost_shown = self.cost_visibility == EstimatedCostVisibility::Shown;
         if billing.plan == Some(PlanType::Ent26) {
             // Credit-weighted breakdowns do not describe native dollar usage.
             return thread_cost_micros(estimate, billing.plan)
+                .filter(|_| cost_shown)
                 .and_then(format_estimated_usd_micros)
                 .map(|cost| vec![formatter.line("Thread usage", vec![cost.into()])])
                 .unwrap_or_default();
@@ -124,6 +142,7 @@ impl StatusThreadUsage {
         let mut usage = vec![format!("{} credits", format_credit_micros(credits_micros)).into()];
         if let Some(cost) = estimate
             .estimated_usage_usd_micros
+            .filter(|_| cost_shown)
             .and_then(format_estimated_usd_micros)
         {
             usage.push(" · ".dim());

@@ -1,3 +1,4 @@
+use codex_protocol::PROJECT_CONFIG_DIR_NAME;
 use std::fs;
 use std::io;
 use std::path::Path;
@@ -55,15 +56,17 @@ impl MigrationScope {
     }
 
     fn repository(root: PathBuf) -> io::Result<Option<Self>> {
-        for relative_path in [
-            ".codex",
-            ".codex/config.toml",
-            ".codex/agents",
-            ".codex/hooks",
-            ".agents",
-            ".agents/skills",
+        let project_config_dir = root.join(PROJECT_CONFIG_DIR_NAME);
+        let agents_dir = root.join(".agents");
+        for destination in [
+            project_config_dir.clone(),
+            project_config_dir.join("config.toml"),
+            project_config_dir.join("agents"),
+            project_config_dir.join("hooks"),
+            agents_dir.clone(),
+            agents_dir.join("skills"),
         ] {
-            if is_redirected_destination(&root.join(relative_path))? {
+            if is_redirected_destination(&destination)? {
                 return Ok(None);
             }
         }

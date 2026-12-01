@@ -55,9 +55,8 @@ use crossterm::event::KeyCode;
 use crossterm::event::KeyEvent;
 use crossterm::event::KeyEventKind;
 
-const NO_PREVIOUS_MESSAGE_TO_EDIT: &str = "No previous message to edit.";
-pub(crate) const SIDE_EDIT_PREVIOUS_UNAVAILABLE_MESSAGE: &str =
-    "Editing previous prompts is unavailable in side conversations.";
+const NO_PREVIOUS_MESSAGE_TO_EDIT: &str = "没有可编辑的历史消息。";
+pub(crate) const SIDE_EDIT_PREVIOUS_UNAVAILABLE_MESSAGE: &str = "旁支会话中无法编辑历史提示。";
 
 /// Aggregates all backtrack-related state used by the App.
 #[derive(Default)]
@@ -186,7 +185,7 @@ impl App {
     ) {
         self.chat_widget.restore_user_message_to_composer(prompt);
         self.chat_widget
-            .add_error_message(format!("Failed to edit the selected prompt: {err:#}"));
+            .add_error_message(format!("编辑所选提示失败：{err:#}"));
     }
 
     /// Show detailed history in the owned viewport or the inline session's transcript overlay.
@@ -592,7 +591,7 @@ pub(crate) fn backtrack_revert_before_turn_id(
                     .map(|item| (index, item))
             })
             .ok_or_else(|| {
-                color_eyre::eyre::eyre!("the loaded history boundary no longer exists")
+                color_eyre::eyre::eyre!("已加载的历史边界不再存在")
             })?,
         None => (0, 0),
     };
@@ -665,10 +664,10 @@ pub(crate) fn backtrack_revert_before_turn_id(
             }
 
             if is_steer {
-                bail!("the selected prompt is a steer and cannot be edited independently");
+                bail!("所选提示是一条追加指令，无法单独编辑");
             }
             if matches!(turn.status, TurnStatus::InProgress) {
-                bail!("the selected prompt belongs to a turn that is still in progress");
+                bail!("所选提示所在的对话轮次仍在进行中");
             }
 
             let selected_local_images = prompt.local_images.iter().map(|image| &image.path);
@@ -677,7 +676,7 @@ pub(crate) fn backtrack_revert_before_turn_id(
                 || prompt.remote_image_urls != display.remote_image_urls
                 || !selected_local_images.eq(display.local_images.iter())
             {
-                bail!("the selected transcript prompt no longer matches the persisted thread");
+                bail!("所选记录中的提示已与保存的会话不一致");
             }
             prompt.mention_bindings = mention_bindings_from_user_inputs(content, &display.message);
 
@@ -685,7 +684,7 @@ pub(crate) fn backtrack_revert_before_turn_id(
         }
     }
 
-    bail!("the selected prompt was not found in the persisted thread");
+    bail!("在保存的会话中找不到所选提示");
 }
 
 /// Returns whether a turn is the reconstructed inline-review child with duplicated prompt inputs.
@@ -935,7 +934,7 @@ mod tests {
 
         assert_eq!(
             error.to_string(),
-            "the selected prompt is a steer and cannot be edited independently"
+            "所选提示是一条追加指令，无法单独编辑"
         );
     }
 
@@ -956,7 +955,7 @@ mod tests {
         .expect_err("the loaded page starts mid-turn");
         assert_eq!(
             error.to_string(),
-            "the selected prompt is a steer and cannot be edited independently"
+            "所选提示是一条追加指令，无法单独编辑"
         );
     }
 
@@ -977,7 +976,7 @@ mod tests {
             )
             .expect_err("in-progress prompt cannot be edited")
             .to_string(),
-            "the selected prompt belongs to a turn that is still in progress"
+            "所选提示所在的对话轮次仍在进行中"
         );
         assert_eq!(
             backtrack_revert_before_turn_id(
@@ -988,7 +987,7 @@ mod tests {
             )
             .expect_err("missing prompt cannot be edited")
             .to_string(),
-            "the selected prompt was not found in the persisted thread"
+            "在保存的会话中找不到所选提示"
         );
 
         let completed_turns = vec![turn(
@@ -1005,7 +1004,7 @@ mod tests {
             )
             .expect_err("a stale transcript prompt cannot be edited")
             .to_string(),
-            "the selected transcript prompt no longer matches the persisted thread"
+            "所选记录中的提示已与保存的会话不一致"
         );
     }
 

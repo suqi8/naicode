@@ -184,9 +184,9 @@ impl App {
                 .unwrap_or_else(std::sync::PoisonError::into_inner);
             state.loading = false;
             state.connection_notice = Some(if self.reconnect.failed {
-                "Reconnect failed — agent list is stale; relaunch to retry"
+                "重新连接失败，智能体列表可能已过期；请重新启动以重试"
             } else {
-                "Reconnecting — agent list is stale"
+                "正在重新连接，智能体列表可能已过期"
             });
         }
         if app_server.thread_params_mode() == crate::app_server_session::ThreadParamsMode::Cloud {
@@ -566,7 +566,7 @@ impl App {
         {
             self.chat_widget.add_info_message(
                 format!(
-                    "The rename target disappeared. Unsubmitted title: {}",
+                    "重命名目标已不存在。未提交的标题：{}",
                     state.input.text()
                 ),
                 /*hint*/ None,
@@ -746,7 +746,7 @@ impl App {
                 .or_else(|| self.agents_overview.search_matches.get(&thread_id))
             else {
                 self.add_agents_overview_error(format!(
-                    "Agent session {thread_id} is unavailable. Refresh Command Center and try again."
+                    "智能体会话 {thread_id} 不可用。请刷新指挥中心后重试。"
                 ));
                 return Ok(AppRunControl::Continue);
             };
@@ -877,7 +877,7 @@ impl App {
                 Ok(thread) => thread,
                 Err(error) => {
                     self.add_agents_overview_error(format!(
-                        "Agent session {root_thread_id} is unavailable: {error}"
+                        "智能体会话 {root_thread_id} 不可用：{error}"
                     ));
                     return Ok(AppRunControl::Continue);
                 }
@@ -928,7 +928,7 @@ impl App {
                     Ok(config) => config,
                     Err(error) => {
                         self.add_agents_overview_error(format!(
-                            "Failed to load task settings: {error}"
+                            "加载任务设置失败：{error}"
                         ));
                         return Ok(AppRunControl::Continue);
                     }
@@ -984,7 +984,7 @@ impl App {
                             })
                     {
                         self.add_agents_overview_error(
-                            "Cannot resume task without preserving the selected permissions."
+                            "无法恢复任务：恢复后无法保留所选权限。"
                                 .to_string(),
                         );
                         return Ok(AppRunControl::Continue);
@@ -1058,7 +1058,7 @@ impl App {
                             Err(_) => {
                                 tracing::warn!("Failed to load read-only conversation history");
                                 self.add_agents_overview_error(
-                                    "Couldn't load this conversation. Please try again."
+                                    "无法加载此对话，请重试。"
                                         .to_string(),
                                 );
                                 return Ok(AppRunControl::Continue);
@@ -1067,7 +1067,7 @@ impl App {
                     }
                     Err(error) => {
                         self.add_agents_overview_error(format!(
-                            "Failed to attach to task: {error}"
+                            "连接任务失败：{error}"
                         ));
                         return Ok(AppRunControl::Continue);
                     }
@@ -1149,7 +1149,7 @@ impl App {
                 )
                 .await
             {
-                self.add_agents_overview_error(format!("Failed to attach to task: {error}"));
+                self.add_agents_overview_error(format!("连接任务失败：{error}"));
                 return Ok(AppRunControl::Continue);
             }
             if !is_new_session && !restored_blank_session {
@@ -1337,7 +1337,7 @@ impl App {
             .is_some_and(|thread_id| self.pending_server_profiles.contains_key(&thread_id))
         {
             self.add_agents_overview_error(
-                "Wait for permissions to update before starting a session.".into(),
+                "请等待权限更新完成后再开始会话。".into(),
             );
             return None;
         }
@@ -1358,7 +1358,7 @@ impl App {
         {
             Ok(config) => config,
             Err(error) => {
-                self.add_agents_overview_error(format!("Failed to load project settings: {error}"));
+                self.add_agents_overview_error(format!("加载项目设置失败：{error}"));
                 return None;
             }
         };
@@ -1397,7 +1397,7 @@ impl App {
                     != self.config.permissions.profile_workspace_roots())
         {
             self.add_agents_overview_error(
-                "Permission profile has different settings.".to_string(),
+                "当前权限配置与新会话的设置不一致。".to_string(),
             );
             return None;
         }
@@ -1468,7 +1468,7 @@ impl App {
             Ok(None) => {}
             Err(error) => {
                 self.add_agents_overview_error(format!(
-                    "Failed to load new session settings: {error}"
+                    "加载新会话设置失败：{error}"
                 ));
                 return None;
             }
@@ -1545,7 +1545,7 @@ impl App {
                 Ok(turn_id) => turn_id,
                 Err(error) => {
                     self.add_agents_overview_error(format!(
-                        "Failed to stop background task: {error}"
+                        "停止后台任务失败：{error}"
                     ));
                     self.refresh_agents_overview_threads(app_server);
                     return;
@@ -1556,7 +1556,7 @@ impl App {
             return;
         };
         if let Err(error) = app_server.turn_interrupt(thread_id, turn_id).await {
-            self.add_agents_overview_error(format!("Failed to stop background task: {error}"));
+            self.add_agents_overview_error(format!("停止后台任务失败：{error}"));
             self.refresh_agents_overview_threads(app_server);
         }
     }

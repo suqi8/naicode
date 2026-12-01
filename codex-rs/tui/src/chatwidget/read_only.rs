@@ -19,15 +19,15 @@ pub(crate) enum ReadOnlyThread {
 impl ReadOnlyThread {
     pub(super) fn message(self) -> &'static str {
         match self {
-            Self::ExternalWriter => "Close it there and press R to continue here.",
-            Self::Archived => "Press U to unarchive this thread and continue here.",
+            Self::ExternalWriter => "请在那边关闭后，按 R 在此继续。",
+            Self::Archived => "按 U 取消归档此会话并在此继续。",
         }
     }
 
     pub(super) fn action(self) -> (&'static str, &'static str) {
         match self {
-            Self::ExternalWriter => ("r", "retry"),
-            Self::Archived => ("u", "unarchive"),
+            Self::ExternalWriter => ("r", "重试"),
+            Self::Archived => ("u", "取消归档"),
         }
     }
 }

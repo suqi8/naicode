@@ -37,9 +37,9 @@ pub(super) fn cells(item: ThreadItemPayload, cwd: &Path) -> TranscriptCells {
             }
             PatchApplyStatus::InProgress | PatchApplyStatus::Declined => {
                 let message = if status == PatchApplyStatus::Declined {
-                    "Patch application declined"
+                    "补丁应用已被拒绝"
                 } else {
-                    "Patch application in progress"
+                    "补丁正在应用"
                 };
                 cells.push(Arc::new(history_cell::new_info_event(
                     message.to_string(),
@@ -61,12 +61,12 @@ pub(super) fn cells(item: ThreadItemPayload, cwd: &Path) -> TranscriptCells {
             if !matches!(item.status.as_str(), "completed" | "failed") =>
         {
             let status = if item.status.is_empty() {
-                "status unavailable"
+                "状态不可用"
             } else {
                 &item.status
             };
             cells.push(Arc::new(history_cell::new_info_event(
-                format!("Image generation · {status}"),
+                format!("图像生成 · {status}"),
                 /*hint*/ None,
             )));
         }
@@ -94,17 +94,17 @@ pub(super) fn cells(item: ThreadItemPayload, cwd: &Path) -> TranscriptCells {
         }
         ThreadItemPayload::EnteredReviewMode { review, .. } => {
             cells.push(Arc::new(history_cell::new_review_status_line(format!(
-                ">> Code review started: {review} <<"
+                ">> 代码审查已开始：{review} <<"
             ))));
         }
         ThreadItemPayload::ExitedReviewMode { review, .. } => {
             cells.push(Arc::new(history_cell::new_review_status_line(format!(
-                "<< Code review finished: {review} >>"
+                "<< 代码审查已完成：{review} >>"
             ))));
         }
         ThreadItemPayload::ContextCompaction { .. } => {
             cells.push(Arc::new(history_cell::new_info_event(
-                "Context compacted".to_string(),
+                "上下文已压缩".to_string(),
                 /*hint*/ None,
             )));
         }
@@ -116,7 +116,7 @@ pub(super) fn cells(item: ThreadItemPayload, cwd: &Path) -> TranscriptCells {
                         .into_iter()
                         .map(|fragment| {
                             vec![
-                                "hook prompt: ".dim(),
+                                "钩子提示词：".dim(),
                                 fragment.text.trim().to_string().into(),
                             ]
                             .into()

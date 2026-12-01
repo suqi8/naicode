@@ -10,10 +10,10 @@ impl ChatWidget {
             if let Err(error) = handle.set_microphone_muted(muted) {
                 let (message, cause) = match handle.take_error() {
                     Some((cause, error)) => {
-                        (format!("Voice conversation failed: {error}"), cause.into())
+                        (format!("语音对话失败：{error}"), cause.into())
                     }
                     None => (
-                        format!("Failed to update microphone: {error}"),
+                        format!("更新麦克风失败：{error}"),
                         RealtimeFailureCause::AudioControls,
                     ),
                 };
@@ -21,7 +21,7 @@ impl ChatWidget {
                 return;
             }
         } else if self.realtime_conversation.phase != RealtimeConversationPhase::Starting {
-            self.add_realtime_error("Start voice mode before muting the microphone.".to_string());
+            self.add_realtime_error("请先开启语音模式，再将麦克风静音。".to_string());
             return;
         }
 
@@ -146,7 +146,7 @@ impl ChatWidget {
             return;
         };
         if let Some((cause, error)) = handle.take_error() {
-            self.on_realtime_error(format!("Voice conversation failed: {error}"), cause.into());
+            self.on_realtime_error(format!("语音对话失败：{error}"), cause.into());
             return;
         }
         if self.realtime_conversation.phase == RealtimeConversationPhase::Starting {
@@ -252,24 +252,24 @@ impl ChatWidget {
         }
 
         let activity = if self.realtime_conversation.phase == RealtimeConversationPhase::Starting {
-            "connecting"
+            "连接中"
         } else if self.realtime_conversation.microphone_muted {
-            "muted"
+            "已静音"
         } else if self
             .realtime_conversation
             .interruption_acknowledged_until
             .is_some_and(|deadline| deadline > Instant::now())
         {
-            "heard"
+            "已听到"
         } else if self.realtime_conversation.speaker_level > 0
             || self
                 .realtime_conversation
                 .speaker_active_until
                 .is_some_and(|deadline| deadline > Instant::now())
         {
-            "speaking"
+            "说话中"
         } else {
-            "listening"
+            "聆听中"
         };
         self.bottom_pane.set_voice_strip(Some(VoiceStripState {
             mute_hint: self.chat_keymap.voice_mute_hint(),

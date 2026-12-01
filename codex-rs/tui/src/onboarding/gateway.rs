@@ -35,7 +35,7 @@ use ratatui::text::Line;
 use ratatui::widgets::Widget;
 use tokio::sync::mpsc::unbounded_channel;
 
-pub(super) const USE_CUSTOM_PROVIDER: &str = "Use a custom provider or gateway";
+pub(super) const USE_CUSTOM_PROVIDER: &str = "使用自定义提供方或网关";
 
 // Requests stay on the onboarding thread so a redraw can stop polling without losing the reply.
 pub(super) enum GatewayStep {
@@ -59,10 +59,7 @@ impl GatewayStep {
                         .retain(|p| matches!(p.settings, ProviderSettings::CustomGateway { .. }));
                     Self::Picking(Box::new(Picker::new(page, /*selected*/ None, notice)))
                 }
-                Ok(_) => Self::load_error(
-                    "The default provider is set by configuration policy or a launch override."
-                        .into(),
-                ),
+                Ok(_) => Self::load_error("默认提供方由配置策略或启动参数覆盖指定。".into()),
                 Err(message) => Self::load_error(message),
             }
         }))
@@ -119,10 +116,10 @@ impl GatewayStep {
 
     pub(super) fn render(&self, area: Rect, buf: &mut Buffer) {
         match self {
-            Self::Loading(_) => Widget::render(Line::from("Loading gateways…".dim()), area, buf),
+            Self::Loading(_) => Widget::render(Line::from("正在加载网关…".dim()), area, buf),
             Self::Editing { form, .. } => form.render(area, buf),
             Self::Saving(_) | Self::Selecting(_) => {
-                Widget::render(Line::from("Saving gateway settings…".dim()), area, buf)
+                Widget::render(Line::from("正在保存网关设置…".dim()), area, buf)
             }
             Self::LoadError(list) => list.render(area, buf),
             Self::Picking(picker) => picker.list.render(area, buf),
@@ -152,12 +149,12 @@ impl Picker {
                 keymap.primary_hint(ListAction::Accept),
                 accept,
                 keymap.primary_hint(ListAction::Cancel),
-                "to go back",
+                "返回",
             )
         };
         items.push(SelectionItem {
             name: CREATE_CUSTOM_PROVIDER.into(),
-            footer_hint: Some(hint("to create")),
+            footer_hint: Some(hint("创建")),
             ..Default::default()
         });
         // Like the other startup pickers, consume the selection directly before the app event loop exists.
@@ -165,7 +162,7 @@ impl Picker {
         let list = ListSelectionView::new(
             SelectionViewParams {
                 title: Some(USE_CUSTOM_PROVIDER.into()),
-                footer_hint: Some(hint("to use as default")),
+                footer_hint: Some(hint("设为默认")),
                 footer_note: notice.map(Into::into),
                 initial_selected_idx: selected,
                 auto_number_shortcuts: false,

@@ -43,7 +43,7 @@ pub(crate) async fn materialize_goal_draft(
         &draft.pending_pastes,
     );
     if objective.trim().is_empty() {
-        bail!("Goal objective must not be empty.");
+        bail!("目标不能为空。");
     }
 
     let mut active_placeholders = text_elements
@@ -69,7 +69,7 @@ pub(crate) async fn materialize_goal_draft(
             .await?
             .join(format!("image-{}.{}", idx + 1, extension));
         let bytes = fs::read(&image.path)
-            .with_context(|| format!("Could not read goal image {}", image.path.display()))?;
+            .with_context(|| format!("无法读取目标图片 {}", image.path.display()))?;
         write_attachment(app_server, path.clone(), bytes).await?;
         if image.placeholder.is_empty() {
             image_lines.push(format!("- [Image #{}]: {path}", idx + 1));
@@ -126,9 +126,8 @@ pub(crate) async fn objective_text_for_edit(
         .fs_read_file_path(&path)
         .await
         .map_err(|err| anyhow::anyhow!("{err}"))
-        .with_context(|| format!("Could not read goal objective file {path}"))?;
-    String::from_utf8(bytes)
-        .with_context(|| format!("Goal objective file {path} is not valid UTF-8"))
+        .with_context(|| format!("无法读取目标文件 {path}"))?;
+    String::from_utf8(bytes).with_context(|| format!("目标文件 {path} 不是有效的 UTF-8"))
 }
 
 pub(crate) fn objective_file_path(
@@ -153,7 +152,7 @@ pub(crate) fn objective_file_reference(path: &GoalFilePath) -> Result<String> {
     let actual_chars = reference.chars().count();
     if actual_chars > MAX_THREAD_GOAL_OBJECTIVE_CHARS {
         bail!(
-            "Goal objective file reference is too long: {actual_chars} characters. Limit: {MAX_THREAD_GOAL_OBJECTIVE_CHARS} characters."
+            "目标文件引用过长：{actual_chars} 个字符。上限：{MAX_THREAD_GOAL_OBJECTIVE_CHARS} 个字符。"
         );
     }
     Ok(reference)

@@ -98,7 +98,7 @@ impl App {
                 .await
         {
             self.chat_widget
-                .add_error_message(format!("Failed to save audio setting: {error}"));
+                .add_error_message(format!("保存音频设置失败：{error}"));
             return;
         }
         match crate::legacy_core::config::load_config_toml_with_layer_stack(
@@ -126,21 +126,21 @@ impl App {
                 self.local_settings.audio = Ok(audio);
                 self.chat_widget.local_settings.audio = self.local_settings.audio.clone();
                 if channel_overridden {
-                    self.chat_widget.add_error_message("Input device saved, but the input channel is overridden by another configuration layer. Update that override before starting voice.".into());
+                    self.chat_widget.add_error_message("已保存输入设备，但输入声道被其他配置层覆盖。请先更新该覆盖设置，再开始语音对话。".into());
                 } else if effective == value {
                     self.chat_widget.add_info_message(
-                        "Audio setting saved. Applies to your next voice conversation.".to_string(),
+                        "已保存音频设置，将在下一次语音对话中生效。".to_string(),
                         /*hint*/ None,
                     );
                 } else {
                     self.chat_widget.add_error_message(
-                        "Audio setting was saved but is overridden by another configuration layer."
+                        "音频设置已保存，但被其他配置层覆盖。"
                             .to_string(),
                     );
                 }
             }
             Err(error) => self.chat_widget.add_error_message(format!(
-                "Audio setting was saved, but effective settings could not be read: {error}"
+                "音频设置已保存，但无法读取生效的设置：{error}"
             )),
         }
     }
@@ -168,7 +168,7 @@ impl App {
                 origin,
                 kind,
                 result: result.map_err(|_| {
-                    "Could not list audio devices. Check your audio device and voice package."
+                    "无法列出音频设备。请检查音频设备和语音组件包。"
                         .to_owned()
                 }),
             });
@@ -212,7 +212,7 @@ impl App {
             Ok(voices) => voices,
             Err(error) => {
                 self.chat_widget
-                    .add_error_message(format!("Failed to list voices: {error}"));
+                    .add_error_message(format!("列出音色失败：{error}"));
                 return;
             }
         };
@@ -220,7 +220,7 @@ impl App {
             Ok(voice) => self.chat_widget.open_realtime_voices(voice, voices),
             Err(error) => self
                 .chat_widget
-                .add_error_message(format!("Failed to read voice settings: {error}")),
+                .add_error_message(format!("读取语音设置失败：{error}")),
         }
     }
 
@@ -243,7 +243,7 @@ impl App {
                     app_server.request_handle(), &self.chat_widget.config_ref().cwd,
                 ).await.and_then(|config| match config.as_ref() {
                     Some(config) => configured_voice(&config.config),
-                    None if response.status == codex_app_server_protocol::WriteStatus::OkOverridden => Err(color_eyre::eyre::eyre!("the saved voice is overridden, but this server cannot read effective settings")),
+                    None if response.status == codex_app_server_protocol::WriteStatus::OkOverridden => Err(color_eyre::eyre::eyre!("已保存的音色被覆盖，但此服务器无法读取生效的设置")),
                     None => Ok(Some(voice)),
                 });
                 match effective {
@@ -254,17 +254,17 @@ impl App {
                             self.chat_widget.on_realtime_voice_saved(voice);
                         } else {
                             self.chat_widget.add_error_message(format!(
-                                "Voice preference was saved but not applied: {}",
+                                "音色偏好已保存但未生效：{}",
                                 super::config_persistence::overridden_write_message(&response),
                             ));
                         }
                     }
-                    Err(error) => self.chat_widget.add_error_message(format!("Voice preference was saved, but effective settings could not be read: {error}")),
+                    Err(error) => self.chat_widget.add_error_message(format!("音色偏好已保存，但无法读取生效的设置：{error}")),
                 }
             }
             Err(error) => self
                 .chat_widget
-                .add_error_message(format!("Failed to save voice: {error}")),
+                .add_error_message(format!("保存音色失败：{error}")),
         }
     }
 }

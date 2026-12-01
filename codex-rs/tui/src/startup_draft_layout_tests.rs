@@ -9,8 +9,8 @@ fn owned_startup_keeps_the_live_bottom_geometry() {
     pump.bottom_pane
         .set_composer_text("first line\nsecond line".into(), Vec::new(), Vec::new());
     pump.bottom_pane.set_footer_hint_override(Some(vec![
-        ("Waiting for startup".into(), String::new()),
-        ("esc".into(), "cancel".into()),
+        ("正在等待启动".into(), String::new()),
+        ("esc".into(), "取消".into()),
     ]));
     let layout = OwnedStartupLayout::new(&pump);
     let area = Rect::new(

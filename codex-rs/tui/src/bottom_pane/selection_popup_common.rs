@@ -163,7 +163,7 @@ fn compute_desc_col(
             let mut spans = row.name_prefix_spans.clone();
             spans.push(row.name.clone().into());
             if row.disabled_reason.is_some() {
-                spans.push(" (disabled)".dim());
+                spans.push(" (已禁用)".dim());
             }
             line_width(&Line::from(spans))
         })
@@ -782,7 +782,7 @@ mod tests {
             min_description_width: 24,
         });
         let mut snapshots = Vec::new();
-        for width in [48, 49, 80] {
+        for width in [46, 47, 80] {
             let height = measure_rows_height_with_col_width_mode(
                 &rows, &state, /*max_results*/ 2, width, columns,
             );
@@ -821,9 +821,9 @@ mod tests {
                 })
                 .collect::<Vec<_>>()
                 .join("\n");
-            assert_eq!(text.contains("Details"), width >= 49);
-            assert_eq!(text.contains("Unavailable"), width >= 49);
-            assert!(text.contains("Blocked (disabled)"));
+            assert_eq!(text.contains("Details"), width >= 47);
+            assert_eq!(text.contains("Unavailable"), width >= 47);
+            assert!(text.contains("Blocked (已 禁 用 )"));
             snapshots.push(format!("width={width}\n{text}"));
         }
         insta::assert_snapshot!("description_column_visibility", snapshots.join("\n\n"));

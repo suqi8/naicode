@@ -132,10 +132,10 @@ async fn discovery_preserves_config_scope_and_bounds_server_requests() {
                 panic!("expected discovery result")
             };
             let error = match case {
-                "unsupported" => Some("Upgrade"),
+                "unsupported" => Some("请升级"),
                 "config-error" => Some("Invalid project config"),
-                "cycle" | "limit" => Some("pagination limit"),
-                "timeout" => Some("timed out"),
+                "cycle" | "limit" => Some("分页上限"),
+                "timeout" => Some("超时"),
                 _ => None,
             };
             if let Some(error) = error {
@@ -211,6 +211,6 @@ async fn cloud_discovery_reports_server_selected_permissions_without_sending_req
     let AppEvent::PermissionProfilesLoaded { result, .. } = rx.recv().await.unwrap() else {
         panic!("expected discovery result")
     };
-    insta::assert_snapshot!(result.unwrap_err(), @"Cloud conversations use server-selected permissions.");
+    insta::assert_snapshot!(result.unwrap_err(), @"云端会话使用服务器选定的权限。");
     assert!(commands.try_recv().is_err());
 }

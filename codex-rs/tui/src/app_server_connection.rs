@@ -17,10 +17,10 @@ use codex_utils_absolute_path::AbsolutePathBuf;
 pub(crate) async fn connect(target: &AppServerTarget) -> color_eyre::Result<AppServerClient> {
     match target {
         AppServerTarget::Cloud => {
-            color_eyre::eyre::bail!("Reopen Codex to reconnect the cloud backend.");
+            color_eyre::eyre::bail!("请重新打开 NaiCode 以重新连接云端后端。");
         }
         AppServerTarget::Embedded => {
-            color_eyre::eyre::bail!("embedded sessions have no remote connection");
+            color_eyre::eyre::bail!("嵌入式会话没有远程连接");
         }
         #[cfg(windows)]
         AppServerTarget::LocalDaemon {

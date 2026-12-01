@@ -60,21 +60,21 @@ impl GcpState {
     }
 
     pub(super) fn render(&self, area: Rect, buf: &mut Buffer, error: Option<String>) {
-        let mut lines: Vec<Line> = vec!["> Set up Google Cloud Vertex AI".bold().into(), "".into()];
+        let mut lines: Vec<Line> = vec!["> 设置 Google Cloud Vertex AI".bold().into(), "".into()];
         let (guidance, field) = match &self.view {
             GcpView::Project => (
-                "Enter the Google Cloud project ID to use with Vertex AI.",
-                Some((&self.project_id, "  Project ID: ", "my-project")),
+                "输入 Vertex AI 要使用的 Google Cloud 项目 ID。",
+                Some((&self.project_id, "  项目 ID：", "my-project")),
             ),
             GcpView::Location => (
-                "Press Enter to use global, or enter a Vertex AI location.",
-                Some((&self.location, "  Location (optional): ", "global")),
+                "按 Enter 使用 global，或输入一个 Vertex AI 位置。",
+                Some((&self.location, "  位置（可选）：", "global")),
             ),
             GcpView::Credentials => (
-                "Enter an absolute file path on the host running Codex, or press Enter to use Application Default Credentials (ADC).",
-                Some((&self.credential_file, "  Credential file (optional): ", "")),
+                "输入运行 NaiCode 的主机上的凭据文件绝对路径，或按 Enter 使用应用默认凭据（ADC）。",
+                Some((&self.credential_file, "  凭据文件（可选）：", "")),
             ),
-            GcpView::Configuring(_) => ("Validating credentials and saving configuration…", None),
+            GcpView::Configuring(_) => ("正在验证凭据并保存配置…", None),
         };
         lines.push(format!("  {guidance}").into());
         if let Some((input, label, placeholder)) = field {
@@ -83,11 +83,7 @@ impl GcpState {
         }
         if matches!(self.view, GcpView::Credentials) {
             lines.push("".into());
-            lines.push(
-                "  To set up ADC with the Google Cloud CLI, run"
-                    .dim()
-                    .into(),
-            );
+            lines.push("  如需通过 Google Cloud CLI 设置 ADC，请运行".dim().into());
             lines.push("  gcloud auth application-default login".cyan().into());
         }
         let mut footer = if self.is_text_entry_active() {
@@ -95,14 +91,14 @@ impl GcpState {
                 "  ".into(),
                 keys::CONFIRM[0].into(),
                 if matches!(self.view, GcpView::Credentials) {
-                    " set up"
+                    " 设置"
                 } else {
-                    " continue"
+                    " 继续"
                 }
                 .dim(),
                 " · ".dim(),
                 keys::CANCEL[0].into(),
-                " back".dim(),
+                " 返回".dim(),
             ])]
         } else {
             Vec::new()
@@ -161,7 +157,7 @@ impl AuthModeWidget {
             match state.view {
                 GcpView::Project if state.project_id.value().is_none() => {
                     *self.error.write().unwrap_or_else(PoisonError::into_inner) =
-                        Some("Enter a Google Cloud project ID.".to_string());
+                        Some("请输入 Google Cloud 项目 ID。".to_string());
                     self.request_frame.schedule_frame();
                     return true;
                 }

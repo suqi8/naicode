@@ -17,6 +17,7 @@ use codex_app_server_protocol::LoginAccountParams;
 use codex_app_server_protocol::LoginAccountResponse;
 use codex_login::AuthConfig;
 use codex_login::read_openai_api_key_from_env;
+use codex_login::run_relay_oauth_login;
 use codex_protocol::auth::AuthMode;
 use crossterm::event::KeyCode;
 use crossterm::event::KeyEvent;
@@ -79,6 +80,10 @@ use super::onboarding_screen::StepState;
 
 mod headless_chatgpt_login;
 pub(super) use headless_chatgpt_login::render_device_code_prompt;
+mod relay_device_login;
+use relay_device_login::RelayDeviceCodeState;
+pub(crate) use relay_device_login::copyable_login_link;
+pub(crate) use relay_device_login::prefers_device_code_login;
 
 #[derive(Clone)]
 pub(crate) enum SignInState {
@@ -86,6 +91,8 @@ pub(crate) enum SignInState {
     ChatGptContinueInBrowser(ContinueInBrowserState),
     #[allow(dead_code)]
     ChatGptDeviceCode(ContinueWithDeviceCodeState),
+    /// naicode：酸奶中转站设备码登录（申请中 / 等待授权 / 失败可重试）。
+    RelayDeviceCode(RelayDeviceCodeState),
     ChatGptSuccessMessage,
     ChatGptSuccess,
     ApiKeyEntry(ApiKeyInputState),
@@ -109,7 +116,11 @@ pub(crate) enum SignInState {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SignInOption {
     ChatGpt,
+    /// naicode：上游的 ChatGPT 设备码登录，登录页不展示；中转站设备码见 `RelayDeviceCode`。
+    #[allow(dead_code)]
     DeviceCode,
+    /// naicode：酸奶中转站设备码登录，给远程或无界面的机器用。
+    RelayDeviceCode,
     OtherMethods,
     ApiKey,
     Bedrock,
@@ -119,11 +130,14 @@ pub(crate) enum SignInOption {
 
 impl SignInOption {
     fn is_alternative(self) -> bool {
-        !matches!(self, Self::ChatGpt | Self::DeviceCode | Self::OtherMethods)
+        !matches!(
+            self,
+            Self::ChatGpt | Self::DeviceCode | Self::RelayDeviceCode | Self::OtherMethods
+        )
     }
 }
 
-const API_KEY_DISABLED_MESSAGE: &str = "API key login is disabled.";
+const API_KEY_DISABLED_MESSAGE: &str = "API 密钥登录已被禁用。";
 pub(super) fn onboarding_request_id() -> codex_app_server_protocol::RequestId {
     codex_app_server_protocol::RequestId::String(Uuid::new_v4().to_string())
 }
@@ -261,6 +275,9 @@ impl KeyboardHandler for AuthModeWidget {
                 SignInState::ChatGptSuccessMessage => {
                     *self.sign_in_state.write().unwrap() = SignInState::ChatGptSuccess;
                 }
+                SignInState::RelayDeviceCode(state) if state.is_failed() => {
+                    self.start_relay_device_login();
+                }
                 _ => {}
             }
             return;
@@ -332,7 +349,9 @@ impl AuthModeWidget {
     pub(crate) fn should_suppress_animations(&self) -> bool {
         matches!(
             &*self.sign_in_state.read().unwrap(),
-            SignInState::ChatGptContinueInBrowser(_) | SignInState::ChatGptDeviceCode(_)
+            SignInState::ChatGptContinueInBrowser(_)
+                | SignInState::ChatGptDeviceCode(_)
+                | SignInState::RelayDeviceCode(_)
         )
     }
 
@@ -340,11 +359,14 @@ impl AuthModeWidget {
         let mut sign_in_state = self.sign_in_state.write().unwrap();
         match &*sign_in_state {
             SignInState::ChatGptContinueInBrowser(state) => {
-                let request_handle = self.app_server_request_handle.clone();
-                let login_id = state.login_id.clone();
-                tokio::spawn(async move {
-                    cancel_login_attempt(&request_handle, login_id).await;
-                });
+                // naicode：中转站浏览器登录在本进程内完成，没有 app-server 登录可取消。
+                if !state.login_id.is_empty() {
+                    let request_handle = self.app_server_request_handle.clone();
+                    let login_id = state.login_id.clone();
+                    tokio::spawn(async move {
+                        cancel_login_attempt(&request_handle, login_id).await;
+                    });
+                }
             }
             SignInState::ChatGptDeviceCode(state) => {
                 if let Some(login_id) = state.login_id().map(str::to_owned) {
@@ -354,6 +376,7 @@ impl AuthModeWidget {
                     });
                 }
             }
+            SignInState::RelayDeviceCode(state) => state.abort(),
             _ => return,
         }
         *sign_in_state = SignInState::PickMode;
@@ -417,6 +440,11 @@ impl AuthModeWidget {
             .is_login_method_allowed(ForcedLoginMethod::Chatgpt)
     }
 
+    /// Whether the "other methods" entry needs a submenu beyond the relay API key.
+    fn has_alternative_providers(&self) -> bool {
+        self.bedrock_setup_enabled || self.gcp_setup_enabled || self.gateway_setup_enabled
+    }
+
     fn displayed_sign_in_options(&self) -> Vec<SignInOption> {
         if self.highlighted_mode.is_alternative() {
             let mut options = vec![SignInOption::ApiKey];
@@ -431,9 +459,11 @@ impl AuthModeWidget {
             }
             return options;
         }
+        // naicode：主列表为「浏览器登录中转站」「中转站设备码」「其他方式（中转站 API 密钥等）」；
+        // 上游的 ChatGPT 设备码与中转站无关，不展示。
         let mut options = vec![SignInOption::ChatGpt];
         if self.is_chatgpt_login_allowed() {
-            options.push(SignInOption::DeviceCode);
+            options.push(SignInOption::RelayDeviceCode);
         }
         if self.is_api_login_allowed() {
             options.push(SignInOption::OtherMethods);
@@ -495,8 +525,13 @@ impl AuthModeWidget {
     fn handle_sign_in_option(&mut self, option: SignInOption) {
         match option {
             SignInOption::OtherMethods => {
-                self.highlighted_mode = SignInOption::ApiKey;
-                self.set_error(/*message*/ None);
+                if self.has_alternative_providers() {
+                    self.highlighted_mode = SignInOption::ApiKey;
+                    self.set_error(/*message*/ None);
+                } else {
+                    // naicode：没有其他提供方时，直接进入中转站 API 密钥输入。
+                    self.start_api_key_entry();
+                }
             }
             SignInOption::ChatGpt => {
                 if self.is_chatgpt_login_allowed() {
@@ -506,6 +541,11 @@ impl AuthModeWidget {
             SignInOption::DeviceCode => {
                 if self.is_chatgpt_login_allowed() {
                     self.start_device_code_login();
+                }
+            }
+            SignInOption::RelayDeviceCode => {
+                if self.is_chatgpt_login_allowed() {
+                    self.start_relay_device_login();
                 }
             }
             SignInOption::ApiKey => {
@@ -550,19 +590,18 @@ impl AuthModeWidget {
 
     fn render_pick_mode(&self, area: Rect, buf: &mut Buffer) {
         let mut lines: Vec<Line> = if self.highlighted_mode.is_alternative() {
-            vec!["  Sign in another way".into(), "".into()]
-        } else if self.bedrock_setup_enabled || self.gcp_setup_enabled || self.gateway_setup_enabled
-        {
-            vec!["  Choose how you want to use Codex.".into(), "".into()]
+            vec!["  其他登录方式".into(), "".into()]
+        } else if self.has_alternative_providers() {
+            vec!["  选择你想如何使用 NaiCode。".into(), "".into()]
         } else {
             vec![
                 Line::from(vec![
                     "  ".into(),
-                    "Sign in with ChatGPT to use Codex as part of your paid plan".into(),
+                    "通过浏览器登录酸奶中转站即可开始使用 NaiCode".into(),
                 ]),
                 Line::from(vec![
                     "  ".into(),
-                    "or connect an API key for usage-based billing".into(),
+                    "也可直接填入中转站的 API 密钥（sk-）".into(),
                 ]),
                 "".into(),
             ]
@@ -601,34 +640,27 @@ impl AuthModeWidget {
         };
 
         let chatgpt_description = if !self.is_chatgpt_login_allowed() {
-            "ChatGPT login is disabled"
+            "浏览器登录已被禁用"
         } else {
-            "Usage included with Plus, Pro, Business, and Enterprise plans"
+            "在已登录的浏览器里点「同意」即可授权"
         };
-        let device_code_description = "Sign in from another device with a one-time code";
+        let device_code_description = "使用一次性代码从另一台设备登录";
 
         for (idx, option) in self.displayed_sign_in_options().into_iter().enumerate() {
             match option {
                 SignInOption::OtherMethods => {
-                    lines.extend(create_mode_item(
-                        idx,
-                        option,
-                        "Sign in another way",
-                        if self.bedrock_setup_enabled
-                            || self.gcp_setup_enabled
-                            || self.gateway_setup_enabled
-                        {
-                            "Use an API key or another provider"
-                        } else {
-                            "Use an OpenAI API key"
-                        },
-                    ));
+                    let (text, description) = if self.has_alternative_providers() {
+                        ("其他登录方式", "填入中转站 API 密钥，或使用其他模型提供方")
+                    } else {
+                        ("填入中转站 API 密钥", "使用酸奶中转站的 API 密钥（sk-）登录")
+                    };
+                    lines.extend(create_mode_item(idx, option, text, description));
                 }
                 SignInOption::ChatGpt => {
                     lines.extend(create_mode_item(
                         idx,
                         option,
-                        "Sign in with ChatGPT",
+                        "通过浏览器登录酸奶中转站",
                         chatgpt_description,
                     ));
                 }
@@ -636,32 +668,40 @@ impl AuthModeWidget {
                     lines.extend(create_mode_item(
                         idx,
                         option,
-                        "Sign in with Device Code",
+                        "使用设备代码登录",
                         device_code_description,
+                    ));
+                }
+                SignInOption::RelayDeviceCode => {
+                    lines.extend(create_mode_item(
+                        idx,
+                        option,
+                        "使用设备码登录",
+                        "适合远程或无界面的机器：在另一台设备上打开链接授权",
                     ));
                 }
                 SignInOption::ApiKey => {
                     lines.extend(create_mode_item(
                         idx,
                         option,
-                        "Use an OpenAI API key",
-                        "Pay for what you use",
+                        "填入中转站 API 密钥",
+                        "使用酸奶中转站的 API 密钥（sk-），按实际用量计费",
                     ));
                 }
                 SignInOption::Bedrock => {
                     lines.extend(create_mode_item(
                         idx,
                         option,
-                        "Use Amazon Bedrock",
-                        "Connect using your AWS credentials",
+                        "使用 Amazon Bedrock",
+                        "使用你的 AWS 凭据连接",
                     ));
                 }
                 SignInOption::Gcp => {
                     lines.extend(create_mode_item(
                         idx,
                         option,
-                        "Use Google Cloud Vertex AI",
-                        "Connect using your Google Cloud credentials",
+                        "使用 Google Cloud Vertex AI",
+                        "使用你的 Google Cloud 凭据连接",
                     ));
                 }
                 SignInOption::Gateway => {
@@ -669,7 +709,7 @@ impl AuthModeWidget {
                         idx,
                         option,
                         USE_CUSTOM_PROVIDER,
-                        "Choose a saved configuration or create a new one",
+                        "选择已保存的配置，或新建一个",
                     ));
                 }
             }
@@ -679,22 +719,22 @@ impl AuthModeWidget {
         let options_end = lines.len();
         if !self.is_api_login_allowed() {
             lines.push(
-                "  API key login is disabled by this workspace. Sign in with ChatGPT to continue."
+                "  此工作区已禁用 API 密钥登录。请通过浏览器登录酸奶中转站以继续。"
                     .dim()
                     .into(),
             );
             lines.push("".into());
         }
         lines.push(Line::from(vec![
-            "  Press ".dim(),
+            "  按 ".dim(),
             self.confirm_binding().into(),
-            " to continue".dim(),
+            " 继续".dim(),
         ]));
         if self.highlighted_mode.is_alternative() {
             lines.push(Line::from(vec![
-                "  Press ".dim(),
+                "  按 ".dim(),
                 self.cancel_binding().into(),
-                " to go back".dim(),
+                " 返回".dim(),
             ]));
         }
         if let Some(err) = self.error_message() {
@@ -726,20 +766,17 @@ impl AuthModeWidget {
             // Schedule a follow-up frame to keep the shimmer animation going.
             self.request_frame
                 .schedule_frame_in(std::time::Duration::from_millis(100));
-            spans.extend(shimmer_text(
-                "Finish signing in via your browser",
-                MotionMode::Animated,
-            ));
+            spans.extend(shimmer_text("请在浏览器中完成登录", MotionMode::Animated));
         } else {
-            spans.push("Finish signing in via your browser".into());
+            spans.push("请在浏览器中完成登录".into());
         }
         let mut lines = vec![spans.into(), "".into()];
 
         let auth_url = if !state.auth_url.is_empty() {
             lines.push(Line::from(vec![
-                "  If the link doesn't open automatically, press ".into(),
+                "  如果链接没有自动打开，请按 ".into(),
                 keys::COPY_LINK[0].into(),
-                " to copy it:".into(),
+                " 复制：".into(),
             ]));
             if let Some(message) = self.error_message() {
                 lines.push(format!("  {message}").dim().into());
@@ -750,12 +787,13 @@ impl AuthModeWidget {
                 state.auth_url.as_str().cyan().underlined(),
             ]));
             lines.push("".into());
+            // The relay callback listens on this machine's loopback, so remote shells use a device code.
             lines.push(Line::from(vec![
-                "  On a remote or headless machine? Press ".into(),
+                "  在远程或无界面的机器上？请按 ".into(),
                 self.cancel_binding().into(),
-                " and choose ".into(),
-                "Sign in with Device Code".cyan(),
-                ".".into(),
+                " 返回，改用".into(),
+                "设备码登录".cyan(),
+                "。".into(),
             ]));
             lines.push("".into());
             Some(state.auth_url.clone())
@@ -764,9 +802,9 @@ impl AuthModeWidget {
         };
 
         lines.push(Line::from(vec![
-            "  Press ".dim(),
+            "  按 ".dim(),
             self.cancel_binding().into(),
-            " to cancel".dim(),
+            " 取消".dim(),
         ]));
         Paragraph::new(lines)
             .wrap(Wrap { trim: false })
@@ -781,43 +819,27 @@ impl AuthModeWidget {
 
     fn render_chatgpt_success_message(&self, area: Rect, buf: &mut Buffer) {
         let mut docs_line =
-            HyperlinkLine::new(Line::from("  Learn about permissions and approvals in the ").dim());
+            HyperlinkLine::new(Line::from("  权限与审批说明请参阅 ").dim());
         docs_line.push_span(
-            "Codex docs".underlined(),
+            "NaiCode 文档".underlined(),
             Some("https://developers.openai.com/codex/security"),
         );
-        let mut preferences_line =
-            HyperlinkLine::new(Line::from("  Your plan's rate limits and ").dim());
-        preferences_line.push_span(
-            "training data preferences".underlined(),
-            Some("https://chatgpt.com/#settings"),
-        );
-        preferences_line.push_span(" apply".into(), /*destination*/ None);
 
         let lines = vec![
-            HyperlinkLine::new(
-                "✓ Signed in with your ChatGPT account"
-                    .fg(Color::Green)
-                    .into(),
-            ),
+            HyperlinkLine::new("✓ 已登录酸奶中转站".fg(Color::Green).into()),
             "".into(),
-            "  You're in control".into(),
+            "  由你掌控".into(),
             docs_line,
             "".into(),
-            "  Codex can make mistakes".into(),
-            HyperlinkLine::new(
-                "  Review the code it writes and commands it runs"
-                    .dim()
-                    .into(),
-            ),
+            "  NaiCode 可能会出错".into(),
+            HyperlinkLine::new("  请检查它编写的代码和运行的命令".dim().into()),
             "".into(),
-            "  Included with your ChatGPT plan".into(),
-            preferences_line,
+            "  由酸奶中转站提供模型服务".into(),
             "".into(),
             HyperlinkLine::new(Line::from(vec![
-                "  Press ".fg(Color::Cyan),
+                "  按 ".fg(Color::Cyan),
                 self.confirm_binding().into(),
-                " to continue".fg(Color::Cyan),
+                " 继续".fg(Color::Cyan),
             ])),
         ];
 
@@ -828,11 +850,7 @@ impl AuthModeWidget {
     }
 
     fn render_chatgpt_success(&self, area: Rect, buf: &mut Buffer) {
-        let lines = vec![
-            "✓ Signed in with your ChatGPT account"
-                .fg(Color::Green)
-                .into(),
-        ];
+        let lines = vec!["✓ 已登录酸奶中转站".fg(Color::Green).into()];
 
         Paragraph::new(lines)
             .wrap(Wrap { trim: false })
@@ -841,9 +859,9 @@ impl AuthModeWidget {
 
     fn render_api_key_configured(&self, area: Rect, buf: &mut Buffer) {
         let lines = vec![
-            "✓ API key configured".fg(Color::Green).into(),
+            "✓ API 密钥已配置".fg(Color::Green).into(),
             "".into(),
-            "  Codex will use usage-based billing with your API key.".into(),
+            "  NaiCode 将使用你的中转站 API 密钥，按实际用量计费。".into(),
         ];
 
         Paragraph::new(lines)
@@ -862,19 +880,15 @@ impl AuthModeWidget {
         let mut intro_lines: Vec<Line> = vec![
             Line::from(vec![
                 "> ".into(),
-                "Use your own OpenAI API key for usage-based billing".bold(),
+                "填入酸奶中转站的 API 密钥（sk-）".bold(),
             ]),
             "".into(),
-            "  Paste or type your API key below.".into(),
+            "  在下方粘贴或输入你的中转站 API 密钥。".into(),
             "".into(),
         ];
         if state.prepopulated_from_env {
-            intro_lines.push("  Detected OPENAI_API_KEY environment variable.".into());
-            intro_lines.push(
-                "  Paste a different key if you prefer to use another account."
-                    .dim()
-                    .into(),
-            );
+            intro_lines.push("  检测到 OPENAI_API_KEY 环境变量。".into());
+            intro_lines.push("  如果你想使用其他账户，请粘贴另一个密钥。".dim().into());
             intro_lines.push("".into());
         }
         Paragraph::new(intro_lines)
@@ -882,7 +896,7 @@ impl AuthModeWidget {
             .render(intro_area, buf);
 
         let content_line: Line = if state.value.is_empty() {
-            vec!["Paste or type your API key".dim()].into()
+            vec!["粘贴或输入你的 API 密钥".dim()].into()
         } else {
             Line::from(state.value.clone())
         };
@@ -890,7 +904,7 @@ impl AuthModeWidget {
             .wrap(Wrap { trim: false })
             .block(
                 Block::default()
-                    .title("API key")
+                    .title("API 密钥")
                     .borders(Borders::ALL)
                     .border_type(BorderType::Rounded)
                     .border_style(Style::default().fg(Color::Cyan)),
@@ -899,14 +913,14 @@ impl AuthModeWidget {
 
         let mut footer_lines: Vec<Line> = vec![
             Line::from(vec![
-                "  Press ".dim(),
+                "  按 ".dim(),
                 self.confirm_binding().into(),
-                " to save".dim(),
+                " 保存".dim(),
             ]),
             Line::from(vec![
-                "  Press ".dim(),
+                "  按 ".dim(),
                 self.cancel_binding().into(),
-                " to go back".dim(),
+                " 返回".dim(),
             ]),
         ];
         if let Some(error) = self.error_message() {
@@ -934,7 +948,7 @@ impl AuthModeWidget {
                 {
                     let trimmed = state.value.trim().to_string();
                     if trimmed.is_empty() {
-                        self.set_error(Some("API key cannot be empty".to_string()));
+                        self.set_error(Some("API 密钥不能为空".to_string()));
                         should_request_frame = true;
                     } else {
                         should_save = Some(trimmed);
@@ -1061,16 +1075,15 @@ impl AuthModeWidget {
                     *sign_in_state.write().unwrap() = SignInState::ApiKeyConfigured;
                 }
                 Ok(other) => {
-                    *error.write().unwrap() = Some(format!(
-                        "Unexpected account/login/start response: {other:?}"
-                    ));
+                    *error.write().unwrap() =
+                        Some(format!("意外的 account/login/start 响应：{other:?}"));
                     *sign_in_state.write().unwrap() = SignInState::ApiKeyEntry(ApiKeyInputState {
                         value: api_key,
                         prepopulated_from_env: false,
                     });
                 }
                 Err(err) => {
-                    *error.write().unwrap() = Some(format!("Failed to save API key: {err}"));
+                    *error.write().unwrap() = Some(format!("保存 API 密钥失败：{err}"));
                     *sign_in_state.write().unwrap() = SignInState::ApiKeyEntry(ApiKeyInputState {
                         value: api_key,
                         prepopulated_from_env: false,
@@ -1095,53 +1108,63 @@ impl AuthModeWidget {
         }
     }
 
-    /// Kicks off the ChatGPT auth flow and keeps the UI state consistent with the attempt.
+    /// naicode：发起酸奶中转站的浏览器 OAuth 登录，并保持 UI 状态与流程一致。
+    ///
+    /// 走的是与 `naicode login` 子命令相同的 relay OAuth：起本地回环 → 打开
+    /// 中转站授权页（用户在已登录的浏览器里点「同意」）→ 换取凭据并写入
+    /// auth.json。登录成功后，onboarding 之后会重载配置，凭据即刻生效。
     pub(super) fn start_chatgpt_login(&mut self) {
-        // If we're already authenticated with ChatGPT, don't start a new login –
-        // just proceed to the success message flow.
+        // 已经登录则直接进入成功态，不重复发起。
         if self.handle_existing_chatgpt_login() {
             return;
         }
 
         self.set_error(/*message*/ None);
-        let app_server_target = self.app_server_target.clone();
-        let request_handle = self.app_server_request_handle.clone();
         let sign_in_state = self.sign_in_state.clone();
         let error = self.error.clone();
         let request_frame = self.request_frame.clone();
-        tokio::spawn(async move {
-            match request_handle
-                .request_typed::<LoginAccountResponse>(ClientRequest::LoginAccount {
-                    request_id: onboarding_request_id(),
-                    params: LoginAccountParams::Chatgpt {
-                        app_brand: None,
-                        codex_streamlined_login: false,
-                        use_hosted_login_success_page: false,
-                    },
-                })
-                .await
-            {
-                Ok(LoginAccountResponse::Chatgpt { login_id, auth_url }) => {
-                    *error.write().unwrap() = None;
-                    show_chatgpt_login_in_browser(
-                        &app_server_target,
-                        &sign_in_state,
-                        &request_frame,
-                        ContinueInBrowserState { login_id, auth_url },
-                        webbrowser::open,
-                    );
-                }
-                Ok(other) => {
-                    *sign_in_state.write().unwrap() = SignInState::PickMode;
-                    *error.write().unwrap() = Some(format!(
-                        "Unexpected account/login/start response: {other:?}"
-                    ));
+        let codex_home = self.auth_config.codex_home.clone();
+        let store_mode = self.auth_config.auth_credentials_store_mode;
+        let keyring = self.auth_config.keyring_backend_kind;
+
+        tokio::task::spawn_blocking(move || {
+            // on_url 在阻塞等待回调之前同步触发：拿到授权 URL 就切到
+            // 「在浏览器里继续」态，让用户看到可点击、可复制的链接。
+            let mut attempt_url = None;
+            let result = run_relay_oauth_login(&codex_home, store_mode, keyring, |url: &str| {
+                attempt_url = Some(url.to_string());
+                *sign_in_state.write().unwrap() =
+                    SignInState::ChatGptContinueInBrowser(ContinueInBrowserState {
+                        login_id: String::new(),
+                        auth_url: url.to_string(),
+                    });
+                request_frame.schedule_frame();
+            });
+
+            // 用户取消或重新发起后，过期的尝试不能覆盖当前界面。
+            let mut state = sign_in_state.write().unwrap();
+            let is_current_attempt = match attempt_url.as_deref() {
+                Some(url) => matches!(
+                    &*state,
+                    SignInState::ChatGptContinueInBrowser(current) if current.auth_url == url
+                ),
+                None => matches!(&*state, SignInState::PickMode),
+            };
+            if !is_current_attempt {
+                return;
+            }
+            let message = match result {
+                Ok(_summary) => {
+                    *state = SignInState::ChatGptSuccess;
+                    None
                 }
                 Err(err) => {
-                    *sign_in_state.write().unwrap() = SignInState::PickMode;
-                    *error.write().unwrap() = Some(err.to_string());
+                    *state = SignInState::PickMode;
+                    Some(format!("登录失败：{err}"))
                 }
-            }
+            };
+            drop(state);
+            *error.write().unwrap() = message;
             request_frame.schedule_frame();
         });
     }
@@ -1198,6 +1221,7 @@ impl AuthModeWidget {
                     ApiAuthMode::PersonalAccessToken => AuthMode::PersonalAccessToken,
                     ApiAuthMode::BedrockApiKey => AuthMode::BedrockApiKey,
                     ApiAuthMode::BedrockAccessKeys => AuthMode::BedrockAccessKeys,
+                    ApiAuthMode::RelayOAuthTokens => AuthMode::RelayOAuthTokens,
                 })
             })
             .unwrap_or(LoginStatus::NotAuthenticated);
@@ -1212,6 +1236,7 @@ impl StepStateProvider for AuthModeWidget {
             | SignInState::ApiKeyEntry(_)
             | SignInState::ChatGptContinueInBrowser(_)
             | SignInState::ChatGptDeviceCode(_)
+            | SignInState::RelayDeviceCode(_)
             | SignInState::ChatGptSuccessMessage
             | SignInState::Bedrock(_)
             | SignInState::Gcp(_)
@@ -1244,6 +1269,9 @@ impl WidgetRef for AuthModeWidget {
             SignInState::ChatGptDeviceCode(state) => {
                 headless_chatgpt_login::render_device_code_login(self, area, buf, state);
             }
+            SignInState::RelayDeviceCode(state) => {
+                relay_device_login::render_relay_device_login(self, area, buf, state);
+            }
             SignInState::ChatGptSuccessMessage => {
                 self.render_chatgpt_success_message(area, buf);
             }
@@ -1264,15 +1292,15 @@ impl WidgetRef for AuthModeWidget {
             }
             SignInState::GatewayOAuth { url, .. } => {
                 let title = if url.is_some() {
-                    "Finish signing in to your gateway in the browser."
+                    "请在浏览器中完成网关登录。"
                 } else {
-                    "Starting gateway sign-in…"
+                    "正在启动网关登录…"
                 };
                 let mut lines = vec![Line::from(title.bold())];
                 if let Some(url) = url {
                     lines.push(Line::from(url.clone().cyan().underlined()));
                 }
-                lines.push(Line::from("Press Ctrl+C to quit.".dim()));
+                lines.push(Line::from("按 Ctrl+C 退出。".dim()));
                 Paragraph::new(lines)
                     .wrap(Wrap { trim: false })
                     .render(area, buf);
@@ -1283,48 +1311,27 @@ impl WidgetRef for AuthModeWidget {
             SignInState::GatewayOAuthFailed { message, .. } => {
                 Paragraph::new(vec![
                     Line::from(message.clone().red()),
-                    Line::from("Press Enter to retry or Ctrl+C to quit.".dim()),
+                    Line::from("按 Enter 重试，或按 Ctrl+C 退出。".dim()),
                 ])
                 .wrap(Wrap { trim: false })
                 .render(area, buf);
             }
             SignInState::GatewaySelected(_) | SignInState::GatewayConfigured => {
-                Paragraph::new("✓ Custom provider configured".green())
+                Paragraph::new("✓ 已配置自定义提供方".green())
                     .wrap(Wrap { trim: false })
                     .render(area, buf);
             }
             SignInState::GcpConfigured => {
-                Paragraph::new("✓ Google Cloud Vertex AI configured".green())
+                Paragraph::new("✓ 已配置 Google Cloud Vertex AI".green())
                     .wrap(Wrap { trim: false })
                     .render(area, buf);
             }
             SignInState::BedrockConfigured => {
-                Paragraph::new("✓ Amazon Bedrock configured".green())
+                Paragraph::new("✓ 已配置 Amazon Bedrock".green())
                     .wrap(Wrap { trim: false })
                     .render(area, buf);
             }
         }
-    }
-}
-
-fn show_chatgpt_login_in_browser(
-    target: &crate::AppServerTarget,
-    sign_in_state: &RwLock<SignInState>,
-    request_frame: &FrameRequester,
-    login: ContinueInBrowserState,
-    open: impl FnOnce(&str) -> std::io::Result<()>,
-) {
-    let url = login.auth_url.clone();
-    *sign_in_state.write().unwrap() = SignInState::ChatGptContinueInBrowser(login);
-    request_frame.schedule_frame();
-
-    // Local daemons use a remote request handle, but their callback is local.
-    if target.uses_remote_workspace() {
-        return;
-    }
-
-    if let Err(err) = open(&url) {
-        tracing::warn!("failed to open browser for login URL: {err}");
     }
 }
 
@@ -1336,12 +1343,10 @@ mod tests {
     use codex_app_server_client::DEFAULT_IN_PROCESS_CHANNEL_CAPACITY;
     use codex_app_server_client::InProcessAppServerClient;
     use codex_app_server_client::InProcessClientStartArgs;
-    use codex_app_server_client::RemoteAppServerEndpoint;
     use codex_arg0::Arg0DispatchPaths;
     use codex_config::CloudConfigBundleLoader;
     use codex_config::LoaderOverrides;
     use codex_features::Feature;
-    use codex_utils_absolute_path::AbsolutePathBuf;
     use pretty_assertions::assert_eq;
     use std::sync::Arc;
     use tempfile::TempDir;
@@ -1361,78 +1366,6 @@ mod tests {
         "originator=codex_cli_rs"
     );
 
-    #[test]
-    fn opens_login_browser_for_local_app_servers() -> color_eyre::Result<()> {
-        let endpoint = RemoteAppServerEndpoint::UnixSocket {
-            socket_path: AbsolutePathBuf::relative_to_current_dir("codex.sock")?,
-        };
-        let url = "https://example.test/authorize";
-        for (target, expected) in [
-            (crate::AppServerTarget::Embedded, true),
-            (
-                crate::AppServerTarget::LocalDaemon {
-                    endpoint: endpoint.clone(),
-                    allow_embedded_fallback: true,
-                },
-                true,
-            ),
-            (
-                crate::AppServerTarget::LocalDaemon {
-                    endpoint: endpoint.clone(),
-                    allow_embedded_fallback: false,
-                },
-                true,
-            ),
-            (crate::AppServerTarget::Remote { endpoint }, false),
-        ] {
-            let mut opened_url = None;
-            show_chatgpt_login_in_browser(
-                &target,
-                &RwLock::new(SignInState::PickMode),
-                &FrameRequester::test_dummy(),
-                ContinueInBrowserState {
-                    login_id: "login-1".to_string(),
-                    auth_url: url.to_string(),
-                },
-                |url| {
-                    opened_url = Some(url.to_owned());
-                    Ok(())
-                },
-            );
-            assert_eq!(opened_url.as_deref(), expected.then_some(url));
-        }
-        Ok(())
-    }
-
-    #[tokio::test]
-    async fn login_can_complete_while_browser_is_opening() {
-        let (mut widget, _tmp) = widget_forced_chatgpt().await;
-        let sign_in_state = widget.sign_in_state.clone();
-        let request_frame = widget.request_frame.clone();
-        show_chatgpt_login_in_browser(
-            &crate::AppServerTarget::Embedded,
-            &sign_in_state,
-            &request_frame,
-            ContinueInBrowserState {
-                login_id: "login-1".to_string(),
-                auth_url: "https://example.test/authorize".to_string(),
-            },
-            |_| {
-                widget.on_account_login_completed(AccountLoginCompletedNotification {
-                    login_id: Some("login-1".to_string()),
-                    success: true,
-                    error: None,
-                    onboarding_entrypoint: None,
-                });
-                Ok(())
-            },
-        );
-        assert!(matches!(
-            &*sign_in_state.read().unwrap(),
-            SignInState::ChatGptSuccessMessage
-        ));
-    }
-
     pub(super) async fn widget_forced_chatgpt() -> (AuthModeWidget, TempDir) {
         let codex_home = TempDir::new().unwrap();
         let codex_home_path = codex_home.path().to_path_buf();
@@ -1444,7 +1377,7 @@ mod tests {
         };
         let config = ConfigBuilder::default()
             .loader_overrides(loader_overrides.clone())
-            .codex_home(codex_home_path.clone())
+            .codex_home(codex_home_path)
             .build()
             .await
             .unwrap();
@@ -1545,8 +1478,8 @@ mod tests {
             widget.displayed_sign_in_options(),
             vec![
                 SignInOption::ChatGpt,
-                SignInOption::DeviceCode,
-                SignInOption::OtherMethods,
+                SignInOption::RelayDeviceCode,
+                SignInOption::OtherMethods
             ]
         );
 
@@ -1579,36 +1512,30 @@ mod tests {
         let mut buffer = Buffer::empty(area);
         widget.render_pick_mode(area, &mut buffer);
         let mut rows = (area.top()..area.bottom())
-            .map(|row| {
-                (area.left()..area.right())
-                    .map(|column| buffer[(column, row)].symbol())
-                    .collect::<String>()
-                    .trim_end()
-                    .to_string()
-            })
+            .map(|row| visible_row(&buffer, area, row))
             .collect::<Vec<_>>();
         while rows.last().is_some_and(String::is_empty) {
             rows.pop();
         }
         insta::assert_snapshot!(rows.join("\n"), @r###"
-          Choose how you want to use Codex.
+          选择你想如何使用 NaiCode。
 
-        > 1. Sign in with ChatGPT
-             Usage included with Plus, Pro, Business, and Enterprise plans
+        > 1. 通过浏览器登录酸奶中转站
+             在已登录的浏览器里点「同意」即可授权
 
-          2. Sign in with Device Code
-             Sign in from another device with a one-time code
+          2. 使用设备码登录
+             适合远程或无界面的机器：在另一台设备上打开链接授权
 
-          3. Sign in another way
-             Use an API key or another provider
+          3. 其他登录方式
+             填入中转站 API 密钥，或使用其他模型提供方
 
-          Press enter to continue
+          按 enter 继续
         "###);
 
         widget.auth_config.forced_login_method = Some(ForcedLoginMethod::Chatgpt);
         assert_eq!(
             widget.displayed_sign_in_options(),
-            vec![SignInOption::ChatGpt, SignInOption::DeviceCode]
+            vec![SignInOption::ChatGpt, SignInOption::RelayDeviceCode]
         );
     }
 
@@ -1685,6 +1612,19 @@ mod tests {
         ));
     }
 
+    /// Reads one buffer row as terminal text, skipping the cells covered by wide glyphs.
+    fn visible_row(buf: &Buffer, area: Rect, y: u16) -> String {
+        let mut row = String::new();
+        let mut x = area.left();
+        while x < area.right() {
+            let symbol = crate::terminal_hyperlinks::strip_osc8(buf[(x, y)].symbol());
+            let width = crate::width::display_width(&symbol).max(1);
+            x = x.saturating_add(u16::try_from(width).unwrap_or(u16::MAX));
+            row.push_str(&symbol);
+        }
+        row.trim_end().to_string()
+    }
+
     /// Collects all buffer cell symbols that contain the OSC 8 open sequence
     /// for the given URL.  Returns the concatenated "inner" characters.
     fn collect_osc8_chars(buf: &Buffer, area: Rect, url: &str) -> String {
@@ -1739,8 +1679,8 @@ mod tests {
 
         let contents = terminal.backend().to_string();
         insta::assert_snapshot!("continue_in_browser_narrow_long_url", contents);
-        assert!(contents.contains("On a remote or headless machine?"));
-        assert!(contents.contains("Press esc to cancel"));
+        assert!(contents.contains("在远程或无界面的机器上？"));
+        assert!(contents.contains("按 esc 取消"));
     }
 
     #[test]
@@ -1754,54 +1694,31 @@ mod tests {
 
         assert_eq!(
             collect_osc8_chars(&buf, area, "https://developers.openai.com/codex/security"),
-            "Codex docs"
+            "NaiCode 文档"
         );
+        // "  权限与审批说明请参阅 " spans 23 columns; check the ASCII cells around the link.
+        assert_eq!(buf[(0, 3)].modifier, Modifier::DIM);
         assert_eq!(
-            collect_osc8_chars(&buf, area, "https://chatgpt.com/#settings"),
-            "training data preferences"
-        );
-        assert_eq!(
-            (0..57).map(|x| buf[(x, 3)].modifier).collect::<Vec<_>>(),
-            [
-                vec![Modifier::DIM; 47],
-                vec![Modifier::DIM | Modifier::UNDERLINED; 10],
-            ]
-            .concat()
-        );
-        assert_eq!(
-            (0..61).map(|x| buf[(x, 9)].modifier).collect::<Vec<_>>(),
-            [
-                vec![Modifier::DIM; 30],
-                vec![Modifier::DIM | Modifier::UNDERLINED; 25],
-                vec![Modifier::DIM; 6],
-            ]
-            .concat()
+            (23..30).map(|x| buf[(x, 3)].modifier).collect::<Vec<_>>(),
+            vec![Modifier::DIM | Modifier::UNDERLINED; 7]
         );
 
         let visible = (area.top()..area.bottom())
-            .map(|y| {
-                let row = (area.left()..area.right())
-                    .map(|x| buf[(x, y)].symbol())
-                    .collect::<String>();
-                crate::terminal_hyperlinks::strip_osc8(&row)
-                    .trim_end()
-                    .to_string()
-            })
+            .map(|y| visible_row(&buf, area, y))
             .collect::<Vec<_>>()
             .join("\n");
         insta::assert_snapshot!(visible, @r###"
-        ✓ Signed in with your ChatGPT account
+        ✓ 已登录酸奶中转站
 
-          You're in control
-          Learn about permissions and approvals in the Codex docs
+          由你掌控
+          权限与审批说明请参阅 NaiCode 文档
 
-          Codex can make mistakes
-          Review the code it writes and commands it runs
+          NaiCode 可能会出错
+          请检查它编写的代码和运行的命令
 
-          Included with your ChatGPT plan
-          Your plan's rate limits and training data preferences apply
+          由酸奶中转站提供模型服务
 
-          Press enter to continue
+          按 enter 继续
         "###);
     }
 

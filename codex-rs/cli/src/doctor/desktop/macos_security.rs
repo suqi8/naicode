@@ -19,6 +19,7 @@ const SECURITY_LOG_PREDICATE: &str = concat!(
     "OR subsystem CONTAINS[c] 'XProtect' ",
     "OR subsystem == 'com.apple.security.assessment') AND ",
     "(eventMessage CONTAINS[c] 'codex' OR eventMessage CONTAINS[c] 'chatgpt' ",
+    "OR eventMessage CONTAINS[c] 'naicode' ",
     "OR eventMessage CONTAINS[c] '.plugin-appserver' ",
     "OR eventMessage CONTAINS[c] '100024' OR eventMessage CONTAINS[c] 'EMFILE' ",
     "OR eventMessage CONTAINS[c] 'ENFILE' ",
@@ -99,7 +100,7 @@ fn classify_security_events(output: &str) -> Evidence {
             "codex.app",
             "chatgpt.app",
             ".plugin-appserver",
-            "codex-command-runner",
+            "naicode",
         ]) || contains(&["not blocked", "not denied"])
         {
             continue;

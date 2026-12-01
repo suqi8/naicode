@@ -49,6 +49,7 @@ async fn session(server: &MockServer) -> anyhow::Result<(TempDir, AuthManager, A
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
     create_auth_storage(
         home.path().to_path_buf(),

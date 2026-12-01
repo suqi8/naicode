@@ -10,15 +10,15 @@ use ratatui::text::Line;
 impl AnalyticsView {
     pub(super) fn tab_label(&self, section: Section) -> &'static str {
         match section {
-            Section::Summary => "Overview",
-            Section::Usage if self.business() => "Tokens",
-            Section::Usage => "Usage",
-            Section::Credits => "Credits",
-            Section::Activity => "Messages",
-            Section::Plugins => "Plugins",
-            Section::Skills => "Skills",
-            Section::Chats => "Chats",
-            Section::Plan => "Plan",
+            Section::Summary => "概览",
+            Section::Usage if self.business() => "Token",
+            Section::Usage => "用量",
+            Section::Credits => "积分",
+            Section::Activity => "消息",
+            Section::Plugins => "插件",
+            Section::Skills => "技能",
+            Section::Chats => "会话",
+            Section::Plan => "限额",
         }
     }
 
@@ -98,63 +98,63 @@ impl AnalyticsView {
     pub(super) fn help_lines(&self, width: usize) -> Vec<Line<'static>> {
         let mut controls = vec![
             format!(
-                "Tab / {} · next / previous report",
+                "Tab / {} · 下一个 / 上一个报告",
                 crate::key_hint::shift(crossterm::event::KeyCode::Tab).display_label()
             ),
             format!(
-                "1–{} · open a report directly",
+                "1–{} · 直接打开对应报告",
                 self.visible_sections().len()
             ),
             format!(
-                "{} / {} · select chart day or plan window",
+                "{} / {} · 选择图表日期或限额窗口",
                 self.hint(ListAction::MoveLeft),
                 self.hint(ListAction::MoveRight)
             ),
             format!(
-                "{} / {} · select chat or plan period; scroll Overview",
+                "{} / {} · 选择会话或限额周期；在概览中滚动",
                 self.hint(ListAction::MoveUp),
                 self.hint(ListAction::MoveDown)
             ),
             format!(
-                "{} · expand or collapse details",
+                "{} · 展开或收起详情",
                 self.hint(ListAction::Accept)
             ),
             format!(
-                "{} / {} · scroll report",
+                "{} / {} · 滚动报告",
                 self.hint(ListAction::PageUp),
                 self.hint(ListAction::PageDown)
             ),
-            "In alternate screen: mouse wheel · scroll; click tabs or report controls".into(),
+            "全屏模式下：鼠标滚轮 · 滚动；可点击标签页或报告控件".into(),
         ];
         if self.control_available(Control::Range) {
-            controls.push("r · switch between 7 and 30 days".into());
+            controls.push("r · 在 7 天和 30 天之间切换".into());
         }
         if self.control_available(Control::Group) {
-            controls.push("g · change grouping / Overview aggregation".into());
+            controls.push("g · 切换分组 / 概览统计方式".into());
         }
         if self.control_available(Control::Model) {
-            controls.push("m · cycle model filter".into());
+            controls.push("m · 切换模型筛选".into());
         }
         if self.control_available(Control::TaskMetric) {
-            controls.push("s · change chat sort metric".into());
+            controls.push("s · 切换会话排序指标".into());
         }
         if self.control_available(Control::ZeroCreditGroups) {
-            controls.push("a · show zero-credit groups in expanded details".into());
+            controls.push("a · 在展开的详情中显示零积分分组".into());
         }
         controls.extend([
-            "R · refresh all reports".into(),
+            "R · 刷新全部报告".into(),
             format!(
-                "z · dashboard / focused report; {} · focus dashboard card",
+                "z · 仪表盘 / 单个报告；{} · 聚焦仪表盘卡片",
                 self.hint(ListAction::Accept)
             ),
             format!(
-                "{} · back; q / {} · close usage",
+                "{} · 返回；q / {} · 关闭用量页",
                 self.hint(ListAction::Cancel),
                 crate::key_hint::ctrl(crossterm::event::KeyCode::Char('c')).display_label()
             ),
         ]);
         if self.help_shortcut_available() {
-            controls.insert(controls.len() - 1, "? · toggle this help".into());
+            controls.insert(controls.len() - 1, "? · 显示 / 隐藏此帮助".into());
         }
         if let Some(updated) = self.sections[self.section]
             .history
@@ -163,7 +163,7 @@ impl AnalyticsView {
             .and_then(|timestamp| chrono::DateTime::from_timestamp(timestamp, /*nsecs*/ 0))
         {
             controls.push(format!(
-                "Report updated {} UTC",
+                "报告更新于 {} UTC",
                 updated.format(self.clock_format.date_time_format())
             ));
         }

@@ -67,7 +67,7 @@ async fn experimental_features_use_selected_server_profile_and_preserve_task_set
     app.save_experimental_features(&server, thread, updates.clone(), response_tx);
     let (retry_tx, retry_rx) = oneshot::channel();
     app.save_experimental_features(&server, thread, updates.clone(), retry_tx);
-    assert!(retry_rx.await?.unwrap_err().contains("still in progress"));
+    assert!(retry_rx.await?.unwrap_err().contains("仍在保存中"));
     assert!(matches!(events.try_recv()?, AppEvent::InsertHistoryCell(_)));
     let (catalog_tx, catalog_rx) = oneshot::channel();
     app.fetch_experimental_features(&server, thread, catalog_tx);

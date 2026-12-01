@@ -110,7 +110,7 @@ impl Renderable for AgentsOverviewView {
                 return state.input.cursor_pos(area);
             }
             let input = &state.search;
-            let prefix = "Search › ";
+            let prefix = "搜索 › ";
             let available = usize::from(layout.search.width).saturating_sub(prefix.width() + 1);
             return Some((
                 layout.search.x
@@ -137,10 +137,10 @@ impl Renderable for AgentsOverviewView {
             self.center_filter_hint()
         };
         let grouping = match state.grouping {
-            AgentsOverviewGrouping::Project => "Project",
-            AgentsOverviewGrouping::Directory => "Directory",
-            AgentsOverviewGrouping::Status => "Status",
-            AgentsOverviewGrouping::Model => "Model",
+            AgentsOverviewGrouping::Project => "项目",
+            AgentsOverviewGrouping::Directory => "目录",
+            AgentsOverviewGrouping::Status => "状态",
+            AgentsOverviewGrouping::Model => "模型",
         };
         let group_key = self
             .agents_keymap
@@ -149,8 +149,8 @@ impl Renderable for AgentsOverviewView {
             .unwrap_or_default();
         line(
             vec![
-                "Agent command center".bold(),
-                format!("  Group: {grouping}  {group_key}").dim(),
+                "智能体指挥中心".bold(),
+                format!("  分组：{grouping}  {group_key}").dim(),
             ],
             inset(layout.header),
             buf,
@@ -169,7 +169,7 @@ impl Renderable for AgentsOverviewView {
             })
             .collect::<Vec<_>>();
         let mut tabs = inset(row(layout.header, /*offset*/ 1, /*height*/ 1));
-        let filter_hint = hint_line(&[(filter_keys, "filter".into())]);
+        let filter_hint = hint_line(&[(filter_keys, "筛选".into())]);
         if tabs.width >= 80 && filter_hint.width() > 0 {
             let hint_width = filter_hint.width() as u16;
             filter_hint.render(
@@ -199,14 +199,14 @@ impl Renderable for AgentsOverviewView {
         if state.editing_metadata() {
             buf.set_style(layout.search, crate::bottom_pane::active_tab_style());
             if state.rename_target.is_some() {
-                line("Rename › ".cyan().bold(), layout.search, buf);
+                line("重命名 › ".cyan().bold(), layout.search, buf);
                 let mut area = layout.search;
                 let prefix_width = 9.min(area.width);
                 area.x += prefix_width;
                 area.width -= prefix_width;
                 WidgetRef::render_ref(&&state.input, area, buf);
             } else {
-                let label = "Search › ";
+                let label = "搜索 › ";
                 let available = usize::from(layout.search.width).saturating_sub(label.width() + 1);
                 line(
                     vec![
@@ -224,21 +224,21 @@ impl Renderable for AgentsOverviewView {
             .or_else(|| {
                 state
                     .creating_worktree
-                    .then(|| "Creating worktree…".to_owned())
+                    .then(|| "正在创建工作树…".to_owned())
             })
             .or_else(|| {
                 state.removal.map(|action| match action {
                     AgentsOverviewAction::Archive => {
-                        "Archiving task…  You can still browse.".to_owned()
+                        "正在归档任务…  仍可继续浏览。".to_owned()
                     }
                     AgentsOverviewAction::Delete => {
-                        "Deleting task…  You can still browse.".to_owned()
+                        "正在删除任务…  仍可继续浏览。".to_owned()
                     }
                 })
             })
             .or_else(|| {
                 let failed = state.refresh_failed || history.is_some_and(|s| s.failed);
-                (failed && !state.loading).then(|| "Error loading tasks".to_owned())
+                (failed && !state.loading).then(|| "加载任务出错".to_owned())
             })
             .or_else(|| state.server_version_notice.clone());
         if let Some(notice) = notice.filter(|_| !state.help) {
@@ -259,7 +259,7 @@ impl Renderable for AgentsOverviewView {
             let mut lines = self.center_help_lines(body.width);
             if lines.len() > usize::from(body.height) {
                 lines.truncate(usize::from(body.height.saturating_sub(/*rhs*/ 1)));
-                lines.push("… resize to see all".dim().into());
+                lines.push("… 调大窗口以查看全部".dim().into());
             }
             Paragraph::new(lines).render(body, buf);
             return;

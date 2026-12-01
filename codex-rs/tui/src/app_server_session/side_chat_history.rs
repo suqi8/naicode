@@ -89,8 +89,8 @@ fn side_chat_prompt_parts(content: &[UserInput]) -> Option<impl Iterator<Item = 
     });
     let first = text.next().or_else(|| {
         content.iter().find_map(|input| match input {
-            UserInput::Image { .. } | UserInput::LocalImage { .. } => Some("[Image]"),
-            UserInput::Audio { .. } | UserInput::LocalAudio { .. } => Some("[Audio]"),
+            UserInput::Image { .. } | UserInput::LocalImage { .. } => Some("[图片]"),
+            UserInput::Audio { .. } | UserInput::LocalAudio { .. } => Some("[音频]"),
             _ => None,
         })
     })?;
@@ -244,13 +244,13 @@ impl AppServerSession {
             for thread in attached {
                 let child = ThreadId::from_string(&thread.id)?;
                 let path = thread.path.as_deref().ok_or_else(|| {
-                    color_eyre::eyre::eyre!("No rollout found for attached thread {child}")
+                    color_eyre::eyre::eyre!("找不到附加会话 {child} 的 rollout 记录")
                 })?;
                 // The thread list omits fork origins. Verify the child's own metadata
                 // before passing its ID to the delete API.
                 let meta = read_session_meta_line(path)
                     .await
-                    .wrap_err_with(|| format!("failed to verify attached thread {child}"))?
+                    .wrap_err_with(|| format!("校验附加会话 {child} 失败"))?
                     .meta;
                 color_eyre::eyre::ensure!(
                     meta.id == child
@@ -261,14 +261,14 @@ impl AppServerSession {
                             Some(codex_protocol::protocol::ThreadSource::Feature(source))
                                 if source == ATTACHED_SIDE_CHAT_SOURCE
                         ),
-                    "The conversation has an attachment outside the TUI sidebar. Remove it before deleting the conversation."
+                    "该会话有不在 TUI 侧栏中的附加会话，请先移除后再删除该会话。"
                 );
                 children.insert(child);
             }
             for child in children {
                 self.thread_delete(child)
                     .await
-                    .wrap_err_with(|| format!("failed to delete saved side chat {child}"))?;
+                    .wrap_err_with(|| format!("删除已保存的侧边对话 {child} 失败"))?;
             }
         }
         self.thread_delete(parent).await
@@ -291,10 +291,7 @@ impl AppServerSession {
             let Some(cursor) = page.next_cursor else {
                 return Ok(threads);
             };
-            color_eyre::eyre::ensure!(
-                cursors.insert(cursor.clone()),
-                "Repeated side chat list cursor"
-            );
+            color_eyre::eyre::ensure!(cursors.insert(cursor.clone()), "侧边对话列表游标重复");
             query.cursor = Some(cursor);
         }
     }
@@ -353,9 +350,9 @@ impl AppServerSession {
                                         .iter()
                                         .find_map(|input| match input {
                                             UserInput::Image { .. }
-                                            | UserInput::LocalImage { .. } => Some("[Image]"),
+                                            | UserInput::LocalImage { .. } => Some("[图片]"),
                                             UserInput::Audio { .. }
-                                            | UserInput::LocalAudio { .. } => Some("[Audio]"),
+                                            | UserInput::LocalAudio { .. } => Some("[音频]"),
                                             _ => None,
                                         })?
                                         .to_owned();
@@ -375,10 +372,7 @@ impl AppServerSession {
             let Some(next) = page.next_cursor else {
                 return Ok(String::new());
             };
-            color_eyre::eyre::ensure!(
-                cursors.insert(next.clone()),
-                "Repeated side chat item cursor"
-            );
+            color_eyre::eyre::ensure!(cursors.insert(next.clone()), "侧边对话条目游标重复");
             cursor = Some(next);
         }
     }

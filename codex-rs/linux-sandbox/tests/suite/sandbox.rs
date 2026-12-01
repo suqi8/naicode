@@ -903,6 +903,7 @@ async fn sandbox_blocks_nc() {
 
 #[test_case::test_case(".git", "config")]
 #[test_case::test_case(".codex", "config.toml")]
+#[test_case::test_case(".naicode", "config.toml")]
 #[test_case::test_case(".aws", "config")]
 #[tokio::test]
 async fn sandbox_blocks_metadata_writes_inside_writable_root(name: &str, config: &str) {

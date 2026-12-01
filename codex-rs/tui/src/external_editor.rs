@@ -17,12 +17,12 @@ use tokio::process::Command;
 
 #[derive(Debug, Error)]
 pub(crate) enum EditorError {
-    #[error("neither VISUAL nor EDITOR is set")]
+    #[error("未设置 VISUAL 或 EDITOR")]
     MissingEditor,
     #[cfg(not(windows))]
-    #[error("failed to parse editor command")]
+    #[error("解析编辑器命令失败")]
     ParseFailed,
-    #[error("editor command is empty")]
+    #[error("编辑器命令为空")]
     EmptyCommand,
 }
 
@@ -179,12 +179,13 @@ pub(crate) async fn run_editor(
     cwd: &Path,
 ) -> Result<String> {
     if editor_cmd.is_empty() {
-        return Err(Report::msg("editor command is empty"));
+        return Err(Report::msg("编辑器命令为空"));
     }
 
-    let default_codex_home = dirs::home_dir().map(|home| home.join(".codex"));
+    // naicode: CODEX_HOME defaults to `~/.naicode`; project config lives in `.naicode/`.
+    let default_codex_home = dirs::home_dir().map(|home| home.join(".naicode"));
     #[cfg(any(target_os = "macos", target_os = "linux"))]
-    let project_codex_home = cwd.join(".codex");
+    let project_codex_home = cwd.join(codex_protocol::PROJECT_CONFIG_DIR_NAME);
     let mut candidate_homes = vec![codex_home];
     if let Some(default_codex_home) = default_codex_home.as_deref() {
         candidate_homes.push(default_codex_home);

@@ -21,7 +21,7 @@ fn compact_patches_retain_full_changes_and_failure_details() {
         ]),
         Path::new("."),
     );
-    assert_eq!(patch.tool_call_labels(), ["Edited files"]);
+    assert_eq!(patch.tool_call_labels(), ["已编辑文件"]);
     let failure = new_patch_apply_failure("first\nsecond\nthird\nfourth diagnostic".into());
     let missing = new_patch_apply_failure(String::new());
     let mut snapshots = Vec::new();
@@ -54,18 +54,18 @@ fn viewed_image_retains_original_path_in_details() {
                 .iter()
                 .map(ToString::to_string)
                 .collect::<Vec<_>>(),
-            vec!["• Viewed image example.png"]
+            vec!["• 已查看图片 example.png"]
         );
         assert_eq!(
             cell.raw_lines(),
-            vec![Line::from(format!("Viewed image {path}"))]
+            vec![Line::from(format!("已查看图片 {path}"))]
         );
         assert_eq!(
             cell.transcript_lines(/*width*/ 200)
                 .iter()
                 .map(ToString::to_string)
                 .collect::<Vec<_>>(),
-            vec![format!("• Viewed image {path}")]
+            vec![format!("• 已查看图片 {path}")]
         );
     }
 }
@@ -86,7 +86,7 @@ fn viewed_image_narrow_summary() {
         };
         assert_eq!(
             (link.columns.clone(), link.terminal_destination()),
-            (15..row.width(), Some(url.to_string()))
+            (13..row.width(), Some(url.to_string()))
         );
     }
     insta::assert_snapshot!(compact[0].line.to_string());
@@ -101,7 +101,7 @@ fn failed_patch_keeps_diagnostics_beyond_the_legacy_preview() {
     let cell = new_patch_apply_failure(diagnostics.clone());
     assert_eq!(
         cell.raw_lines(),
-        std::iter::once(Line::from("Failed to apply patch"))
+        std::iter::once(Line::from("补丁应用失败"))
             .chain(diagnostics.lines().map(|line| Line::from(line.to_owned())))
             .collect::<Vec<_>>()
     );

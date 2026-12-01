@@ -1120,9 +1120,9 @@ async fn replacement_failure_keeps_current_task_and_restores_input() -> Result<(
             let destination = server.backend_id();
             let mut backends = BackendSessions::from_initial(source, vec![server]);
             let destination_cwd = tempdir()?;
-            std::fs::create_dir(destination_cwd.path().join(".codex"))?;
+            std::fs::create_dir(destination_cwd.path().join(".naicode"))?;
             std::fs::write(
-                destination_cwd.path().join(".codex/hooks.json"),
+                destination_cwd.path().join(".naicode/hooks.json"),
                 r#"{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"x"}]}]}}"#,
             )?;
             // Model a destination whose trust was saved before thread/start failed.
@@ -1216,7 +1216,7 @@ async fn backend_handoff_errors_are_snapshotted() -> Result<()> {
 
     app.resume_backend_session(&mut tui, &mut backends, target.clone())
         .await?;
-    insta::assert_snapshot!(next_history_message(&mut events), @"■ Connection settings are unavailable. Open the session picker again.");
+    insta::assert_snapshot!(next_history_message(&mut events), @"■ 连接设置不可用。请重新打开会话选择器。");
 
     backends
         .settings
@@ -1224,7 +1224,7 @@ async fn backend_handoff_errors_are_snapshotted() -> Result<()> {
     app.resume_backend_session(&mut tui, &mut backends, target)
         .await?;
     let trust_error = next_history_message(&mut events);
-    insta::assert_snapshot!(trust_error, @"■ Unable to check folder trust: config/read failed while checking remote project trust");
+    insta::assert_snapshot!(trust_error, @"■ 无法检查文件夹信任状态：config/read failed while checking remote project trust");
 
     tui.pause_events();
     // Starting a fresh thread must observe the same destination trust check as resuming one.
@@ -2231,7 +2231,7 @@ async fn cloud_switch_wait_keeps_draft_editable_without_submitting_to_local() ->
     insta::assert_snapshot!(
         rendered
             .lines()
-            .find(|line| line.contains("Cloud conversation did not open"))
+            .find(|line| line.contains("Cloud 对 话 未 能 打 开"))
             .unwrap_or_default()
             .trim(),
         @"Cloud conversation did not open draft kept"
@@ -2453,10 +2453,10 @@ async fn cloud_switch_wait_displays_pending_submission_hint() -> Result<()> {
     insta::assert_snapshot!(
         rendered
             .lines()
-            .find(|line| line.contains("Connecting to Cloud"))
+            .find(|line| line.contains("正 在 连 接  Cloud"))
             .expect("Cloud connection hint")
             .trim(),
-        @"Connecting to Cloud…"
+        @"正 在 连 接  Cloud…"
     );
     Ok(())
 }

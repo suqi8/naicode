@@ -334,7 +334,7 @@ use self::side_companion::SideCompanion;
 use self::startup_prompts::*;
 use self::thread_events::*;
 
-const EXTERNAL_EDITOR_HINT: &str = "Save and close external editor to continue.";
+const EXTERNAL_EDITOR_HINT: &str = "保存并关闭外部编辑器以继续。";
 const THREAD_EVENT_CHANNEL_CAPACITY: usize = 32768;
 
 enum ThreadInteractiveRequest {
@@ -845,6 +845,16 @@ impl App {
         cfg: crate::legacy_core::config::Config,
         initial_user_message: Option<crate::chatwidget::UserMessage>,
     ) -> crate::chatwidget::ChatWidgetInit {
+        self.chatwidget_init_for_thread(tui, cfg, initial_user_message, /*show_welcome*/ false)
+    }
+
+    pub fn chatwidget_init_for_thread(
+        &self,
+        tui: &mut tui::Tui,
+        cfg: crate::legacy_core::config::Config,
+        initial_user_message: Option<crate::chatwidget::UserMessage>,
+        show_welcome: bool,
+    ) -> crate::chatwidget::ChatWidgetInit {
         crate::chatwidget::ChatWidgetInit {
             local_settings: self.local_settings.clone(),
             config: cfg,
@@ -858,7 +868,7 @@ impl App {
             has_codex_backend_auth: self.chat_widget.has_codex_backend_auth(),
             model_catalog: self.model_catalog.clone(),
             feedback: self.feedback.clone(),
-            is_first_run: false,
+            is_first_run: show_welcome,
             status_account_display: self.chat_widget.status_account_display().cloned(),
             initial_plan_type: self.chat_widget.account_plan,
             model: Some(self.chat_widget.current_model().to_string()),

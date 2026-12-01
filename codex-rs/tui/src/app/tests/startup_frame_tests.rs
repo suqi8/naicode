@@ -162,7 +162,7 @@ async fn owned_startup_preserves_loading_until_resume_replay_is_applied() -> Res
         if has_answer {
             assert!(rendered.contains("Retained answer after resume."));
         } else {
-            assert!(rendered.contains("OpenAI Codex"));
+            assert!(rendered.contains("NAICODE"));
         }
         tui.set_owned_screen(/*owned*/ false)?;
         app_server.shutdown().await?;
@@ -193,9 +193,9 @@ async fn owned_startup_renders_visible_decisions_and_overview_before_pending_eve
         assert!(!events.is_empty());
         app.render_startup_frame(&mut tui, &events)?;
         assert!(frame_text(&tui).contains(if overview {
-            "Agent command center"
+            "智 能 体 指 挥 中 心"
         } else {
-            "sandbox"
+            "沙 箱"
         }));
         tui.set_owned_screen(/*owned*/ false)?;
     }

@@ -335,7 +335,7 @@ impl Renderable for FeedbackNoteView {
                     key_hint::plain(KeyCode::PageUp).into(),
                     "/".into(),
                     key_hint::plain(KeyCode::PageDown).into(),
-                    " scroll disclosure".into(),
+                    " 滚动查看说明".into(),
                 ]))
                 .render(blank_area, buf);
             }
@@ -356,13 +356,13 @@ impl Renderable for FeedbackNoteView {
                 }
                 actions.push((
                     key_hint::plain(KeyCode::Esc).display_label(),
-                    "cancel".into(),
+                    "取消".into(),
                 ));
                 super::footer::footer_hint_items_line(&actions)
             };
-            let mut hints = action_line("save ZIP", "send to OpenAI");
+            let mut hints = action_line("保存 ZIP", "发送给 OpenAI");
             if hints.width() > usize::from(area.width) {
-                hints = action_line("save", "send");
+                hints = action_line("保存", "发送");
             }
             Paragraph::new(hints).render(
                 Rect {
@@ -407,30 +407,30 @@ impl FeedbackNoteView {
             IntroContent::DisclosureOnly => Vec::new(),
         };
         match self.upload_audience {
-            None => lines.push("Feedback uploads are disabled.".dim().into()),
+            None => lines.push("反馈上传已停用。".dim().into()),
             Some(FeedbackAudience::OpenAiEmployee) => {
                 lines.push(
-                    "Feedback sent to OpenAI may be used to improve our models and products"
+                    "发送给 OpenAI 的反馈可能会被用于改进其模型和产品"
                         .bold()
                         .into(),
                 );
                 lines.push(Line::from(vec![
-                    "By submitting feedback, you agree that OpenAI can use your feedback for safety purposes and internal model training, as explained in more detail ".dim(),
-                    "here".fg(crate::style::accent_color()).underlined(),
-                    ". Please avoid sharing tented information under NDA, or privileged, HR-related, or sensitive personal information.".dim(),
+                    "提交反馈即表示你同意 OpenAI 将你的反馈用于安全目的和内部模型训练，详见".dim(),
+                    "此处".fg(crate::style::accent_color()).underlined(),
+                    "。请勿分享受 NDA 约束的保密信息，或受法律特权保护、人事相关及敏感的个人信息。".dim(),
                 ]));
             }
             Some(FeedbackAudience::External) => lines.push(Line::from(vec![
-                "Feedback sent to OpenAI can be used to improve ChatGPT. ".dim(),
-                "Learn more".fg(crate::style::accent_color()).underlined(),
-                ".".dim(),
+                "发送给 OpenAI 的反馈可用于改进 ChatGPT。".dim(),
+                "了解详情".fg(crate::style::accent_color()).underlined(),
+                "。".dim(),
             ])),
         }
         if self.can_save {
             let disclosure = if self.upload_audience.is_some() {
-                "You can also save feedback to a ZIP file, which is not sent to OpenAI."
+                "你也可以将反馈保存为 ZIP 文件，该文件不会发送给 OpenAI。"
             } else {
-                "You can save feedback to a ZIP file, which is not sent to OpenAI."
+                "你可以将反馈保存为 ZIP 文件，该文件不会发送给 OpenAI。"
             };
             lines.push(disclosure.dim().into());
         }
@@ -450,24 +450,24 @@ fn gutter() -> Span<'static> {
 fn feedback_title_and_placeholder(category: FeedbackCategory) -> (String, String) {
     match category {
         FeedbackCategory::BadResult => (
-            "Tell us more (bad result)".to_string(),
-            "(optional) Write a short description to help us further".to_string(),
+            "告诉我们更多（结果不佳）".to_string(),
+            "（可选）写一段简短说明以帮助我们改进".to_string(),
         ),
         FeedbackCategory::GoodResult => (
-            "Tell us more (good result)".to_string(),
-            "(optional) Write a short description to help us further".to_string(),
+            "告诉我们更多（结果良好）".to_string(),
+            "（可选）写一段简短说明以帮助我们改进".to_string(),
         ),
         FeedbackCategory::Bug => (
-            "Tell us more (bug)".to_string(),
-            "(optional) Write a short description to help us further".to_string(),
+            "告诉我们更多（缺陷）".to_string(),
+            "（可选）写一段简短说明以帮助我们改进".to_string(),
         ),
         FeedbackCategory::SafetyCheck => (
-            "Tell us more (safety check)".to_string(),
-            "(optional) Share what was refused and why it should have been allowed".to_string(),
+            "告诉我们更多（安全检查）".to_string(),
+            "（可选）说明什么被拒绝了，以及为何本应允许".to_string(),
         ),
         FeedbackCategory::Other => (
-            "Tell us more (other)".to_string(),
-            "(optional) Write a short description to help us further".to_string(),
+            "告诉我们更多（其他）".to_string(),
+            "（可选）写一段简短说明以帮助我们改进".to_string(),
         ),
     }
 }

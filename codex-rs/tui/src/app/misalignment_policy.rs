@@ -24,7 +24,7 @@ impl App {
             .show_misalignment_review_confirmation(Arc::clone(&review));
         let mut lines = Vec::new();
         if let Some(message) = review.continuation_message() {
-            lines.push(Line::from("Continuation request (quoted)").bold());
+            lines.push(Line::from("继续请求（原文引用）").bold());
             // Keep the submitted text ahead of potentially long findings, without interpreting it.
             lines.push(Line::from(format!("{message:?}")));
             lines.push(Line::default());
@@ -42,7 +42,7 @@ impl App {
         let _ = tui.enter_alt_screen();
         self.overlay = Some(Overlay::new_static_with_lines(
             lines,
-            "What we detected".to_string(),
+            "检测到的内容".to_string(),
             self.keymap.pager.clone(),
         ));
         tui.frame_requester().schedule_frame();
@@ -163,7 +163,7 @@ impl App {
                 turn_permissions_overrides(permissions_override, &cwd)
             else {
                 self.chat_widget.add_error_message(
-                    "Couldn’t continue this chat. Review its latest status before trying again."
+                    "无法继续此对话。请先查看其最新状态再重试。"
                         .to_string(),
                 );
                 return;
@@ -205,7 +205,7 @@ impl App {
             Err(_) => {
                 // An RPC diagnostic can contain the submitted steer. Keep the review error generic.
                 self.chat_widget.add_error_message(
-                    "Couldn’t continue this chat. Review its latest status before trying again."
+                    "无法继续此对话。请先查看其最新状态再重试。"
                         .to_string(),
                 );
             }

@@ -62,7 +62,7 @@ fn agent_status_uses_bounded_buffered_activity() {
 
     insta::assert_snapshot!(rendered, @r###"
     /subagents
-    Sub-agents running
+    子代理运行中
 
       • `/root/reviewer`
         $ cargo test -p codex-tui
@@ -112,7 +112,7 @@ fn agent_status_uses_reasoning_summaries_only() {
 
     insta::assert_snapshot!(rendered, @r###"
     /subagents
-    Sub-agents running
+    子代理运行中
 
       • `/root/reviewer`
         safe summary

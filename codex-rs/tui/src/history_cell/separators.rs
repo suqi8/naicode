@@ -118,15 +118,15 @@ impl FinalMessageSeparator {
             } else {
                 format!("{seconds}s")
             };
-            label_parts.push(format!("Worked for {elapsed}"));
+            label_parts.push(format!("耗时 {elapsed}"));
         }
         if let Some(completed_at) = self.completed_at {
             let date_format = if completed_at.date_naive() == today {
                 ""
             } else if completed_at.year() == today.year() {
-                "%b %-d at "
+                "%-m月%-d日 "
             } else {
-                "%b %-d, %Y at "
+                "%Y年%-m月%-d日 "
             };
             label_parts.push(format!(
                 "{}{}",
@@ -174,50 +174,50 @@ pub(crate) fn runtime_metrics_label(summary: RuntimeMetricsSummary) -> Option<St
     let mut parts = Vec::new();
     if summary.tool_calls.count > 0 {
         let duration = format_duration_ms(summary.tool_calls.duration_ms);
-        let calls = pluralize(summary.tool_calls.count, "call", "calls");
+        let calls = pluralize(summary.tool_calls.count, "次调用", "次调用");
         parts.push(format!(
-            "Local tools: {} {calls} ({duration})",
+            "本地工具：{} {calls}（{duration}）",
             summary.tool_calls.count
         ));
     }
     if summary.api_calls.count > 0 {
         let duration = format_duration_ms(summary.api_calls.duration_ms);
-        let calls = pluralize(summary.api_calls.count, "call", "calls");
+        let calls = pluralize(summary.api_calls.count, "次调用", "次调用");
         parts.push(format!(
-            "Inference: {} {calls} ({duration})",
+            "推理：{} {calls}（{duration}）",
             summary.api_calls.count
         ));
     }
     if summary.websocket_calls.count > 0 {
         let duration = format_duration_ms(summary.websocket_calls.duration_ms);
         parts.push(format!(
-            "WebSocket: {} events send ({duration})",
+            "WebSocket：发送 {} 个事件（{duration}）",
             summary.websocket_calls.count
         ));
     }
     if summary.streaming_events.count > 0 {
         let duration = format_duration_ms(summary.streaming_events.duration_ms);
-        let stream_label = pluralize(summary.streaming_events.count, "Stream", "Streams");
-        let events = pluralize(summary.streaming_events.count, "event", "events");
+        let stream_label = pluralize(summary.streaming_events.count, "流", "流");
+        let events = pluralize(summary.streaming_events.count, "个事件", "个事件");
         parts.push(format!(
-            "{stream_label}: {} {events} ({duration})",
+            "{stream_label}：{} {events}（{duration}）",
             summary.streaming_events.count
         ));
     }
     if summary.websocket_events.count > 0 {
         let duration = format_duration_ms(summary.websocket_events.duration_ms);
         parts.push(format!(
-            "{} events received ({duration})",
+            "接收 {} 个事件（{duration}）",
             summary.websocket_events.count
         ));
     }
     if summary.responses_api_overhead_ms > 0 {
         let duration = format_duration_ms(summary.responses_api_overhead_ms);
-        parts.push(format!("Responses API overhead: {duration}"));
+        parts.push(format!("Responses API 开销：{duration}"));
     }
     if summary.responses_api_inference_time_ms > 0 {
         let duration = format_duration_ms(summary.responses_api_inference_time_ms);
-        parts.push(format!("Responses API inference: {duration}"));
+        parts.push(format!("Responses API 推理：{duration}"));
     }
     if summary.responses_api_engine_iapi_ttft_ms > 0
         || summary.responses_api_engine_service_ttft_ms > 0

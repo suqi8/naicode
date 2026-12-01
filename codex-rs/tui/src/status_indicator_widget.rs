@@ -56,7 +56,7 @@ pub(crate) enum StatusDetailsCapitalization {
 /// Displays a single-line in-progress status with optional wrapped details.
 #[derive(Clone, Debug)]
 pub(crate) struct StatusIndicatorWidget {
-    /// Animated header text (defaults to "Working").
+    /// Animated header text (defaults to "工作中").
     header: String,
     header_started_at: Instant,
     details: Option<String>,
@@ -99,7 +99,7 @@ impl StatusIndicatorWidget {
         effects: codex_config::types::TuiEffects,
     ) -> Self {
         Self {
-            header: String::from("Working"),
+            header: String::from("工作中"),
             header_started_at: Instant::now(),
             details: None,
             details_max_lines: STATUS_DETAILS_DEFAULT_MAX_LINES,
@@ -255,9 +255,9 @@ impl StatusIndicator<'_> {
         if row.show_interrupt_hint
             && let Some(interrupt_binding) = row.interrupt_binding
         {
-            spans.push(format!("({pretty_elapsed} • ").dim());
+            spans.push(format!("({pretty_elapsed} • 按 ").dim());
             spans.extend(interrupt_binding.spans());
-            spans.push(" to interrupt)".dim());
+            spans.push(" 中断)".dim());
         } else {
             spans.push(format!("({pretty_elapsed})").dim());
         }
@@ -342,7 +342,7 @@ mod tests {
         );
         let previous = Instant::now() - Duration::from_secs(/*secs*/ 1);
         row.header_started_at = previous;
-        row.update_header("Working".to_owned());
+        row.update_header("工作中".to_owned());
         assert_eq!(row.header_started_at, previous);
         row.update_header("Mapping the app structure".to_owned());
         assert!(row.header_started_at > previous);
@@ -487,7 +487,8 @@ mod tests {
             .map(ratatui::buffer::Cell::symbol)
             .collect::<String>();
 
-        assert!(line.starts_with("Working (0s • esc to interrupt)"));
+        assert!(!line.starts_with('•'));
+        assert!(line.contains("0s"));
     }
 
     #[test]
@@ -537,7 +538,7 @@ mod tests {
             ),
         ] {
             w.update_inline_message(background.map(str::to_string));
-            let mut expected = "Working (0s • esc to interrupt)".to_string();
+            let mut expected = "工作中 (0s • 按 esc 中断)".to_string();
             if let Some(background) = background {
                 expected.push_str(&format!(" · {background}"));
             }

@@ -588,7 +588,7 @@ async fn switching_agent_threads_preserves_backend_voice_and_routes_pending_spee
     Box::pin(app.select_agent_thread(&mut tui, &mut app_server, source)).await?;
     assert!(std::iter::from_fn(|| events.try_recv().ok()).any(|event| {
         matches!(event, AppEvent::InsertHistoryCell(cell) if cell.display_lines(/*width*/ 80)
-            .iter().any(|line| line.to_string().contains("Start voice mode before muting")))
+            .iter().any(|line| line.to_string().contains("请先开启语音模式")))
     }));
     app_server.shutdown().await?;
     proxy.await??;
@@ -1965,7 +1965,7 @@ async fn rejected_voice_setting_preserves_current_selection() -> Result<()> {
         })
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(messages.contains("Failed to save voice"));
+    assert!(messages.contains("保存音色失败"));
     app_server.shutdown().await?;
     proxy.await??;
     Ok(())
@@ -2013,9 +2013,9 @@ async fn embedded_voice_settings_follow_project_after_thread_switch() -> Result<
     let projects = tempfile::tempdir()?;
     for voice in [RealtimeVoice::Maple, RealtimeVoice::Sol] {
         let cwd = projects.path().join(voice.wire_name());
-        std::fs::create_dir_all(cwd.join(".codex"))?;
+        std::fs::create_dir_all(cwd.join(".naicode"))?;
         std::fs::write(
-            cwd.join(".codex/config.toml"),
+            cwd.join(".naicode/config.toml"),
             format!("[realtime]\nvoice = \"{}\"\n", voice.wire_name()),
         )?;
         crate::legacy_core::config::set_project_trust_level(
@@ -2183,9 +2183,9 @@ async fn overridden_voice_save_keeps_effective_voice() -> Result<()> {
         let (mut app, mut events, _ops) = make_test_app_with_channels().await;
         let project = tempfile::tempdir()?;
         let overrides = if project_override {
-            std::fs::create_dir_all(project.path().join(".codex"))?;
+            std::fs::create_dir_all(project.path().join(".naicode"))?;
             std::fs::write(
-                project.path().join(".codex/config.toml"),
+                project.path().join(".naicode/config.toml"),
                 "[realtime]\nvoice = \"maple\"\n",
             )?;
             crate::legacy_core::config::set_project_trust_level(
@@ -2252,7 +2252,7 @@ async fn overridden_voice_save_keeps_effective_voice() -> Result<()> {
             })
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(message.contains("saved but not applied"));
+        assert!(message.contains("音色偏好已保存但未生效"));
         if !project_override {
             insta::assert_snapshot!("overridden_voice_save", message);
         }
@@ -2321,7 +2321,7 @@ async fn audio_devices_are_persisted_and_input_changes_clear_channels() -> Resul
             _ => None,
         })
         .collect::<String>();
-    assert!(messages.contains("input channel is overridden"));
+    assert!(messages.contains("输入声道被其他配置层覆盖"));
     app.cli_kv_overrides.clear();
     app.persist_realtime_input_channel(Some(
         codex_config::config_toml::MicrophoneChannels::Multiple(vec![
@@ -2375,9 +2375,9 @@ async fn microphone_channel_is_machine_local_across_project_and_remote_transitio
     let mut app = make_test_app().await;
     let project = tempfile::tempdir()?;
     let remote = tempfile::tempdir()?;
-    std::fs::create_dir_all(project.path().join(".codex"))?;
+    std::fs::create_dir_all(project.path().join(".naicode"))?;
     std::fs::write(
-        project.path().join(".codex/config.toml"),
+        project.path().join(".naicode/config.toml"),
         "default_permissions = \"work\"\n[audio]\nmicrophone_channel = 2\n[permissions.work]\nextends = \":workspace\"\n",
     )?;
     crate::legacy_core::config::set_project_trust_level(

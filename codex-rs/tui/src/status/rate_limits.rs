@@ -267,19 +267,19 @@ pub(crate) fn compose_rate_limit_data_many(
             .map(|window| {
                 limit_label_for_window(window.window_minutes, /*is_secondary*/ false)
             })
-            .map(|label| capitalize_first(&label));
+            .map(|label| window_label_display(&label));
         let secondary_label = snapshot
             .secondary
             .as_ref()
             .map(|window| limit_label_for_window(window.window_minutes, /*is_secondary*/ true))
-            .map(|label| capitalize_first(&label));
+            .map(|label| window_label_display(&label));
         let window_count =
             usize::from(snapshot.primary.is_some()) + usize::from(snapshot.secondary.is_some());
         let combine_non_codex_single_limit = show_limit_prefix && window_count == 1;
 
         if show_limit_prefix && !combine_non_codex_single_limit {
             rows.push(StatusRateLimitRow {
-                label: format!("{limit_bucket_label} limit"),
+                label: format!("{limit_bucket_label} 限额"),
                 value: StatusRateLimitValue::Text(String::new()),
             });
         }
@@ -287,16 +287,16 @@ pub(crate) fn compose_rate_limit_data_many(
         if let Some(primary) = snapshot.primary.as_ref() {
             let label = if combine_non_codex_single_limit {
                 format!(
-                    "{} {} limit",
+                    "{} {}限额",
                     limit_bucket_label,
-                    primary_label.clone().unwrap_or_else(|| capitalize_first(
+                    primary_label.clone().unwrap_or_else(|| window_label_display(
                         fallback_limit_label(/*is_secondary*/ false)
                     ))
                 )
             } else {
                 format!(
-                    "{} limit",
-                    primary_label.clone().unwrap_or_else(|| capitalize_first(
+                    "{}限额",
+                    primary_label.clone().unwrap_or_else(|| window_label_display(
                         fallback_limit_label(/*is_secondary*/ false)
                     ))
                 )
@@ -314,16 +314,16 @@ pub(crate) fn compose_rate_limit_data_many(
         if let Some(secondary) = snapshot.secondary.as_ref() {
             let label = if combine_non_codex_single_limit {
                 format!(
-                    "{} {} limit",
+                    "{} {}限额",
                     limit_bucket_label,
-                    secondary_label.clone().unwrap_or_else(|| capitalize_first(
+                    secondary_label.clone().unwrap_or_else(|| window_label_display(
                         fallback_limit_label(/*is_secondary*/ true)
                     ))
                 )
             } else {
                 format!(
-                    "{} limit",
-                    secondary_label.clone().unwrap_or_else(|| capitalize_first(
+                    "{}限额",
+                    secondary_label.clone().unwrap_or_else(|| window_label_display(
                         fallback_limit_label(/*is_secondary*/ true)
                     ))
                 )
@@ -343,12 +343,12 @@ pub(crate) fn compose_rate_limit_data_many(
         }
         if let Some(individual_limit) = snapshot.individual_limit.as_ref() {
             rows.push(StatusRateLimitRow {
-                label: "Monthly credit limit".to_string(),
+                label: "每月积分上限".to_string(),
                 value: StatusRateLimitValue::Window {
                     percent_used: 100.0 - individual_limit.percent_remaining,
                     resets_at: individual_limit.resets_at.clone(),
                     details: Some(format!(
-                        "{} of {} credits used",
+                        "已用 {} / {} 积分",
                         individual_limit.used, individual_limit.limit
                     )),
                 },
@@ -386,9 +386,24 @@ pub(crate) fn render_limit_progress_bar(percent_remaining: f64, segments: usize)
     )
 }
 
+/// Maps the window labels shared with rate-limit warnings (which other surfaces match on) to
+/// their `/status` display names.
+fn window_label_display(label: &str) -> String {
+    match label {
+        "5h" => "5 小时".to_string(),
+        "daily" => "每日".to_string(),
+        "weekly" => "每周".to_string(),
+        "monthly" => "每月".to_string(),
+        "annual" => "每年".to_string(),
+        "usage" => "用量".to_string(),
+        "secondary usage" => "次要用量".to_string(),
+        other => capitalize_first(other),
+    }
+}
+
 /// Formats a compact textual summary from remaining percentage.
 pub(crate) fn format_status_limit_summary(percent_remaining: f64) -> String {
-    format!("{percent_remaining:.0}% left")
+    format!("{percent_remaining:.0}% 剩余")
 }
 
 /// Builds a single `StatusRateLimitRow` when workspace credits are available.
@@ -397,8 +412,8 @@ pub(crate) fn format_status_limit_summary(percent_remaining: f64) -> String {
 fn credit_status_row(credits: &CreditsSnapshotDisplay) -> Option<StatusRateLimitRow> {
     if credits.unlimited {
         return Some(StatusRateLimitRow {
-            label: "Credits".to_string(),
-            value: StatusRateLimitValue::Text("Unlimited".to_string()),
+            label: "积分".to_string(),
+            value: StatusRateLimitValue::Text("不限".to_string()),
         });
     }
     if !credits.has_credits {
@@ -409,11 +424,11 @@ fn credit_status_row(credits: &CreditsSnapshotDisplay) -> Option<StatusRateLimit
         .as_deref()
         .and_then(format_credit_balance)
         .map_or_else(
-            || "Available".to_string(),
-            |display_balance| format!("{display_balance} credits"),
+            || "可用".to_string(),
+            |display_balance| format!("{display_balance} 积分"),
         );
     Some(StatusRateLimitRow {
-        label: "Credits".to_string(),
+        label: "积分".to_string(),
         value: StatusRateLimitValue::Text(value),
     })
 }
@@ -507,13 +522,13 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "5h limit".to_string(),
-                "Credits".to_string(),
-                "codex-other 5h limit".to_string(),
-                "Credits".to_string(),
+                "5 小时限额".to_string(),
+                "积分".to_string(),
+                "codex-other 5 小时限额".to_string(),
+                "积分".to_string(),
             ]
         );
-        assert_eq!(rows.iter().filter(|row| row.label == "Credits").count(), 2);
+        assert_eq!(rows.iter().filter(|row| row.label == "积分").count(), 2);
     }
 
     #[test]
@@ -547,9 +562,9 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "codex-other limit".to_string(),
-                "Usage limit".to_string(),
-                "Secondary usage limit".to_string(),
+                "codex-other 限额".to_string(),
+                "用量限额".to_string(),
+                "次要用量限额".to_string(),
             ]
         );
     }

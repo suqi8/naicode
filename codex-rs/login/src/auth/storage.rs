@@ -74,6 +74,27 @@ pub struct AuthDotJson {
 
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bedrock_access_keys: Option<BedrockAccessKeysAuth>,
+
+    /// 酸奶中转站 OAuth 凭据（RelayOAuthTokens 模式）。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub relay_oauth: Option<RelayOAuthTokens>,
+}
+
+/// 酸奶中转站 OAuth 令牌集：短期 access token + 可轮换 refresh token。
+/// 明文仅存于本地凭据存储（文件原子写入或系统凭据库），不下发长期 sk-。
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct RelayOAuthTokens {
+    pub access_token: String,
+    pub refresh_token: String,
+    /// access token 到期的 Unix 秒。
+    pub expires_at: i64,
+    pub session_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub account_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub device_name: Option<String>,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq, Eq)]

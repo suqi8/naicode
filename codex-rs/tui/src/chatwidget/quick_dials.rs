@@ -66,19 +66,19 @@ impl ChatWidget {
             })
             .collect();
         if entries.is_empty() {
-            entries.push("No presets saved. Press n to create one.".dim().into());
+            entries.push("尚未保存预设。按 n 新建一个。".dim().into());
         }
         let commands = [
-            ("n", "new"),
-            ("s", "from settings"),
-            ("e", "edit"),
-            ("d", "delete"),
-            ("esc", "close"),
+            ("n", "新建"),
+            ("s", "从当前设置"),
+            ("e", "编辑"),
+            ("d", "删除"),
+            ("esc", "关闭"),
         ]
         .into_iter()
         .map(|(key, label)| ShortcutHud::item(key, label.into()))
         .collect();
-        ShortcutHud::new("Presets", entries, commands)
+        ShortcutHud::new("预设", entries, commands)
     }
 
     fn composer_quick_dial_text(&mut self) -> String {
@@ -86,7 +86,7 @@ impl ChatWidget {
             || !self.bottom_pane.remote_image_urls().is_empty()
         {
             self.add_info_message(
-                "Images cannot be copied into a preset. Starting with empty text.".into(),
+                "图片无法复制到预设中，将以空文本开始。".into(),
                 /*hint*/ None,
             );
             return String::new();
@@ -98,7 +98,7 @@ impl ChatWidget {
             .is_empty()
         {
             self.add_info_message(
-                "Linked mentions cannot be copied into a preset. Starting with empty text.".into(),
+                "关联的提及无法复制到预设中，将以空文本开始。".into(),
                 /*hint*/ None,
             );
             return String::new();
@@ -114,7 +114,7 @@ impl ChatWidget {
             .find(|model| model.model == self.current_model() && model.show_in_picker)
             .filter(|_| !self.restrict_model_picker_to_luna_reserve())
         else {
-            return Err("The current model cannot be recalled with /model.");
+            return Err("当前模型无法通过 /model 重新调用。");
         };
         let mut input = format!("/model {}", self.current_model());
         if let Some(effort) = self.current_reasoning_effort() {
@@ -127,7 +127,7 @@ impl ChatWidget {
                     .any(|option| option.effort == effort)
             };
             if !supported {
-                return Err("Choose an available reasoning effort with /model before saving.");
+                return Err("保存前请先用 /model 选择一个可用的推理强度。");
             }
             input.push_str(&format!(" --reasoning={effort}"));
         }
@@ -141,7 +141,7 @@ impl ChatWidget {
                 .iter()
                 .any(|tier| tier.id == speed && self.config.features.service_tier_enabled(&tier.id))
         {
-            return Err("Choose an available speed with /model before saving.");
+            return Err("保存前请先用 /model 选择一个可用的速度。");
         }
         input.push_str(&format!(" --speed={speed}"));
         let dial = QuickDial { input, label: None };
@@ -154,7 +154,7 @@ impl ChatWidget {
             "/title",
             self.configured_terminal_title_items(),
             /*suffix*/ None,
-            "Choose available terminal-title items with /title before saving.",
+            "保存前请先用 /title 选择可用的终端标题项。",
         )
     }
 
@@ -168,7 +168,7 @@ impl ChatWidget {
             "/statusline",
             self.configured_status_line_items(),
             /*suffix*/ Some(colors),
-            "Choose available status-line items with /statusline before saving.",
+            "保存前请先用 /statusline 选择可用的状态栏项。",
         )
     }
 
@@ -177,12 +177,12 @@ impl ChatWidget {
             || self.active_side_conversation
             || !self.bottom_pane.composer_input_enabled()
         {
-            self.add_error_message("Presets are unavailable in this conversation.".into());
+            self.add_error_message("此会话中无法使用预设。".into());
             return false;
         }
         if !self.is_session_configured() {
             self.add_info_message(
-                "Presets are available after startup completes.".into(),
+                "启动完成后才能使用预设。".into(),
                 /*hint*/ None,
             );
             return false;
@@ -204,7 +204,7 @@ impl ChatWidget {
             return;
         };
         if let Err(reason) = dial.validate() {
-            self.add_error_message(format!("Preset {slot}: {reason}"));
+            self.add_error_message(format!("预设 {slot}：{reason}"));
             return;
         }
         self.app_event_tx.send(AppEvent::FollowTranscript);
@@ -247,7 +247,7 @@ impl ChatWidget {
             items.push(SelectionItem {
                 name: saved.map(quick_dial_label).unwrap_or_default(),
                 name_prefix_spans: if saved.is_none() {
-                    vec!["empty".dim()]
+                    vec!["空".dim()]
                 } else {
                     Vec::new()
                 },
@@ -288,9 +288,9 @@ impl ChatWidget {
             });
         }
         let title = match mode {
-            QuickDialPickerMode::Save => "Save preset to slot",
-            QuickDialPickerMode::Edit => "Edit a preset",
-            QuickDialPickerMode::Clear => "Delete a preset",
+            QuickDialPickerMode::Save => "将预设保存到槽位",
+            QuickDialPickerMode::Edit => "编辑预设",
+            QuickDialPickerMode::Clear => "删除预设",
         };
         let initial_selected_idx = (mode == QuickDialPickerMode::Save).then(|| {
             (1..=9)
@@ -343,19 +343,19 @@ impl ChatWidget {
                     .contains_key(&slot.to_string())
             })
             .map_or_else(
-                || "New preset".to_string(),
-                |slot| format!("Edit preset {slot}"),
+                || "新建预设".to_string(),
+                |slot| format!("编辑预设 {slot}"),
             );
         let submit_label = if slot.is_some() {
-            "review changes"
+            "检查改动"
         } else {
-            "choose slot"
+            "选择槽位"
         };
         let tx = self.app_event_tx.clone();
         let label = dial.label;
         let view = CustomPromptView::new(
             title,
-            "Write a prompt or slash command".to_string(),
+            "输入提示词或斜杠命令".to_string(),
             dial.input,
             /*context_label*/ None,
             Box::new(move |input| {
@@ -394,12 +394,12 @@ impl ChatWidget {
                     AskForApproval::OnRequest => "on-request".to_string(),
                     AskForApproval::Never => "never".to_string(),
                     granular @ AskForApproval::Granular { .. } => serde_json::to_string(&granular)
-                        .map_err(|_| "The approval policy cannot be recalled.")?,
+                        .map_err(|_| "无法重新调用该审批策略。")?,
                 };
                 let profile_id = shlex::try_quote(&profile.id)
-                    .map_err(|_| "The permission profile name cannot be recalled.")?;
+                    .map_err(|_| "无法重新调用该权限档案名称。")?;
                 let approval_policy = shlex::try_quote(&approval_policy)
-                    .map_err(|_| "The approval policy cannot be recalled.")?;
+                    .map_err(|_| "无法重新调用该审批策略。")?;
                 let input = format!(
                     "/permissions {profile_id} --approval-policy={approval_policy} --reviewer={}",
                     self.config.approvals_reviewer
@@ -409,15 +409,15 @@ impl ChatWidget {
                 Ok(dial)
             })
             .unwrap_or(Err(
-                "Select a named permission profile with /permissions first.",
+                "请先用 /permissions 选择一个具名权限档案。",
             ));
         let terminal_title = self.current_terminal_title_quick_dial();
         let status_line = self.current_status_line_quick_dial();
         let items = [
-            ("Current model", self.current_model_quick_dial()),
-            ("Current permissions", permissions),
-            ("Current terminal title", terminal_title),
-            ("Current status line", status_line),
+            ("当前模型", self.current_model_quick_dial()),
+            ("当前权限", permissions),
+            ("当前终端标题", terminal_title),
+            ("当前状态栏", status_line),
         ]
         .into_iter()
         .map(|(name, dial)| {
@@ -447,7 +447,7 @@ impl ChatWidget {
         self.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some("quick-dial-prefills"),
             max_visible_rows: 4,
-            title: Some("Start preset from current settings".into()),
+            title: Some("从当前设置创建预设".into()),
             items,
             ..SelectionViewParams::picker()
         });
@@ -464,16 +464,16 @@ impl ChatWidget {
         let saved = self.local_settings.tui.quick_dials.get(&slot.to_string());
         let (action, description) = match (saved, &dial) {
             (Some(old), Some(new)) => (
-                "Replace",
+                "替换",
                 format!("{}\n→ {}", old.input.trim(), new.input.trim()),
             ),
-            (Some(old), None) => ("Delete", quick_dial_label(old)),
-            (None, Some(new)) => ("Save", new.input.trim().to_string()),
+            (Some(old), None) => ("删除", quick_dial_label(old)),
+            (None, Some(new)) => ("保存", new.input.trim().to_string()),
             (None, None) => return,
         };
         self.bottom_pane.show_selection_view(SelectionViewParams {
             header: Box::new(QuickDialConfirmationHeader(
-                std::iter::once(Line::from(format!("{action} preset {slot}?").bold()))
+                std::iter::once(Line::from(format!("{action}预设 {slot}？").bold()))
                     .chain(
                         description
                             .lines()
@@ -482,7 +482,7 @@ impl ChatWidget {
                     .collect(),
             )),
             items: vec![SelectionItem {
-                name: format!("{action} preset {slot}"),
+                name: format!("{action}预设 {slot}"),
                 require_explicit_confirmation: true,
                 actions: vec![Box::new(move |tx| {
                     tx.send(AppEvent::SaveQuickDial {

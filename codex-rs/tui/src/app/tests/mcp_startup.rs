@@ -95,11 +95,11 @@ async fn remote_mcp_startup_settles_when_attaching_mid_round() -> Result<()> {
         let composer = render_bottom_popup(&app.chat_widget, /*width*/ 80);
         let hint = composer
             .lines()
-            .find(|line| line.contains("edit previous message"))
+            .find(|line| line.contains("编辑上一条消息"))
             .unwrap_or_default()
             .trim();
         insta::allow_duplicates! {
-            insta::assert_snapshot!(hint, @"esc again to edit previous message");
+            insta::assert_snapshot!(hint, @"esc 再次按下以编辑上一条消息");
         }
         app.handle_key_event(
             &mut tui,
@@ -140,9 +140,9 @@ async fn remote_mcp_startup_reports_terminal_only_failures_and_cancellations() -
     .await?;
 
     let error = "Session expired";
-    let failed = "MCP startup incomplete (failed: deferred)";
-    let both_failed = "MCP startup incomplete (failed: deferred, eager)";
-    let cancelled = "MCP startup interrupted. The following servers were not initialized: other";
+    let failed = "MCP 启动未完成（失败：deferred）";
+    let both_failed = "MCP 启动未完成（失败：deferred、eager）";
+    let cancelled = "MCP 启动被中断。以下服务器未初始化：other";
     for (name, status, running, expected) in [
         ("eager", Ready, false, &[][..]),
         ("deferred", Failed, false, &[error, failed]),
@@ -199,21 +199,21 @@ async fn remote_mcp_startup_reports_terminal_only_failures_and_cancellations() -
     MCP · deferred
     Session expired
 
-    MCP startup incomplete (failed: deferred)
+    MCP 启动未完成（失败：deferred）
 
-    MCP startup incomplete (failed: deferred, eager)
+    MCP 启动未完成（失败：deferred、eager）
 
     Sign-in required.
 
     MCP · eager
     Session expired
 
-    MCP startup incomplete (failed: deferred, eager)
+    MCP 启动未完成（失败：deferred、eager）
 
     Sign-in required.
 
     MCP · other
-    MCP startup interrupted. The following servers were not initialized: other
+    MCP 启动被中断。以下服务器未初始化：other
     ");
     app_server.shutdown().await?;
     Ok(())
@@ -285,7 +285,7 @@ async fn subagent_mcp_startup_settles_while_cached_servers_remain_deferred() {
         let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 80);
         let visible_status = rendered
             .lines()
-            .find(|line| line.contains("Booting MCP server:"))
+            .find(|line| line.contains("正在启动 MCP 服务器："))
             .and_then(|line| line.split_once(" ("))
             .map_or("idle", |(status, _)| status);
         visible_startup_states.push(format!("{name}: {visible_status}"));

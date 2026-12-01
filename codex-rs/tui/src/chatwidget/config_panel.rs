@@ -35,7 +35,7 @@ impl ChatWidget {
             }
             ConfigEditor::ReasoningSummary => {
                 let Some((backend, summary)) = self.config_panel_reasoning_summary else {
-                    self.config_editor_open_failed("Reasoning summary is unavailable.".into());
+                    self.config_editor_open_failed("推理摘要不可用。".into());
                     return;
                 };
                 let keymap = self.bottom_pane.list_keymap();
@@ -234,7 +234,7 @@ impl ChatWidget {
             reasoning_summary: self
                 .config_panel_reasoning_summary
                 .map(|(_, summary)| summary)
-                .ok_or("Reconnect or update the connected server to change this setting"),
+                .ok_or("请重新连接或更新所连接的服务器后再修改此设置"),
         }
     }
 

@@ -58,7 +58,7 @@ async fn rc_menu_snapshot() {
     ] {
         chat.show_selection_view(menu(
             state.map(|(status, saved)| (crate::backend_id::BackendId::new(), status, saved)),
-            "Remote control requires the local background server",
+            "远程控制需要本地后台服务器",
         ));
         views.push(render_bottom_popup(&chat, /*width*/ 80));
     }
@@ -122,5 +122,5 @@ async fn rc_from_cloud_uses_only_the_parked_local_daemon() {
 #[tokio::test(start_paused = true)]
 async fn stalled_mutation_reports_unknown_outcome() {
     let result = bounded(Action::Disable, std::future::pending()).await;
-    assert_matches::assert_matches!(result, Outcome::Error(message) if message.contains("outcome is unknown"));
+    assert_matches::assert_matches!(result, Outcome::Error(message) if message.contains("结果未知"));
 }

@@ -59,18 +59,15 @@ impl WidgetRef for &TrustDirectoryWidget {
         let mut children = vec![(
             0,
             Paragraph::new(if self.restricted && self.existing_task {
-                "This existing task may retain settings \
-                 and history, including project configuration or hooks loaded while it was trusted. \
-                 To use restricted settings, start a new task. The folder's trust setting will not change."
+                "此现有任务可能保留了设置和历史记录，包括受信任期间加载的项目配置或钩子。\
+                 如需使用受限设置，请开启新任务。该文件夹的信任设置不会改变。"
             } else if self.restricted {
-                "Config, hooks, and exec policies from untrusted folders stay disabled. \
-                 Trusted project folders can still contribute settings. Skills still load, \
-                 and tools follow your permission settings. Opening will not change saved trust."
+                "来自未受信任文件夹的配置、钩子和执行策略将保持禁用。受信任的项目文件夹仍可提供设置。\
+                 技能仍会加载，工具遵循你的权限设置。以受限模式打开不会更改已保存的信任设置。"
             } else {
-                "Trust this folder? Codex can read, edit, and run files here, subject to \
-                 your permission settings. Folder settings can run code automatically, \
-                 even without a model request. Continue only if you trust these files. \
-                 Your trust decision will be saved."
+                "信任此文件夹吗？在权限设置允许的范围内，NaiCode 可以读取、编辑和运行这里的文件。\
+                 文件夹中的设置可能自动运行代码，即使没有模型请求也是如此。\
+                 请仅在你信任这些文件时继续。你的信任决定将被保存。"
             })
             .wrap(Wrap { trim: true })
             .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
@@ -80,19 +77,19 @@ impl WidgetRef for &TrustDirectoryWidget {
         let options: Vec<(&str, TrustDirectorySelection)> = vec![
             (
                 if self.restricted && self.existing_task {
-                    "Open existing task"
+                    "打开现有任务"
                 } else if self.restricted {
-                    "Open restricted"
+                    "以受限模式打开"
                 } else {
-                    "Trust and continue"
+                    "信任并继续"
                 },
                 TrustDirectorySelection::Trust,
             ),
             (
                 match self.cancel {
-                    TrustCancelAction::Quit => "Quit",
-                    TrustCancelAction::AgentsOverview => "Back to Agent Command Center",
-                    TrustCancelAction::CurrentTask => "Keep current directory",
+                    TrustCancelAction::Quit => "退出",
+                    TrustCancelAction::AgentsOverview => "返回智能体指挥中心",
+                    TrustCancelAction::CurrentTask => "保留当前目录",
                 },
                 TrustDirectorySelection::Quit,
             ),
@@ -123,16 +120,16 @@ impl WidgetRef for &TrustDirectoryWidget {
             Paragraph::new(Line::from(vec![
                 keys::CONFIRM[0].into(),
                 if self.show_windows_create_sandbox_hint && !self.restricted {
-                    " continue and create sandbox".dim()
+                    " 继续并创建沙箱".dim()
                 } else {
-                    " continue".dim()
+                    " 继续".dim()
                 },
                 " · ".dim(),
                 keys::CANCEL[0].into(),
                 match self.cancel {
-                    TrustCancelAction::Quit => " quit",
-                    TrustCancelAction::AgentsOverview => " back",
-                    TrustCancelAction::CurrentTask => " cancel",
+                    TrustCancelAction::Quit => " 退出",
+                    TrustCancelAction::AgentsOverview => " 返回",
+                    TrustCancelAction::CurrentTask => " 取消",
                 }
                 .dim(),
             ]))
@@ -144,7 +141,7 @@ impl WidgetRef for &TrustDirectoryWidget {
         #[allow(clippy::disallowed_methods)]
         let git_root_warning = (!self.restricted && self.cwd != self.trust_target).then(|| {
             Paragraph::new(
-                "Note: You’re in a subdirectory of a Git project. Trusting will apply to the repository root:",
+                "注意：你正处于某个 Git 项目的子目录中。信任操作将应用于仓库根目录：",
             )
             .yellow()
             .wrap(Wrap { trim: true })
@@ -181,7 +178,7 @@ impl WidgetRef for &TrustDirectoryWidget {
         column.push(/*flex*/ 1, RenderableItem::Borrowed(&""));
         column.push(
             /*flex*/ 0,
-            RenderableItem::Owned(Box::new(Line::from("  Folder access".bold()))),
+            RenderableItem::Owned(Box::new(Line::from("  文件夹访问权限".bold()))),
         );
         if cwd_height > 0 {
             column.push(/*flex*/ 0, path(&self.cwd, cwd_height));

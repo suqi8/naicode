@@ -104,6 +104,7 @@ async fn file_storage_load_returns_auth_dot_json() -> anyhow::Result<()> {
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
 
     storage
@@ -128,6 +129,7 @@ async fn file_storage_save_persists_auth_dot_json() -> anyhow::Result<()> {
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
 
     let file = get_auth_file(codex_home.path());
@@ -191,6 +193,40 @@ fn file_storage_failed_replacement_cleans_up_temporary_file() -> anyhow::Result<
 }
 
 #[tokio::test]
+async fn file_storage_round_trips_relay_oauth_tokens_atomically() -> anyhow::Result<()> {
+    let codex_home = tempdir()?;
+    let storage = FileAuthStorage::new(codex_home.path().to_path_buf());
+    let auth = AuthDotJson {
+        auth_mode: Some(AuthMode::RelayOAuthTokens),
+        openai_api_key: None,
+        tokens: None,
+        last_refresh: None,
+        agent_identity: None,
+        personal_access_token: None,
+        bedrock_api_key: None,
+        bedrock_access_keys: None,
+        relay_oauth: Some(RelayOAuthTokens {
+            access_token: "nai_at_test".to_string(),
+            refresh_token: "nai_rt_test".to_string(),
+            expires_at: 1_800_000_000,
+            session_id: "session-id".to_string(),
+            account_id: Some("42".to_string()),
+            account_name: Some("测试账号".to_string()),
+            device_name: Some("测试设备".to_string()),
+        }),
+    };
+
+    storage.save(&auth)?;
+    assert_eq!(storage.load()?, Some(auth));
+    // 原子替换成功后目录里只剩 auth.json，不遗留临时文件。
+    let entries = std::fs::read_dir(codex_home.path())?
+        .map(|entry| entry.map(|entry| entry.file_name()))
+        .collect::<std::io::Result<Vec<_>>>()?;
+    assert_eq!(entries, vec![std::ffi::OsString::from("auth.json")]);
+    Ok(())
+}
+
+#[tokio::test]
 async fn file_storage_round_trips_agent_identity_auth() -> anyhow::Result<()> {
     let codex_home = tempdir()?;
     let storage = FileAuthStorage::new(codex_home.path().to_path_buf());
@@ -212,6 +248,7 @@ async fn file_storage_round_trips_agent_identity_auth() -> anyhow::Result<()> {
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
 
     storage.save(&auth_dot_json)?;
@@ -244,6 +281,7 @@ async fn file_storage_round_trips_registered_agent_identity_auth() -> anyhow::Re
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
 
     storage.save(&auth_dot_json)?;
@@ -296,6 +334,7 @@ async fn file_storage_loads_empty_agent_identity_email_as_none() -> anyhow::Resu
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         })
     );
     Ok(())
@@ -323,6 +362,7 @@ async fn file_storage_writes_missing_agent_identity_email_as_empty_string() -> a
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
 
     storage.save(&auth_dot_json)?;
@@ -347,6 +387,7 @@ async fn file_storage_round_trips_personal_access_token_auth() -> anyhow::Result
         personal_access_token: Some("at-example".to_string()),
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
 
     storage.save(&auth_dot_json)?;
@@ -399,6 +440,7 @@ fn file_storage_delete_removes_auth_file() -> anyhow::Result<()> {
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
     let storage = create_auth_storage(
         dir.path().to_path_buf(),
@@ -431,6 +473,7 @@ fn ephemeral_storage_save_load_delete_is_in_memory_only() -> anyhow::Result<()> 
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
 
     storage.save(&auth_dot_json)?;
@@ -567,6 +610,7 @@ fn auth_with_prefix(prefix: &str) -> AuthDotJson {
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     }
 }
 
@@ -596,6 +640,7 @@ fn secrets_keyring_auth_storage_load_returns_deserialized_auth() -> anyhow::Resu
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
     seed_secrets_backend_with_auth(&mock_keyring, codex_home.path(), &expected)?;
 

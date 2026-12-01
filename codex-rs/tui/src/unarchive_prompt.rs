@@ -169,7 +169,7 @@ impl UnarchivePrompt {
         column.push(/*flex*/ 1, RenderableItem::Borrowed(&""));
         column.push(
             /*flex*/ 0,
-            Paragraph::new("This conversation is archived".bold())
+            Paragraph::new("此会话已归档".bold())
                 .wrap(Wrap { trim: false })
                 .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
         );
@@ -183,13 +183,14 @@ impl UnarchivePrompt {
             UnarchiveChoice::Unarchive => 0,
             UnarchiveChoice::Cancel | UnarchiveChoice::Quit => 1,
         };
+        let action = match self.action {
+            SessionStartAction::Resume(..) => "恢复",
+            SessionStartAction::Fork(_) => "分叉",
+        };
         column.push(
             /*flex*/ 1,
             picker_option_list(
-                vec![
-                    format!("Unarchive and {}", self.action.verb()),
-                    "Cancel".to_string(),
-                ],
+                vec![format!("取消归档并{action}"), "取消".to_string()],
                 selected_index,
             ),
         );
@@ -197,9 +198,9 @@ impl UnarchivePrompt {
             /*flex*/ 0,
             Paragraph::new(Line::from(vec![
                 key_hint::plain(KeyCode::Enter).into(),
-                " continue · ".dim(),
+                " 继续 · ".dim(),
                 key_hint::plain(KeyCode::Esc).into(),
-                " cancel".dim(),
+                " 取消".dim(),
             ]))
             .wrap(Wrap { trim: false })
             .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),

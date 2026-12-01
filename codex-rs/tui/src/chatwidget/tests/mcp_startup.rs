@@ -128,7 +128,7 @@ async fn mcp_startup_dedupes_same_round_duplicate_failure_warning() {
         .iter()
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
-    assert_eq!(summary_text, "⚠ MCP startup incomplete (failed: alpha)\n");
+    assert_eq!(summary_text, "⚠ MCP 启动未完成（失败：alpha）\n");
 }
 
 #[tokio::test]
@@ -213,7 +213,7 @@ async fn mcp_startup_complete_does_not_clear_running_task() {
 
     assert!(chat.bottom_pane.is_task_running());
     assert!(chat.bottom_pane.status_indicator_visible());
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
 }
 
 #[tokio::test]
@@ -311,7 +311,7 @@ async fn review_and_fork_during_mcp_startup_preserve_drafts_when_foreground_work
             assert_eq!(
                 errors,
                 vec![format!(
-                    "■ '{command}' is disabled while a task is in progress.\n"
+                    "■ 任务进行中时，“{command}” 已被禁用。\n"
                 )]
             );
             assert!(
@@ -451,7 +451,7 @@ async fn pending_mcp_startup_does_not_unblock_external_review() {
     chat.dispatch_command(crate::slash_command::SlashCommand::Fork);
     insta::assert_snapshot!(
         lines_to_single_string(&drain_insert_history(&mut rx).concat()),
-        @"■ '/fork' is disabled while a task is in progress."
+        @"■ 任务进行中时，“/fork” 已被禁用。"
     );
 
     chat.finish_mcp_startup();
@@ -513,12 +513,12 @@ async fn turn_start_preserves_active_mcp_startup_header() {
     assert!(chat.bottom_pane.is_task_running());
     assert_eq!(
         chat.status_state.current_status.header,
-        "Booting MCP server: schaltwerk"
+        "正在启动 MCP 服务器：schaltwerk"
     );
 
     notify_mcp_status(&mut chat, "schaltwerk", McpServerStartupState::Ready);
 
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
 }
 
 #[tokio::test]
@@ -531,13 +531,13 @@ async fn turn_start_replaces_idle_completed_mcp_startup_header() {
     assert!(!chat.bottom_pane.is_task_running());
     assert_eq!(
         chat.status_state.current_status.header,
-        "Booting MCP server: schaltwerk"
+        "正在启动 MCP 服务器：schaltwerk"
     );
 
     handle_turn_started(&mut chat, "turn-1");
 
     assert!(chat.bottom_pane.is_task_running());
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
 }
 
 #[tokio::test]
@@ -558,7 +558,7 @@ async fn app_server_mcp_startup_failure_renders_warning_history() {
     }
     assert_eq!(
         chat.status_state.current_status.header,
-        "Starting MCP servers (0/2): notes (environment env-a), notes (environment env-b)"
+        "正在启动多个 MCP 服务器（0/2）：notes (environment env-a)、notes (environment env-b)"
     );
 
     assert!(drain_insert_history(&mut rx).is_empty());
@@ -584,7 +584,7 @@ async fn app_server_mcp_startup_failure_renders_warning_history() {
         failure_text,
         "⚠ notes (environment env-a): MCP client for `notes` failed to start: handshake failed\n"
     );
-    assert!(!failure_text.contains("MCP startup incomplete"));
+    assert!(!failure_text.contains("MCP 启动未完成"));
     assert!(chat.bottom_pane.is_task_running());
 
     assert!(drain_insert_history(&mut rx).is_empty());
@@ -606,7 +606,7 @@ async fn app_server_mcp_startup_failure_renders_warning_history() {
         .collect::<String>();
     assert_eq!(
         summary_text,
-        "⚠ MCP startup incomplete (failed: notes (environment env-a))\n"
+        "⚠ MCP 启动未完成（失败：notes (environment env-a)）\n"
     );
     assert!(!chat.bottom_pane.is_task_running());
 
@@ -646,7 +646,7 @@ async fn mcp_startup_failure_restores_running_status_header() {
         chat.status_state
             .current_status
             .header
-            .starts_with("Starting MCP servers")
+            .starts_with("正在启动多个 MCP 服务器")
     );
 
     notify_mcp_status_error(
@@ -666,7 +666,7 @@ async fn mcp_startup_failure_restores_running_status_header() {
 
     assert!(chat.bottom_pane.is_task_running());
     assert!(chat.bottom_pane.status_indicator_visible());
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
 }
 
 #[tokio::test]
@@ -680,7 +680,7 @@ async fn mcp_startup_complete_preserves_review_status() {
         chat.status_state
             .current_status
             .header
-            .starts_with("Booting MCP server")
+            .starts_with("正在启动 MCP 服务器")
     );
 
     chat.on_guardian_assessment(GuardianAssessmentEvent {
@@ -711,7 +711,7 @@ async fn mcp_startup_complete_preserves_review_status() {
     assert!(chat.bottom_pane.status_indicator_visible());
     assert_eq!(
         chat.status_state.current_status.header,
-        "Reviewing approval request"
+        "正在审核审批请求"
     );
     assert_eq!(
         chat.status_state.current_status.details,
@@ -742,7 +742,7 @@ async fn app_server_mcp_startup_lag_settles_startup_and_tracks_new_starts() {
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
     insta::assert_snapshot!(summary_text, @r"
-⚠ MCP startup incomplete (failed: alpha)
+⚠ MCP 启动未完成（失败：alpha）
 ");
     assert!(!chat.bottom_pane.is_task_running());
 
@@ -777,7 +777,7 @@ async fn app_server_mcp_startup_lag_reports_only_explicit_cancellations() {
         .collect::<String>();
     assert_eq!(
         summary_text,
-        "⚠ MCP startup interrupted. The following servers were not initialized: alpha\n"
+        "⚠ MCP 启动被中断。以下服务器未初始化：alpha\n"
     );
     assert!(!chat.bottom_pane.is_task_running());
 }
@@ -802,8 +802,8 @@ async fn app_server_mcp_startup_reports_failure_after_lag() {
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
     assert!(warning_text.contains("MCP client for `alpha` failed to start: handshake failed"));
-    assert!(warning_text.contains("MCP startup incomplete (failed: alpha)"));
-    assert!(!warning_text.contains("MCP startup interrupted"));
+    assert!(warning_text.contains("MCP 启动未完成（失败：alpha）"));
+    assert!(!warning_text.contains("MCP 启动被中断"));
 }
 
 #[tokio::test]
@@ -836,7 +836,7 @@ async fn app_server_mcp_startup_reports_cancellation_after_lag() {
         .collect::<String>();
     assert_eq!(
         warning_text,
-        "⚠ MCP startup interrupted. The following servers were not initialized: alpha\n"
+        "⚠ MCP 启动被中断。以下服务器未初始化：alpha\n"
     );
 }
 
@@ -858,7 +858,7 @@ async fn app_server_mcp_startup_after_lag_can_settle_without_starting_updates() 
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
     assert!(failure_text.contains("MCP client for `alpha` failed to start: handshake failed"));
-    assert!(failure_text.contains("MCP startup incomplete (failed: alpha)"));
+    assert!(failure_text.contains("MCP 启动未完成（失败：alpha）"));
     assert!(!chat.bottom_pane.is_task_running());
 
     notify_mcp_status(&mut chat, "beta", McpServerStartupState::Ready);
@@ -936,7 +936,7 @@ async fn app_server_mcp_startup_completed_failure_does_not_carry_into_the_next_r
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
     assert!(failure_text.contains("MCP client for `alpha` failed to start: handshake failed"));
-    assert!(failure_text.contains("MCP startup incomplete (failed: alpha)"));
+    assert!(failure_text.contains("MCP 启动未完成（失败：alpha）"));
 
     notify_mcp_status(&mut chat, "beta", McpServerStartupState::Starting);
     assert!(drain_insert_history(&mut rx).is_empty());
@@ -974,6 +974,6 @@ async fn app_server_mcp_startup_next_reported_start_reactivates_progress() {
         .map(|lines| lines_to_single_string(lines))
         .collect::<String>();
     assert!(summary_text.contains("MCP client for `runtime` failed to start: handshake failed"));
-    assert!(summary_text.contains("MCP startup incomplete (failed: runtime)"));
+    assert!(summary_text.contains("MCP 启动未完成（失败：runtime）"));
     assert!(!chat.bottom_pane.is_task_running());
 }

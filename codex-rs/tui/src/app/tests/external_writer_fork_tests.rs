@@ -207,7 +207,7 @@ async fn external_writer_fork_opens_editable_thread_without_taking_source_lease(
         .filter_map(|event| match event {
             AppEvent::InsertHistoryCell(cell) => {
                 let text = lines_to_single_string(&cell.display_lines(/*width*/ 100));
-                text.contains("Fork created.").then_some(text)
+                text.contains("已创建分叉").then_some(text)
             }
             _ => None,
         })
@@ -291,7 +291,7 @@ async fn external_writer_fork_failure_keeps_the_locked_view_and_draft() -> Resul
         })
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(messages.contains("Failed to fork current session through the app server:"));
+    assert!(messages.contains("通过 app server 分叉当前会话失败："));
     server.shutdown().await?;
     Ok(())
 }

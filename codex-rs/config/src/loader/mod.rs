@@ -52,6 +52,7 @@ use crate::thread_config::ThreadConfigLoader;
 use codex_file_system::ExecutorFileSystem;
 use codex_git_utils::resolve_root_git_project_for_trust;
 use codex_network_proxy::is_credential_broker_provider_env_key;
+use codex_protocol::PROJECT_CONFIG_DIR_NAME;
 use codex_protocol::config_types::ApprovalsReviewer;
 use codex_protocol::config_types::SandboxMode;
 use codex_protocol::config_types::TrustLevel;
@@ -141,8 +142,8 @@ const PROJECT_LOCAL_CONFIG_DENYLIST: &[&str] = &[
 /// - user      `${CODEX_HOME}/config.toml`
 /// - profile   `${CODEX_HOME}/<name>.config.toml`, when selected
 /// - cwd       `${PWD}/config.toml` (loaded but disabled when the directory is untrusted)
-/// - tree      parent directories up to root looking for `./.codex/config.toml` (loaded but disabled when untrusted)
-/// - repo      `$(git rev-parse --show-toplevel)/.codex/config.toml` (loaded but disabled when untrusted)
+/// - tree      parent directories up to root looking for `./.naicode/config.toml` (loaded but disabled when untrusted)
+/// - repo      `$(git rev-parse --show-toplevel)/.naicode/config.toml` (loaded but disabled when untrusted)
 /// - runtime   e.g., --config flags, model selector in UI
 ///
 /// (*) Only available on macOS via managed device profiles.
@@ -1182,7 +1183,8 @@ impl ProjectTrustContext {
         }
 
         let relative_dir = dir.as_path().strip_prefix(checkout_root.as_path()).ok()?;
-        Some(repo_root.join(relative_dir).join(".codex"))
+        // naicode: 与项目级配置目录保持一致，用 .naicode。
+        Some(repo_root.join(relative_dir).join(PROJECT_CONFIG_DIR_NAME))
     }
 }
 
@@ -1911,7 +1913,10 @@ async fn discover_project_layers(
     let mut layers = Vec::new();
     let mut startup_warnings = Vec::new();
     for dir in dirs {
-        let dot_codex_abs = dir.join(".codex");
+        // naicode: 项目级配置目录用 .naicode（而非 .codex），既与本产品的
+        // CODEX_HOME=~/.naicode 一致（在家目录运行时会被去重跳过），也避免
+        // 误读旧的真·codex 的 ~/.codex 配置。
+        let dot_codex_abs = dir.join(PROJECT_CONFIG_DIR_NAME);
         let dot_codex_uri = PathUri::from_abs_path(&dot_codex_abs);
         if !fs
             .get_metadata(&dot_codex_uri, Default::default(), /*sandbox*/ None)

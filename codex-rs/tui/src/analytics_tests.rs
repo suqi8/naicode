@@ -57,7 +57,7 @@ fn analytics_exact_fit_content_has_no_scroll_hint() {
     let exact_height = (chrome_height + content_height) as u16;
 
     let exact = screen(&mut view, /*width*/ 120, exact_height);
-    assert!(!exact.contains("scroll"));
+    assert!(!exact.contains("滚动"));
     assert_eq!(view.viewport_height, content_height);
 }
 
@@ -192,7 +192,7 @@ fn analytics_preserves_full_denominators_and_signed_small_credits() {
     );
     assert!(
         task.iter()
-            .any(|line| line.to_string() == "Sep 2 · 100 usage units")
+            .any(|line| line.to_string() == "9月2日 · 100 用量单位")
     );
     history.unit = crate::analytics::models::AccountAnalyticsUnit::Credits;
     history.data[0].total = -0.000004;
@@ -292,9 +292,9 @@ fn analytics_dates_distinguish_zero_missing_and_exact_details() {
                 .join("\n"),
         );
     }
-    assert!(screens[0].contains("No activity (0)"));
-    assert!(screens[1].contains("12746.441206 credits"));
-    assert!(screens[2].contains("Aug 29 · Not reported"));
+    assert!(screens[0].contains("无活动 (0)"));
+    assert!(screens[1].contains("12746.441206 积分"));
+    assert!(screens[2].contains("8月29日 · 未上报"));
     for day in &mut history.data {
         day.total = 0.0;
         day.values.clear();
@@ -334,7 +334,7 @@ fn analytics_model_labels_and_tool_remainders_are_unambiguous() {
     press(&mut view, KeyCode::Char('3'));
     let overview = screen(&mut view, /*width*/ 140, /*height*/ 64);
     assert!(overview.contains("Friendly model"));
-    assert!(overview.contains("Skills"));
+    assert!(overview.contains("技能"));
     press(&mut view, KeyCode::Char('5'));
     press(&mut view, KeyCode::Enter);
     let skills = screen(&mut view, /*width*/ 100, /*height*/ 32);
@@ -354,7 +354,7 @@ fn analytics_maximized_refunds_leave_room_for_both_bands() {
     view.sections[Section::Credits].history = Load::Ready(history);
     press(&mut view, KeyCode::Char('2'));
     let output = screen(&mut view, /*width*/ 100, /*height*/ 32);
-    assert!(output.contains("Sep 2 · -0.000004 credits"));
+    assert!(output.contains("9月2日 · -0.000004 积分"));
     assert!(
         output
             .lines()
@@ -398,7 +398,7 @@ fn analytics_day_navigation_keeps_geometry_and_legend() {
                 let marker_row = output.lines().position(|line| line.contains('▲')).unwrap();
                 let table_row = output
                     .lines()
-                    .position(|line| line.contains("Product"))
+                    .position(|line| line.contains("产品"))
                     .unwrap();
                 let geometry = (bars, marker_row, table_row);
                 if let Some(previous) = &previous {
@@ -572,18 +572,18 @@ fn analytics_empty_turns_keep_geometry_and_disable_details() {
     for width in [58, 100] {
         view.sections[Section::Activity].cursor = 4;
         let populated = screen(&mut view, width, /*height*/ 38);
-        assert!(populated.contains("reported messages"));
-        assert!(populated.contains("details"));
+        assert!(populated.contains("已上报"));
+        assert!(populated.contains("详情"));
         let marker_row = populated.lines().position(|line| line.contains('▲'));
         for cursor in [5, 6] {
             view.sections[Section::Activity].cursor = cursor;
             let empty = screen(&mut view, width, /*height*/ 38);
             assert!(empty.contains(if cursor == 5 {
-                "No messages reported for"
+                "没有消息记录"
             } else {
-                "Data not reported for"
+                "未上报数据"
             }));
-            assert!(!empty.contains("details"));
+            assert!(!empty.contains("详情"));
             assert!(!empty.contains('●'));
             assert_eq!(
                 empty.lines().position(|line| line.contains('▲')),

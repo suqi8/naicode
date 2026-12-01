@@ -382,7 +382,7 @@ fn narrow_long_range_charts_never_truncate_dates() {
         .map(|day| (day.date, Some(day)))
         .collect::<Vec<_>>();
     let mut snapshots = Vec::new();
-    for (width, expected) in [(1, ""), (2, "15"), (5, "15"), (6, "Jan 15")] {
+    for (width, expected) in [(1, ""), (2, "15"), (6, "15"), (7, "1月15日")] {
         let rendered = chart(
             &days,
             &history[0].values,

@@ -365,6 +365,17 @@ fn api_error_user_message(status: http::StatusCode, body: &str) -> Option<String
         && body.contains("blocked")
     {
         Some(format!("{CLOUDFLARE_BLOCKED_MESSAGE} (status {status})"))
+    } else if status == http::StatusCode::FORBIDDEN
+        && serde_json::from_str::<Value>(body).ok().is_some_and(|value| {
+            value
+                .get("error")
+                .and_then(|error| error.get("code").or(Some(error)))
+                .and_then(Value::as_str)
+                == Some("group_not_allowed")
+        })
+    {
+        // naicode：酸奶中转站以 403 group_not_allowed 拒绝，表示会话所选分组已不可用。
+        Some("当前分组已不可用，请用 /model 重新选择分组".to_string())
     } else {
         None
     }

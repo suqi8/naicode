@@ -247,7 +247,7 @@ impl CommandPopup {
                     description: Some(description),
                     is_disabled: unavailable,
                     disabled_reason: unavailable
-                        .then(|| "not available in a side conversation".to_string()),
+                        .then(|| "侧边对话中不可用".to_string()),
                     ..Default::default()
                 }
             })
@@ -322,7 +322,7 @@ impl WidgetRef for CommandPopup {
             &rows,
             &self.state,
             MAX_POPUP_ROWS,
-            "no matches",
+            "无匹配",
             COMMAND_COLUMN_WIDTH,
         );
     }

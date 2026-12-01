@@ -79,10 +79,10 @@ pub(crate) enum CopyStatus {
 impl CopyStatus {
     pub(crate) fn message(self, label: &str) -> String {
         match self {
-            Self::Confirmed => format!("Copied {label} to clipboard"),
-            Self::Unconfirmed => "Copy unconfirmed; /export saves chat".to_string(),
-            Self::Pending(_) => format!("Copying {label}…"),
-            Self::Busy => "Copy already in progress".to_string(),
+            Self::Confirmed => format!("已将{label}复制到剪贴板"),
+            Self::Unconfirmed => "复制未确认；可用 /export 保存对话".to_string(),
+            Self::Pending(_) => format!("正在复制{label}…"),
+            Self::Busy => "已有复制正在进行".to_string(),
         }
     }
 }
@@ -117,7 +117,7 @@ fn copy_to_clipboard(
         let clipboard = (!environment.wsl_session).then(arboard::Clipboard::new);
         move |text: &str, html: Option<&str>| {
             let clipboard = match clipboard {
-                Some(clipboard) => clipboard.map_err(|e| format!("clipboard unavailable: {e}"))?,
+                Some(clipboard) => clipboard.map_err(|e| format!("剪贴板不可用：{e}"))?,
                 None => wsl::native_clipboard()?,
             };
             arboard_copy(clipboard, text, html)
@@ -125,7 +125,7 @@ fn copy_to_clipboard(
     };
     #[cfg(target_os = "android")]
     let native_copy = |_text: &str, _html: Option<&str>| {
-        Err("native clipboard unavailable on Android".to_string())
+        Err("Android 上无法使用系统剪贴板".to_string())
     };
     // Decide before propagating setup success or failure: either result could otherwise
     // start a native write or fallback long after the user abandoned this request.
@@ -189,7 +189,7 @@ fn copy_to_clipboard_with(
     wsl_copy_fn: impl Fn(&str) -> Result<(), String>,
 ) -> Result<CopyOutcome, String> {
     if text.is_empty() {
-        return Err("nothing to copy: the selected content is empty".to_string());
+        return Err("没有可复制的内容：所选内容为空".to_string());
     }
 
     let terminal_copy = || {
@@ -197,14 +197,14 @@ fn copy_to_clipboard_with(
             let raw_bytes = text.len();
             let result = if raw_bytes > OSC52_MAX_RAW_BYTES {
                 Err(format!(
-                    "tmux clipboard payload too large ({raw_bytes} bytes; max {OSC52_MAX_RAW_BYTES})"
+                    "tmux 剪贴板内容过大（{raw_bytes} 字节，上限 {OSC52_MAX_RAW_BYTES}）"
                 ))
             } else {
                 tmux_copy_fn(text)
             };
             result.or_else(|tmux_error| {
                 osc52_copy_fn(text).map_err(|osc_error| {
-                    format!("tmux clipboard: {tmux_error}; OSC 52 fallback: {osc_error}")
+                    format!("tmux 剪贴板：{tmux_error}；OSC 52 备用方式：{osc_error}")
                 })
             })
         } else {
@@ -219,12 +219,12 @@ fn copy_to_clipboard_with(
                 Some(crate::clipboard_html::render_markdown(&source))
             }
         };
-        arboard_copy_fn(text, html.as_deref()).map_err(|error| format!("native clipboard: {error}"))
+        arboard_copy_fn(text, html.as_deref()).map_err(|error| format!("系统剪贴板：{error}"))
     };
     let native_result = if environment.wsl_session && !environment.forwarded_x11 {
         wsl_copy_fn(text).map(|()| None).or_else(|windows_error| {
             native_copy().map_err(|native_error| {
-                format!("Windows clipboard: {windows_error}; {native_error}")
+                format!("Windows 剪贴板：{windows_error}；{native_error}")
             })
         })
     } else {
@@ -242,7 +242,7 @@ fn copy_to_clipboard_with(
             .unwrap_or_else(terminal_copy)
             .map(|()| CopyOutcome::Requested)
             .map_err(|terminal_error| {
-                format!("{native_error}; terminal clipboard: {terminal_error}")
+                format!("{native_error}；终端剪贴板：{terminal_error}")
             }),
     }
 }
@@ -270,7 +270,7 @@ fn arboard_copy(
             .or_else(|_| clipboard.set_text(text)),
         None => clipboard.set_text(text),
     }
-    .map_err(|e| format!("failed to set clipboard text: {e}"))?;
+    .map_err(|e| format!("设置剪贴板文本失败：{e}"))?;
     // Linux clipboard owners must stay alive until the user pastes.
     #[cfg(target_os = "linux")]
     {
@@ -305,10 +305,10 @@ fn write_osc52(sequence: &str) -> Result<(), String> {
 fn write_osc52_to_writer(mut writer: impl Write, sequence: &str) -> Result<(), String> {
     writer
         .write_all(sequence.as_bytes())
-        .map_err(|e| format!("failed to write OSC 52: {e}"))?;
+        .map_err(|e| format!("写入 OSC 52 失败：{e}"))?;
     writer
         .flush()
-        .map_err(|e| format!("failed to flush OSC 52: {e}"))
+        .map_err(|e| format!("刷新 OSC 52 输出失败：{e}"))
 }
 
 enum Osc52Target {
@@ -321,7 +321,7 @@ fn osc52_sequence(text: &str, target: Osc52Target) -> Result<String, String> {
     let raw_bytes = text.len();
     if raw_bytes > OSC52_MAX_RAW_BYTES {
         return Err(format!(
-            "OSC 52 payload too large ({raw_bytes} bytes; max {OSC52_MAX_RAW_BYTES})"
+            "OSC 52 内容过大（{raw_bytes} 字节，上限 {OSC52_MAX_RAW_BYTES}）"
         ));
     }
 
@@ -412,7 +412,7 @@ mod tests {
         assert_eq!(
             osc52_sequence(&text, Osc52Target::Direct),
             Err(format!(
-                "OSC 52 payload too large ({} bytes; max {OSC52_MAX_RAW_BYTES})",
+                "OSC 52 内容过大（{} 字节，上限 {OSC52_MAX_RAW_BYTES}）",
                 OSC52_MAX_RAW_BYTES + 1
             ))
         );
@@ -521,7 +521,7 @@ mod tests {
         };
         assert_eq!(
             error,
-            "Windows clipboard: powershell unavailable; native clipboard: native unavailable; terminal clipboard: blocked"
+            "Windows 剪贴板：powershell unavailable；系统剪贴板：native unavailable；终端剪贴板：blocked"
         );
         assert_eq!(tmux_calls.get(), 0);
         assert_eq!(osc_calls.get(), 1);
@@ -838,7 +838,7 @@ mod tests {
         };
         assert_eq!(
             error,
-            "native clipboard: native unavailable; terminal clipboard: osc blocked"
+            "系统剪贴板：native unavailable；终端剪贴板：osc blocked"
         );
         assert_eq!(osc_calls.get(), 1);
         assert_eq!(native_calls.get(), 1);
@@ -874,7 +874,7 @@ mod tests {
         };
         assert_eq!(
             error,
-            "Windows clipboard: powershell unavailable; native clipboard: native unavailable; terminal clipboard: osc blocked"
+            "Windows 剪贴板：powershell unavailable；系统剪贴板：native unavailable；终端剪贴板：osc blocked"
         );
         assert_eq!(osc_calls.get(), 1);
         assert_eq!(native_calls.get(), 1);

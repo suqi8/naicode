@@ -6,6 +6,7 @@ mod contrast;
 use crate::color::blend;
 use crate::color::is_light;
 use crate::color::perceptual_distance;
+use crate::product_palette;
 use crate::terminal_palette::StdoutColorLevel;
 use crate::terminal_palette::best_color;
 use crate::terminal_palette::default_bg;
@@ -18,7 +19,8 @@ use ratatui::style::Color;
 use ratatui::style::Modifier;
 use ratatui::style::Style;
 
-const LIGHT_BG_ACCENT_RGB: (u8, u8, u8) = (28, 100, 200);
+/// NaiCode deep-space blue (#2563EB), the default product accent on light backgrounds.
+const LIGHT_BG_ACCENT_RGB: (u8, u8, u8) = product_palette::DEFAULT_ACCENT;
 
 /// ChatGPT Blue 100 (#A4CDFB), used for selection fills on light backgrounds.
 pub(crate) const CHATGPT_BLUE_100: (u8, u8, u8) = (164, 205, 251);
@@ -26,8 +28,9 @@ pub(crate) const CHATGPT_BLUE_100: (u8, u8, u8) = (164, 205, 251);
 /// ChatGPT Blue 200 (#63A8F8).
 pub(crate) const CHATGPT_BLUE_200: (u8, u8, u8) = (99, 168, 248);
 
-/// Shared accent for picker selection backgrounds and transcript foreground emphasis.
-pub(crate) const UI_ACCENT: (u8, u8, u8) = CHATGPT_BLUE_200;
+/// Lighter shade of the NaiCode product blue (#60A5FA) for transcript emphasis on dark or
+/// unknown backgrounds when no custom `[tui].product_accent` is configured.
+pub(crate) const UI_ACCENT: (u8, u8, u8) = (0x60, 0xa5, 0xfa);
 
 /// The result marker inherits the row fill, including the reverse-video selection fallback.
 pub(crate) fn task_marker(unread: bool, row: Style) -> ratatui::text::Span<'static> {
@@ -270,11 +273,7 @@ fn user_message_accent_color_for(
     background: Option<(u8, u8, u8)>,
     level: StdoutColorLevel,
 ) -> Color {
-    let preferred = if background.is_some_and(is_light) {
-        LIGHT_BG_ACCENT_RGB
-    } else {
-        UI_ACCENT
-    };
+    let preferred = accent_rgb_for(background);
     let surface = background.and_then(|background| {
         match crate::terminal_palette::best_color_for_level(user_message_bg_rgb(background), level)
         {
@@ -329,12 +328,22 @@ pub(crate) fn accent_style_for(terminal_bg: Option<(u8, u8, u8)>) -> Style {
 }
 
 fn accent_color_for(terminal_bg: Option<(u8, u8, u8)>) -> Color {
-    let preferred = if terminal_bg.is_some_and(is_light) {
-        LIGHT_BG_ACCENT_RGB
-    } else {
-        UI_ACCENT
-    };
-    contrast::foreground(preferred, terminal_bg, effective_stdout_color_level())
+    contrast::foreground(
+        accent_rgb_for(terminal_bg),
+        terminal_bg,
+        effective_stdout_color_level(),
+    )
+}
+
+/// Pick the NaiCode product accent before contrast adjustment. A custom
+/// `[tui].product_accent` wins on every background; otherwise the default deep-space blue
+/// uses a darker shade on light backgrounds and a lighter one elsewhere.
+fn accent_rgb_for(terminal_bg: Option<(u8, u8, u8)>) -> (u8, u8, u8) {
+    match product_palette::current().custom_accent {
+        Some(accent) => accent,
+        None if terminal_bg.is_some_and(is_light) => LIGHT_BG_ACCENT_RGB,
+        None => UI_ACCENT,
+    }
 }
 
 fn table_separator_style_for(
@@ -482,6 +491,16 @@ mod tests {
             readable_color_on(rgb_color((95, 175, 255)), Some(rgb_color((24, 24, 24)))),
             expected_foreground,
         );
+    }
+
+    #[test]
+    fn accent_uses_product_palette_shades() {
+        assert_eq!(
+            accent_rgb_for(Some((255, 255, 255))),
+            product_palette::DEFAULT_ACCENT
+        );
+        assert_eq!(accent_rgb_for(Some((0, 0, 0))), UI_ACCENT);
+        assert_eq!(accent_rgb_for(/*terminal_bg*/ None), UI_ACCENT);
     }
 
     #[test]

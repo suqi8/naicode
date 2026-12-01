@@ -1011,7 +1011,7 @@ async fn forked_thread_history_line_includes_name_and_id_snapshot() {
     let combined = lines_to_single_string(&history_cell.display_lines(/*width*/ 80));
 
     assert!(
-        combined.contains("Thread forked from"),
+        combined.contains("线程分叉自"),
         "expected forked thread message in history"
     );
     assert_chatwidget_snapshot!("forked_thread_history_line", combined);
@@ -1272,7 +1272,7 @@ async fn replayed_retryable_app_server_error_keeps_turn_running() {
         .bottom_pane
         .status_widget()
         .expect("status indicator should be visible");
-    assert_eq!(status.header(), "Working");
+    assert_eq!(status.header(), "工作中");
     assert_eq!(status.details(), None);
 }
 
@@ -1743,7 +1743,7 @@ async fn thread_snapshot_replayed_turn_started_marks_task_running() {
     let timer = regex_lite::Regex::new(r"\(\d+(?:h \d+m \d+s|m \d+s|s) •").unwrap();
     insta::assert_snapshot!(
         timer.replace_all(render_bottom_first_row(&chat, /*width*/ 80).trim(), "(<elapsed> •"),
-        @"• Working (<elapsed> • esc to interrupt)"
+        @"• 工作中 (<elapsed> • 按 esc 中断)"
     );
 }
 
@@ -1848,7 +1848,7 @@ async fn thread_snapshot_replayed_stream_recovery_restores_previous_status_heade
 
     replay_agent_message_delta(&mut chat, "hello", ReplayKind::ThreadSnapshot);
 
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
     assert_eq!(chat.status_state.current_status.details, None);
     assert!(chat.status_state.retry_status_header.is_none());
     assert!(chat.bottom_pane.status_widget().is_none());
@@ -1868,7 +1868,7 @@ async fn stream_recovery_restores_previous_status_header() {
     drain_insert_history(&mut rx);
     handle_agent_message_delta(&mut chat, "hello");
 
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
     assert_eq!(chat.status_state.current_status.details, None);
     assert!(chat.status_state.retry_status_header.is_none());
     assert!(chat.bottom_pane.status_widget().is_none());

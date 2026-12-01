@@ -140,7 +140,7 @@ fn test_codex_auth(auth_mode: Option<AuthMode>) -> Option<CodexAuth> {
             secret_access_key: "test-secret-access-key".to_string(),
             session_token: None,
         }),
-        AuthMode::AgentIdentity | AuthMode::PersonalAccessToken => {
+        AuthMode::AgentIdentity | AuthMode::PersonalAccessToken | AuthMode::RelayOAuthTokens => {
             panic!("test auth mode requires a purpose-built CodexAuth")
         }
     })

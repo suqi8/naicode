@@ -21,6 +21,7 @@ use codex_code_mode::CodeModeSessionOptions;
 use codex_code_mode::CodeModeSessionProvider;
 use codex_code_mode::CodeModeToolKind;
 use codex_code_mode::RuntimeResponse;
+use codex_install_context::CODE_MODE_HOST_EXECUTABLE_NAME;
 use codex_protocol::ThreadId;
 use codex_protocol::models::FunctionCallOutputContentItem;
 use codex_tool_call_id::ToolCallId;
@@ -122,7 +123,7 @@ impl CodeModeService {
             .swap(true, Ordering::Relaxed))
         .then(|| {
             format!(
-                "Code Mode is unavailable because {error}. {behavior}; enable `features.code_mode_host` and install `codex-code-mode-host`."
+                "Code Mode is unavailable because {error}. {behavior}; enable `features.code_mode_host` and install `{CODE_MODE_HOST_EXECUTABLE_NAME}`."
             )
         })
     }

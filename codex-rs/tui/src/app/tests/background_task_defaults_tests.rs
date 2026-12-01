@@ -259,9 +259,9 @@ async fn command_center_new_reads_server_defaults_for_actual_destination() -> Re
                 }
             ),
         )?;
-        std::fs::create_dir(destination.path().join(".codex"))?;
+        std::fs::create_dir(destination.path().join(".naicode"))?;
         std::fs::write(
-            destination.path().join(".codex/config.toml"),
+            destination.path().join(".naicode/config.toml"),
             "model = \"destination-model\"\nservice_tier = \"flex\"\n",
         )?;
         for home in [client_home.path(), server_home.path()] {
@@ -598,13 +598,13 @@ async fn command_center_new_read_failure_keeps_overview_and_does_not_start() -> 
                 _ => None,
             })
             .find(|message| {
-                message.contains("Failed to")
-                    || message.contains("Unable to check folder trust")
-                    || message.contains("Codex's background server is shutting down")
+                message.contains("失败")
+                    || message.contains("无法检查文件夹信任状态")
+                    || message.contains("NaiCode 后台服务正在关闭")
             })
             .expect("visible read error");
         if capability == HistoryCapabilities::ConfigReadFails {
-            insta::assert_snapshot!(error, @"■ Unable to check folder trust: config/read failed while checking remote project trust");
+            insta::assert_snapshot!(error, @"■ 无法检查文件夹信任状态：config/read failed while checking remote project trust");
         } else if matches!(
             capability,
             HistoryCapabilities::ThreadStartWhileShuttingDown

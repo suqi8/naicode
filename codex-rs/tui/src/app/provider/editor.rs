@@ -166,7 +166,7 @@ impl ProviderForm {
     fn layout(&self, width: u16) -> FormLayout {
         let title = self.draft.provider.as_ref().map_or_else(
             || CREATE_CUSTOM_PROVIDER.to_owned(),
-            |p| format!("Edit {}", p.name),
+            |p| format!("编辑 {}", p.name),
         );
         let wrap_width = usize::from(width.max(1));
         let mut lines = word_wrap_lines([Line::from(title.bold())], wrap_width);
@@ -188,7 +188,7 @@ impl ProviderForm {
             };
             let label = format!("{marker}{}{required}  ", field.label()).bold();
             let example = match field {
-                Field::Name => "Team gateway",
+                Field::Name => "团队网关",
                 Field::Url => "https://gateway.example/v1",
                 Field::Variable => "TEAM_API_KEY",
                 _ => "",
@@ -219,9 +219,9 @@ impl ProviderForm {
         }
         lines.push(if self.draft.selected == self.inputs.len() {
             focus_row = lines.len() as u16;
-            "› Save".bold().into()
+            "› 保存".bold().into()
         } else {
-            "  Save".into()
+            "  保存".into()
         });
         if let Some(error) = &self.error {
             lines.push(error.clone().red().into());
@@ -230,28 +230,28 @@ impl ProviderForm {
         let has = |field| self.inputs.iter().any(|(key, _)| *key == field);
         if has(Field::Name) {
             let hint = if has(Field::Variable) {
-                "Enter the environment variable name on the app server."
+                "填写应用服务器上的环境变量名。"
             } else {
-                "Authentication is managed on the app server."
+                "身份验证由应用服务器管理。"
             };
-            lines.extend(["* Required", hint].map(|text| Line::from(text.dim())));
+            lines.extend(["* 必填", hint].map(|text| Line::from(text.dim())));
         }
         if let Some(suggestion) = self.suggestion() {
             lines.push(Line::from(vec![
                 key_hint::ctrl(KeyCode::Char(' ')).into(),
-                format!(" complete {suggestion}").dim(),
+                format!(" 补全为 {suggestion}").dim(),
             ]));
         }
         lines.push(Line::from(vec![
             key_hint::plain(KeyCode::Tab).into(),
-            " move · ".dim(),
+            " 切换 · ".dim(),
             key_hint::plain(KeyCode::Enter).into(),
-            " next/save · ".dim(),
+            " 下一项/保存 · ".dim(),
             key_hint::plain(KeyCode::Esc).into(),
             if self.prefer_esc_to_handle_key_event() {
-                " normal mode"
+                " 普通模式"
             } else {
-                " back"
+                " 返回"
             }
             .dim(),
         ]));

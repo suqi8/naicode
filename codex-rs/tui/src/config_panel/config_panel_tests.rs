@@ -22,6 +22,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::mpsc::unbounded_channel;
+use unicode_width::UnicodeWidthStr;
 
 const STATUS: ConfigPanelStatus = ConfigPanelStatus {
     transcript_mode: crate::transcript_mode::TranscriptMode::Owned,
@@ -55,11 +56,15 @@ fn render(view: &impl Renderable, width: u16) -> String {
     view.render(area, &mut buffer);
     (0..area.height)
         .map(|y| {
-            (0..area.width)
-                .map(|x| buffer[(x, y)].symbol())
-                .collect::<String>()
-                .trim_end()
-                .to_string()
+            let mut row = String::new();
+            let mut x = 0;
+            while x < area.width {
+                let symbol = buffer[(x, y)].symbol();
+                row.push_str(symbol);
+                // A wide grapheme also covers the next cell, which only holds a placeholder.
+                x = x.saturating_add(u16::try_from(symbol.width()).unwrap_or(1).max(1));
+            }
+            row.trim_end().to_string()
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -81,7 +86,7 @@ fn config_panel_renders_each_group_at_a_stable_height() {
             .picker
             .handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::NONE));
         insta::assert_snapshot!(
-            format!("config_{}", section.title()),
+            format!("config_{section:?}"),
             render(&panel, /*width*/ 140)
         );
         panel
@@ -208,10 +213,10 @@ fn search_finds_settings_across_groups_and_preserves_the_selected_group() {
     insta::assert_snapshot!("config_global_search", render(&panel, /*width*/ 100));
 
     panel.handle_key_event(KeyEvent::from(KeyCode::Right));
-    assert_eq!(panel.picker.active_tab_id(), Some("Notifications"));
+    assert_eq!(panel.picker.active_tab_id(), Some("通知"));
     assert_eq!(panel.picker.search_query(), Some("notify when"));
     panel.handle_key_event(KeyEvent::from(KeyCode::Esc));
-    assert_eq!(panel.picker.active_tab_id(), Some("Notifications"));
+    assert_eq!(panel.picker.active_tab_id(), Some("通知"));
     assert_eq!(panel.picker.search_query(), None);
 
     panel.handle_key_event(KeyEvent::from(KeyCode::Char('/')));
@@ -262,7 +267,7 @@ fn on_demand_search_preserves_printable_list_bindings() {
     let mut buffer = Buffer::empty(area);
     panel.render(area, &mut buffer);
     assert!(panel.cursor_pos(area).is_some());
-    assert!(render(&panel, /*width*/ 84).contains("enter open · esc clear search"));
+    assert!(render(&panel, /*width*/ 84).contains("enter 打开 · esc 清除搜索"));
     panel.handle_key_event(KeyEvent::from(KeyCode::Enter));
     assert!(matches!(
         rx.try_recv().expect("open theme editor event"),
@@ -441,7 +446,7 @@ fn unavailable_right_click_paste_remains_editable() {
         !panel
             .settings
             .iter()
-            .any(|row| row.label == "Collapse turn details")
+            .any(|row| row.label == "折叠轮次详情")
     );
     for _ in 0..4 {
         panel.handle_key_event(KeyCode::Right.into());

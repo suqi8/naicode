@@ -14,12 +14,16 @@ fn render_buffer(area: Rect, buf: &Buffer) -> String {
     let mut lines: Vec<String> = (0..area.height)
         .map(|row| {
             let mut line = String::new();
-            for col in 0..area.width {
-                let symbol = buf[(area.x + col, area.y + row)].symbol();
+            let mut col = 0;
+            while col < area.width {
+                let symbol =
+                    crate::terminal_hyperlinks::strip_osc8(buf[(area.x + col, area.y + row)].symbol());
+                // A wide glyph covers the next cell too; skip it so CJK text reads naturally.
+                col += u16::try_from(crate::width::display_width(&symbol).max(1)).unwrap_or(1);
                 if symbol.is_empty() {
                     line.push(' ');
                 } else {
-                    line.push_str(&crate::terminal_hyperlinks::strip_osc8(symbol));
+                    line.push_str(&symbol);
                 }
             }
             line.trim_end().to_string()
@@ -51,10 +55,10 @@ fn make_view(category: FeedbackCategory) -> FeedbackNoteView {
 #[test]
 fn feedback_category_titles() {
     for (category, title) in [
-        (FeedbackCategory::BadResult, "▌ Tell us more (bad result)"),
-        (FeedbackCategory::GoodResult, "▌ Tell us more (good result)"),
-        (FeedbackCategory::Bug, "▌ Tell us more (bug)"),
-        (FeedbackCategory::Other, "▌ Tell us more (other)"),
+        (FeedbackCategory::BadResult, "▌ 告诉我们更多（结果不佳）"),
+        (FeedbackCategory::GoodResult, "▌ 告诉我们更多（结果良好）"),
+        (FeedbackCategory::Bug, "▌ 告诉我们更多（缺陷）"),
+        (FeedbackCategory::Other, "▌ 告诉我们更多（其他）"),
     ] {
         let rendered = render(&make_view(category), /*width*/ 60);
         assert_eq!(rendered.lines().next(), Some(title));
@@ -83,13 +87,13 @@ fn feedback_disclosure_matches_audience_at_normal_and_narrow_widths() {
             FeedbackAudience::External,
             "external",
             FEEDBACK_POLICY_URL,
-            "Learnmore",
+            "了解详情",
         ),
         (
             FeedbackAudience::OpenAiEmployee,
             "employee",
             EMPLOYEE_FEEDBACK_FAQ_URL,
-            "here",
+            "此处",
         ),
     ] {
         let mut view = make_view(FeedbackCategory::Bug);
@@ -146,14 +150,15 @@ fn feedback_disclosure_scrolls_without_hiding_input_in_short_panes() {
             view.render(area, &mut buf);
             let text = render_buffer(area, &buf);
             assert!(text.contains("A visible note."));
-            assert!(text.contains("enter send"));
+            assert!(text.contains("enter 发送"));
             assert!(
                 view.cursor_pos(area)
                     .is_some_and(|(x, y)| x < width && y < height)
             );
             assert_eq!(view.is_complete(), false);
             if stage == "scrolled" {
-                assert!(text.contains("sensitive personal"));
+                // CJK text may wrap between any two glyphs; rejoin gutter-prefixed rows.
+                assert!(text.replace("\n▌ ", "").contains("敏感的个人信息"));
             }
             rendered.push(format!("{width}x{height} {stage}\n{text}"));
         }
@@ -177,20 +182,18 @@ fn feedback_disclosure_keeps_editor_visible_in_four_rows() {
             .is_some_and(|(x, y)| area.contains((x, y).into()))
     );
     let initial = render_buffer(area, &buf);
-    assert!(
-        initial.contains("Feedback sent to OpenAI may be used to improve our models and products")
-    );
+    assert!(initial.contains("发送给 OpenAI 的反馈可能会被用于改进其模型和产品"));
     let mut saw_sensitive_information_notice = false;
     for _ in view.intro_lines(area.width, IntroContent::Full) {
         view.handle_key_event(KeyEvent::from(KeyCode::PageDown));
         buf = Buffer::empty(area);
         view.render(area, &mut buf);
         saw_sensitive_information_notice |=
-            render_buffer(area, &buf).contains("personal information.");
+            render_buffer(area, &buf).contains("个人信息。");
     }
     let scrolled = render_buffer(area, &buf);
     assert!(saw_sensitive_information_notice);
-    assert!(scrolled.contains("which is not sent to OpenAI"));
+    assert!(scrolled.contains("不会发送给 OpenAI"));
     insta::assert_snapshot!(
         "feedback_disclosure_four_rows",
         format!("{initial}\n\n{scrolled}")
@@ -205,8 +208,8 @@ fn feedback_disclosure_keeps_editor_visible_in_four_rows() {
         let mut buf = Buffer::empty(narrow_area);
         view.render(narrow_area, &mut buf);
         let text = render_buffer(narrow_area, &buf);
-        assert!(text.contains("Feedback sent to"));
-        assert!(text.contains("save · enter send"));
+        assert!(text.contains("发送给 OpenAI"));
+        assert!(text.contains("保存 · enter 发送"));
     }
 }
 

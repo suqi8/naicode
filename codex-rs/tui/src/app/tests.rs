@@ -611,9 +611,9 @@ async fn external_editor_writable_directory_rejected_snapshot() -> Result<()> {
     let codex_home = app.chat_widget.config_ref().codex_home.clone();
     let fallback_home = dirs::home_dir()
         .expect("home directory")
-        .join(".codex")
+        .join(".naicode")
         .abs();
-    let workspace_codex_home = app.chat_widget.config_ref().cwd.join(".codex");
+    let workspace_codex_home = app.chat_widget.config_ref().cwd.join(".naicode");
     let permission_profile = PermissionProfile::workspace_write_with(
         &[codex_home, fallback_home, workspace_codex_home],
         codex_protocol::permissions::NetworkSandboxPolicy::Restricted,
@@ -2545,10 +2545,10 @@ async fn open_agent_picker_preserves_running_hints_until_observed_completion() -
     };
     assert_snapshot!(status, @r###"
     /subagents
-    Sub-agents running
+    子代理运行中
 
       • `/root/child`
-        No recent activity yet.
+        暂无近期活动。
     "###);
 
     app.enqueue_thread_notification(
@@ -3176,7 +3176,7 @@ fn attach_live_thread_for_selection_rejects_empty_non_ephemeral_fallback_threads
 
         assert_eq!(
             err.to_string(),
-            format!("Agent thread {thread_id} is not yet available for replay or live attach.")
+            format!("智能体会话 {thread_id} 暂不可回放或实时接入。")
         );
         assert!(!app.thread_event_channels.contains_key(&thread_id));
         Ok(())
@@ -3216,7 +3216,7 @@ fn attach_live_thread_for_selection_rejects_unmaterialized_fallback_threads() ->
 
         assert_eq!(
             err.to_string(),
-            format!("Agent thread {thread_id} is not yet available for replay or live attach.")
+            format!("智能体会话 {thread_id} 暂不可回放或实时接入。")
         );
         assert!(!app.thread_event_channels.contains_key(&thread_id));
         Ok(())
@@ -3711,7 +3711,7 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
     let status = opening
         .lines()
         .filter_map(|row| row.split_once('│').map(|(_, pane)| pane.trim()))
-        .find(|row| row.contains("Opening…"));
+        .find(|row| row.contains("正 在 打 开 …"));
     insta::assert_snapshot!(status.expect("opening row"), @"› ◌ Child-only prompt  Opening…");
     assert_eq!(app.current_displayed_thread_id(), Some(parent));
     // Hold the completed request at the foreground installation boundary. Moving away,
@@ -4015,9 +4015,9 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
         .lines()
         .filter_map(|line| line.split_once('│'))
         .map(|(_, pane)| pane.trim())
-        .find(|line| line.contains("remove it"))
+        .find(|line| line.contains("此 操 作 会"))
         .unwrap_or_else(|| panic!("expected the archive confirmation in {frame}"));
-    insta::assert_snapshot!(prompt, @"This will remove it from Side chats. Archive “New name”?");
+    insta::assert_snapshot!(prompt, @"此 操 作 会 把 它 从 侧 边 对 话 中 移 除 。 确 定 要 归 档 “New name”吗 ？");
     let enter = TuiEvent::Key(KeyCode::Enter.into());
     boxed_future!(app.handle_tui_event(&mut tui, &mut server, enter)).await?;
     assert_eq!(app.current_displayed_thread_id(), Some(child));
@@ -4114,7 +4114,7 @@ async fn reopen_saved_side_chat(during: DuringOpen) -> Result<()> {
     assert!(
         errors
             .iter()
-            .any(|message| message.contains("an attachment outside the TUI sidebar")),
+            .any(|message| message.contains("该会话有不在 TUI 侧栏中的附加会话")),
         "{errors:?}"
     );
     let ids = [parent, incomplete, children[0], children[1]];
@@ -4226,9 +4226,9 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     let pending = side_frame(&mut app, &mut tui, Size::new(120, 12))?;
     let loading = pending
         .lines()
-        .find(|row| row.contains("Starting side chat"))
+        .find(|row| row.contains("正 在 启 动 侧 边 对 话"))
         .unwrap();
-    insta::assert_snapshot!(loading.split_once('│').unwrap().1.trim(), @"◌ Starting side chat…");
+    insta::assert_snapshot!(loading.split_once('│').unwrap().1.trim(), @"◌ 正 在 启 动 侧 边 对 话 …");
     // Finish in the background, then change the parent's permissions before the first child turn.
     app.sidebar_mut()
         .show(sidebar::SidebarContent::Chooser, sidebar::PaneFocus::Main);
@@ -5058,7 +5058,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
     app.reconnect.offline = true;
     app.render_owned_transcript(&mut tui, even)?;
     let offline = panel_text(&tui);
-    assert!(!offline.contains("Pane right") && offline.contains("Zoom pane"));
+    assert!(!offline.contains("右 侧 窗 格") && offline.contains("放 大 窗 格"));
     app.reconnect.offline = false;
     let draft = app.chat_widget.composer_text_with_pending();
     keys!(KeyCode::Char('p').into());
@@ -5078,8 +5078,8 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         .lines()
         .filter_map(|row| row.split_once('│'))
         .map(|(main, _)| main.trim())
-        .find(|main| main.starts_with("Resize"));
-    insta::assert_snapshot!(hint.expect("resize hint in main pane"), @"Resize · ←/h →/l · Shift+←/→ 10 cols · Enter/Esc done");
+        .find(|main| main.starts_with("调 整 大 小"));
+    insta::assert_snapshot!(hint.expect("resize hint in main pane"), @"调 整 大 小  · ←/h →/l · Shift+←/→ 10 列  · Enter/Esc 完 成");
     let divider_bold = |tui: &tui::Tui| {
         let cell = &tui.terminal.previous_buffer()[(divider_at(tui, 4), 4)];
         cell.modifier.contains(ratatui::style::Modifier::BOLD)
@@ -5643,7 +5643,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         .last()
         .and_then(|row| row.split_once('│'))
         .expect("sidebar footer");
-    insta::assert_snapshot!(hint.trim(), @"Resize · ←/h →/l · Shift+←/→ 10 cols · Enter/Esc done");
+    insta::assert_snapshot!(hint.trim(), @"调 整 大 小  · ←/h →/l · Shift+←/→ 10 列  · Enter/Esc 完 成");
     keys!(KeyCode::Esc.into());
     side_frame(&mut app, &mut tui, even)?;
     let divider = divider_at(&tui, 4);
@@ -5658,7 +5658,7 @@ async fn handle_start_side_seeds_navigation_before_thread_started() -> Result<()
         boxed_future!(app.handle_tui_event(&mut tui, &mut app_server, mouse(kind, x, /*row*/ 4)))
             .await?;
     }
-    assert!(side_frame(&mut app, &mut tui, even)?.contains("Open in sidebar"));
+    assert!(side_frame(&mut app, &mut tui, even)?.contains("在 侧 边 栏 中 打 开"));
     assert_eq!(divider_at(&tui, 4), target);
     keys!(enter);
     side_frame(&mut app, &mut tui, even)?;
@@ -6193,7 +6193,7 @@ async fn server_only_profile_selection_keeps_turns_on_the_selected_profile() -> 
         .await;
     insta::assert_snapshot!(
         next_history_message(&mut events),
-        @"■ Changing directories with a named profile is not supported."
+        @"■ 使用命名配置文件时不支持切换目录。"
     );
     app.handle_thread_event_now(ThreadBufferedEvent::Notification(Box::new(
         turn_completed_notification(thread_id, "first", TurnStatus::Interrupted),
@@ -6300,7 +6300,7 @@ async fn remote_resume_rejects_explicit_permission_override() -> Result<()> {
         .expect("permission override error");
     insta::assert_snapshot!(
         lines_to_single_string(&cell.display_lines(/*width*/ 80)),
-        @"■ Permission overrides are not supported when resuming a remote task."
+        @"■ 恢复远程任务时不支持覆盖权限。"
     );
     server.shutdown().await?;
     Ok(())
@@ -6394,7 +6394,7 @@ default_permissions = "locked-down"
         .map(|line| line.to_string())
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("Permissions updated to locked-down"));
+    assert!(rendered.contains("权限已更新为 locked-down"));
     Ok(())
 }
 
@@ -6486,7 +6486,7 @@ async fn update_feature_flags_enabling_guardian_selects_auto_review() -> Result<
         .map(|line| line.to_string())
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("Permissions updated to Approve for me"));
+    assert!(rendered.contains("权限已更新为 Approve for me"));
 
     let config = std::fs::read_to_string(codex_home.path().join("config.toml"))?;
     assert!(config.contains("guardian_approval = true"));
@@ -6579,7 +6579,7 @@ async fn update_feature_flags_disabling_guardian_clears_review_policy_and_restor
         .map(|line| line.to_string())
         .collect::<Vec<_>>()
         .join("\n");
-    assert!(rendered.contains("Permissions updated to Ask for approval"));
+    assert!(rendered.contains("权限已更新为 Ask for approval"));
 
     let config = std::fs::read_to_string(codex_home.path().join("config.toml"))?;
     assert!(!config.contains("guardian_approval = true"));
@@ -6900,7 +6900,7 @@ async fn side_defers_parent_approval_overlay_until_parent_replay() -> Result<()>
     );
     let frame = side_frame(&mut app, &mut tui, Size::new(/*width*/ 80, /*height*/ 18))?;
     assert!(
-        frame.contains("Yes, proceed") && !frame.contains("Open in sidebar"),
+        frame.contains("Yes, proceed") && !frame.contains("在 侧 边 栏 中 打 开"),
         "{frame}"
     );
 
@@ -7219,7 +7219,7 @@ async fn inactive_thread_file_change_approval_recovers_buffered_changes() {
         other => panic!("expected patch preview history cell, saw {other:?}"),
     };
     let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
-    assert!(rendered.contains("• Added README.md (+1 -0)"));
+    assert!(rendered.contains("• 已添加 README.md (+1 -0)"));
     assert!(rendered.contains("1 +hello"));
 }
 
@@ -7310,8 +7310,8 @@ async fn active_thread_file_change_approval_recovers_buffered_changes() {
 
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 100);
     let destination = app.chat_widget.config_ref().cwd.join("visible-target.md");
-    assert!(rendered.contains("Description: Apply proposed file edits"));
-    assert!(rendered.contains(&format!("Destination: {}", destination.display())));
+    assert!(rendered.contains("说明：应用建议的文件修改"));
+    assert!(rendered.contains(&format!("目标文件：{}", destination.display())));
     app_server.shutdown().await.expect("shutdown app server");
 }
 
@@ -7442,8 +7442,8 @@ async fn inactive_thread_url_elicitation_routes_to_app_link() {
         panic!("expected app link request");
     };
 
-    assert_eq!(params.title, "Action required");
-    assert_eq!(params.description, Some("Server: payments".to_string()));
+    assert_eq!(params.title, "需要操作");
+    assert_eq!(params.description, Some("服务器：payments".to_string()));
     assert_eq!(params.url, "https://payments.example/checkout/123");
     assert_eq!(
         params.elicitation_target,
@@ -8037,7 +8037,7 @@ async fn side_start_block_message_allows_replacing_open_side_conversation() {
     let mut app = make_test_app().await;
     assert_eq!(
         app.side_start_block_message(),
-        Some("'/side' is unavailable until the main thread is ready.")
+        Some("在主会话就绪之前，'/side' 不可用。")
     );
 
     app.primary_thread_id = Some(ThreadId::new());
@@ -8054,9 +8054,7 @@ async fn side_start_block_message_allows_replacing_open_side_conversation() {
     app.active_thread_id = Some(side_thread_id);
     assert_eq!(
         app.side_start_block_message(),
-        Some(
-            "A side conversation is already open. Press ctrl + c to return before starting another."
-        )
+        Some("已有一个侧边对话在进行中。请按 ctrl + c 返回，然后再开启新的侧边对话。")
     );
 
     app.side_threads.remove(&side_thread_id);
@@ -8490,7 +8488,7 @@ async fn primary_thread_ignores_child_mcp_startup_notifications() {
     assert_eq!(rendered.matches("sentry is not logged in").count(), 1);
     assert_eq!(
         rendered
-            .matches("MCP startup incomplete (failed: sentry)")
+            .matches("MCP 启动未完成（失败：sentry）")
             .count(),
         1
     );
@@ -8633,7 +8631,7 @@ async fn active_side_thread_renders_live_mcp_startup_notifications() {
     assert_eq!(rendered.matches("sentry is not logged in").count(), 1);
     assert_eq!(
         rendered
-            .matches("MCP startup incomplete (failed: sentry)")
+            .matches("MCP 启动未完成（失败：sentry）")
             .count(),
         1
     );
@@ -9125,7 +9123,7 @@ async fn ctrl_l_preserves_the_transcript_and_draft_after_clearing_the_screen() -
     let compact = transcript_composer::buffer_text(
         crate::custom_terminal::test_support::last_rendered_buffer(&tui.terminal),
     );
-    assert!(compact.contains("OpenAI Codex"));
+    assert!(compact.contains("NaiCode"));
     assert!(compact.contains("New exchange"));
     assert!(!compact.contains("Earlier exchange"));
     let ctrl_t = KeyEvent::new(KeyCode::Char('t'), KeyModifiers::CONTROL);
@@ -9965,7 +9963,7 @@ async fn capped_resize_reflow_renders_recent_suffix_only() {
             .map(rendered_line_text)
             .collect::<Vec<_>>(),
         vec![
-            "Earlier messages are available — press ⌃t to view the full transcript".to_string(),
+            "更早的消息可查看——按 ⌃t 查看完整对话记录".to_string(),
             String::new(),
             "cell 18".to_string(),
             String::new(),
@@ -10665,7 +10663,7 @@ async fn local_feedback_saves_a_zip_with_only_consented_logs_and_never_uploads()
         /*include_logs*/ true,
         FeedbackDestination::LocalZip,
     );
-    assert!(next_history_message(&mut events).contains("requires a local app server"));
+    assert!(next_history_message(&mut events).contains("需要本地 app server"));
 
     let home = tempdir()?;
     let save = |directory: &std::path::Path, include_logs| {
@@ -10728,7 +10726,7 @@ async fn local_feedback_saves_a_zip_with_only_consented_logs_and_never_uploads()
         .unwrap_err();
     let message = format!("{error:#}");
     assert!(
-        message.starts_with("Failed to save feedback ZIP: Could not create the feedback directory")
+        message.starts_with("保存反馈 ZIP 失败: 无法在 ") && message.contains("创建反馈目录")
     );
     assert!(message.contains("fs/createDirectory"));
     let recorded = std::mem::take(&mut *requests.lock().unwrap());
@@ -11236,7 +11234,7 @@ async fn remote_exec_resume_current_cwd_is_rejected() -> Result<()> {
     let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
     assert_eq!(
         rendered,
-        "■ `tui.resume_cwd = \"current\"` requires `--cd` when using a remote workspace"
+        "■ 使用远程工作区时，`tui.resume_cwd = \"current\"` 需要同时指定 `--cd`"
     );
     app_server.shutdown().await?;
     Ok(())
@@ -12076,7 +12074,7 @@ async fn prompt_edit_reverts_earlier_and_first_visible_prompts_in_place_scenario
         &app.thread_event_channels[&child_id].store
     ));
     assert_eq!(app.chat_widget.current_model(), "gpt-5.4");
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 120).contains("Goal paused"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 120).contains("目标已暂停"));
     assert!(matches!(control, AppRunControl::Continue));
     let reverted_thread_id = app
         .chat_widget
@@ -12111,14 +12109,14 @@ async fn prompt_edit_reverts_earlier_and_first_visible_prompts_in_place_scenario
     let notice_index = history
         .iter()
         .position(|line| {
-            line == "• Conversation reverted to this point. File changes are unchanged."
+            line == "• 对话已回退到此处。文件改动保持不变。"
         })
         .expect("prompt edit should emit the revert notice");
     assert!(retained_index < notice_index);
     assert!(
         !history
             .iter()
-            .any(|line| line.contains("Thread forked from"))
+            .any(|line| line.contains("线程分叉自"))
     );
     // Editing the first visible prompt also discards search state from the removed window.
     app.transcript_view.begin_search();

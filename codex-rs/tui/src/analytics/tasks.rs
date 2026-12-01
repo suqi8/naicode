@@ -25,7 +25,7 @@ impl Chat {
         }) {
             &self.title
         } else {
-            "Chat usage unavailable"
+            "会话用量不可用"
         }
     }
 }
@@ -51,7 +51,7 @@ pub(super) async fn read(
         super::chats::roots(&handle),
     )
     .await
-    .map_err(|_| "Chat listing timed out. Press R to retry.".to_string());
+    .map_err(|_| "会话列表加载超时，按 R 重试。".to_string());
     live.ensure_identity().await?;
     let mut roots = roots??;
     roots.sort_by(|a, b| {
@@ -83,7 +83,7 @@ pub(super) async fn read(
     for query in queries {
         let ids = std::iter::once(&query.thread_id).chain(&query.descendant_thread_ids);
         if ids.clone().any(|id| !seen.insert(id.clone())) {
-            return Err("Task descendant groups overlap.".into());
+            return Err("任务的子会话分组重叠。".into());
         }
         let size = 1 + query.descendant_thread_ids.len();
         if count + size > 1_000 || batch.len() == 100 {
@@ -125,7 +125,7 @@ pub(super) async fn read(
                         .as_deref()
                         .map(chrono::DateTime::parse_from_rfc3339)
                         .transpose()
-                        .map_err(|_| "Invalid task usage timestamp.")?
+                        .map_err(|_| "任务用量时间戳无效。")?
                         .map(|time| time.with_timezone(&chrono::Utc)),
                 );
                 usage.extend(
@@ -166,7 +166,7 @@ pub(super) async fn read(
                     .filter(|name| !name.trim().is_empty())
                     .unwrap_or_else(|| {
                         if thread.preview.trim().is_empty() {
-                            "Untitled chat".into()
+                            "未命名会话".into()
                         } else {
                             thread.preview
                         }

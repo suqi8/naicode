@@ -486,7 +486,7 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
             screen.replace(&child.to_string(), "[agent id]")
         )
     );
-    assert!(!screen.contains("direct input is disabled"), "{screen}");
+    assert!(!screen.contains("直 接 输 入 已 禁 用"), "{screen}");
 
     app.keymap.pager.jump_top = vec![crate::key_hint::plain(KeyCode::F(6))];
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::F(6).into())))
@@ -505,10 +505,10 @@ async fn opens_agent_transcript_beside_parent_and_returns_to_chooser() -> color_
         .find_map(|line| {
             line.split_once('│')
                 .map(|(_, sidebar)| sidebar.trim())
-                .filter(|row| row.starts_with("Resize"))
+                .filter(|row| row.starts_with("调 整 大 小"))
         })
         .expect("agent resize footer");
-    insta::assert_snapshot!(footer, @"Resize · ←/h →/l · Shift+←/→ 10 cols · Enter/Esc done");
+    insta::assert_snapshot!(footer, @"调 整 大 小  · ←/h →/l · Shift+←/→ 10 列  · Enter/Esc 完 成");
     Box::pin(app.handle_tui_event(&mut tui, &mut server, TuiEvent::Key(KeyCode::Enter.into())))
         .await?;
 

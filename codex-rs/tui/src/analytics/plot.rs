@@ -137,8 +137,19 @@ pub(super) fn chart(
         .content
         .chunks(width)
         .map(|row| {
+            // A wide glyph (CJK date labels) covers the next cell, which the buffer resets to a
+            // blank; drop that blank so each line stays exactly `width` columns.
+            let mut covered = 0;
             Line::from(
                 row.iter()
+                    .filter(|cell| {
+                        if covered > 0 {
+                            covered -= 1;
+                            return false;
+                        }
+                        covered = cell.symbol().width().saturating_sub(1);
+                        true
+                    })
                     .map(|cell| Span::styled(cell.symbol().to_owned(), cell.style()))
                     .collect::<Vec<_>>(),
             )

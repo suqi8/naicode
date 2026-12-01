@@ -124,9 +124,9 @@ async fn uncertain_windows_sandbox_setup_keeps_intent_and_input_locked() {
         };
         let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 160));
         if transport_error {
-            insta::assert_snapshot!(rendered, @"■ Windows sandbox setup response was lost. Waiting for completion or reconnection.");
+            insta::assert_snapshot!(rendered, @"■ Windows 沙箱设置的响应丢失。正在等待完成或重新连接。");
         } else {
-            insta::assert_snapshot!(rendered, @"■ Windows sandbox setup request timed out. Waiting for completion; restart Codex if it does not finish.");
+            insta::assert_snapshot!(rendered, @"■ Windows 沙箱设置请求超时。正在等待完成；如果一直未完成，请重启 NaiCode。");
         }
     }
 }
@@ -1517,7 +1517,7 @@ async fn remote_overview_startup_hides_disabled_older_server_notice() -> Result<
     app.local_settings.tui.show_server_version_notice = true;
     app.refresh_server_version_overview_notice("2.1.0");
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 80);
-    assert!(rendered.contains("Service v2.0.0 < Codex CLI v2.1.0"));
+    assert!(rendered.contains("服 务  v2.0.0 < NaiCode CLI v2.1.0"));
     app.pending_server_version_notice =
         Some(crate::status::remote_connection::ServerVersionNotice {
             message: "Older service".to_string(),
@@ -1748,7 +1748,7 @@ async fn check_subagent_approval_routing(routing: ApprovalRouting) -> Result<()>
         let popup = render_bottom_popup(&app.chat_widget, /*width*/ 80);
         let approval = popup
             .lines()
-            .find(|line| line.contains("Would you like to run"));
+            .find(|line| line.contains("是 否 运 行"));
         insta::assert_snapshot!(approval.unwrap_or_default(), @"");
     }
     Ok(())
@@ -1885,7 +1885,7 @@ async fn ignore_same_thread_resume_reports_noop_for_current_thread() {
     };
     let rendered = lines_to_single_string(&cell.display_lines(/*width*/ 80));
     assert!(rendered.contains(&format!(
-        "Already viewing {}.",
+        "已在查看 {}。",
         test_path_display("/tmp/project")
     )));
 }
@@ -2028,7 +2028,7 @@ async fn windows_sandbox_config_refresh_uses_connected_server() -> Result<()> {
         AppEvent::InsertHistoryCell(cell) => cell,
         other => panic!("expected configuration error message, got {other:?}"),
     };
-    insta::assert_snapshot!(lines_to_single_string(&cell.display_lines(/*width*/ 160)), @"■ Could not read Windows sandbox configuration and requirements from the app server.");
+    insta::assert_snapshot!(lines_to_single_string(&cell.display_lines(/*width*/ 160)), @"■ 无法从应用服务器读取 Windows 沙箱配置和要求。");
     assert!(app.chat_widget.windows_sandbox_elevated_setup_complete);
     assert_eq!(
         app.chat_widget.composer_text_with_pending(),

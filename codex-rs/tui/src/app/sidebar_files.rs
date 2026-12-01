@@ -351,13 +351,13 @@ impl App {
             }
             let file_preview_unavailable =
                 if session.windows_sandbox_host != WindowsSandboxHost::Local {
-                    Some("Requires workspace on server host")
+                    Some("需要服务器主机上的工作区")
                 } else if server.app_server_platform_family() == Some("windows")
                     || (cfg!(windows) && !server.uses_remote_workspace())
                     || cwd.as_ref().and_then(PathUri::infer_path_convention)
                         != Some(codex_utils_path_uri::PathConvention::Posix)
                 {
-                    Some("Preview unavailable on Windows")
+                    Some("Windows 上无法预览")
                 } else {
                     None
                 };

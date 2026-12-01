@@ -130,7 +130,7 @@ pub(super) fn startup_model(
                 bootstrap.default_model.clone()
             }
         })
-        .wrap_err("The initial app-server connection did not provide a startup model.")
+        .wrap_err("初始应用服务器连接未提供启动模型。")
 }
 
 impl App {
@@ -715,7 +715,7 @@ impl App {
                         app_server,
                         &mut other_backends,
                         color_eyre::eyre::eyre!(
-                            "Permission overrides are not supported when resuming a remote task."
+                            "恢复远程任务时不支持覆盖权限。"
                         ),
                     )
                     .await;
@@ -867,7 +867,7 @@ impl App {
                         app_server,
                         &mut other_backends,
                         color_eyre::eyre::eyre!(
-                            "Permission overrides are not supported when forking a remote task."
+                            "分叉远程任务时不支持覆盖权限。"
                         ),
                     )
                     .await;
@@ -1022,9 +1022,9 @@ impl App {
         )
         .map_err(|err| {
             color_eyre::eyre::eyre!(
-                "Invalid `tui.keymap` configuration: {err}\n\
-Fix the config and retry.\n\
-See the Codex keymap documentation for supported actions and examples."
+                "`tui.keymap` 配置无效：{err}\n\
+请修正配置后重试。\n\
+支持的操作和示例请参阅快捷键文档。"
             )
         });
         let runtime_keymap = startup_try!(runtime_keymap);
@@ -1440,7 +1440,7 @@ See the Codex keymap documentation for supported actions and examples."
                                 crate::terminal_title::TitleEncoding::Unicode,
                             )
                         })
-                        .unwrap_or_else(|| "Default".into())
+                        .unwrap_or_else(|| "默认".into())
                 });
                 app.chat_widget
                     .set_new_backend_control(current_label, environment_name);
@@ -1541,7 +1541,7 @@ See the Codex keymap documentation for supported actions and examples."
                         {
                             tokio::time::sleep_until(deadline).await;
                             color_eyre::eyre::bail!(
-                                "Automatic reconnect timed out waiting for the server to finish shutting down."
+                                "等待服务器完成关闭时自动重连超时。"
                             );
                         }
                         attempt.await
@@ -1603,7 +1603,7 @@ See the Codex keymap documentation for supported actions and examples."
                     }, if app.daemon_restart.is_some() => {
                         app.daemon_restart = None;
                         if let Err(err) = result.unwrap_or_else(|err| Err(err.into())) {
-                            app.chat_widget.add_error_message(format!("Could not restart the background server: {err:#}"));
+                            app.chat_widget.add_error_message(format!("无法重启后台服务器：{err:#}"));
                         }
                         AppRunControl::Continue
                     }
@@ -1839,7 +1839,7 @@ See the Codex keymap documentation for supported actions and examples."
                                 app.chat_widget.reconnect_failed();
                                 app.chat_widget.add_error_message(error.to_string());
                                 if let Ok(mut state) = app.agents_overview.view_state.lock() {
-                                    state.connection_notice = Some("Reconnect failed — agent list is stale; relaunch to retry");
+                                    state.connection_notice = Some("重新连接失败，智能体列表可能已过期；请重新启动以重试");
                                 }
                             }
                         }

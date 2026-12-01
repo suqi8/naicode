@@ -1,6 +1,7 @@
 use super::*;
 use crate::auth::storage::FileAuthStorage;
 use crate::auth::storage::get_auth_file;
+use crate::relay::api::RELAY_REFRESH_TOKEN_URL_OVERRIDE_ENV_VAR;
 use crate::token_data::IdTokenInfo;
 use codex_protocol::account::PlanType as AccountPlanType;
 use codex_protocol::auth::AuthMode;
@@ -537,6 +538,7 @@ async fn stored_agent_identity_jwt_keeps_auth_json_unchanged() -> anyhow::Result
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         },
         AuthCredentialsStoreMode::File,
         AuthKeyringBackendKind::Direct,
@@ -619,6 +621,7 @@ async fn login_with_access_token_writes_only_personal_access_token() {
             personal_access_token: Some("at-login-test".to_string()),
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         }
     );
     assert_eq!(auth.resolved_mode(), AuthMode::PersonalAccessToken);
@@ -1265,6 +1268,7 @@ async fn pro_account_with_no_api_key_uses_chatgpt_auth() {
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         },
         auth_dot_json
     );
@@ -1346,6 +1350,7 @@ fn logout_removes_auth_file() -> Result<(), std::io::Error> {
         personal_access_token: None,
         bedrock_api_key: None,
         bedrock_access_keys: None,
+        relay_oauth: None,
     };
     super::save_auth(
         dir.path(),
@@ -1504,6 +1509,484 @@ async fn provider_credentials_follow_the_primary_network_policy() {
     primary.set_cached_auth(Some(CodexAuth::from_api_key("another-login-key")));
     assert!(permit.check().is_err());
     assert!(transport.network_policy().acquire(&allowed).is_err());
+}
+
+#[tokio::test]
+#[serial(codex_auth_env)]
+async fn relay_request_401_reloads_changed_snapshot_without_refresh() -> anyhow::Result<()> {
+    let codex_home = tempdir()?;
+    let server = MockServer::start().await;
+    let initial = relay_auth("old-access", "old-refresh", "relay-session", 1_900_000_000);
+    save_auth(
+        codex_home.path(),
+        &initial,
+        AuthCredentialsStoreMode::File,
+        AuthKeyringBackendKind::Direct,
+    )?;
+    let manager = AuthManager::shared(
+        codex_home.path().to_path_buf(),
+        /*enable_codex_api_key_env*/ false,
+        AuthCredentialsStoreMode::File,
+        /*forced_chatgpt_workspace_id*/ None,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        crate::test_support::transport_default_auth_route_config(),
+    )
+    .await;
+
+    let changed = relay_auth(
+        "disk-access",
+        "disk-refresh",
+        "relay-session",
+        1_900_000_100,
+    );
+    let home = codex_home.path().to_path_buf();
+    Mock::given(method("GET"))
+        .and(path("/resource"))
+        .and(header("authorization", "Bearer old-access"))
+        .respond_with(move |_request: &wiremock::Request| {
+            save_auth(
+                &home,
+                &changed,
+                AuthCredentialsStoreMode::File,
+                AuthKeyringBackendKind::Direct,
+            )
+            .expect("rotate stored relay auth");
+            ResponseTemplate::new(401)
+        })
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/resource"))
+        .and(header("authorization", "Bearer disk-access"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let url = format!("{}/resource", server.uri());
+    let client = crate::default_client::create_client();
+    let response = manager
+        .execute_relay_request(|token| client.get(&url).bearer_auth(token))
+        .await?;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(manager.auth_cached().unwrap().get_token()?, "disk-access");
+    server.verify().await;
+    Ok(())
+}
+
+#[tokio::test]
+#[serial(codex_auth_env)]
+async fn relay_request_401_refreshes_unchanged_snapshot_once() -> anyhow::Result<()> {
+    let codex_home = tempdir()?;
+    let server = MockServer::start().await;
+    let initial = relay_auth("old-access", "old-refresh", "relay-session", 1_900_000_000);
+    save_auth(
+        codex_home.path(),
+        &initial,
+        AuthCredentialsStoreMode::File,
+        AuthKeyringBackendKind::Direct,
+    )?;
+    let _refresh_guard = EnvVarGuard::set(
+        RELAY_REFRESH_TOKEN_URL_OVERRIDE_ENV_VAR,
+        &format!("{}/oauth/token", server.uri()),
+    );
+    Mock::given(method("POST"))
+        .and(path("/oauth/token"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "new-access",
+            "refresh_token": "new-refresh",
+            "expires_in": 900,
+            "session_id": "relay-session"
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/resource"))
+        .and(header("authorization", "Bearer old-access"))
+        .respond_with(ResponseTemplate::new(401))
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/resource"))
+        .and(header("authorization", "Bearer new-access"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let manager = AuthManager::shared(
+        codex_home.path().to_path_buf(),
+        /*enable_codex_api_key_env*/ false,
+        AuthCredentialsStoreMode::File,
+        /*forced_chatgpt_workspace_id*/ None,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        crate::test_support::transport_default_auth_route_config(),
+    )
+    .await;
+    let url = format!("{}/resource", server.uri());
+    let client = crate::default_client::create_client();
+    let response = manager
+        .execute_relay_request(|token| client.get(&url).bearer_auth(token))
+        .await?;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(manager.auth_cached().unwrap().get_token()?, "new-access");
+    server.verify().await;
+    Ok(())
+}
+
+#[tokio::test]
+async fn relay_auth_snapshot_equality_tracks_all_rotation_fields() -> anyhow::Result<()> {
+    let home = tempdir()?;
+    let base_json = relay_auth("access", "refresh", "session", 100);
+    let base = CodexAuth::from_auth_dot_json(
+        home.path(),
+        base_json.clone(),
+        AuthCredentialsStoreMode::File,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        /*agent_identity_authapi_base_url*/ None,
+        &crate::test_support::transport_default_auth_route_config(),
+        /*cached_auth*/ None,
+    )
+    .await?;
+    for changed in [
+        relay_auth("other", "refresh", "session", 100),
+        relay_auth("access", "other", "session", 100),
+        relay_auth("access", "refresh", "other", 100),
+        relay_auth("access", "refresh", "session", 101),
+    ] {
+        let changed = CodexAuth::from_auth_dot_json(
+            home.path(),
+            changed,
+            AuthCredentialsStoreMode::File,
+            /*chatgpt_base_url*/ None,
+            AuthKeyringBackendKind::Direct,
+            /*agent_identity_authapi_base_url*/ None,
+            &crate::test_support::transport_default_auth_route_config(),
+            /*cached_auth*/ None,
+        )
+        .await?;
+        assert!(!AuthManager::auths_equal_for_refresh(
+            Some(&base),
+            Some(&changed)
+        ));
+    }
+
+    let mut metadata_only = base_json;
+    let tokens = metadata_only.relay_oauth.as_mut().unwrap();
+    tokens.account_id = Some("other-account".to_string());
+    tokens.account_name = Some("renamed".to_string());
+    tokens.device_name = Some("other-device".to_string());
+    let metadata_only = CodexAuth::from_auth_dot_json(
+        home.path(),
+        metadata_only,
+        AuthCredentialsStoreMode::File,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        /*agent_identity_authapi_base_url*/ None,
+        &crate::test_support::transport_default_auth_route_config(),
+        /*cached_auth*/ None,
+    )
+    .await?;
+    assert!(AuthManager::auths_equal_for_refresh(
+        Some(&base),
+        Some(&metadata_only)
+    ));
+    Ok(())
+}
+
+#[tokio::test]
+async fn relay_rotation_within_session_keeps_owner_source_and_login() -> anyhow::Result<()> {
+    let home = tempdir()?;
+    let route = crate::test_support::transport_default_auth_route_config();
+    let mut relay_snapshots = Vec::new();
+    for auth_dot_json in [
+        relay_auth("access", "refresh", "session", 100),
+        relay_auth("rotated-access", "rotated-refresh", "session", 1_000),
+        relay_auth("new-access", "new-refresh", "new-session", 2_000),
+    ] {
+        relay_snapshots.push(
+            CodexAuth::from_auth_dot_json(
+                home.path(),
+                auth_dot_json,
+                AuthCredentialsStoreMode::File,
+                /*chatgpt_base_url*/ None,
+                AuthKeyringBackendKind::Direct,
+                /*agent_identity_authapi_base_url*/ None,
+                &route,
+                /*cached_auth*/ None,
+            )
+            .await?,
+        );
+    }
+    let [initial, rotated, new_session] = <[CodexAuth; 3]>::try_from(relay_snapshots)
+        .map_err(|_| anyhow::anyhow!("expected three relay snapshots"))?;
+    let manager = AuthManager::from_auth_for_testing(initial);
+    let before = *manager.auth_change_state_receiver().borrow();
+
+    manager.set_cached_auth(Some(rotated));
+    let after_rotation = *manager.auth_change_state_receiver().borrow();
+    assert_eq!(
+        after_rotation,
+        AuthChangeState {
+            generation: before.generation + 1,
+            ..before
+        }
+    );
+
+    manager.set_cached_auth(Some(new_session));
+    assert_eq!(
+        *manager.auth_change_state_receiver().borrow(),
+        AuthChangeState {
+            generation: after_rotation.generation + 1,
+            owner_generation: after_rotation.owner_generation + 1,
+            source_generation: after_rotation.source_generation + 1,
+            login_generation: after_rotation.login_generation + 1,
+        }
+    );
+    Ok(())
+}
+
+#[tokio::test]
+#[serial(codex_auth_env)]
+async fn relay_request_refreshes_proactively_before_sending() -> anyhow::Result<()> {
+    let codex_home = tempdir()?;
+    let server = MockServer::start().await;
+    save_auth(
+        codex_home.path(),
+        &relay_auth("expired-access", "old-refresh", "relay-session", 1),
+        AuthCredentialsStoreMode::File,
+        AuthKeyringBackendKind::Direct,
+    )?;
+    let _refresh_guard = EnvVarGuard::set(
+        RELAY_REFRESH_TOKEN_URL_OVERRIDE_ENV_VAR,
+        &format!("{}/oauth/token", server.uri()),
+    );
+    Mock::given(method("POST"))
+        .and(path("/oauth/token"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "fresh-access",
+            "refresh_token": "fresh-refresh",
+            "expires_in": 900,
+            "session_id": "relay-session"
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/resource"))
+        .and(header("authorization", "Bearer fresh-access"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let manager = AuthManager::shared(
+        codex_home.path().to_path_buf(),
+        /*enable_codex_api_key_env*/ false,
+        AuthCredentialsStoreMode::File,
+        /*forced_chatgpt_workspace_id*/ None,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        crate::test_support::transport_default_auth_route_config(),
+    )
+    .await;
+
+    let url = format!("{}/resource", server.uri());
+    let client = crate::default_client::create_client();
+    let response = manager
+        .execute_relay_request(|token| client.get(&url).bearer_auth(token))
+        .await?;
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(manager.auth_cached().unwrap().get_token()?, "fresh-access");
+    server.verify().await;
+    Ok(())
+}
+
+#[tokio::test]
+#[serial(codex_auth_env)]
+async fn relay_refresh_honours_the_client_id_override() -> anyhow::Result<()> {
+    // The relay binds a refresh token to the client that obtained it and rejects
+    // cross-client refresh with `invalid_grant`. An embedder that logs in under
+    // its own client id therefore has to refresh under that id too; refreshing as
+    // the default would kill every one of its sessions at the first expiry.
+    let codex_home = tempdir()?;
+    let server = MockServer::start().await;
+    save_auth(
+        codex_home.path(),
+        &relay_auth("expired-access", "old-refresh", "relay-session", 1),
+        AuthCredentialsStoreMode::File,
+        AuthKeyringBackendKind::Direct,
+    )?;
+    let _refresh_guard = EnvVarGuard::set(
+        RELAY_REFRESH_TOKEN_URL_OVERRIDE_ENV_VAR,
+        &format!("{}/oauth/token", server.uri()),
+    );
+    let _client_id_guard = EnvVarGuard::set(CLIENT_ID_OVERRIDE_ENV_VAR, "embedder-gui");
+
+    Mock::given(method("POST"))
+        .and(path("/oauth/token"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "access_token": "fresh-access",
+            "refresh_token": "fresh-refresh",
+            "expires_in": 900,
+            "session_id": "relay-session"
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/resource"))
+        .and(header("authorization", "Bearer fresh-access"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let manager = AuthManager::shared(
+        codex_home.path().to_path_buf(),
+        /*enable_codex_api_key_env*/ false,
+        AuthCredentialsStoreMode::File,
+        /*forced_chatgpt_workspace_id*/ None,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        crate::test_support::transport_default_auth_route_config(),
+    )
+    .await;
+
+    // Drive the refresh the same way a real request does: the expired access token
+    // forces a proactive refresh before the resource call goes out.
+    let url = format!("{}/resource", server.uri());
+    let client = crate::default_client::create_client();
+    let outcome = manager
+        .execute_relay_request(|token| client.get(&url).bearer_auth(token))
+        .await;
+    let response = match outcome {
+        Ok(response) => response,
+        Err(err) => panic!("relay request failed: {err:?}"),
+    };
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(manager.auth_cached().unwrap().get_token()?, "fresh-access");
+
+    // Assert on the recorded body rather than a request matcher, so a mismatch
+    // reports the client id that was actually sent instead of a bare 502.
+    let token_requests = server
+        .received_requests()
+        .await
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|req| req.url.path() == "/oauth/token")
+        .collect::<Vec<_>>();
+    assert_eq!(token_requests.len(), 1, "expected exactly one refresh call");
+    let body = String::from_utf8_lossy(&token_requests[0].body).to_string();
+    assert!(
+        body.contains("client_id=embedder-gui"),
+        "refresh must use the overridden client id, got body: {body}"
+    );
+    server.verify().await;
+    Ok(())
+}
+
+#[tokio::test]
+#[serial(codex_auth_env)]
+async fn relay_refresh_singleflight_is_shared_across_managers() -> anyhow::Result<()> {
+    let codex_home = tempdir()?;
+    let server = MockServer::start().await;
+    save_auth(
+        codex_home.path(),
+        &relay_auth("expired-access", "old-refresh", "relay-session", 1),
+        AuthCredentialsStoreMode::File,
+        AuthKeyringBackendKind::Direct,
+    )?;
+    let _refresh_guard = EnvVarGuard::set(
+        RELAY_REFRESH_TOKEN_URL_OVERRIDE_ENV_VAR,
+        &format!("{}/oauth/token", server.uri()),
+    );
+    Mock::given(method("POST"))
+        .and(path("/oauth/token"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_delay(std::time::Duration::from_millis(50))
+                .set_body_json(json!({
+                    "access_token": "fresh-access",
+                    "refresh_token": "fresh-refresh",
+                    "expires_in": 900,
+                    "session_id": "relay-session"
+                })),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/resource"))
+        .and(header("authorization", "Bearer fresh-access"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(2)
+        .mount(&server)
+        .await;
+
+    let manager_a = AuthManager::shared(
+        codex_home.path().to_path_buf(),
+        /*enable_codex_api_key_env*/ false,
+        AuthCredentialsStoreMode::File,
+        /*forced_chatgpt_workspace_id*/ None,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        crate::test_support::transport_default_auth_route_config(),
+    )
+    .await;
+    let manager_b = AuthManager::shared(
+        codex_home.path().to_path_buf(),
+        /*enable_codex_api_key_env*/ false,
+        AuthCredentialsStoreMode::File,
+        /*forced_chatgpt_workspace_id*/ None,
+        /*chatgpt_base_url*/ None,
+        AuthKeyringBackendKind::Direct,
+        crate::test_support::transport_default_auth_route_config(),
+    )
+    .await;
+    let url = format!("{}/resource", server.uri());
+    let client = crate::default_client::create_client();
+    let (a, b) = tokio::join!(
+        manager_a.execute_relay_request(|token| client.get(&url).bearer_auth(token)),
+        manager_b.execute_relay_request(|token| client.get(&url).bearer_auth(token)),
+    );
+    assert_eq!(a?.status(), StatusCode::OK);
+    assert_eq!(b?.status(), StatusCode::OK);
+    server.verify().await;
+    Ok(())
+}
+
+pub(super) fn relay_auth(
+    access: &str,
+    refresh: &str,
+    session: &str,
+    expires_at: i64,
+) -> AuthDotJson {
+    AuthDotJson {
+        auth_mode: Some(AuthMode::RelayOAuthTokens),
+        openai_api_key: None,
+        tokens: None,
+        last_refresh: None,
+        agent_identity: None,
+        personal_access_token: None,
+        bedrock_api_key: None,
+        bedrock_access_keys: None,
+        relay_oauth: Some(RelayOAuthTokens {
+            access_token: access.to_string(),
+            refresh_token: refresh.to_string(),
+            expires_at,
+            session_id: session.to_string(),
+            account_id: Some("account".to_string()),
+            account_name: None,
+            device_name: None,
+        }),
+    }
 }
 
 #[tokio::test]
@@ -2290,14 +2773,14 @@ async fn build_config(
 /// Use sparingly.
 /// TODO (gpeal): replace this with an injectable env var provider.
 #[cfg(test)]
-struct EnvVarGuard {
+pub(super) struct EnvVarGuard {
     key: &'static str,
     original: Option<std::ffi::OsString>,
 }
 
 #[cfg(test)]
 impl EnvVarGuard {
-    fn set(key: &'static str, value: &str) -> Self {
+    pub(super) fn set(key: &'static str, value: &str) -> Self {
         let original = env::var_os(key);
         unsafe {
             env::set_var(key, value);
@@ -2831,6 +3314,7 @@ async fn workspace_policy_rejects_agent_identity_before_hydration() {
                 personal_access_token: None,
                 bedrock_api_key: None,
                 bedrock_access_keys: None,
+                relay_oauth: None,
             },
             AuthCredentialsStoreMode::File,
             AuthKeyringBackendKind::Direct,
@@ -3073,6 +3557,7 @@ async fn enforce_login_restrictions_logs_out_for_agent_identity_workspace_mismat
             personal_access_token: None,
             bedrock_api_key: None,
             bedrock_access_keys: None,
+            relay_oauth: None,
         },
         AuthCredentialsStoreMode::File,
         AuthKeyringBackendKind::default(),

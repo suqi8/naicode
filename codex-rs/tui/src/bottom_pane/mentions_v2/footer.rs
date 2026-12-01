@@ -13,10 +13,10 @@ use crate::line_truncation::truncate_line_with_ellipsis_if_overflow;
 pub(super) fn render_footer(area: Rect, buf: &mut Buffer) {
     let mut spans = Vec::new();
     for (keys, label) in [
-        (vec![KeyCode::Enter, KeyCode::Tab], " insert · "),
-        (vec![KeyCode::Esc], " close · "),
-        (vec![KeyCode::Up, KeyCode::Down], " select · "),
-        (vec![KeyCode::Left, KeyCode::Right], " filter"),
+        (vec![KeyCode::Enter, KeyCode::Tab], " 插入 · "),
+        (vec![KeyCode::Esc], " 关闭 · "),
+        (vec![KeyCode::Up, KeyCode::Down], " 选择 · "),
+        (vec![KeyCode::Left, KeyCode::Right], " 筛选"),
     ] {
         let keys = keys
             .into_iter()

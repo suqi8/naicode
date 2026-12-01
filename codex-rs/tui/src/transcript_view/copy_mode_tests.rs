@@ -384,8 +384,16 @@ fn copy_completion_keeps_payload_count_and_follow_intent() {
             &mut buffer,
             std::time::Instant::now(),
         );
+        // Skip the continuation cells after wide (CJK) glyphs so the row reads as rendered text.
+        let mut rendered = String::new();
+        let mut column = 0;
+        while column < area.width {
+            let symbol = buffer[(column, 0)].symbol();
+            rendered.push_str(symbol);
+            column += u16::try_from(crate::width::display_width(symbol).max(1)).unwrap_or(1);
+        }
         insta::allow_duplicates! {
-            insta::assert_snapshot!(text(&buffer).trim(), @"Copied 8 chars to host clipboard");
+            insta::assert_snapshot!(rendered.trim(), @"已复制 8 个字符到主机剪贴板");
         }
         assert_eq!(view.copy_feedback.as_ref().unwrap().characters, 8);
     }

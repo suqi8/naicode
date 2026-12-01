@@ -19,7 +19,7 @@ async fn cloud_environment_picker_shows_default_and_saved_choice() {
         .show_selection_view(cloud_environment_picker(Ok(vec![saved.clone()]), source));
 
     let rendered = render_bottom_popup(&app.chat_widget, /*width*/ 110);
-    let rows = ["Cloud environment", "Default", "Team Rust"].map(|label| {
+    let rows = ["Cloud 环境", "默认", "Team Rust"].map(|label| {
         let line = rendered.lines().find(|line| line.contains(label)).unwrap();
         line[line.find(label).unwrap()..]
             .split_whitespace()
@@ -27,9 +27,9 @@ async fn cloud_environment_picker_shows_default_and_saved_choice() {
             .join(" ")
     });
     insta::assert_snapshot!(rows.join("\n"), @"
-    Cloud environment
-    Default Use the default environment with the current GitHub project, if available
-    Team Rust Workspace environment
+    Cloud 环境
+    默认 使用默认环境（如有可用，将关联当前 GitHub 项目）
+    Team Rust 工作区环境
     ");
 
     for key in "rust".chars().map(KeyCode::Char) {

@@ -455,9 +455,9 @@ async fn analytics_uses_api_response_for_usage_and_turns_availability() {
                     .await
                     .unwrap_err(),
                 if status == 403 {
-                    "Access denied for this report."
+                    "无权访问此报告。"
                 } else {
-                    "This report endpoint is unavailable. Press R to retry."
+                    "此报告接口不可用，按 R 重试。"
                 }
             );
             server.verify().await;
@@ -600,7 +600,7 @@ async fn invalid_ranges_fail_without_requesting_reports() {
             live.history(Report::Usage, days, Grouping::Surface)
                 .await
                 .unwrap_err(),
-            "Invalid analytics date range."
+            "统计日期范围无效。"
         );
     }
     assert!(report_requests(&server).await.is_empty());

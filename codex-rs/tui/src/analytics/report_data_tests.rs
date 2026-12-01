@@ -74,7 +74,7 @@ fn typed_message_records_keep_independent_daily_remainders() {
                     },
                     AccountAnalyticsValue {
                         key: "other".into(),
-                        label: "Other".into(),
+                        label: "其他".into(),
                         value: 4.0
                     },
                 ]

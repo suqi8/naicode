@@ -26,6 +26,7 @@ use crate::utils::is_missing_or_empty_text_file;
 use codex_config::types::PluginConfig;
 use codex_core::config::ConfigBuilder;
 use codex_core::plugins_manager_for_config;
+use codex_protocol::PROJECT_CONFIG_DIR_NAME;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::fs;
@@ -87,7 +88,7 @@ impl ExternalAgentConfigService {
         let settings = self.effective_source_settings(scope)?;
         let target_config = repo_root.map_or_else(
             || self.codex_home.join("config.toml"),
-            |repo_root| repo_root.join(".codex").join("config.toml"),
+            |repo_root| repo_root.join(PROJECT_CONFIG_DIR_NAME).join("config.toml"),
         );
         if let Some(settings) = settings.as_ref() {
             let migrated = self.source.build_config(settings)?;
@@ -168,7 +169,7 @@ impl ExternalAgentConfigService {
         let source_external_agent_dir = self.source_config_dir(scope);
         let target_hooks = repo_root.map_or_else(
             || self.codex_home.join("hooks.json"),
-            |repo_root| repo_root.join(".codex").join("hooks.json"),
+            |repo_root| repo_root.join(PROJECT_CONFIG_DIR_NAME).join("hooks.json"),
         );
         let hook_event_names = self
             .source
@@ -276,7 +277,7 @@ impl ExternalAgentConfigService {
         let source_subagents = source_external_agent_dir.join("agents");
         let target_subagents = repo_root.map_or_else(
             || self.codex_home.join("agents"),
-            |repo_root| repo_root.join(".codex").join("agents"),
+            |repo_root| repo_root.join(PROJECT_CONFIG_DIR_NAME).join("agents"),
         );
         let subagents_count = count_missing_subagents(&source_subagents, &target_subagents)?;
         if subagents_count > 0 {

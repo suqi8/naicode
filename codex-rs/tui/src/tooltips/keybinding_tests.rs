@@ -32,7 +32,7 @@ fn configured_shortcut_tips_render_at_narrow_width() {
         for template in TOOLTIPS.iter().filter(|tip| tip.contains("{key:")) {
             let tip = render_tooltip(template, Some(&keymap)).expect("valid shortcut tip");
             crate::markdown::append_markdown(
-                &format!("**Tip:** {tip}"),
+                &format!("**提示：** {tip}"),
                 Some(40),
                 /*cwd*/ None,
                 &mut lines,
@@ -41,10 +41,10 @@ fn configured_shortcut_tips_render_at_narrow_width() {
         }
     }
     // This snapshot owns the preset hint's content and layout; Markdown tests own the
-    // terminal-default foreground applied to the shared "Tip:" prefix.
+    // terminal-default foreground applied to the shared "提示：" prefix.
     for line in lines
         .iter_mut()
-        .filter(|line| line.to_string().contains("then 0–9"))
+        .filter(|line| line.to_string().contains("0–9"))
     {
         line.spans[0].style.fg = None;
     }
@@ -106,8 +106,8 @@ fn subsequent_tips_reflect_remapped_bindings() {
         let keymap = RuntimeKeymap::from_config(&config).unwrap();
         assert_eq!(
             resolved_tooltips(Some(&keymap))
-                .find(|tip| tip.ends_with(" to open the full transcript.")),
-            label.map(|label| format!("Press `` {label} `` to open the full transcript."))
+                .find(|tip| tip.ends_with(" 打开完整会话记录。")),
+            label.map(|label| format!("按 `` {label} `` 打开完整会话记录。"))
         );
     }
 }

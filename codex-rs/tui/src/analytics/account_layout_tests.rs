@@ -123,7 +123,7 @@ async fn business_tokens_filter_models() {
     fixture::seed_reports(&mut view);
     press(&mut view, KeyCode::Char('3'));
     let all = screen(&mut view, /*width*/ 100, /*height*/ 30);
-    assert!(all.contains("All models") && all.contains("Cached input"));
+    assert!(all.contains("全部模型") && all.contains("缓存输入"));
     press(&mut view, KeyCode::Char('m'));
     test_support::settle(&mut view).await;
     assert_eq!(
@@ -318,7 +318,7 @@ fn business_chats_display_only_supplied_dollars() {
         }
     }
     press(&mut view, KeyCode::Char('6'));
-    assert!(!screen(&mut view, /*width*/ 100, /*height*/ 30).contains("Est. $ spent"));
+    assert!(!screen(&mut view, /*width*/ 100, /*height*/ 30).contains("预估花费($)"));
     if let Load::Ready(chats) = &mut view.chats {
         chats.rows[0]
             .usage
@@ -327,7 +327,7 @@ fn business_chats_display_only_supplied_dollars() {
             .estimated_usage_usd_micros = Some(123_450_000);
     }
     let dollars = screen(&mut view, /*width*/ 100, /*height*/ 30);
-    assert!(dollars.contains("$123.45") && dollars.contains("Est. $ spent"));
+    assert!(dollars.contains("$123.45") && dollars.contains("预估花费($)"));
     assert!(screen(&mut view, /*width*/ 42, /*height*/ 30).contains("$123.45"));
 }
 
@@ -435,7 +435,7 @@ fn navigation_keeps_its_row_when_sections_change() {
             positions.push(
                 rendered
                     .lines()
-                    .position(|line| line.contains("Overview") && line.contains("Usage"))
+                    .position(|line| line.contains("概览") && line.contains("用量"))
                     .unwrap(),
             );
         }
@@ -468,10 +468,10 @@ fn taller_report_reveals_more_legend_rows_and_keeps_timestamp_in_controls() {
     assert!(
         tall.lines()
             .take(usize::from(view.body_area.y))
-            .any(|line| line.contains("Updated"))
+            .any(|line| line.contains("更新于"))
     );
     for width in [24, 40, 64] {
         let narrow = screen(&mut view, width, /*height*/ 60);
-        assert!(narrow.lines().nth(/*n*/ 3).unwrap().contains("7d/30d"));
+        assert!(narrow.lines().nth(/*n*/ 3).unwrap().contains("7天/30天"));
     }
 }

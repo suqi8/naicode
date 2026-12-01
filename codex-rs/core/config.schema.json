@@ -2572,7 +2572,7 @@
     },
     "History": {
       "additionalProperties": false,
-      "description": "Settings that govern if and what will be written to `~/.codex/history.jsonl`.",
+      "description": "Settings that govern if and what will be written to `~/.naicode/history.jsonl`.",
       "properties": {
         "max_bytes": {
           "default": null,
@@ -5870,6 +5870,12 @@
           "description": "Saved inputs keyed by a single digit (`0` through `9`).",
           "type": "object"
         },
+        "product_accent": {
+          "default": null,
+          "description": "Product UI accent color in #RRGGBB format. Independent from the syntax highlighting theme.",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "type": "string"
+        },
         "question_esc_back": {
           "default": true,
           "description": "Escape returns from async questions to the composer, preserving the answer draft.",
@@ -8040,7 +8046,7 @@
       "type": "object"
     }
   },
-  "description": "Base config deserialized from ~/.codex/config.toml.",
+  "description": "Base config deserialized from ~/.naicode/config.toml.",
   "properties": {
     "agents": {
       "allOf": [
@@ -9021,7 +9027,7 @@
         "max_bytes": null,
         "persistence": "save-all"
       },
-      "description": "Settings that govern if and what will be written to `~/.codex/history.jsonl`."
+      "description": "Settings that govern if and what will be written to `~/.naicode/history.jsonl`."
     },
     "hooks": {
       "allOf": [
@@ -9290,7 +9296,7 @@
     },
     "project_root_markers": {
       "default": null,
-      "description": "Markers used to detect the project root when searching parent directories for `.codex` folders. Defaults to [\".git\"] when unset.",
+      "description": "Markers used to detect the project root when searching parent directories for `.naicode` folders. Defaults to [\".git\"] when unset.",
       "items": {
         "type": "string"
       },

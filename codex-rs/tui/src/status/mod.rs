@@ -11,6 +11,7 @@ mod card;
 mod format;
 mod helpers;
 mod rate_limits;
+mod relay_account;
 pub(crate) mod remote_connection;
 mod thread_usage;
 

@@ -1321,7 +1321,7 @@ async fn daybreak_command_persists_and_confirms_each_selection() -> Result<()> {
         !app.persist_daybreak_selection(&mut server, missing_thread_id, /*enabled*/ true)
             .await
     );
-    assert!(next_history_message(&mut events).contains("Failed to read the thread"));
+    assert!(next_history_message(&mut events).contains("读取会话以保存 Daybreak 设置失败"));
     assert!(!app.chat_widget.daybreak_enabled);
     assert!(!app.config.daybreak_enabled);
 
@@ -2746,7 +2746,7 @@ async fn archive_opens_command_center_before_the_server_replies() -> Result<()> 
             task.abort();
             let frame = render_bottom_popup(&app.chat_widget, /*width*/ 120);
             let error = &frame[frame
-                .find("  Unable to complete action")
+                .find("  无 法 完 成 操 作")
                 .expect("expected archive error dialog")..];
             insta::assert_snapshot!(error, @"
               Unable to complete action
@@ -4754,7 +4754,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
         overlay.set_highlight_cell(Some(0));
         let partial = render_overlay(overlay);
         assert!(partial.contains("Earlier messages available."));
-        assert!(!partial.contains("OpenAI Codex"));
+        assert!(!partial.contains("NAICODE"));
         assert!(!partial.contains("This is a test announcement"));
         assert!(!partial.contains('%'));
 
@@ -4764,7 +4764,7 @@ async fn underfilled_scrollback_fetches_older_pages_without_opening_the_transcri
         )?;
         let loading = render_overlay(overlay);
         assert!(loading.contains("Loading earlier messages…"));
-        assert!(!loading.contains("OpenAI Codex"));
+        assert!(!loading.contains("NAICODE"));
         assert!(!loading.contains('%'));
     } else {
         panic!("expected transcript overlay");
@@ -5297,7 +5297,7 @@ async fn managed_worktree_transitions_bind_owner_and_preserve_only_fork_history(
     let source = dunce::canonicalize(root.path())?.join("source");
     let project_pool = dunce::canonicalize(root.path())?.join("project-pool");
     fs::create_dir_all(&home)?;
-    fs::create_dir_all(source.join(".codex"))?;
+    fs::create_dir_all(source.join(".naicode"))?;
     fs::write(home.join("config.toml"), "[features]\nworktrees = true\n")?;
     crate::legacy_core::config::set_project_trust_level(
         &home,
@@ -5314,7 +5314,7 @@ git-worktree-root = {}
 "#,
         toml::Value::String(project_pool.display().to_string()),
     );
-    fs::write(source.join(".codex/config.toml"), destination)?;
+    fs::write(source.join(".naicode/config.toml"), destination)?;
     fs::write(source.join("AGENTS.md"), "committed worktree instructions")?;
     for args in [
         vec!["init", "--quiet"],
@@ -5338,7 +5338,7 @@ git-worktree-root = {}
         );
     }
     fs::write(
-        source.join(".codex/config.toml"),
+        source.join(".naicode/config.toml"),
         r#"developer_instructions = "dirty policy"
 model = "gpt-5.4"
 model_reasoning_effort = "low"
@@ -5427,15 +5427,15 @@ model_reasoning_effort = "low"
             }
             _ => None,
         })
-        .find(|message| message.contains("Cannot fork into this worktree"))
+        .find(|message| message.contains("无法分叉到此工作树"))
         .expect("fork refusal");
     let (_, with_path) = error
-        .split_once("An unused checkout was created at ")
+        .split_once("已在 ")
         .expect("checkout marker");
     let (path, _) = with_path
-        .split_once("; remove it with")
+        .split_once(" 创建了一个未使用的检出")
         .expect("cleanup marker");
-    insta::assert_snapshot!(error.replace(path, "<CHECKOUT>"), @"■ Cannot fork into this worktree because developer instructions differ. Start a new conversation instead. An unused checkout was created at <CHECKOUT>; remove it with `git worktree remove <checkout-path>` from the source repository.");
+    insta::assert_snapshot!(error.replace(path, "<CHECKOUT>"), @"■ 开发者指令不同，无法分叉到此工作树，请改为开始新对话。已在 <CHECKOUT> 创建了一个未使用的检出；请在源仓库中运行 `git worktree remove <checkout-path>` 将其移除。");
     let retained = std::iter::from_fn(|| events.try_recv().ok())
         .filter_map(|event| match event {
             AppEvent::InsertHistoryCell(cell) => {
@@ -5443,13 +5443,13 @@ model_reasoning_effort = "low"
             }
             _ => None,
         })
-        .find(|message| message.contains("A checkout was retained at"))
+        .find(|message| message.contains("已保留位于"))
         .expect("post-allocation recovery message");
     let (_, with_path) = retained
-        .split_once("A checkout was retained at ")
+        .split_once("已保留位于 ")
         .expect("retained checkout marker");
     let (path, _) = with_path
-        .split_once("; remove it with")
+        .split_once(" 的检出")
         .expect("retained checkout cleanup marker");
     assert_eq!(
         dunce::canonicalize(path)?,
@@ -5457,7 +5457,7 @@ model_reasoning_effort = "low"
     );
     assert!(retained.contains("git worktree remove <checkout-path>"));
     fs::write(
-        source.join(".codex/config.toml"),
+        source.join(".naicode/config.toml"),
         r#"developer_instructions = "committed policy"
 [features]
 terminal_visualization_instructions = true
@@ -5545,7 +5545,7 @@ terminal_visualization_instructions = true
             }
             _ => None,
         })
-        .find(|message| message.contains("A checkout was retained at"))
+        .find(|message| message.contains("已保留位于"))
         .expect("stale creation recovery message");
     assert!(stale_error.contains(&stale_checkout.display().to_string()));
     assert!(stale_error.contains("git worktree remove <checkout-path>"));
@@ -5880,21 +5880,21 @@ async fn change_directory_scenario() -> Result<()> {
         names.map(|name| codex_home.path().join(name));
     fs::create_dir_all(&current)?;
     for directory in [&trusted, &unknown, &untrusted, &mismatch, &failed] {
-        fs::create_dir_all(directory.join(".codex"))?;
-        fs::write(directory.join(".codex/config.toml"), "")?;
+        fs::create_dir_all(directory.join(".naicode"))?;
+        fs::write(directory.join(".naicode/config.toml"), "")?;
     }
     let contents = "developer_instructions = \"destination policy\"\nmodel_reasoning_effort = \"high\"\napproval_policy = \"on-request\"\n[tui]\ntheme = \"dracula\"\nmouse_scroll_speed = 1.75\n[tui.keymap.global]\nopen_transcript = \"f12\"";
-    fs::write(trusted.join(".codex/config.toml"), contents)?;
+    fs::write(trusted.join(".naicode/config.toml"), contents)?;
     let agents = trusted.join("AGENTS.md");
     fs::write(&agents, "Follow destination project instructions.")?;
     let hooks = r#"{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"x"}]}]}}"#;
-    fs::write(trusted.join(".codex/hooks.json"), hooks)?;
+    fs::write(trusted.join(".naicode/hooks.json"), hooks)?;
     let contents = "default_permissions = \"dev\"\n[permissions.dev.filesystem]\n\":root\" = \"write\"\n[tui.keymap.global]\nopen_transcript = \"ctrl-l\"";
-    fs::write(mismatch.join(".codex/config.toml"), contents)?;
+    fs::write(mismatch.join(".naicode/config.toml"), contents)?;
     let requirements = codex_home.path().join("requirements.toml");
     let rules = "allowed_approval_policies=[\"untrusted\"]\nallowed_sandbox_modes=[\"read-only\"]";
     fs::write(&requirements, rules)?;
-    fs::create_dir_all(unknown.join(".codex"))?;
+    fs::create_dir_all(unknown.join(".naicode"))?;
     for dir in [&trusted, &untrusted, &mismatch, &failed] {
         let trust = [T::Trusted, T::Untrusted][usize::from(dir == &untrusted)];
         crate::legacy_core::config::set_project_trust_level(codex_home.path(), dir, trust)
@@ -5967,7 +5967,7 @@ async fn change_directory_scenario() -> Result<()> {
         .await
         .is_err()
     );
-    assert_snapshot!(history().join(""), @"■ Unable to check folder trust: Folder trust changed. Reopen the destination with its restricted settings.");
+    assert_snapshot!(history().join(""), @"■ 无法检查文件夹信任状态：文件夹信任设置已变更。请以受限设置重新打开目标位置。");
     app.app_server_target = crate::AppServerTarget::Embedded;
     for (path, kind, expected) in [
         ("missing", "local", "Cannot access directory"),
@@ -6063,9 +6063,9 @@ async fn change_directory_scenario() -> Result<()> {
         assert_eq!(fs::read_to_string(&config_path).ok(), original_user_config);
         let output = history().join("");
         if kind == "mcp" {
-            assert_snapshot!(output, @"■ MCP inventory is still loading.");
+            assert_snapshot!(output, @"■ MCP 清单仍在加载中。");
         } else if kind == "restored" {
-            assert_snapshot!(output, @"■ Permission profile cannot be preserved by /cd.");
+            assert_snapshot!(output, @"■ /cd 无法保留权限配置文件。");
         }
         assert!(output.contains(expected), "{path}");
         app.clear_committed_mcp_inventory_loading();
@@ -6106,7 +6106,7 @@ async fn change_directory_scenario() -> Result<()> {
         );
         let output = history().join("");
         insta::allow_duplicates! {
-            assert_snapshot!(output, @"■ Failed to change: thread/fork failed during TUI bootstrap: thread/fork failed: forced thread/name/set failure (code -32603)");
+            assert_snapshot!(output, @"■ 切换失败：thread/fork failed during TUI bootstrap: thread/fork failed: forced thread/name/set failure (code -32603)");
         }
     }
     app.agent_navigation.upsert(
@@ -6178,7 +6178,7 @@ async fn change_directory_scenario() -> Result<()> {
     let path = trusted.to_str().expect("trusted path");
     let output = history().join("").replace(path, "<PROJECT>");
     let message = &output[output.rfind('•').expect("change")..];
-    assert_snapshot!(message, @"• Working directory changed to: <PROJECT>");
+    assert_snapshot!(message, @"• 工作目录已切换到：<PROJECT>");
     assert!(!output.contains("stale skills"));
     assert!(app.overlay.is_none());
     assert_eq!(app.keymap.app.open_transcript, vec![plain(KeyCode::F(12))]);
@@ -6257,7 +6257,7 @@ async fn change_directory_scenario() -> Result<()> {
     assert!(
         panel
             .lines()
-            .any(|line| { line.contains("Mouse scroll speed") && line.contains("1.75×") })
+            .any(|line| { line.contains("鼠 标 滚 动 速 度") && line.contains("1.75×") })
     );
     app.chat_widget.handle_key_event(KeyCode::Enter.into());
     let handoff = std::iter::from_fn(|| events.try_recv().ok())
@@ -6401,7 +6401,7 @@ fn fresh_session_keeps_its_name_and_draft_when_cycling_backends() -> Result<()> 
                     backends.session_at_mut(backends.displayed),
                     AppEvent::ChooseNewSessionCheckout { name: None },
                 ).await?;
-                assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Use current Git worktree"));
+                assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("使 用 当 前  Git 工 作 树"));
                 app.chat_widget.handle_key_event(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
                 assert_eq!(app.current_displayed_thread_id(), Some(thread_id));
                 assert_eq!(recorded_params(&requests, "thread/start").len(), 1);

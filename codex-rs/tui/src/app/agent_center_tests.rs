@@ -150,8 +150,8 @@ async fn failed_background_worker_only_needs_attention_for_a_pending_request() {
     let view = app.agents_overview_view(vec![worker, child], Some(worker_id));
     assert_eq!(view.rows[0].group, AgentsOverviewGroup::NeedsYou);
     let rendered = screen(&view, /*width*/ 100, /*height*/ 32);
-    assert!(rendered.contains("● Needs input"));
-    assert!(rendered.contains("Waiting for approval."));
+    assert!(rendered.contains("● 待你处理"));
+    assert!(rendered.contains("等待批准。"));
 }
 
 #[tokio::test]
@@ -419,7 +419,7 @@ async fn live_center_columns() {
         .insert(ThreadId::from_u128(/*value*/ 47));
     let mut view = app.agents_overview_view(threads, Some(current));
     let narrow = screen(&view, /*width*/ 50, /*height*/ 24);
-    assert!(narrow.contains("● Error: ☁️  Failed task"));
+    assert!(narrow.contains("● 出错: ☁️  Failed task"));
     assert!(
         narrow
             .lines()
@@ -554,7 +554,7 @@ async fn live_center_navigates_sections() {
     }
     view.handle_key_event(KeyCode::Char('/').into());
     view.handle_key_event(KeyCode::Char('J').into());
-    assert!(screen(&view, /*width*/ 80, /*height*/ 18).contains("Search › J"));
+    assert!(screen(&view, /*width*/ 80, /*height*/ 18).contains("搜索 › J"));
     view.handle_key_event(KeyCode::Esc.into());
     view.handle_key_event(KeyCode::Char('r').into());
     view.handle_key_event(KeyCode::F(8).into());
@@ -574,7 +574,7 @@ async fn live_center_metadata_clips_at_grapheme_boundaries() {
         /*selected_thread_id*/ None,
     );
     let input = format!("{}日本語 e\u{301} 👩\u{200d}💻", "界".repeat(/*n*/ 100_000));
-    for (key, label) in [('r', "Rename › "), ('/', "Search › ")] {
+    for (key, label) in [('r', "重命名 › "), ('/', "搜索 › ")] {
         view.handle_key_event(KeyCode::Char(key).into());
         view.handle_paste(input.clone());
         let rendered = screen(&view, /*width*/ 40, /*height*/ 18);
@@ -1030,7 +1030,7 @@ async fn live_center_show_more_navigation_search_and_loading() {
     view.handle_key_event(KeyCode::Enter.into());
     assert_matches!(rx.try_recv(), Ok(AppEvent::ShowMoreAgentsOverview));
     assert!(rx.try_recv().is_err());
-    assert!(screen(&view, /*width*/ 80, /*height*/ 12).contains("Loading more"));
+    assert!(screen(&view, /*width*/ 80, /*height*/ 12).contains("正在加载更多"));
     {
         let mut state = app.agents_overview.view_state.lock().unwrap();
         state.loading = false;
@@ -1040,7 +1040,7 @@ async fn live_center_show_more_navigation_search_and_loading() {
     view.handle_key_event(KeyCode::Char('/').into());
     view.handle_paste("Older task".into());
     let id = assert_matches!(rx.try_recv(), Ok(AppEvent::SearchAgentsOverview(id, _)) => id);
-    insta::assert_snapshot!(screen(&view, /*width*/ 80, /*height*/ 12).lines().nth(6).unwrap(), @"  ›   Searching history…");
+    insta::assert_snapshot!(screen(&view, /*width*/ 80, /*height*/ 12).lines().nth(6).unwrap(), @"  ›   正在搜索历史记录…");
     let backend_id = crate::backend_id::BackendId::new();
     app.apply_agents_overview_search_page(
         id,
@@ -1054,7 +1054,7 @@ async fn live_center_show_more_navigation_search_and_loading() {
         screen(&view, /*width*/ 80, /*height*/ 12)
     );
     let rendered = screen(&view, /*width*/ 80, /*height*/ 12);
-    let retry = painted_row(&rendered, "Show more (retry)");
+    let retry = painted_row(&rendered, "显示更多（重试）");
     view.click_row(ratatui::layout::Position::new(/*x*/ 6, retry));
     let id = assert_matches!(rx.try_recv(), Ok(AppEvent::SearchAgentsOverview(id, _)) => id);
     app.apply_agents_overview_search_page(
@@ -1064,7 +1064,7 @@ async fn live_center_show_more_navigation_search_and_loading() {
         Default::default(),
         /*ok*/ true,
     );
-    insta::assert_snapshot!(screen(&view, /*width*/ 80, /*height*/ 12).lines().nth(6).unwrap(), @"  ›   Show more matches");
+    insta::assert_snapshot!(screen(&view, /*width*/ 80, /*height*/ 12).lines().nth(6).unwrap(), @"  ›   显示更多匹配项");
 }
 
 #[tokio::test]
@@ -1207,7 +1207,7 @@ async fn workspace_navigation_preserves_the_draft_and_reading_position() -> Resu
     ))
     .await?;
     app.render_chat_widget_frame(&mut tui, wide)?;
-    assert!(buffer_text(tui.terminal.previous_buffer()).contains("No matching tasks"));
+    assert!(buffer_text(tui.terminal.previous_buffer()).contains("没有匹配的任务"));
     insta::assert_snapshot!("workspace_responsive_focus", screens.join("\n\n"));
     crate::boxed_future!(app.handle_tui_event(
         &mut tui,
@@ -1251,13 +1251,13 @@ async fn workspace_navigation_preserves_the_draft_and_reading_position() -> Resu
     let side = app.conversation_frame.panel_area().unwrap();
     let middle = app.conversation_area(Rect::new(0, 0, 185, 18));
     assert!(center.right() <= middle.x && middle.right() <= side.x && !middle.is_empty());
-    let labels = ["Agent command center", "Keep this draft", "Open in sidebar"].map(|label| {
+    let labels = ["智能体指挥中心", "Keep this draft", "在侧边栏中打开"].map(|label| {
         combined
             .lines()
             .find_map(|line| line.find(label))
             .map(|_| label)
     });
-    insta::assert_snapshot!(format!("{labels:?}"),@"[Some(\"Agent command center\"), Some(\"Keep this draft\"), Some(\"Open in sidebar\")]");
+    insta::assert_snapshot!(format!("{labels:?}"),@"[Some(\"智能体指挥中心\"), Some(\"Keep this draft\"), Some(\"在侧边栏中打开\")]");
     let divider = app
         .conversation_frame
         .divider_area()

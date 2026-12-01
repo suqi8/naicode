@@ -9,16 +9,16 @@ impl ChatWidget {
         self.show_selection_view(SelectionViewParams {
             header: Box::new(
                 Paragraph::new(vec![
-                    Line::from("Export conversation".bold()),
-                    Line::from("Save the complete conversation as Markdown".dim()),
+                    Line::from("导出会话".bold()),
+                    Line::from("将完整会话保存为 Markdown".dim()),
                 ])
                 .wrap(Wrap { trim: false }),
             ),
             footer_hint: Some(picker_hint_line_for_keymap(&self.bottom_pane.list_keymap())),
             items: vec![
                 SelectionItem {
-                    name: "Copy to clipboard".to_string(),
-                    description: Some("Copy the complete Markdown transcript".to_string()),
+                    name: "复制到剪贴板".to_string(),
+                    description: Some("复制完整的 Markdown 转录记录".to_string()),
                     is_disabled: cfg!(target_os = "android"),
                     actions: vec![Box::new(|tx| {
                         tx.send(AppEvent::ExportTranscript {
@@ -29,8 +29,8 @@ impl ChatWidget {
                     ..Default::default()
                 },
                 SelectionItem {
-                    name: "Save to file".to_string(),
-                    description: Some("Choose a Markdown filename".to_string()),
+                    name: "保存到文件".to_string(),
+                    description: Some("选择 Markdown 文件名".to_string()),
                     actions: vec![Box::new(|tx| {
                         tx.send(AppEvent::OpenTranscriptExportFilePrompt);
                     })],
@@ -47,12 +47,12 @@ impl ChatWidget {
     pub(crate) fn show_transcript_export_file_prompt(&mut self) {
         let tx = self.app_event_tx.clone();
         let filename = self.thread_id().map_or_else(
-            || "codex-session.md".to_string(),
-            |thread_id| format!("codex-session-{thread_id}.md"),
+            || "naicode-session.md".to_string(),
+            |thread_id| format!("naicode-session-{thread_id}.md"),
         );
         let view = CustomPromptView::new(
-            "Save conversation".to_string(),
-            "Type a filename and press Enter".to_string(),
+            "保存会话".to_string(),
+            "输入文件名后按 Enter".to_string(),
             filename,
             /*context_label*/ None,
             Box::new(move |filename| {

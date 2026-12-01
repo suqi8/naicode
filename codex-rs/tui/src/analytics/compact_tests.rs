@@ -8,19 +8,19 @@ fn report_headlines_and_axes_compact_large_values() {
             Section::Usage,
             models::AccountAnalyticsUnit::Tokens,
             12_280_365_226.0,
-            "12.3B tokens",
+            "12.3B token",
         ),
         (
             Section::Plugins,
             models::AccountAnalyticsUnit::Count,
             9_749.0,
-            "9.7K calls",
+            "9.7K 次调用",
         ),
         (
             Section::Skills,
             models::AccountAnalyticsUnit::Count,
             2_901.0,
-            "2.9K uses",
+            "2.9K 次使用",
         ),
     ] {
         let mut view = fixture::view(models::AccountKind::Enterprise);

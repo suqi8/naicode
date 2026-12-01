@@ -6,7 +6,7 @@ use codex_protocol::error::CodexErr;
 use codex_protocol::error::CodexErrorDetails;
 use pretty_assertions::assert_eq;
 
-const SAFETY_BUFFERING_HEADER_TEXT: &str = "Giving this request a little extra thought";
+const SAFETY_BUFFERING_HEADER_TEXT: &str = "正在对这个请求多做一些考量";
 
 fn thread_settings_for_test(
     model: &str,
@@ -287,7 +287,7 @@ fn open_safety_buffering_retry_confirmation(
         }
     }
     assert!(chat.turn_lifecycle.agent_turn_running);
-    assert!(render_bottom_popup(chat, /*width*/ 80).contains("Stop this attempt and retry?"));
+    assert!(render_bottom_popup(chat, /*width*/ 80).contains("停止本次尝试并重试？"));
 }
 
 #[tokio::test]
@@ -384,7 +384,7 @@ async fn safety_buffering_retry_confirmation_can_keep_waiting() {
 
         chat.handle_key_event(KeyEvent::new(key, KeyModifiers::NONE));
 
-        assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("Stop this attempt and retry?"));
+        assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("停止本次尝试并重试？"));
         assert!(chat.can_retry_safety_buffered_turn(turn_id));
         assert!(op_rx.try_recv().is_err());
         while let Ok(event) = rx.try_recv() {
@@ -417,7 +417,7 @@ async fn safety_buffering_retry_confirmation_closes_when_turn_completes() {
         UserMessage::from("Explain the request"),
     );
 
-    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("Stop this attempt and retry?"));
+    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("停止本次尝试并重试？"));
     assert!(!chat.can_retry_safety_buffered_turn(turn_id));
 }
 
@@ -459,7 +459,7 @@ async fn safety_buffering_retry_confirmation_closes_when_response_starts() {
 
     assert!(!chat.can_retry_safety_buffered_turn(turn_id));
     let popup = render_bottom_popup(&chat, /*width*/ 80);
-    assert!(!popup.contains("Stop this attempt and retry?"));
+    assert!(!popup.contains("停止本次尝试并重试？"));
     assert!(!popup.contains(SAFETY_BUFFERING_HEADER_TEXT));
 
     for (show_buffering_ui, faster_model) in [
@@ -573,7 +573,7 @@ async fn safety_buffering_ignores_hidden_stale_and_historical_updates() {
         None
     );
     assert!(!render_bottom_popup(&chat, /*width*/ 80).contains(SAFETY_BUFFERING_HEADER_TEXT));
-    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("Stop this attempt and retry?"));
+    assert!(!render_bottom_popup(&chat, /*width*/ 80).contains("停止本次尝试并重试？"));
 }
 
 #[tokio::test]
@@ -1056,7 +1056,7 @@ async fn live_app_server_turn_completed_clears_working_status_after_answer_item(
         .bottom_pane
         .status_widget()
         .expect("status indicator should be visible");
-    assert_eq!(status.header(), "Working");
+    assert_eq!(status.header(), "工作中");
 
     let item = AppServerThreadItemPayload::AgentMessage {
         moderation: None,
@@ -2014,7 +2014,7 @@ async fn live_app_server_stream_recovery_restores_previous_status_header() {
 
     insta::assert_snapshot!(
         chat.bottom_pane.status_widget().unwrap().header(),
-        @"Server is busy, reconnecting 2/5"
+        @"服务器繁忙，正在重新连接 2/5"
     );
 
     chat.handle_server_notification(
@@ -2029,7 +2029,7 @@ async fn live_app_server_stream_recovery_restores_previous_status_header() {
         /*replay_kind*/ None,
     );
 
-    assert_eq!(chat.status_state.current_status.header, "Working");
+    assert_eq!(chat.status_state.current_status.header, "工作中");
     assert_eq!(chat.status_state.current_status.details, None);
     assert!(chat.status_state.retry_status_header.is_none());
     assert!(chat.bottom_pane.status_widget().is_none());
@@ -2121,7 +2121,7 @@ async fn live_app_server_server_overloaded_error_renders_error() {
         let rendered = lines_to_single_string(&cells[0]);
         insta::allow_duplicates! {
             if message.is_empty() {
-                insta::assert_snapshot!(rendered, @"■ Codex is currently experiencing high load.");
+                insta::assert_snapshot!(rendered, @"■ 服务当前负载过高。");
             } else {
                 insta::assert_snapshot!(rendered, @"■ server overloaded");
             }

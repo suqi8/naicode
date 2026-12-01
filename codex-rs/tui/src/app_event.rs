@@ -1182,6 +1182,48 @@ pub(crate) enum AppEvent {
         response: PluginListResponse,
     },
 
+    /// naicode: 酸奶中转站分组/价格数据拉取完成，推入已打开的模型选择器。
+    /// `Err` 携带失败原因，用于提示用户；`routing` 是服务端路由状态，获取失败时为 `None`
+    /// （按手动分组展示）。
+    OpenRelayGroups {
+        result: Result<Box<codex_login::RelayPricing>, String>,
+        routing: Option<codex_login::RelayRouting>,
+    },
+
+    /// naicode: 为 Relay 模型选择其支持的思考等级。
+    OpenRelayReasoningPopup {
+        group: Option<String>,
+        model: String,
+    },
+
+    /// naicode: 待应用的 Relay 模型切换选择，包含分组、模型和思考等级。
+    /// 仅在用户确认后由 apply_relay_selection 状态机消费。
+    PendingRelayModelSelection {
+        group: Option<String>,
+        model: String,
+        effort: Option<ReasoningEffort>,
+    },
+
+    /// naicode: 开始 Relay 原子模型切换事务：先远端换组（成功后写 relay.json 缓存），再写模型配置。
+    ApplyRelaySelection {
+        pending: RelaySelectionPending,
+    },
+
+    /// naicode: Relay 模型切换成功，所有步骤已一致完成。
+    RelaySelectionApplied {
+        group: Option<String>,
+        model: String,
+        effort: Option<ReasoningEffort>,
+    },
+
+    /// naicode: Relay 模型切换失败（远端换组未成功，本地模型配置未改动）。
+    RelaySelectionReverted {
+        reason: String,
+    },
+
+    /// naicode: 打开酸奶中转站模型选择器。
+    OpenRelayModelPicker,
+
     /// Result of explicitly fetching remote-backed plugin sections.
     PluginRemoteSectionsLoaded {
         cwd: PathBuf,
@@ -1637,6 +1679,25 @@ pub(crate) enum AppEvent {
     PermissionProfilesLoaded {
         request_id: uuid::Uuid,
         result: Result<crate::permission_discovery::PermissionDiscovery, String>,
+    },
+
+    /// naicode: `/relay` 的路由状态（`GET /api/cli/oauth/routing`）到达，刷新弹窗；
+    /// 弹窗已关闭时丢弃。
+    RelayRoutingLoaded {
+        result: Result<codex_login::RelayRouting, String>,
+    },
+
+    /// naicode: 用户在 `/relay` 里切换自动分组。`current` 是切换前的状态，
+    /// 请求失败时据此恢复弹窗。
+    UpdateRelayRouting {
+        update: codex_login::RoutingUpdate,
+        current: codex_login::RelayRouting,
+    },
+
+    /// naicode: `PUT /api/cli/oauth/routing` 完成；成功时携带服务端返回的最新状态。
+    RelayRoutingUpdated {
+        result: Result<codex_login::RelayRouting, String>,
+        previous: codex_login::RelayRouting,
     },
 
     /// Open the reasoning selection popup after picking a model.
@@ -2130,4 +2191,12 @@ pub(crate) enum SideStartMode {
 pub(crate) enum SideChatRemoval {
     CloseTab,
     Archive,
+}
+
+/// naicode: 待应用的 Relay 模型选择快照，在整个事务期间保持不变。
+#[derive(Debug, Clone)]
+pub(crate) struct RelaySelectionPending {
+    pub group: Option<String>,
+    pub model: String,
+    pub effort: Option<ReasoningEffort>,
 }

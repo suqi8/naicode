@@ -13,6 +13,9 @@ pub enum SlashCommand {
     // DO NOT ALPHA-SORT! Enum order is presentation order in the popup, so
     // more frequently used commands should be listed first.
     Model,
+    Relay,
+    #[strum(to_string = "config", serialize = "setting")]
+    Config,
     Presets,
     Daybreak,
     Ide,
@@ -39,7 +42,6 @@ pub enum SlashCommand {
     App,
     Init,
     Compact,
-    Config,
     Recap,
     Plan,
     Voice,
@@ -94,74 +96,75 @@ impl SlashCommand {
     /// User-visible description shown in the popup.
     pub fn description(self) -> &'static str {
         match self {
-            SlashCommand::Config => "configure Codex preferences",
-            SlashCommand::Feedback => "send logs to maintainers or save a ZIP",
-            SlashCommand::New => "start a new chat during a conversation",
-            SlashCommand::Init => "create an AGENTS.md file with instructions for Codex",
-            SlashCommand::Compact => "summarize conversation to prevent hitting the context limit",
-            SlashCommand::Recap => "summarize the current conversation now",
-            SlashCommand::Review => "review my current changes and find issues",
-            SlashCommand::Rename => "rename the current thread",
-            SlashCommand::Resume => "resume a saved chat",
-            SlashCommand::Archive => "archive this session",
-            SlashCommand::Delete => "permanently delete this session",
-            SlashCommand::Clear => "clear the terminal and start a new chat",
-            SlashCommand::Fork => "fork the current chat",
-            SlashCommand::Worktree => "start or continue a conversation in a new worktree",
-            SlashCommand::App => "continue this session in the Desktop app",
-            SlashCommand::Quit | SlashCommand::Exit => "exit Codex",
-            SlashCommand::Copy => "copy the last response or part of it",
-            SlashCommand::Export => "export the conversation as markdown",
-            SlashCommand::Raw => "toggle raw scrollback mode for copy-friendly terminal selection",
-            SlashCommand::Tui => "choose the TUI mode for the next launch",
-            SlashCommand::Diff => "show git diff (including untracked files)",
-            SlashCommand::Mention => "mention a file",
-            SlashCommand::Skills => "use skills to improve how Codex performs specific tasks",
-            SlashCommand::Import => "import setup, this project, and recent chats from Claude Code",
-            SlashCommand::Hooks => "view and manage lifecycle hooks",
-            SlashCommand::Daemon => "Manage the local background server",
-            SlashCommand::Rc => "manage remote control for the local background server",
-            SlashCommand::Warnings => "view retained warnings and diagnostic details",
-            SlashCommand::Status => "show current session configuration and token usage",
-            SlashCommand::Cd => "change the current working directory",
-            SlashCommand::Pwd => "show the current working directory",
-            SlashCommand::Usage => "view account usage or use a usage limit reset",
-            SlashCommand::DebugConfig => "show config layers and requirement sources for debugging",
-            SlashCommand::Title => "configure which items appear in the terminal title",
-            SlashCommand::Statusline => "configure which items appear in the status line",
-            SlashCommand::Theme => "choose a syntax highlighting theme",
-            SlashCommand::Pets => "choose or hide the terminal pet",
-            SlashCommand::Ps => "list background terminals",
-            SlashCommand::Stop => "stop all background terminals",
-            SlashCommand::MemoryDrop => "DO NOT USE",
-            SlashCommand::MemoryUpdate => "DO NOT USE",
-            SlashCommand::Model => "choose what model and reasoning effort to use",
-            SlashCommand::Presets => "run or save reusable prompts and slash commands",
-            SlashCommand::Daybreak => "turn Daybreak on or off",
-            SlashCommand::Ide => {
-                "include current selection, open files, and other context from your IDE"
+            SlashCommand::Config => "配置 NaiCode 偏好设置",
+            SlashCommand::Feedback => "将日志发送给维护者，或保存为 ZIP",
+            SlashCommand::New => "在对话中开启新会话",
+            SlashCommand::Init => "创建 AGENTS.md 文件，写入给 NaiCode 的说明",
+            SlashCommand::Compact => "总结对话以避免触及上下文上限",
+            SlashCommand::Recap => "立即总结当前对话",
+            SlashCommand::Review => "审查我当前的改动并找出问题",
+            SlashCommand::Rename => "重命名当前会话线程",
+            SlashCommand::Resume => "恢复已保存的会话",
+            SlashCommand::Archive => "归档此会话",
+            SlashCommand::Delete => "永久删除此会话",
+            SlashCommand::Clear => "清空终端并开启新会话",
+            SlashCommand::Fork => "复刻当前会话",
+            SlashCommand::Worktree => "在新的 worktree 中开始或继续对话",
+            SlashCommand::App => "在桌面应用中继续此会话",
+            SlashCommand::Quit | SlashCommand::Exit => "退出 NaiCode",
+            SlashCommand::Copy => "复制上一条回复或其中一部分",
+            SlashCommand::Export => "将对话导出为 markdown",
+            SlashCommand::Raw => "切换原始回滚模式，便于在终端中复制选择",
+            SlashCommand::Tui => "选择下次启动时使用的 TUI 模式",
+            SlashCommand::Diff => "显示 git diff（包含未跟踪的文件）",
+            SlashCommand::Mention => "提及一个文件",
+            SlashCommand::Skills => "使用技能来提升 NaiCode 执行特定任务的表现",
+            SlashCommand::Import => "从 Claude Code 导入设置、此项目以及近期会话",
+            SlashCommand::Hooks => "查看和管理生命周期钩子",
+            SlashCommand::Daemon => "管理本地后台服务",
+            SlashCommand::Rc => "管理本地后台服务的远程控制",
+            SlashCommand::Warnings => "查看保留的警告和诊断详情",
+            SlashCommand::Status => "显示当前会话配置和 token 用量",
+            SlashCommand::Cd => "更改当前工作目录",
+            SlashCommand::Pwd => "显示当前工作目录",
+            SlashCommand::Usage => "查看账户用量或使用一次用量上限重置",
+            SlashCommand::DebugConfig => "显示配置层级和需求来源以便调试",
+            SlashCommand::Title => "配置终端标题中显示哪些项目",
+            SlashCommand::Statusline => "配置状态栏中显示哪些项目",
+            SlashCommand::Theme => "选择语法高亮主题",
+            SlashCommand::Pets => "选择或隐藏终端宠物",
+            SlashCommand::Ps => "列出后台终端",
+            SlashCommand::Stop => "停止所有后台终端",
+            SlashCommand::MemoryDrop => "请勿使用",
+            SlashCommand::MemoryUpdate => "请勿使用",
+            SlashCommand::Model => {
+                "选择分组与模型，查看倍率和价格"
             }
-            SlashCommand::Plan => "switch to Plan mode",
-            SlashCommand::Voice => "start or stop voice; use /voice settings to choose a voice",
-            SlashCommand::Goal => "set or view the goal for a long-running task",
-            SlashCommand::Agents => "open the agent command center",
-            SlashCommand::MultiAgents => "switch between this session's subagents",
-            SlashCommand::Side | SlashCommand::Btw => "start a side conversation",
-            SlashCommand::Permissions => "choose what Codex is allowed to do",
-            SlashCommand::Keymap => "remap TUI shortcuts",
-            SlashCommand::Vim => "toggle Vim mode for the composer",
-            SlashCommand::ElevateSandbox => "set up elevated agent sandbox",
-            SlashCommand::Experimental => "toggle experimental features",
-            SlashCommand::AutoReview => "approve one retry of a recent auto-review denial",
-            SlashCommand::Memories => "configure memory use and generation",
+            SlashCommand::Relay => "酸奶中转站分组路由：开关自动分组，查看当前分组",
+            SlashCommand::Presets => "运行或保存可复用的提示词和斜杠命令",
+            SlashCommand::Daybreak => "开启或关闭 Daybreak",
+            SlashCommand::Ide => "包含当前选中内容、已打开的文件以及来自 IDE 的其他上下文",
+            SlashCommand::Plan => "切换到计划模式",
+            SlashCommand::Voice => "开始或停止语音；使用 /voice settings 选择音色",
+            SlashCommand::Goal => "设置或查看长时间运行任务的目标",
+            SlashCommand::Agents => "打开智能体指挥中心",
+            SlashCommand::MultiAgents => "在此会话的子智能体之间切换",
+            SlashCommand::Side | SlashCommand::Btw => "开启一段旁支对话",
+            SlashCommand::Permissions => "选择允许 NaiCode 执行哪些操作",
+            SlashCommand::Keymap => "重新映射 TUI 快捷键",
+            SlashCommand::Vim => "为输入框切换 Vim 模式",
+            SlashCommand::ElevateSandbox => "设置提权的智能体沙箱",
+            SlashCommand::Experimental => "切换实验性功能",
+            SlashCommand::AutoReview => "批准对近期自动审查拒绝的一次重试",
+            SlashCommand::Memories => "配置记忆的使用与生成",
             SlashCommand::Mcp => {
-                "list MCP tools; /mcp verbose or /mcp login <name> [--environment <id>]"
+                "列出 MCP 工具；/mcp verbose 或 /mcp login <name> [--environment <id>]"
             }
-            SlashCommand::Apps => "manage apps",
-            SlashCommand::Plugins => "browse plugins",
-            SlashCommand::Logout => "log out of Codex",
-            SlashCommand::Rollout => "print the rollout file path",
-            SlashCommand::TestApproval => "test approval request",
+            SlashCommand::Apps => "管理应用",
+            SlashCommand::Plugins => "浏览插件",
+            SlashCommand::Logout => "退出 NaiCode 登录",
+            SlashCommand::Rollout => "打印 rollout 文件路径",
+            SlashCommand::TestApproval => "测试审批请求",
         }
     }
 
@@ -281,6 +284,7 @@ impl SlashCommand {
             | SlashCommand::Archive
             | SlashCommand::Resume
             | SlashCommand::Model
+            | SlashCommand::Relay
             | SlashCommand::Presets
             | SlashCommand::Daybreak
             | SlashCommand::Permissions
@@ -361,6 +365,12 @@ mod tests {
     fn pet_alias_parses_to_pets_command() {
         assert_eq!(SlashCommand::Pets.command(), "pets");
         assert_eq!(SlashCommand::from_str("pet"), Ok(SlashCommand::Pets));
+    }
+
+    #[test]
+    fn setting_alias_parses_to_config_command() {
+        assert_eq!(SlashCommand::from_str("setting"), Ok(SlashCommand::Config));
+        assert_eq!(SlashCommand::Config.command(), "config");
     }
 
     #[test]

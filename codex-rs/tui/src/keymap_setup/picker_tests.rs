@@ -10,6 +10,7 @@ use pretty_assertions::assert_eq;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use tokio::sync::mpsc::unbounded_channel;
+use unicode_width::UnicodeWidthStr;
 
 #[test]
 fn tabs_and_search_keep_production_picker_geometry_stable() {
@@ -23,8 +24,8 @@ fn tabs_and_search_keep_production_picker_geometry_stable() {
             let mut geometry = Vec::new();
 
             for (tab_id, tab_text, hint) in [
-                (KEYMAP_ALL_TAB_ID, "Common", "left/right"),
-                (KEYMAP_CUSTOM_TAB_ID, "Customized (0)", "left/right"),
+                (KEYMAP_ALL_TAB_ID, "常用", "left/right"),
+                (KEYMAP_CUSTOM_TAB_ID, "已自定义 (0)", "left/right"),
                 (KEYMAP_DEBUG_TAB_ID, "Debug", "enter"),
             ] {
                 for _ in 0..tab_count {
@@ -42,15 +43,22 @@ fn tabs_and_search_keep_production_picker_geometry_stable() {
                     let area = Rect::new(/*x*/ 0, /*y*/ 0, width, height);
                     let mut buffer = Buffer::empty(area);
                     view.render(area, &mut buffer);
+                    // Skip the continuation cells after wide (CJK) glyphs so rows read as text.
                     let lines = (0..height)
                         .map(|y| {
-                            (0..width)
-                                .map(|x| buffer[(x, y)].symbol())
-                                .collect::<String>()
+                            let mut line = String::new();
+                            let mut x = 0;
+                            while x < width {
+                                let symbol = buffer[(x, y)].symbol();
+                                line.push_str(symbol);
+                                x += u16::try_from(UnicodeWidthStr::width(symbol).max(1))
+                                    .unwrap_or(1);
+                            }
+                            line
                         })
                         .collect::<Vec<_>>();
                     let search_text = if query.is_empty() {
-                        "Type to search shortcuts"
+                        "输入以搜索快捷键"
                     } else {
                         query
                     };

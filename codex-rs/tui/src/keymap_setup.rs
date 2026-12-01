@@ -159,29 +159,29 @@ pub(crate) fn build_keymap_action_menu_params(
         .to_string();
     let description = descriptor
         .map(|descriptor| descriptor.description)
-        .unwrap_or("Configure this shortcut.");
+        .unwrap_or("配置此快捷键。");
     let remove_disabled_reason =
-        (!custom_binding).then(|| "No custom root override to remove".to_string());
+        (!custom_binding).then(|| "没有可移除的自定义根级覆盖".to_string());
     let label = action_label(&action);
     let remove_context = context.clone();
     let remove_action = action.clone();
     let config_path = format!("tui.keymap.{context}.{action}");
     let source = if custom_binding {
-        "Custom root override".fg(accent_color())
+        "自定义根级覆盖".fg(accent_color())
     } else {
-        "Default keymap".dim()
+        "默认键位映射".dim()
     };
     let header = vec![
-        Line::from("Edit Shortcut".bold()),
+        Line::from("编辑快捷键".bold()),
         Line::from(vec![label.bold(), " · ".dim(), context_label.dim()]),
         Line::from(vec![
-            "Current ".dim(),
+            "当前 ".dim(),
             key_binding_span(&current_binding),
             " · ".dim(),
             source,
         ]),
         Line::from(vec![
-            "Config ".dim(),
+            "配置 ".dim(),
             format!("`{config_path}`").fg(accent_color()),
         ]),
         Line::from(description.to_string().dim()),
@@ -192,7 +192,7 @@ pub(crate) fn build_keymap_action_menu_params(
         0 => {
             items.push(action_menu_item(
                 "Set key",
-                "Capture a key for this unbound action".to_string(),
+                "为这个未绑定的操作捕获一个按键".to_string(),
                 &context,
                 &action,
                 KeymapEditIntent::ReplaceAll,
@@ -202,7 +202,7 @@ pub(crate) fn build_keymap_action_menu_params(
         1 => {
             items.push(action_menu_item(
                 "Replace binding",
-                format!("Capture a replacement key for `{current_binding}`"),
+                format!("捕获一个按键来替换 `{current_binding}`"),
                 &context,
                 &action,
                 KeymapEditIntent::ReplaceAll,
@@ -210,7 +210,7 @@ pub(crate) fn build_keymap_action_menu_params(
             ));
             items.push(action_menu_item(
                 "Add alternate binding",
-                format!("Keep `{current_binding}` and add another key"),
+                format!("保留 `{current_binding}` 并再添加一个按键"),
                 &context,
                 &action,
                 KeymapEditIntent::AddAlternate,
@@ -222,7 +222,7 @@ pub(crate) fn build_keymap_action_menu_params(
             let replace_one_action = action.clone();
             items.push(SelectionItem {
                 name: "Replace one binding...".to_string(),
-                description: Some("Choose which existing binding to replace".to_string()),
+                description: Some("选择要替换的现有绑定".to_string()),
                 actions: vec![Box::new(move |tx| {
                     tx.send(AppEvent::OpenKeymapReplaceBindingMenu {
                         context: replace_one_context.clone(),
@@ -233,7 +233,7 @@ pub(crate) fn build_keymap_action_menu_params(
             });
             items.push(action_menu_item(
                 "Replace all bindings",
-                format!("Replace `{current_binding}` with one key"),
+                format!("用一个按键替换 `{current_binding}`"),
                 &context,
                 &action,
                 KeymapEditIntent::ReplaceAll,
@@ -241,7 +241,7 @@ pub(crate) fn build_keymap_action_menu_params(
             ));
             items.push(action_menu_item(
                 "Add alternate binding",
-                format!("Keep `{current_binding}` and add another key"),
+                format!("保留 `{current_binding}` 并再添加一个按键"),
                 &context,
                 &action,
                 KeymapEditIntent::AddAlternate,
@@ -253,8 +253,8 @@ pub(crate) fn build_keymap_action_menu_params(
         let leader_available = !runtime_keymap.chords.leader.is_empty();
         items.push(SelectionItem {
             name: "Use leader...".to_string(),
-            description: Some("Capture the key that follows the configured leader".to_string()),
-            disabled_reason: (!leader_available).then(|| "The leader is unbound".to_string()),
+            description: Some("捕获紧跟在已配置 leader 键之后的按键".to_string()),
+            disabled_reason: (!leader_available).then(|| "leader 键未绑定".to_string()),
             actions: vec![open_capture_action(
                 context.clone(),
                 action.clone(),
@@ -266,7 +266,7 @@ pub(crate) fn build_keymap_action_menu_params(
         if !leader_available {
             items.push(SelectionItem {
                 name: "Configure leader...".to_string(),
-                description: Some("Set a leader before assigning this shortcut".to_string()),
+                description: Some("分配此快捷键前请先设置 leader 键".to_string()),
                 actions: vec![Box::new(|tx| {
                     tx.send(AppEvent::OpenKeymapActionMenu {
                         context: "global".to_string(),
@@ -280,7 +280,7 @@ pub(crate) fn build_keymap_action_menu_params(
     if action != "leader" && active_binding_count == 0 {
         items.push(action_menu_item(
             "Set key chord",
-            "Capture two consecutive keys for this action".to_string(),
+            "为此操作捕获两个连续按键".to_string(),
             &context,
             &action,
             KeymapEditIntent::ReplaceAll,
@@ -289,7 +289,7 @@ pub(crate) fn build_keymap_action_menu_params(
     } else if action != "leader" {
         items.push(action_menu_item(
             "Replace with key chord",
-            format!("Replace `{current_binding}` with a two-stroke key chord"),
+            format!("用两段式组合键替换 `{current_binding}`"),
             &context,
             &action,
             KeymapEditIntent::ReplaceAll,
@@ -297,7 +297,7 @@ pub(crate) fn build_keymap_action_menu_params(
         ));
         items.push(action_menu_item(
             "Add alternate key chord",
-            format!("Keep `{current_binding}` and add a two-stroke key chord"),
+            format!("保留 `{current_binding}` 并添加一个两段式组合键"),
             &context,
             &action,
             KeymapEditIntent::AddAlternate,
@@ -306,7 +306,7 @@ pub(crate) fn build_keymap_action_menu_params(
     }
     items.push(SelectionItem {
         name: "Remove custom binding".to_string(),
-        description: custom_binding.then(|| "Restore the default keymap binding".to_string()),
+        description: custom_binding.then(|| "恢复默认键位映射绑定".to_string()),
         disabled_reason: remove_disabled_reason,
         disabled_gutter_marker: Some("–"),
         actions: vec![Box::new(move |tx| {
@@ -319,7 +319,7 @@ pub(crate) fn build_keymap_action_menu_params(
     });
     items.push(SelectionItem {
         name: "Back to shortcuts".to_string(),
-        description: Some("Return to the shortcut list".to_string()),
+        description: Some("返回快捷键列表".to_string()),
         dismiss_on_select: true,
         ..Default::default()
     });
@@ -329,9 +329,9 @@ pub(crate) fn build_keymap_action_menu_params(
         view_id: Some(KEYMAP_ACTION_MENU_VIEW_ID),
         header: Box::new(Paragraph::new(header).wrap(Wrap { trim: false })),
         footer_note: Some(Line::from(vec![
-            "Changes write the root ".dim(),
+            "更改会写入根级 ".dim(),
             "`tui.keymap.*`".fg(accent_color()),
-            " override.".dim(),
+            " 覆盖。".dim(),
         ])),
         footer_hint: Some(picker_hint_line_for_keymap(&runtime_keymap.list)),
         items,
@@ -347,13 +347,13 @@ pub(crate) fn build_keymap_replace_binding_menu_params(
     let bindings = active_binding_specs(runtime_keymap, &context, &action).unwrap_or_default();
     let label = action_label(&action);
     let header = vec![
-        Line::from("Replace Binding".bold()),
+        Line::from("替换绑定".bold()),
         Line::from(vec![
             label.bold(),
             " · ".dim(),
             format!("{context}.{action}").dim(),
         ]),
-        Line::from("Choose the binding to replace.".dim()),
+        Line::from("选择要替换的绑定。".dim()),
     ];
 
     let items = bindings
@@ -362,7 +362,7 @@ pub(crate) fn build_keymap_replace_binding_menu_params(
             [
                 SelectionItem {
                     name: binding.clone(),
-                    description: Some(format!("Replace `{binding}` with another key")),
+                    description: Some(format!("用另一个按键替换 `{binding}`")),
                     actions: vec![open_capture_action(
                         context.clone(),
                         action.clone(),
@@ -376,7 +376,7 @@ pub(crate) fn build_keymap_replace_binding_menu_params(
                 },
                 SelectionItem {
                     name: format!("{binding} (key chord)"),
-                    description: Some(format!("Replace `{binding}` with a two-stroke key chord")),
+                    description: Some(format!("用两段式组合键替换 `{binding}`")),
                     actions: vec![open_capture_action(
                         context.clone(),
                         action.clone(),
@@ -421,8 +421,8 @@ pub(crate) fn build_keymap_conflict_params(
         allow_input_when_disconnected: true,
         header: Box::new(
             Paragraph::new(vec![
-                Line::from("Shortcut Conflict".bold()),
-                Line::from(format!("{context}.{action} cannot use `{key}`.").dim()),
+                Line::from("快捷键冲突".bold()),
+                Line::from(format!("{context}.{action} 无法使用 `{key}`。").dim()),
                 Line::from(error.red()),
             ])
             .wrap(Wrap { trim: false }),
@@ -430,15 +430,15 @@ pub(crate) fn build_keymap_conflict_params(
         footer_hint: Some(picker_hint_line_for_keymap(&runtime_keymap.list)),
         items: vec![
             SelectionItem {
-                name: "Pick another key".to_string(),
-                description: Some("Return to key capture for this action".to_string()),
+                name: "换一个按键".to_string(),
+                description: Some("返回为此操作重新捕获按键".to_string()),
                 actions: vec![open_capture_action(context, action, intent, capture_mode)],
                 dismiss_on_select: true,
                 ..Default::default()
             },
             SelectionItem {
-                name: "Cancel".to_string(),
-                description: Some("Leave keymap unchanged".to_string()),
+                name: "取消".to_string(),
+                description: Some("保持键位映射不变".to_string()),
                 dismiss_on_select: true,
                 ..Default::default()
             },
@@ -506,7 +506,7 @@ pub(crate) fn keymap_with_edit(
         KeymapEditIntent::AddAlternate => {
             if current_bindings.iter().any(|binding| binding == key) {
                 return Ok(KeymapEditOutcome::Unchanged {
-                    message: format!("No change: `{context}.{action}` already uses `{key}`."),
+                    message: format!("未更改：`{context}.{action}` 已在使用 `{key}`。"),
                 });
             }
             let mut bindings = current_bindings.clone();
@@ -516,7 +516,7 @@ pub(crate) fn keymap_with_edit(
         KeymapEditIntent::ReplaceOne { old_key } => {
             if !current_bindings.iter().any(|binding| binding == old_key) {
                 return Err(format!(
-                    "`{context}.{action}` no longer uses `{old_key}`. Reopen /keymap and choose a binding again."
+                    "`{context}.{action}` 已不再使用 `{old_key}`。请重新打开 /keymap 并再次选择一个绑定。"
                 ));
             }
             let bindings = current_bindings
@@ -535,15 +535,15 @@ pub(crate) fn keymap_with_edit(
 
     if next_bindings == current_bindings {
         return Ok(KeymapEditOutcome::Unchanged {
-            message: format!("No change: `{context}.{action}` already uses `{key}`."),
+            message: format!("未更改：`{context}.{action}` 已在使用 `{key}`。"),
         });
     }
 
     let message = match intent {
-        KeymapEditIntent::ReplaceAll => format!("Remapped `{context}.{action}` to `{key}`."),
-        KeymapEditIntent::AddAlternate => format!("Added `{key}` to `{context}.{action}`."),
+        KeymapEditIntent::ReplaceAll => format!("已将 `{context}.{action}` 重新映射为 `{key}`。"),
+        KeymapEditIntent::AddAlternate => format!("已将 `{key}` 添加到 `{context}.{action}`。"),
         KeymapEditIntent::ReplaceOne { old_key } => {
-            format!("Replaced `{old_key}` with `{key}` for `{context}.{action}`.")
+            format!("已为 `{context}.{action}` 将 `{old_key}` 替换为 `{key}`。")
         }
     };
 
@@ -567,7 +567,7 @@ fn keymap_with_bindings(
 ) -> Result<TuiKeymap, String> {
     let mut keymap = keymap.clone();
     let slot = binding_slot(&mut keymap, context, action).ok_or_else(|| {
-        format!("Unknown keymap action `{context}.{action}`. Reopen /keymap and choose an action.")
+        format!("未知的键位映射操作 `{context}.{action}`。请重新打开 /keymap 并选择一个操作。")
     })?;
     *slot = Some(match keys {
         [key] => KeybindingsSpec::One(KeybindingSpec(key.clone())),
@@ -599,7 +599,7 @@ pub(crate) fn active_binding_specs(
     }
 
     let bindings = bindings_for_action(runtime_keymap, context, action).ok_or_else(|| {
-        format!("Unknown keymap action `{context}.{action}`. Reopen /keymap and choose an action.")
+        format!("未知的键位映射操作 `{context}.{action}`。请重新打开 /keymap 并选择一个操作。")
     })?;
     let mut specs = bindings
         .iter()
@@ -661,7 +661,7 @@ pub(crate) fn keymap_without_custom_binding(
 ) -> Result<TuiKeymap, String> {
     let mut keymap = keymap.clone();
     let slot = binding_slot(&mut keymap, context, action).ok_or_else(|| {
-        format!("Unknown keymap action `{context}.{action}`. Reopen /keymap and choose an action.")
+        format!("未知的键位映射操作 `{context}.{action}`。请重新打开 /keymap 并选择一个操作。")
     })?;
     *slot = None;
     Ok(keymap)
@@ -670,7 +670,7 @@ pub(crate) fn keymap_without_custom_binding(
 fn has_custom_binding(keymap: &TuiKeymap, context: &str, action: &str) -> Result<bool, String> {
     let mut keymap = keymap.clone();
     let slot = binding_slot(&mut keymap, context, action).ok_or_else(|| {
-        format!("Unknown keymap action `{context}.{action}`. Reopen /keymap and choose an action.")
+        format!("未知的键位映射操作 `{context}.{action}`。请重新打开 /keymap 并选择一个操作。")
     })?;
     Ok(slot.is_some())
 }
@@ -694,9 +694,7 @@ fn key_parts_to_config_key_spec(
     let supported_modifiers =
         KeyModifiers::CONTROL | KeyModifiers::ALT | KeyModifiers::SHIFT | KeyModifiers::SUPER;
     if !modifiers.difference(supported_modifiers).is_empty() {
-        return Err(
-            "Only ctrl, alt, shift, and super modifiers can be stored in `tui.keymap`.".to_string(),
-        );
+        return Err("`tui.keymap` 中只能保存 ctrl、alt、shift 和 super 修饰键。".to_string());
     }
 
     let key = match code {
@@ -720,7 +718,7 @@ fn key_parts_to_config_key_spec(
         KeyCode::F(number) if (1..=MAX_FUNCTION_KEY).contains(&number) => format!("f{number}"),
         KeyCode::F(_) => {
             return Err(format!(
-                "Only function keys F1 through F{MAX_FUNCTION_KEY} can be stored in `tui.keymap`."
+                "`tui.keymap` 中只能保存 F1 到 F{MAX_FUNCTION_KEY} 的功能键。"
             ));
         }
         KeyCode::Char(' ') => "space".to_string(),
@@ -729,7 +727,7 @@ fn key_parts_to_config_key_spec(
                 return Ok(format_key_spec(modifiers, "minus"));
             }
             if !ch.is_ascii() || ch.is_ascii_control() {
-                return Err("Only printable ASCII keys can be stored in `tui.keymap`.".to_string());
+                return Err("`tui.keymap` 中只能保存可打印的 ASCII 按键。".to_string());
             }
             if ch.is_ascii_uppercase() {
                 modifiers.insert(KeyModifiers::SHIFT);
@@ -738,7 +736,7 @@ fn key_parts_to_config_key_spec(
             ch.to_string()
         }
         _ => {
-            return Err("That key is not supported by `tui.keymap`.".to_string());
+            return Err("`tui.keymap` 不支持该按键。".to_string());
         }
     };
 
@@ -1513,7 +1511,7 @@ mod tests {
         let back = selection_item(&params, "Back to shortcuts");
         assert_eq!(
             remove.disabled_reason.as_deref(),
-            Some("No custom root override to remove")
+            Some("没有可移除的自定义根级覆盖")
         );
         assert!(
             !replace.dismiss_on_select,
@@ -1564,7 +1562,7 @@ mod tests {
         view.show_delayed_hint_for_test();
 
         let rendered = render_debug(&view, /*width*/ 100);
-        assert!(rendered.contains("Still waiting?"));
+        assert!(rendered.contains("仍在等待？"));
         assert_snapshot!("keymap_debug_view_delayed_hint", rendered);
     }
 
@@ -1576,7 +1574,7 @@ mod tests {
         view.handle_key_event(KeyEvent::new(KeyCode::F(8), KeyModifiers::NONE));
 
         let rendered = render_debug(&view, /*width*/ 100);
-        assert!(!rendered.contains("Still waiting?"));
+        assert!(!rendered.contains("仍在等待？"));
         assert_snapshot!("keymap_debug_view_match", rendered);
     }
 
@@ -1845,7 +1843,7 @@ mod tests {
         );
         assert_eq!(
             key_event_to_config_key_spec(KeyEvent::from(KeyCode::F(25))),
-            Err("Only function keys F1 through F24 can be stored in `tui.keymap`.".to_string())
+            Err("`tui.keymap` 中只能保存 F1 到 F24 的功能键。".to_string())
         );
     }
 
@@ -2042,7 +2040,7 @@ mod tests {
         assert_eq!(
             outcome,
             KeymapEditOutcome::Unchanged {
-                message: "No change: `composer.submit` already uses `enter`.".to_string()
+                message: "未更改：`composer.submit` 已在使用 `enter`。".to_string()
             }
         );
     }

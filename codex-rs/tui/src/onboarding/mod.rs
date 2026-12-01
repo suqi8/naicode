@@ -18,4 +18,4 @@ pub(crate) use trust_directory::TrustCancelAction;
 mod welcome;
 
 pub(crate) const SETUP_CONNECTION_LOST: &str =
-    "Codex lost its connection during setup. Restart Codex to continue.";
+    "NaiCode 在设置过程中与服务断开了连接。请重启 NaiCode 后继续。";

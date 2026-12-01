@@ -765,7 +765,7 @@ impl ListSelectionView {
                     let is_selected = self.state.selected_idx == Some(visible_idx);
                     let prefix = if is_selected { '›' } else { ' ' };
                     let name = item.name.as_str();
-                    let marker = if item.is_current { " (current)" } else { "" };
+                    let marker = if item.is_current { "（当前）" } else { "" };
                     let name_with_marker = format!("{name}{marker}");
                     let is_disabled = item.is_disabled || item.disabled_reason.is_some();
                     let wrap_prefix = if self.is_searchable {
@@ -1749,11 +1749,11 @@ impl Renderable for ListSelectionView {
             let [header_area, elision_area] =
                 Layout::vertical([Constraint::Fill(1), Constraint::Length(1)]).areas(header_area);
             header.render(header_area, buf);
-            let mut spans = vec![format!("[… {header_height} lines]").into()];
+            let mut spans = vec![format!("[… 共 {header_height} 行]").into()];
             if let Some(hint) = &self.header_view_all_hint {
                 spans.push(" ".into());
                 spans.extend(hint.spans());
-                spans.push(" view all".into());
+                spans.push(" 查看全部".into());
             }
             Line::from(spans).dim().render(elision_area, buf);
         } else {
@@ -1781,7 +1781,7 @@ impl Renderable for ListSelectionView {
                 self.search_query.clone().into()
             };
             if self.on_demand_search_active() {
-                let label = "Search › ";
+                let label = "搜索 › ";
                 buf.set_style(search_area, crate::bottom_pane::active_tab_style());
                 Line::from(vec![label.cyan().bold(), query_span]).render(search_area, buf);
                 let cursor_offset = (label.width() + self.search_query.width())
@@ -1810,7 +1810,7 @@ impl Renderable for ListSelectionView {
                     &rows,
                     &self.state,
                     render_area.height as usize,
-                    "no matches",
+                    "无匹配",
                     column_width,
                 ),
                 SelectionRowDisplay::SingleLine => render_rows_single_line_with_col_width_mode(
@@ -1819,7 +1819,7 @@ impl Renderable for ListSelectionView {
                     &rows,
                     &self.state,
                     render_area.height as usize,
-                    "no matches",
+                    "无匹配",
                     column_width,
                 ),
             };

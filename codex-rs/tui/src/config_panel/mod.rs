@@ -37,7 +37,8 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::time::Instant;
 
-const RIGHT_CLICK_PASTE_DESCRIPTION: &str = "Paste when nothing is selected, with Auto following platform defaults and On also enabling macOS";
+const RIGHT_CLICK_PASTE_DESCRIPTION: &str =
+    "未选中内容时右键粘贴；「自动」跟随平台默认设置，「开」在 macOS 上也会启用";
 
 pub(crate) struct ConfigPanelUpdate {
     pub(crate) tui: Tui,
@@ -79,11 +80,11 @@ pub(crate) enum ResumeCurrentAvailability {
 
 fn reasoning_summary_label(summary: Option<ReasoningSummary>) -> &'static str {
     match summary {
-        None => "Auto (default)",
-        Some(ReasoningSummary::Auto) => "Auto",
-        Some(ReasoningSummary::Concise) => "Concise",
-        Some(ReasoningSummary::Detailed) => "Detailed",
-        Some(ReasoningSummary::None) => "None",
+        None => "自动（默认）",
+        Some(ReasoningSummary::Auto) => "自动",
+        Some(ReasoningSummary::Concise) => "简洁",
+        Some(ReasoningSummary::Detailed) => "详细",
+        Some(ReasoningSummary::None) => "无",
     }
 }
 
@@ -156,53 +157,53 @@ impl ConfigEditorHandoff {
 impl ConfigEditor {
     fn value(self, tui: &Tui, status: ConfigPanelStatus) -> ConfigSettingValue {
         let label = match self {
-            Self::ModelProviders => "Choose".to_string(),
+            Self::ModelProviders => "选择".to_string(),
             Self::ReasoningSummary => match status.reasoning_summary {
                 Ok(summary) => reasoning_summary_label(summary).into(),
                 Err(reason) => return ConfigSettingValue::Unavailable { reason },
             },
-            Self::Theme => tui.theme.clone().unwrap_or_else(|| "Automatic".to_string()),
+            Self::Theme => tui.theme.clone().unwrap_or_else(|| "自动".to_string()),
             Self::MouseScrollSpeed => format!("{}×", tui.mouse_scroll_speed.unwrap_or(1.0)),
             Self::SessionPickerLayout => match tui.session_picker_view.unwrap_or_default() {
-                codex_config::types::SessionPickerViewMode::Comfortable => "Comfortable",
-                codex_config::types::SessionPickerViewMode::Dense => "Dense",
+                codex_config::types::SessionPickerViewMode::Comfortable => "宽松",
+                codex_config::types::SessionPickerViewMode::Dense => "紧凑",
             }
             .to_string(),
             Self::ResumeDirectory => match tui.resume_cwd {
-                None => "Ask",
-                Some(codex_config::types::ResumeCwdMode::Current) => "Current directory",
-                Some(codex_config::types::ResumeCwdMode::Session) => "Session directory",
+                None => "每次询问",
+                Some(codex_config::types::ResumeCwdMode::Current) => "当前目录",
+                Some(codex_config::types::ResumeCwdMode::Session) => "会话目录",
             }
             .to_string(),
             Self::CopyOnSelect => match tui.copy_on_select {
                 CopyOnSelect::Auto => format!(
-                    "Auto · {}",
-                    if status.copy_on_select { "On" } else { "Off" }
+                    "自动 · {}",
+                    if status.copy_on_select { "开" } else { "关" }
                 ),
-                CopyOnSelect::Always => "On".to_string(),
-                CopyOnSelect::Never => "Off".to_string(),
+                CopyOnSelect::Always => "开".to_string(),
+                CopyOnSelect::Never => "关".to_string(),
             },
             Self::RightClickPaste => {
                 let preference = match tui.right_click_paste {
-                    RightClickPaste::Auto => "Auto",
-                    RightClickPaste::On => "On",
-                    RightClickPaste::Off => "Off",
+                    RightClickPaste::Auto => "自动",
+                    RightClickPaste::On => "开",
+                    RightClickPaste::Off => "关",
                 };
                 match status.right_click_paste {
                     Ok(enabled) if tui.right_click_paste == RightClickPaste::Auto => {
-                        format!("Auto · {}", if enabled { "On" } else { "Off" })
+                        format!("自动 · {}", if enabled { "开" } else { "关" })
                     }
                     Ok(_) => preference.to_string(),
-                    Err(_) => format!("{preference} · Unavailable"),
+                    Err(_) => format!("{preference} · 不可用"),
                 }
             }
             Self::NotificationCondition => match tui.notification_settings.condition {
-                NotificationCondition::Unfocused => "Unfocused",
-                NotificationCondition::Always => "Always",
+                NotificationCondition::Unfocused => "未聚焦时",
+                NotificationCondition::Always => "始终",
             }
             .to_string(),
             Self::Effects | Self::StatusLine | Self::TerminalTitle | Self::Keyboard => {
-                "Configure".to_string()
+                "配置".to_string()
             }
         };
         ConfigSettingValue::Editor {
@@ -232,11 +233,11 @@ impl ConfigSection {
 
     fn title(self) -> &'static str {
         match self {
-            Self::Appearance => "Appearance",
-            Self::Notifications => "Notifications",
-            Self::Input => "Input",
-            Self::Sessions => "Sessions",
-            Self::TextSelection => "Text selection",
+            Self::Appearance => "外观",
+            Self::Notifications => "通知",
+            Self::Input => "输入",
+            Self::Sessions => "会话",
+            Self::TextSelection => "文本选择",
         }
     }
 }
@@ -278,14 +279,14 @@ impl ConfigSettingValue {
                 enabled,
                 dependency_met: true,
                 ..
-            } => if *enabled { "[x] On" } else { "[ ] Off" }.to_string(),
+            } => if *enabled { "[x] 开" } else { "[ ] 关" }.to_string(),
             Self::Editor { label, .. } => format!("{label} ›"),
-            Self::NotificationTest => "Send in 5s".to_string(),
+            Self::NotificationTest => "5 秒后发送".to_string(),
             Self::DependentToggle {
                 dependency_met: false,
                 ..
             }
-            | Self::Unavailable { .. } => "Unavailable".to_string(),
+            | Self::Unavailable { .. } => "不可用".to_string(),
         }
     }
 }
@@ -298,23 +299,23 @@ fn settings(tui: &Tui, status: ConfigPanelStatus) -> Vec<ConfigSetting> {
     let mut settings = vec![
         ConfigSetting {
             section: ConfigSection::Appearance,
-            label: "Theme",
-            description: "Choose a syntax color palette with a live preview",
-            keywords: "colors dark light palette",
+            label: "主题",
+            description: "选择语法高亮配色，并实时预览",
+            keywords: "theme colors dark light palette",
             value: ConfigEditor::Theme.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Appearance,
-            label: "Effects",
-            description: "Configure animations and composer effects",
-            keywords: "animations motion accessibility spinner starfield stars composer stars",
+            label: "特效",
+            description: "配置动画和输入框特效",
+            keywords: "effects animations motion accessibility spinner starfield stars composer stars",
             value: ConfigEditor::Effects.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Appearance,
-            label: "Tips",
-            description: "Show helpful shortcuts and suggestions",
-            keywords: "welcome hints tooltips",
+            label: "提示",
+            description: "显示实用的快捷键和建议",
+            keywords: "tips welcome hints tooltips",
             value: ConfigSettingValue::Toggle {
                 setting: ConfigToggle::Tips,
                 enabled: ConfigToggle::Tips.enabled(tui),
@@ -322,9 +323,9 @@ fn settings(tui: &Tui, status: ConfigPanelStatus) -> Vec<ConfigSetting> {
         },
         ConfigSetting {
             section: ConfigSection::Appearance,
-            label: "Status line colors",
-            description: "Use theme colors for the model, branch, and other status line details",
-            keywords: "statusline footer colour",
+            label: "状态栏颜色",
+            description: "为模型、分支等状态栏信息使用主题颜色",
+            keywords: "status line colors statusline footer colour",
             value: ConfigSettingValue::Toggle {
                 setting: ConfigToggle::StatusLineColors,
                 enabled: ConfigToggle::StatusLineColors.enabled(tui),
@@ -332,26 +333,26 @@ fn settings(tui: &Tui, status: ConfigPanelStatus) -> Vec<ConfigSetting> {
         },
         ConfigSetting {
             section: ConfigSection::Appearance,
-            label: "Status line display",
-            description: "Choose and reorder the information below the composer",
-            keywords: "statusline footer model branch context",
+            label: "状态栏显示",
+            description: "选择输入框下方显示的信息并调整顺序",
+            keywords: "status line display statusline footer model branch context",
             value: ConfigEditor::StatusLine.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Appearance,
-            label: "Terminal title display",
-            description: "Choose and reorder the information in your terminal tab or window title",
-            keywords: "title tab window name",
+            label: "终端标题显示",
+            description: "选择终端标签页或窗口标题中显示的信息并调整顺序",
+            keywords: "terminal title display tab window name",
             value: ConfigEditor::TerminalTitle.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Notifications,
-            label: "Notifications",
-            description: "Let your terminal notify you when a turn finishes or approval is needed",
-            keywords: "alerts bell completion approval",
+            label: "通知",
+            description: "在轮次结束或需要审批时，由终端通知你",
+            keywords: "notifications alerts bell completion approval",
             value: if status.custom_notification_filters {
                 ConfigSettingValue::Unavailable {
-                    reason: "Event-specific notifications are configured in config.toml",
+                    reason: "已在 config.toml 中按事件配置了通知",
                 }
             } else {
                 ConfigSettingValue::Toggle {
@@ -362,36 +363,36 @@ fn settings(tui: &Tui, status: ConfigPanelStatus) -> Vec<ConfigSetting> {
         },
         ConfigSetting {
             section: ConfigSection::Notifications,
-            label: "Notify when",
-            description: "Notify only while you are away or while this terminal is focused too",
-            keywords: "focus alerts background always unfocused",
+            label: "通知时机",
+            description: "仅在你离开时通知，或在终端处于焦点时也通知",
+            keywords: "notify when focus alerts background always unfocused",
             value: if notifications_enabled {
                 ConfigEditor::NotificationCondition.value(tui, status)
             } else {
                 ConfigSettingValue::Unavailable {
-                    reason: "Turn on notifications to choose when they appear",
+                    reason: "开启通知后才能选择通知时机",
                 }
             },
         },
         ConfigSetting {
             section: ConfigSection::Notifications,
-            label: "Test notification",
-            description: "Send in 5 seconds so you can switch apps before the notification appears",
-            keywords: "alerts bell sound test",
+            label: "测试通知",
+            description: "5 秒后发送，方便你在通知出现前切换到其他应用",
+            keywords: "test notification alerts bell sound",
             value: ConfigSettingValue::NotificationTest,
         },
         ConfigSetting {
             section: ConfigSection::Input,
-            label: "Keyboard shortcuts",
-            description: "Browse actions and remap their keys",
-            keywords: "keymap bindings hotkeys",
+            label: "键盘快捷键",
+            description: "浏览各项操作并重新绑定按键",
+            keywords: "keyboard shortcuts keymap bindings hotkeys",
             value: ConfigEditor::Keyboard.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Input,
-            label: "Start in Vim mode",
-            description: "Start new composers in Vim mode and use /vim for the current composer",
-            keywords: "editor modal normal",
+            label: "以 Vim 模式启动",
+            description: "新输入框以 Vim 模式启动；当前输入框可使用 /vim 切换",
+            keywords: "start in vim mode editor modal normal",
             value: ConfigSettingValue::Toggle {
                 setting: ConfigToggle::StartInVimMode,
                 enabled: ConfigToggle::StartInVimMode.enabled(tui),
@@ -399,9 +400,9 @@ fn settings(tui: &Tui, status: ConfigPanelStatus) -> Vec<ConfigSetting> {
         },
         ConfigSetting {
             section: ConfigSection::Input,
-            label: "Paste detection",
-            description: "Recognize pasted-text bursts and keep multiline input together",
-            keywords: "burst clipboard multiline",
+            label: "粘贴检测",
+            description: "识别成段粘贴的文本，保持多行输入完整",
+            keywords: "paste detection burst clipboard multiline",
             value: ConfigSettingValue::Toggle {
                 setting: ConfigToggle::PasteDetection,
                 enabled: ConfigToggle::PasteDetection.enabled(tui),
@@ -409,16 +410,16 @@ fn settings(tui: &Tui, status: ConfigPanelStatus) -> Vec<ConfigSetting> {
         },
         ConfigSetting {
             section: ConfigSection::Input,
-            label: "Mouse scroll speed",
-            description: "Adjust how far the fullscreen transcript scrolls with the mouse wheel",
-            keywords: "wheel scrolling speed multiplier trackpad",
+            label: "鼠标滚动速度",
+            description: "调整全屏对话记录中鼠标滚轮每次滚动的距离",
+            keywords: "mouse scroll speed wheel scrolling multiplier trackpad",
             value: ConfigEditor::MouseScrollSpeed.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Sessions,
-            label: "Automatic recaps",
-            description: "Prepare recaps while the terminal is unfocused",
-            keywords: "summary background",
+            label: "自动回顾",
+            description: "终端未聚焦时提前准备回顾摘要",
+            keywords: "automatic recaps summary background",
             value: ConfigSettingValue::Toggle {
                 setting: ConfigToggle::AutomaticRecaps,
                 enabled: ConfigToggle::AutomaticRecaps.enabled(tui),
@@ -426,68 +427,68 @@ fn settings(tui: &Tui, status: ConfigPanelStatus) -> Vec<ConfigSetting> {
         },
         ConfigSetting {
             section: ConfigSection::Sessions,
-            label: "Session picker layout",
-            description: "Choose tighter rows or a roomier list when resuming and forking conversations",
-            keywords: "dense comfortable spacing resume fork",
+            label: "会话选择器布局",
+            description: "恢复和分叉对话时，选择紧凑的行或宽松的列表",
+            keywords: "session picker layout dense comfortable spacing resume fork",
             value: ConfigEditor::SessionPickerLayout.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Sessions,
-            label: "Resume directory",
-            description: "Choose which working directory to use when the current directory and saved session differ",
-            keywords: "cwd folder path fork ask",
+            label: "恢复目录",
+            description: "当前目录与已保存会话的目录不同时，选择使用哪个工作目录",
+            keywords: "resume directory cwd folder path fork ask",
             value: ConfigEditor::ResumeDirectory.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Sessions,
-            label: "Model providers",
-            description: "Choose the default provider for new chats on the connected server",
-            keywords: "provider gateway endpoint model default",
+            label: "模型提供方",
+            description: "为所连服务器上的新对话选择默认提供方",
+            keywords: "model providers gateway endpoint default",
             value: ConfigEditor::ModelProviders.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::Sessions,
-            label: "Reasoning summary",
-            description: "Choose the reasoning summary style for new chats on the connected server",
-            keywords: "model thinking concise detailed none auto",
+            label: "推理摘要",
+            description: "为所连服务器上的新对话选择推理摘要风格",
+            keywords: "reasoning summary model thinking concise detailed none auto",
             value: ConfigEditor::ReasoningSummary.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::TextSelection,
-            label: "Copy on select",
-            description: "Copy transcript, footer, and composer selections on release; Auto follows terminal defaults",
-            keywords: "clipboard mouse selection automatic drag",
+            label: "选中即复制",
+            description: "松开鼠标时复制对话记录、页脚和输入框中的选中内容；「自动」跟随终端默认设置",
+            keywords: "copy on select clipboard mouse selection automatic drag",
             value: ConfigEditor::CopyOnSelect.value(tui, status),
         },
         ConfigSetting {
             section: ConfigSection::TextSelection,
-            label: "Deselect after copy",
-            description: "Remove read-only transcript and footer highlights after automatic copy succeeds",
-            keywords: "clipboard deselect clear highlight automatic mouse selection",
+            label: "复制后取消选中",
+            description: "自动复制成功后，清除对话记录和页脚中的只读高亮",
+            keywords: "deselect after copy clipboard clear highlight automatic mouse selection",
             value: ConfigSettingValue::DependentToggle {
                 setting: ConfigToggle::CopyOnSelectClearSelection,
                 enabled: ConfigToggle::CopyOnSelectClearSelection.enabled(tui),
                 dependency_met: status.copy_on_select,
-                unavailable_reason: "Turn on Copy on select to deselect after copying",
+                unavailable_reason: "开启「选中即复制」后才能在复制后取消选中",
             },
         },
         ConfigSetting {
             section: ConfigSection::TextSelection,
-            label: "Right-click paste",
+            label: "右键粘贴",
             description: status
                 .right_click_paste
                 .err()
                 .unwrap_or(RIGHT_CLICK_PASTE_DESCRIPTION),
-            keywords: "clipboard mouse paste automatic",
+            keywords: "right-click paste clipboard mouse automatic",
             value: ConfigEditor::RightClickPaste.value(tui, status),
         },
     ];
     if status.transcript_mode.is_owned() {
         settings.push(ConfigSetting {
             section: ConfigSection::Sessions,
-            label: "Collapse turn details",
-            description: "Summarize tool calls in the conversation",
-            keywords: "collapse_turn_details fullscreen transcript expand history",
+            label: "折叠轮次详情",
+            description: "在对话中汇总显示工具调用",
+            keywords: "collapse turn details collapse_turn_details fullscreen transcript expand history",
             value: ConfigSettingValue::Toggle {
                 setting: ConfigToggle::CollapseTurnDetails,
                 enabled: ConfigToggle::CollapseTurnDetails.enabled(tui),

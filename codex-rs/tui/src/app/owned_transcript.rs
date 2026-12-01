@@ -463,7 +463,7 @@ impl App {
                                 ratatui::text::Text::from(Line::from(vec![
                                     glyph.set_style(crate::style::accent_style()),
                                     " ".into(),
-                                    "Starting side chat…".dim(),
+                                    "正在启动侧边对话…".dim(),
                                 ]))
                             }
                             CreationState::Failed { message, .. } => {
@@ -703,7 +703,7 @@ impl App {
             .has_active_interaction()
         {
             Some(
-                ratatui::text::Line::from("Selecting text · esc cancel")
+                ratatui::text::Line::from("正在选择文本 · esc 取消")
                     .dim()
                     .into(),
             )
@@ -944,8 +944,8 @@ impl App {
         ratatui::widgets::Clear.render(area, frame.buffer);
         let back = self.keymap.list.primary_hint(ListAction::Cancel);
         let heading = back.map_or_else(
-            || "Watch only".to_owned(),
-            |hint| format!("{} back to agents · Watch only", hint.display_label()),
+            || "仅观看".to_owned(),
+            |hint| format!("{} 返回智能体列表 · 仅观看", hint.display_label()),
         );
         Line::from(heading).dim().render(
             Rect {
@@ -967,15 +967,15 @@ impl App {
             .flatten();
         let hints = crate::footer_hint::HintLine::new(
             [
-                Some(crate::footer_hint::shortcut("↑/↓", "read")),
+                Some(crate::footer_hint::shortcut("↑/↓", "阅读")),
                 self.keymap
                     .pager
                     .find
                     .first()
-                    .map(|key| crate::footer_hint::shortcut(&key.display_label(), "find")),
+                    .map(|key| crate::footer_hint::shortcut(&key.display_label(), "查找")),
                 self.keymap
                     .primary_hint(KeymapContext::Global, "select_transcript")
-                    .map(|hint| crate::footer_hint::shortcut(&hint.display_label(), "select")),
+                    .map(|hint| crate::footer_hint::shortcut(&hint.display_label(), "选择")),
             ]
             .into_iter()
             .flatten(),

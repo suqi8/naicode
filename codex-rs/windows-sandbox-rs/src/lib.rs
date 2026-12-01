@@ -421,6 +421,8 @@ pub use setup::OFFLINE_USERNAME;
 #[cfg(target_os = "windows")]
 pub use setup::ONLINE_USERNAME;
 #[cfg(target_os = "windows")]
+pub use setup::SETUP_EXE_FILENAME;
+#[cfg(target_os = "windows")]
 pub use setup::SETUP_VERSION;
 #[cfg(target_os = "windows")]
 pub use setup::SandboxSetupRequest;

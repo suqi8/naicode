@@ -33,7 +33,7 @@ impl App {
             }])
             .apply()
             .await
-            .context("Failed to save status line provider")?;
+            .context("保存状态栏提供方失败")?;
 
         let previous = self
             .local_settings

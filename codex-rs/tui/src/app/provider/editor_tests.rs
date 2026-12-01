@@ -61,7 +61,7 @@ async fn clearing_configured_url_keeps_the_form_open_until_corrected() {
         chat.handle_key_event(key.into());
     }
     assert!(rx.try_recv().is_err());
-    assert!(render_bottom_popup(chat, /*width*/ 72).contains("Enter a base URL."));
+    assert!(render_bottom_popup(chat, /*width*/ 72).contains("请 填 写  Base URL。"));
     for _ in 0..2 {
         let back = KeyEvent::new(KeyCode::Tab, KeyModifiers::SHIFT);
         chat.handle_key_event(back);

@@ -42,15 +42,15 @@ pub(crate) enum CwdPromptAction {
 impl CwdPromptAction {
     fn verb(self) -> &'static str {
         match self {
-            CwdPromptAction::Resume => "resume",
-            CwdPromptAction::Fork => "fork",
+            CwdPromptAction::Resume => "恢复",
+            CwdPromptAction::Fork => "派生",
         }
     }
 
     fn past_participle(self) -> &'static str {
         match self {
-            CwdPromptAction::Resume => "resumed",
-            CwdPromptAction::Fork => "forked",
+            CwdPromptAction::Resume => "恢复",
+            CwdPromptAction::Fork => "派生",
         }
     }
 }
@@ -178,7 +178,7 @@ async fn persist_remembered_cwd_selection(
         Ok(()) => None,
         Err(err) => {
             tracing::error!(error = %err, "failed to persist working directory preference");
-            Some(Line::from("Failed to save working directory preference.").red())
+            Some(Line::from("保存工作目录偏好失败。").red())
         }
     }
 }
@@ -291,33 +291,30 @@ impl WidgetRef for &CwdPromptScreen {
         column.push(/*flex*/ 1, RenderableItem::Borrowed(&""));
         column.push(
             /*flex*/ 0,
-            Paragraph::new(format!("Working directory · {action_verb}").bold())
+            Paragraph::new(format!("工作目录 · {action_verb}").bold())
                 .wrap(Wrap { trim: false })
                 .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
         );
         column.push(
             /*flex*/ 0,
             Paragraph::new(format!(
-                "Session = latest cwd recorded in the {action_past} session\n\
-                 Current = your current working directory"
+                "Session = 被{action_past}会话中记录的最新工作目录\n\
+                 Current = 你当前的工作目录"
             ))
             .dim()
             .wrap(Wrap { trim: false })
             .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
         );
         let mut labels = vec![
-            format!("Use session directory ({session_cwd})"),
-            format!("Use current directory ({current_cwd})"),
-            "Always use session directory".to_string(),
+            format!("使用会话目录（{session_cwd}）"),
+            format!("使用当前目录（{current_cwd}）"),
+            "始终使用会话目录".to_string(),
         ];
         if self.allow_remember_current {
             let label = if self.remembered_current_cwd == self.current_cwd {
-                "Always use current directory".to_string()
+                "始终使用当前目录".to_string()
             } else {
-                format!(
-                    "Always use current directory ({})",
-                    self.remembered_current_cwd
-                )
+                format!("始终使用当前目录（{}）", self.remembered_current_cwd)
             };
             labels.push(label);
         }
@@ -332,11 +329,11 @@ impl WidgetRef for &CwdPromptScreen {
             /*flex*/ 0,
             Paragraph::new(Line::from(vec![
                 key_hint::plain(KeyCode::Enter).into(),
-                " continue · ".dim(),
+                " 继续 · ".dim(),
                 key_hint::plain(KeyCode::Esc).into(),
-                " use session · ".dim(),
+                " 使用会话目录 · ".dim(),
                 key_hint::ctrl(KeyCode::Char('c')).into(),
-                " quit".dim(),
+                " 退出".dim(),
             ]))
             .wrap(Wrap { trim: false })
             .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
@@ -478,8 +475,8 @@ mod tests {
             .draw(|frame| frame.render_widget_ref(&screen, frame.area()))
             .expect("render resized directory picker");
         let rendered = terminal.backend().to_string();
-        assert!(rendered.contains("› 4. Always use current directory"));
-        assert!(rendered.contains("esc use session"));
+        assert!(rendered.contains("› 4. 始终使用当前目录"));
+        assert!(rendered.contains("esc 使用会话目录"));
         assert_eq!(screen.selection(), None);
         insta::assert_snapshot!(format!("cwd_picker_selected_{width}x{height}"), rendered);
         screen.handle_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));

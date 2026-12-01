@@ -633,7 +633,7 @@ impl App {
                     .is_some_and(|task| !task.is_finished())
                 {
                     self.chat_widget.add_info_message(
-                        "Side chat is still closing. Try again in a moment.".to_string(),
+                        "侧边对话仍在关闭中，请稍后重试。".to_string(),
                         /*hint*/ None,
                     );
                     return true;

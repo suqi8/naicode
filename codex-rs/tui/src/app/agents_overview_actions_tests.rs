@@ -991,7 +991,7 @@ async fn rejected_delete_preserves_a_live_attachment_and_draft() -> Result<()> {
         (Some(id), Some(id))
     );
     assert_eq!(app.chat_widget.capture_thread_input_state(), draft);
-    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("Could not delete task"));
+    assert!(render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("无法删除任务"));
     app_server.shutdown().await?;
     Ok(())
 }
@@ -1155,8 +1155,8 @@ async fn lifecycle_removes_background_and_current_tasks_without_losing_the_dashb
                 ThreadStatus::NotLoaded
             );
             let error = render_bottom_popup(&app.chat_widget, /*width*/ 40);
-            assert!(error.contains("Could not archive task"));
-            assert!(error.contains("Work may have stopped."));
+            assert!(error.contains("无法归档任务"));
+            assert!(error.contains("工作可能已停止。"));
             app.chat_widget.handle_key_event(KeyCode::Enter.into());
             assert!(
                 app.chat_widget

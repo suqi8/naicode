@@ -40,7 +40,7 @@ async fn live_async_question_notifies_once_and_takes_priority_over_turn_completi
     });
     insta::assert_snapshot!(
         chat.pending_notification.take().unwrap().display(),
-        @"Question: Which environment?"
+        @"问题：Which environment?"
     );
 
     chat.handle_server_notification(notification.clone(), /*replay_kind*/ None);
@@ -92,12 +92,12 @@ async fn async_question_notification_summarizes_batches_and_bounds_long_titles()
     chat.add_async_questions("batch", &questions);
     insta::assert_snapshot!(
         chat.pending_notification.take().unwrap().display(),
-        @"Question: 2 questions requested"
+        @"问题：2 个待回答"
     );
     chat.add_async_questions("single", &questions[..1]);
     insta::assert_snapshot!(
         chat.pending_notification.take().unwrap().display(),
-        @"Question: Which environment should we..."
+        @"问题：Which environment should we..."
     );
 }
 
@@ -105,7 +105,7 @@ async fn async_question_notification_summarizes_batches_and_bounds_long_titles()
 async fn async_question_notification_expires_when_turn_ends() {
     let mut outcomes = Vec::new();
     for (status, expected) in [
-        (AppServerTurnStatus::Completed, Some("Agent turn complete")),
+        (AppServerTurnStatus::Completed, Some("智能体回合已完成")),
         (AppServerTurnStatus::Interrupted, None),
         (AppServerTurnStatus::Failed, None),
     ] {

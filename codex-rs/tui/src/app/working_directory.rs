@@ -45,7 +45,7 @@ impl App {
                 .can_change_working_directory(pending.source_thread_id)
         {
             return self.working_directory_error(
-                "Changing directories requires an idle primary session without queued input.",
+                "切换目录需要主会话处于空闲状态且没有排队的输入。",
             );
         }
         if crate::uses_remote_workspace_or_environment(
@@ -53,7 +53,7 @@ impl App {
             self.environment_manager.as_ref(),
         ) {
             return self.working_directory_error(
-                "Changing directories is not supported for remote workspaces or remote execution environments.",
+                "远程工作区或远程执行环境不支持切换目录。",
             );
         }
         self.change_working_directory(tui, app_server, pending.destination)
@@ -79,7 +79,7 @@ impl App {
                 && self.chat_widget.has_misalignment_policy_violation())
         {
             self.chat_widget.add_error_message(format!(
-                "Cannot continue into the new worktree while the session is offline or blocked by a policy warning. An unused checkout was created at {}; remove it with `git worktree remove <checkout-path>` from the source repository.",
+                "会话处于离线状态或被策略警告阻止，无法进入新工作树。已在 {} 创建了一个未使用的检出；请在源仓库中运行 `git worktree remove <checkout-path>` 将其移除。",
                 checkout.root.display()
             ));
             return Ok(());
@@ -91,7 +91,7 @@ impl App {
                 .can_change_working_directory(source_thread_id)
         {
             self.chat_widget.add_error_message(format!(
-                "The source conversation changed while creating the worktree. An unused checkout was created at {}; remove it with `git worktree remove <checkout-path>` from the source repository.",
+                "创建工作树期间源对话已发生变化。已在 {} 创建了一个未使用的检出；请在源仓库中运行 `git worktree remove <checkout-path>` 将其移除。",
                 checkout.root.display()
             ));
             return Ok(());
@@ -117,7 +117,7 @@ impl App {
         .await;
         if self.pending_managed_worktree_attach.is_none() {
             return Err(color_eyre::eyre::eyre!(
-                "Could not start a session in the managed worktree. A checkout was retained at {}; remove it with `git worktree remove <checkout-path>` from the source repository if it is no longer needed.",
+                "无法在托管工作树中启动会话。已保留位于 {} 的检出；如不再需要，请在源仓库中运行 `git worktree remove <checkout-path>` 将其移除。",
                 checkout_root.display()
             ));
         }
@@ -154,14 +154,14 @@ impl App {
         destination_config: DestinationConfig,
     ) {
         if self.config.ephemeral || !cwd.as_path().is_dir() {
-            return self.working_directory_error("This task cannot be safely replaced.");
+            return self.working_directory_error("无法安全地替换此任务。");
         }
         let Some(thread_id) = self.chat_widget.thread_id() else {
             return;
         };
         if self.pending_server_profiles.contains_key(&thread_id) {
             return self.working_directory_error(
-                "Wait for permissions to update before changing directories.",
+                "请等待权限更新完成后再切换目录。",
             );
         }
         if self.app_server_target.thread_params_mode()
@@ -174,7 +174,7 @@ impl App {
                 .is_some_and(|profile| !profile.id.starts_with(':'))
         {
             return self.working_directory_error(
-                "Changing directories with a named profile is not supported.",
+                "使用命名配置文件时不支持切换目录。",
             );
         }
         let selected_profile = self
@@ -187,12 +187,12 @@ impl App {
             .is_some_and(|profile| !profile.profile_id.starts_with(':'))
         {
             return self.working_directory_error(
-                "Changing directories with an unconfirmed named profile is not supported.",
+                "命名配置文件尚未确认，不支持切换目录。",
             );
         }
         let cells = &self.transcript_cells;
         if cells.iter().any(|cell| cell.as_any().is::<LoadingCell>()) {
-            return self.working_directory_error("MCP inventory is still loading.");
+            return self.working_directory_error("MCP 清单仍在加载中。");
         }
         let agents = self.agent_navigation.ordered_threads();
         let closed_agents: HashSet<_> = agents
@@ -208,7 +208,7 @@ impl App {
                     .is_ok_and(|store| store.active_turn_id().is_none())
         });
         if active || agents.iter().any(|(t, a)| *t != thread_id && a.is_running) {
-            return self.working_directory_error("Cannot change: another agent is running.");
+            return self.working_directory_error("无法切换：另一个智能体正在运行。");
         }
         let open_agents: Vec<_> = agents
             .iter()
@@ -239,7 +239,7 @@ impl App {
                     })
                 }))
         {
-            return self.working_directory_error("Conversation history is not saved.");
+            return self.working_directory_error("对话历史未保存。");
         }
         let mut ids: HashSet<_> = channels
             .keys()
@@ -255,7 +255,7 @@ impl App {
             DestinationConfig::Load => match self.rebuild_config_for_cwd(cwd.to_path_buf()).await {
                 Ok(config) => config,
                 Err(err) => {
-                    return self.working_directory_error(format!("Cannot load {cwd:?}: {err}"));
+                    return self.working_directory_error(format!("无法加载 {cwd:?}：{err}"));
                 }
             },
         };
@@ -299,7 +299,7 @@ impl App {
             )
         {
             return self.working_directory_error(format!(
-                "Cannot fork into this worktree because developer instructions differ. Start a new conversation instead. An unused checkout was created at {}; remove it with `git worktree remove <checkout-path>` from the source repository.",
+                "开发者指令不同，无法分叉到此工作树，请改为开始新对话。已在 {} 创建了一个未使用的检出；请在源仓库中运行 `git worktree remove <checkout-path>` 将其移除。",
                 checkout.root.display()
             ));
         }
@@ -337,7 +337,7 @@ impl App {
                 Ok(None) => {}
                 Err(error) => {
                     return self
-                        .working_directory_error(format!("Cannot read defaults: {error:#}"));
+                        .working_directory_error(format!("无法读取默认设置：{error:#}"));
                 }
             }
         }
@@ -364,7 +364,7 @@ impl App {
                 || config.permissions.profile_workspace_roots()
                     != self.config.permissions.profile_workspace_roots())
         {
-            return self.working_directory_error("Permission profile has different settings.");
+            return self.working_directory_error("权限配置文件的设置不同。");
         }
         if let Some(profile) = profile.as_ref()
             && profile.turn_override == RuntimePermissionProfileTurnOverride::Preserve
@@ -374,7 +374,7 @@ impl App {
                 cwd.as_path(),
             )
         {
-            return self.working_directory_error("Permission profile cannot be preserved by /cd.");
+            return self.working_directory_error("/cd 无法保留权限配置文件。");
         }
         if selected_profile.is_none()
             && let Err(error) = self.apply_runtime_policy_overrides(&mut config, scope)
@@ -420,7 +420,7 @@ impl App {
             .await
             .completed
         {
-            return self.working_directory_error("Cannot check agent status.");
+            return self.working_directory_error("无法检查智能体状态。");
         }
         ids.extend(
             self.agent_navigation
@@ -439,12 +439,12 @@ impl App {
                         codex_app_server_protocol::ThreadStatus::Active { .. }
                     ) =>
                 {
-                    return self.working_directory_error("Cannot change: a task is running.");
+                    return self.working_directory_error("无法切换：有任务正在运行。");
                 }
                 Ok(_) => {}
                 Err(error) => {
                     return self
-                        .working_directory_error(format!("Cannot check task status: {error}"));
+                        .working_directory_error(format!("无法检查任务状态：{error}"));
                 }
             }
         }
@@ -483,7 +483,7 @@ impl App {
         };
         let mut transitioned = match transitioned {
             Ok(value) => value,
-            Err(e) => return self.working_directory_error(format!("Failed to change: {e}")),
+            Err(e) => return self.working_directory_error(format!("切换失败：{e}")),
         };
         let session = &transitioned.session;
         let permissions_match = if let Some(selected) = &selected_profile {
@@ -519,7 +519,7 @@ impl App {
                     let _ = app_server.thread_archive(session.thread_id).await;
                 }
             }
-            return self.working_directory_error("Requested directory or permissions not applied.");
+            return self.working_directory_error("请求的目录或权限未生效。");
         }
         if let Some((manager, checkout, _, _)) = managed_worktree.as_ref()
             && let Err(error) =
@@ -531,7 +531,7 @@ impl App {
                 let _ = app_server.thread_archive(replacement_id).await;
             }
             return self.working_directory_error(format!(
-                "Cannot register managed worktree ownership: {error}"
+                "无法登记托管工作树的归属：{error}"
             ));
         }
         let name_error = if let Some(name) = managed_worktree
@@ -546,7 +546,7 @@ impl App {
                     transitioned.session.thread_name = Some(name.clone());
                     None
                 }
-                Err(error) => Some(format!("Failed to name the worktree session: {error}")),
+                Err(error) => Some(format!("无法为工作树会话命名：{error}")),
             }
         } else {
             None
@@ -557,7 +557,7 @@ impl App {
             if preserve_history {
                 let _ = app_server.thread_archive(replacement_id).await;
             }
-            return self.working_directory_error(format!("Cannot change directories: {error}"));
+            return self.working_directory_error(format!("无法切换目录：{error}"));
         }
         for tracked_id in ids.into_iter().filter(|id| *id != thread_id) {
             if let Err(error) = app_server.thread_unsubscribe(tracked_id).await {
@@ -611,7 +611,7 @@ impl App {
         let attach_widget = App::replace_chat_widget_with_app_server_thread;
         let (lineage, message) = (ThreadAttachPresentation::SessionLineage, None);
         if let Err(error) = attach_widget(self, tui, started, lineage, message).await {
-            return self.working_directory_error(format!("Could not restore session: {error}"));
+            return self.working_directory_error(format!("无法恢复会话：{error}"));
         }
         if selected_profile.is_some() {
             self.adopt_inherited_server_selection();
@@ -654,7 +654,7 @@ impl App {
         if let Some(message) = project_config_warning(&self.config) {
             self.chat_widget.add_warning_message(message);
         }
-        let message = format!("Working directory changed to: {}", cwd.display());
+        let message = format!("工作目录已切换到：{}", cwd.display());
         self.chat_widget.add_info_message(message, /*hint*/ None);
         self.review_folder_hooks_after_attach(app_server, cwd.to_path_buf())
             .await;

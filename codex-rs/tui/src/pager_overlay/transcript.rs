@@ -114,7 +114,7 @@ impl TranscriptOverlay {
         Span::from("/ ".repeat(area.width as usize / 2))
             .dim()
             .render(header, buf);
-        "/ T R A N S C R I P T".dim().render(header, buf);
+        "/ 会 话 记 录".dim().render(header, buf);
         let status = Rect::new(
             area.x,
             self.content_area.bottom(),
@@ -550,14 +550,14 @@ impl TranscriptOverlay {
                 }
             }
             self.notice = Some(match result {
-                Ok(status) => status.message("selection"),
+                Ok(status) => status.message("选中内容"),
                 Err(error) => error,
             });
         } else if let ViewAction::OpenLink(url) = action {
             if let Some(thread_id) = crate::thread_links::thread_id(&url) {
                 self.pending_thread_link = Some(thread_id);
             } else if let Err(error) = webbrowser::open(&url) {
-                self.notice = Some(format!("Could not open link: {error}"));
+                self.notice = Some(format!("无法打开链接：{error}"));
             }
         }
     }
@@ -582,8 +582,8 @@ impl TranscriptOverlay {
             .finish_copy(&self.cells, completion, /*current*/ true)
         {
             self.notice = Some(match &completion.1 {
-                Ok(status) => status.message("selection"),
-                Err(error) => format!("Copy failed: {error}"),
+                Ok(status) => status.message("选中内容"),
+                Err(error) => format!("复制失败：{error}"),
             });
             if follow {
                 self.finish_select_follow(close_overlay.unwrap_or(false));
@@ -597,21 +597,18 @@ impl TranscriptOverlay {
         let second = Rect::new(area.x, first.bottom(), area.width, /*height*/ 1).intersection(area);
         let mut pairs = vec![(
             first_or_empty(&self.keymap, "close", &self.keymap.close),
-            "close",
+            "关闭",
         )];
         if !self.keymap.find.is_empty() {
             pairs.push((
                 first_or_empty(&self.keymap, "find", &self.keymap.find),
-                "find",
+                "查找",
             ));
         }
-        pairs.push((vec![key_hint::plain(KeyCode::Esc).into()], "browse prompts"));
+        pairs.push((vec![key_hint::plain(KeyCode::Esc).into()], "浏览提示词"));
         if self.highlight_cell.is_some() {
-            pairs.push((vec![key_hint::plain(KeyCode::Right).into()], "to edit next"));
-            pairs.push((
-                vec![key_hint::plain(KeyCode::Enter).into()],
-                "to edit message",
-            ));
+            pairs.push((vec![key_hint::plain(KeyCode::Right).into()], "编辑下一条"));
+            pairs.push((vec![key_hint::plain(KeyCode::Enter).into()], "编辑此消息"));
         }
         render_key_hints(second, buf, &pairs);
     }

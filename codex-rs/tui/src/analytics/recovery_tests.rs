@@ -10,9 +10,9 @@ fn report_controls_show_dates_and_update_time() {
     fixture::seed_reports(&mut view);
     view.end_date = "2027-01-02".parse().unwrap();
     let output = screen(&mut view, /*width*/ 40, /*height*/ 16);
-    assert!(output.contains("12/27/2026–01/02/2027"));
-    assert!(output.contains("g Token type · m All models"));
-    assert!(output.contains("Updated · Sep 2 16:00 UTC"));
+    assert!(output.contains("2026/12/27–2027/01/02"));
+    assert!(output.contains("g Token 类型 · m 全部模型"));
+    assert!(output.contains("更新于 9月2日 16:00 UTC"));
 }
 
 #[test]
@@ -32,7 +32,7 @@ fn twelve_hour_metadata_keeps_utc_across_renderers() {
     });
     let mut output = controls
         .lines()
-        .filter(|line| line.contains("Updated"))
+        .filter(|line| line.contains("更新于"))
         .map(str::to_owned)
         .collect::<Vec<_>>();
     for lines in [
@@ -45,7 +45,7 @@ fn twelve_hour_metadata_keeps_utc_across_renderers() {
             lines
                 .iter()
                 .map(ToString::to_string)
-                .filter(|line| line.contains("Updated") || line.contains("Report updated")),
+                .filter(|line| line.contains("更新于")),
         );
     }
     insta::assert_snapshot!(output.join("\n"));
@@ -62,13 +62,13 @@ fn tall_reports_use_available_height_and_wide_reports_put_details_beside_plot() 
             plot_rows > 14,
             "only {plot_rows} plot rows at {width} columns"
         );
-        assert!(output.contains("731,000 tokens"));
-        assert!(!output.contains("scroll"));
+        assert!(output.contains("731,000 token"));
+        assert!(!output.contains("滚动"));
         if width == 180 {
             assert!(
                 output
                     .lines()
-                    .any(|line| line.contains("4.4M tokens") && line.contains('─'))
+                    .any(|line| line.contains("4.4M token") && line.contains('─'))
             );
             insta::assert_snapshot!(output);
         }

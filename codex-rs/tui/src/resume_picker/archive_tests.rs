@@ -128,7 +128,7 @@ fn archive_request_rejects_current_session() {
     assert_eq!(state.archive_state, ArchiveState::Idle);
     assert_eq!(
         state.inline_error.as_deref(),
-        Some("Use /archive to archive the current session and exit.")
+        Some("如需归档当前会话并退出，请使用 /archive。")
     );
     assert!(requests.lock().unwrap().is_empty());
 }
@@ -158,7 +158,7 @@ fn archive_failure_preserves_session_and_reports_server_error() {
     assert_eq!(
         state.inline_error.as_deref(),
         Some(
-            "Failed to archive session: thread/archive failed: thread already has an active writer (code -32600)"
+            "归档会话失败：thread/archive failed: thread already has an active writer (code -32600)"
         )
     );
     assert_eq!(state.filtered_rows.len(), 1);
@@ -325,7 +325,7 @@ fn archived_session_restore_failure_preserves_session_and_allows_retry() {
     assert_eq!(state.archive_state, ArchiveState::Idle);
     assert_eq!(
         state.inline_error.as_deref(),
-        Some("Failed to restore archived session: restore denied")
+        Some("恢复已归档会话失败：restore denied")
     );
     assert_eq!(state.filtered_rows.len(), 1);
 

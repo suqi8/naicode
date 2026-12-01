@@ -170,19 +170,18 @@ use tokio::sync::mpsc::UnboundedSender;
 use tracing::debug;
 use tracing::warn;
 
-const DEFAULT_MODEL_DISPLAY_NAME: &str = "loading";
-const TRUSTED_ACCESS_FOR_CYBER_VERIFICATION_WARNING: &str = "Your conversations have multiple flags for possible cybersecurity risk. Responses may take longer because extra safety checks are on. To get authorized for security work, join the Trusted Access for Cyber program: https://chatgpt.com/cyber";
-const MEMORIES_ENABLE_NOTICE: &str = "Memories will be enabled in the next session.";
+const DEFAULT_MODEL_DISPLAY_NAME: &str = "加载中";
+const TRUSTED_ACCESS_FOR_CYBER_VERIFICATION_WARNING: &str = "你的对话被多次标记为可能存在网络安全风险。由于开启了额外的安全检查，响应可能会变慢。若要获得安全工作的授权，请加入 Trusted Access for Cyber 计划：https://chatgpt.com/cyber";
+const MEMORIES_ENABLE_NOTICE: &str = "记忆将在下次会话中启用。";
 const MEMORIES_DOC_URL: &str = "https://developers.openai.com/codex/memories";
-const PLAN_MODE_REASONING_SCOPE_TITLE: &str = "Apply reasoning change";
-const PLAN_MODE_REASONING_SCOPE_PLAN_ONLY: &str = "Apply to Plan mode override";
-const PLAN_MODE_REASONING_SCOPE_ALL_MODES: &str = "Apply to global default and Plan mode override";
+const PLAN_MODE_REASONING_SCOPE_TITLE: &str = "应用推理强度变更";
+const PLAN_MODE_REASONING_SCOPE_PLAN_ONLY: &str = "仅应用于 Plan 模式覆盖";
+const PLAN_MODE_REASONING_SCOPE_ALL_MODES: &str = "应用于全局默认与 Plan 模式覆盖";
 const CONNECTORS_SELECTION_VIEW_ID: &str = "connectors-selection";
 const PET_SELECTION_LOADING_VIEW_ID: &str = "pet-selection-loading";
 const AMBIENT_PET_WRAP_GAP_COLUMNS: u16 = 2;
-const TUI_STUB_MESSAGE: &str = "Not available in TUI yet.";
-const PARENT_OWNED_INPUT_MESSAGE: &str =
-    "This sub-agent is controlled by its parent. Direct input is disabled.";
+const TUI_STUB_MESSAGE: &str = "TUI 中尚不可用。";
+const PARENT_OWNED_INPUT_MESSAGE: &str = "此子代理由其父代理控制，已禁用直接输入。";
 
 fn normalize_thread_name(name: &str) -> Option<String> {
     let trimmed = name.trim();
@@ -476,11 +475,11 @@ use codex_utils_approval_presets::builtin_approval_presets;
 use strum::IntoEnumIterator;
 use unicode_segmentation::UnicodeSegmentation;
 
-const USER_SHELL_COMMAND_HELP_TITLE: &str = "Prefix a command with ! to run it locally";
-const USER_SHELL_COMMAND_HELP_HINT: &str = "Example: !ls";
-const ASK_FOR_APPROVAL_LABEL: &str = "Ask for approval";
-const APPROVE_FOR_ME_LABEL: &str = "Approve for me";
-const AUTO_REVIEW_DESCRIPTION: &str = "Only ask for actions detected as potentially unsafe";
+const USER_SHELL_COMMAND_HELP_TITLE: &str = "在命令前加 ! 可在本地运行";
+const USER_SHELL_COMMAND_HELP_HINT: &str = "示例：!ls";
+const ASK_FOR_APPROVAL_LABEL: &str = "请求批准";
+const APPROVE_FOR_ME_LABEL: &str = "自动批准";
+const AUTO_REVIEW_DESCRIPTION: &str = "仅对检测为可能不安全的操作请求批准";
 const DEFAULT_OPENAI_BASE_URL: &str = "https://api.openai.com/v1";
 const DEFAULT_STATUS_LINE_ITEMS: [&str; 3] = ["model-with-reasoning", "current-dir", "thread-name"];
 
@@ -594,6 +593,7 @@ pub(crate) struct ChatWidget {
     #[cfg(any(target_os = "windows", test))]
     pub(crate) windows_sandbox_elevated_setup_complete: bool,
     token_info: Option<TokenUsageInfo>,
+    token_info_turn_id: Option<String>,
     token_usage_pending: bool,
     // Status and polling use account usage reads; response streams may identify meters differently.
     rate_limit_snapshots_by_limit_id: BTreeMap<String, RateLimitSnapshotDisplay>,
@@ -1012,9 +1012,9 @@ impl ChatWidget {
     pub(crate) fn open_feedback(&mut self, mode: crate::ThreadParamsMode) {
         use crate::ThreadParamsMode;
         let unavailable = match mode {
-            ThreadParamsMode::Cloud => "Feedback is unavailable in Cloud threads.",
+            ThreadParamsMode::Cloud => "云端会话线程中无法使用反馈。",
             ThreadParamsMode::Remote if !self.config.feedback_enabled => {
-                "Feedback uploads are disabled, and saving a ZIP requires a local app server."
+                "反馈上传已禁用，且保存 ZIP 需要本地应用服务器。"
             }
             _ => {
                 return self.show_selection_view(crate::bottom_pane::feedback_selection_params(
@@ -1109,28 +1109,25 @@ impl ChatWidget {
     }
 
     pub(crate) fn open_feature_enable_prompt(&mut self, feature: Feature) {
-        let (label, name) = match feature {
-            Feature::Collab => ("Subagents", "subagents"),
-            Feature::MemoryTool => ("Memories", "memories"),
+        let name = match feature {
+            Feature::Collab => "子代理",
+            Feature::MemoryTool => "记忆",
             _ => return,
         };
         self.bottom_pane.show_selection_view(SelectionViewParams {
-            title: Some(format!("Enable {name}?")),
-            subtitle: Some(format!("{label} are disabled in this TUI session.")),
+            title: Some(format!("启用{name}？")),
+            subtitle: Some(format!("当前 TUI 会话中{name}已禁用。")),
             footer_note: (feature == Feature::MemoryTool).then(|| {
                 Line::from(vec![
-                    "Learn more: ".dim(),
+                    "了解更多：".dim(),
                     MEMORIES_DOC_URL.cyan().underlined(),
                 ])
             }),
             footer_hint: Some(standard_popup_hint_line()),
             items: vec![
                 SelectionItem {
-                    name: "Yes, enable".to_string(),
-                    description: Some(
-                        "Save on the server for new threads without changing this thread"
-                            .to_string(),
-                    ),
+                    name: "是，启用".to_string(),
+                    description: Some("保存到服务端，供新会话线程使用，不影响当前线程".to_string()),
                     actions: vec![Box::new(move |tx| {
                         tx.send(AppEvent::EnableFeatureForNewThreads(feature));
                     })],
@@ -1138,8 +1135,8 @@ impl ChatWidget {
                     ..Default::default()
                 },
                 SelectionItem {
-                    name: "Not now".to_string(),
-                    description: Some(format!("Keep {name} disabled")),
+                    name: "暂不".to_string(),
+                    description: Some(format!("保持{name}禁用")),
                     dismiss_on_select: true,
                     ..Default::default()
                 },
@@ -1348,7 +1345,7 @@ impl ChatWidget {
         if !from_replay {
             self.bottom_pane.ensure_status_indicator();
         }
-        let banner = format!(">> Code review started: {hint} <<");
+        let banner = format!(">> 代码审查已开始：{hint} <<");
         self.add_to_history(history_cell::new_review_status_line(banner));
         self.request_redraw();
     }
@@ -1360,7 +1357,7 @@ impl ChatWidget {
         self.review.is_review_mode = false;
         self.restore_pre_review_token_info();
         self.add_to_history(history_cell::new_review_status_line(
-            "<< Code review finished >>".to_string(),
+            "<< 代码审查已完成 >>".to_string(),
         ));
         self.request_redraw();
     }
@@ -1564,10 +1561,7 @@ impl ChatWidget {
     fn clean_background_terminals(&mut self) {
         self.submit_op(AppCommand::clean_background_terminals());
         self.clear_background_terminals();
-        self.add_info_message(
-            "Stopping all background terminals.".to_string(),
-            /*hint*/ None,
-        );
+        self.add_info_message("正在停止所有后台终端。".to_string(), /*hint*/ None);
     }
 
     fn plugins_for_mentions(&self) -> Option<&[PluginCapabilitySummary]> {
@@ -1745,9 +1739,9 @@ impl ChatWidget {
 
     pub(crate) fn raw_output_mode_notice(enabled: bool) -> &'static str {
         if enabled {
-            "Raw output mode on: transcript text is shown for clean terminal selection."
+            "原始输出模式已开启：显示纯文本记录，便于在终端中干净地选中。"
         } else {
-            "Raw output mode off: rich transcript rendering restored."
+            "原始输出模式已关闭：已恢复富文本记录渲染。"
         }
     }
 
@@ -1827,9 +1821,9 @@ impl ChatWidget {
     pub(crate) fn toggle_vim_mode_and_notify(&mut self) {
         let enabled = self.bottom_pane.toggle_vim_enabled();
         let message = if enabled {
-            "Vim mode enabled."
+            "Vim 模式已启用。"
         } else {
-            "Vim mode disabled."
+            "Vim 模式已禁用。"
         };
         self.add_info_message(message.to_string(), /*hint*/ None);
     }
@@ -2146,8 +2140,8 @@ impl Drop for ChatWidget {
     }
 }
 
-const PLACEHOLDER: &str = "Ask Codex to do anything";
-const SIDE_PLACEHOLDER: &str = "Ask a follow-up question";
+const PLACEHOLDER: &str = "让 NaiCode 帮你做任何事";
+const SIDE_PLACEHOLDER: &str = "提一个后续问题";
 
 // Extract the first bold (Markdown) element in the form **...** from `s`.
 // Returns the inner text if found; otherwise `None`.

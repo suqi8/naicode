@@ -52,7 +52,7 @@ impl App {
             self.fail_safety_buffered_branch(
                 input_state,
                 prompt,
-                color_eyre::eyre::eyre!("Wait for permissions to update before forking."),
+                color_eyre::eyre::eyre!("请等待权限更新完成后再分叉。"),
             );
             return;
         }
@@ -70,7 +70,7 @@ impl App {
         } = &mut turn
         else {
             self.chat_widget.add_error_message(
-                "Failed to retry with a faster model: original turn is unavailable.".to_string(),
+                "使用更快的模型重试失败：原轮次不可用。".to_string(),
             );
             return;
         };
@@ -84,7 +84,7 @@ impl App {
         );
         if let Err(err) = turn_permissions_overrides(permissions_override, cwd.as_path()) {
             self.chat_widget
-                .add_error_message(format!("Failed to retry with a faster model: {err}"));
+                .add_error_message(format!("使用更快的模型重试失败：{err}"));
             return;
         }
         let daybreak_enabled = self.chat_widget.daybreak_enabled
@@ -112,7 +112,7 @@ impl App {
 
         if let Err(err) = app_server.turn_interrupt(thread_id, turn_id.clone()).await {
             self.chat_widget
-                .add_error_message(format!("Failed to retry with a faster model: {err}"));
+                .add_error_message(format!("使用更快的模型重试失败：{err}"));
             return;
         }
 
@@ -147,7 +147,7 @@ impl App {
                         .await?;
                     if page.next_cursor.is_some() {
                         color_eyre::eyre::bail!(
-                            "Cannot safely retry a turn whose input exceeds the bounded history page."
+                            "该轮次的输入超出历史分页上限，无法安全重试。"
                         );
                     }
                     let turn = &mut thread.turns[turn_index];
@@ -274,24 +274,24 @@ impl App {
         self.chat_widget.cancel_safety_buffered_retry_submission();
         self.chat_widget.restore_user_message_to_composer(prompt);
         self.chat_widget
-            .add_error_message(format!("Failed to retry with a faster model: {err}"));
+            .add_error_message(format!("使用更快的模型重试失败：{err}"));
     }
 }
 
 fn safety_retry_fork_point(turns: &[Turn], turn_id: &str) -> Result<()> {
     let Some(turn_index) = turns.iter().position(|turn| turn.id == turn_id) else {
         return Err(color_eyre::eyre::eyre!(
-            "interrupted turn {turn_id} is missing from the source thread"
+            "源会话中找不到被中断的轮次 {turn_id}"
         ));
     };
     if turn_index + 1 != turns.len() {
         return Err(color_eyre::eyre::eyre!(
-            "interrupted turn {turn_id} is no longer the latest turn"
+            "被中断的轮次 {turn_id} 已不是最新轮次"
         ));
     }
     if turns[turn_index].status == TurnStatus::InProgress {
         return Err(color_eyre::eyre::eyre!(
-            "interrupted turn {turn_id} is still in progress"
+            "被中断的轮次 {turn_id} 仍在进行中"
         ));
     }
 
@@ -300,7 +300,7 @@ fn safety_retry_fork_point(turns: &[Turn], turn_id: &str) -> Result<()> {
     };
     if previous_turn.status == TurnStatus::InProgress {
         return Err(color_eyre::eyre::eyre!(
-            "previous turn {} is still in progress",
+            "上一轮次 {} 仍在进行中",
             previous_turn.id
         ));
     }

@@ -1740,6 +1740,15 @@ impl ModelClientSession {
             .replace(Arc::clone(tools));
         previous.is_some_and(|previous| previous != *tools)
     }
+
+    pub(crate) fn auth_manager(&self) -> Option<Arc<AuthManager>> {
+        self.client.auth_manager()
+    }
+
+    /// Drops the cached WebSocket so the next request reconnects with refreshed relay credentials.
+    pub(crate) fn reset_transport_after_auth_refresh(&mut self) {
+        self.websocket_session.reset(Some("other"));
+    }
 }
 
 impl<'a> ResponsesHttpExecutor<'a> {
@@ -3287,6 +3296,7 @@ impl AuthRequestTelemetryContext {
                 AuthMode::ApiKey | AuthMode::BedrockApiKey | AuthMode::BedrockAccessKeys => {
                     "ApiKey"
                 }
+                AuthMode::RelayOAuthTokens => "RelayOAuth",
                 AuthMode::Chatgpt
                 | AuthMode::ChatgptAuthTokens
                 | AuthMode::Headers

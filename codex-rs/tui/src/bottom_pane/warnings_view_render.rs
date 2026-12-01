@@ -35,17 +35,17 @@ impl Renderable for WarningsView {
         let entry = self.entries.get(self.current);
         let title = match entry {
             Some(entry) => format!(
-                "Warnings · {} of {} · {}",
+                "警告 · 第 {}/{} 条 · {}",
                 self.current + 1,
                 self.entries.len(),
                 entry.source
             ),
-            None => "Warnings".to_string(),
+            None => "警告".to_string(),
         };
         Line::from(title.bold()).render(header, buf);
-        let details = entry.map_or("No warnings", |entry| entry.details.as_str());
+        let details = entry.map_or("没有警告", |entry| entry.details.as_str());
         let restart_hint = (self.daemon_restart_hint_at == Some(self.current)).then_some(
-            "\nThese warnings may reflect settings from when the background server started. If you’ve already fixed them, use /daemon to restart it.",
+            "\n这些警告可能反映的是后台服务启动时的设置。如果你已修复，请使用 /daemon 重启后台服务。",
         );
         if body.width > 0
             && body.height > 0
@@ -93,23 +93,23 @@ impl Renderable for WarningsView {
             .join("/");
         let mut items = Vec::new();
         for (hint, label) in [
-            (Some("k".to_string()), "keep & next"),
+            (Some("k".to_string()), "保留并看下一条"),
             (
                 Some(
                     hint(KeymapContext::List, "cancel")
                         .unwrap_or_else(|| key_hint::ctrl(KeyCode::Char('c')).into())
                         .display_label(),
                 ),
-                "dismiss & close",
+                "忽略并关闭",
             ),
             (
                 hint(KeymapContext::Global, "copy")
                     .map(crate::key_hint::ShortcutHint::display_label),
-                "copy",
+                "复制",
             ),
             (
                 (self.entries.len() > 1 && !navigation.is_empty()).then_some(navigation),
-                "warning",
+                "切换警告",
             ),
             (
                 crate::footer_hint::scroll_keys(
@@ -118,7 +118,7 @@ impl Renderable for WarningsView {
                     list("move_up"),
                     list("move_down"),
                 ),
-                "scroll",
+                "滚动",
             ),
         ] {
             if let Some(hint) = hint {

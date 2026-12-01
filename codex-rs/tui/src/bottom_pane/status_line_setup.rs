@@ -179,65 +179,43 @@ impl StatusLineItem {
     /// User-visible description shown in the popup.
     pub(crate) fn description(self) -> &'static str {
         match self {
-            StatusLineItem::ModelName => "Current model name",
-            StatusLineItem::ModelWithReasoning => "Current model name with reasoning level",
-            StatusLineItem::Reasoning => "Current reasoning level",
-            StatusLineItem::Profile => {
-                "Config profile selected with --profile (omitted when unset)"
-            }
-            StatusLineItem::Provider => "Model provider for the active thread",
-            StatusLineItem::CurrentDir => "Current working directory",
-            StatusLineItem::ProjectRoot => "Project name (omitted when unavailable)",
-            StatusLineItem::Hostname => "Current machine hostname (omitted when unavailable)",
-            StatusLineItem::GitBranch => "Current Git branch (omitted when unavailable)",
-            StatusLineItem::PullRequestNumber => {
-                "Open pull request number for the current branch (omitted when unavailable)"
-            }
-            StatusLineItem::BranchChanges => {
-                "Committed branch changes against the default branch (omitted when unavailable)"
-            }
-            StatusLineItem::Status => "Compact session run-state text (Ready, Working, Thinking)",
-            StatusLineItem::Permissions => "Active permission profile or sandbox mode",
-            StatusLineItem::ApprovalMode => "Active command approval mode",
-            StatusLineItem::ContextRemaining => {
-                "Percentage of context window remaining (omitted when unknown)"
-            }
-            StatusLineItem::ContextUsed => {
-                "Percentage of context window used (omitted when unknown)"
-            }
-            StatusLineItem::FiveHourLimit => {
-                "Remaining usage on the primary usage limit (omitted when unavailable)"
-            }
-            StatusLineItem::WeeklyLimit => {
-                "Remaining usage on the secondary usage limit (omitted when unavailable)"
-            }
-            StatusLineItem::CodexVersion => "Codex application version",
-            StatusLineItem::ContextWindowSize => {
-                "Total context window size in tokens (omitted when unknown)"
-            }
-            StatusLineItem::UsedTokens => "Total tokens used in session (omitted when zero)",
-            StatusLineItem::TotalInputTokens => "Total input tokens used in session",
-            StatusLineItem::TotalOutputTokens => "Total output tokens used in session",
+            StatusLineItem::ModelName => "当前模型名称",
+            StatusLineItem::ModelWithReasoning => "带推理级别的当前模型名称",
+            StatusLineItem::Reasoning => "当前推理级别",
+            StatusLineItem::Profile => "通过 --profile 选择的配置档（未设置时省略）",
+            StatusLineItem::Provider => "当前线程的模型提供方",
+            StatusLineItem::CurrentDir => "当前工作目录",
+            StatusLineItem::ProjectRoot => "项目名称（不可用时省略）",
+            StatusLineItem::Hostname => "当前机器主机名（不可用时省略）",
+            StatusLineItem::GitBranch => "当前 Git 分支（不可用时省略）",
+            StatusLineItem::PullRequestNumber => "当前分支的开放 PR 编号（不可用时省略）",
+            StatusLineItem::BranchChanges => "相对默认分支的已提交分支改动（不可用时省略）",
+            StatusLineItem::Status => "紧凑的会话运行状态文本（就绪、工作中、思考中）",
+            StatusLineItem::Permissions => "当前权限配置或沙盒模式",
+            StatusLineItem::ApprovalMode => "当前命令审批模式",
+            StatusLineItem::ContextRemaining => "上下文窗口剩余百分比（未知时省略）",
+            StatusLineItem::ContextUsed => "上下文窗口已用百分比（未知时省略）",
+            StatusLineItem::FiveHourLimit => "主用量限额的剩余用量（不可用时省略）",
+            StatusLineItem::WeeklyLimit => "次用量限额的剩余用量（不可用时省略）",
+            StatusLineItem::CodexVersion => "NaiCode 应用版本",
+            StatusLineItem::ContextWindowSize => "上下文窗口总大小（以 token 计，未知时省略）",
+            StatusLineItem::UsedTokens => "本次会话已用 token 总数（为零时省略）",
+            StatusLineItem::TotalInputTokens => "本次会话已用输入 token 总数",
+            StatusLineItem::TotalOutputTokens => "本次会话已用输出 token 总数",
             StatusLineItem::ThreadCredits => {
-                "Estimated current-thread credits (Enterprise workspaces only; omitted when unavailable)"
+                "当前线程预估消耗额度（仅限企业工作区；不可用时省略）"
             }
             StatusLineItem::EstimatedThreadCost => {
-                "Estimated current-thread cost in USD (Enterprise workspaces only; omitted when unavailable)"
+                "当前线程预估费用（仅限企业工作区；不可用时省略）"
             }
-            StatusLineItem::SessionId => "Current thread identifier (omitted until thread starts)",
-            StatusLineItem::FastMode => "Effective processing tier for the current model",
-            StatusLineItem::Daybreak => "Whether Daybreak is enabled for this thread",
-            StatusLineItem::RawOutput => "Whether raw scrollback mode is active",
-            StatusLineItem::ThreadName => "Current thread name (omitted when unnamed)",
-            StatusLineItem::ThreadTitle => {
-                "Current thread title, or thread identifier when unnamed"
-            }
-            StatusLineItem::WorkspaceHeadline => {
-                "Workspace notification headline (Enterprise workspaces only; omitted when unavailable)"
-            }
-            StatusLineItem::TaskProgress => {
-                "Latest task progress from update_plan (omitted until available)"
-            }
+            StatusLineItem::SessionId => "当前线程标识符（线程开始前省略）",
+            StatusLineItem::FastMode => "当前模型的实际处理档位",
+            StatusLineItem::Daybreak => "当前线程是否启用 Daybreak",
+            StatusLineItem::RawOutput => "当前是否启用原始回滚模式",
+            StatusLineItem::ThreadName => "当前线程名称（未命名时省略）",
+            StatusLineItem::ThreadTitle => "当前线程标题，未命名时显示线程标识符",
+            StatusLineItem::WorkspaceHeadline => "工作区通知标题（仅限企业工作区；不可用时省略）",
+            StatusLineItem::TaskProgress => "来自 update_plan 的最新任务进度（可用前省略）",
         }
     }
 
@@ -327,7 +305,7 @@ impl StatusLineSetupView {
         let mut items = Vec::new();
         if !matches!(providers, StatuslineProviderActions::Hidden) {
             items.push(MultiSelectItem {
-                name: "Choose a status line provider".into(),
+                name: "选择状态栏提供方".into(),
                 orderable: false,
                 section_break_after: matches!(providers, StatuslineProviderActions::Choose),
                 on_activate: Some(Box::new(|tx, key| {
@@ -338,7 +316,7 @@ impl StatusLineSetupView {
         }
         if let StatuslineProviderActions::CreateAndChoose { backend, thread_id } = providers {
             items.push(MultiSelectItem {
-                name: "Create a custom status line".into(),
+                name: "创建自定义状态栏".into(),
                 orderable: false,
                 section_break_after: true,
                 on_activate: Some(Box::new(move |tx, key| {
@@ -353,8 +331,8 @@ impl StatusLineSetupView {
         }
         items.push(MultiSelectItem {
             id: STATUS_LINE_USE_THEME_COLORS_ITEM_ID.to_string(),
-            name: "Use theme colors".to_string(),
-            description: Some("Apply colors from the active /theme".to_string()),
+            name: "使用主题颜色".to_string(),
+            description: Some("应用当前 /theme 的颜色".to_string()),
             enabled: use_theme_colors,
             orderable: false,
             section_break_after: true,
@@ -369,8 +347,8 @@ impl StatusLineSetupView {
 
         Self {
             picker: MultiSelectPicker::builder(
-                "Configure Status Line".to_string(),
-                Some("Select which items to display in the status line.".to_string()),
+                "配置状态栏".to_string(),
+                Some("选择要在状态栏中显示的项目。".to_string()),
                 app_event_tx,
             )
             .list_keymap(list_keymap)

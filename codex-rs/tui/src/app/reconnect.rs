@@ -45,7 +45,7 @@ pub(super) async fn reconnect(
     presentation: ReconnectPresentation,
 ) -> Result<Reconnected> {
     if matches!(target, AppServerTarget::Cloud) {
-        color_eyre::eyre::bail!("Reopen Codex to reconnect the cloud backend.");
+        color_eyre::eyre::bail!("请重新打开 NaiCode 以重新连接云端后端。");
     }
     let mode = target.thread_params_mode();
     if matches!(target, AppServerTarget::Embedded) {
@@ -56,7 +56,7 @@ pub(super) async fn reconnect(
     }
     if presentation == ReconnectPresentation::Conversation && thread_id.is_none() {
         color_eyre::eyre::bail!(
-            "The initial thread may have been created, but its ID was not received. Nothing was retried. Your prompt is editable; inspect your tasks before relaunching."
+            "初始会话可能已创建，但未收到其 ID，因此没有重试。提示词仍可编辑；重新启动前请先检查任务列表。"
         );
     }
     // Connecting already has transport deadlines. Give healthy history/inventory hydration one
@@ -68,20 +68,20 @@ pub(super) async fn reconnect(
         }
     };
     // Track only the stage. Transport errors can contain endpoint credentials.
-    let mut stage = "connecting to the server";
+    let mut stage = "连接服务器";
     for delay in [0, 1, 2, 4].into_iter().chain(std::iter::repeat(/*elt*/ 8)) {
         let attempt = async {
             tokio::time::sleep(Duration::from_secs(delay)).await;
-            stage = "connecting to the server";
+            stage = "连接服务器";
             let client = crate::app_server_connection::connect(&target).await?;
             let mut session = AppServerSession::new(backend_id, client, mode)
                 .with_local_codex_home(&config.codex_home)
                 .with_remote_cwd_override(remote_cwd.clone())
                 .with_thread_tool_transport(task_tools.clone());
-            stage = "loading session settings";
+            stage = "加载会话设置";
             let bootstrap = session.bootstrap(&config).await?;
             let (thread, archived_thread) = if let Some(thread_id) = thread_id {
-                stage = "resuming the conversation";
+                stage = "恢复对话";
                 match session
                     .resume_thread(
                         &local_settings,
@@ -150,7 +150,7 @@ pub(super) async fn reconnect(
         }
     }
     tracing::warn!(stage, "automatic reconnect timed out");
-    color_eyre::eyre::bail!("Automatic reconnect timed out while {stage}.");
+    color_eyre::eyre::bail!("自动重连在{stage}时超时。");
 }
 
 impl App {
@@ -338,7 +338,7 @@ impl App {
                 || self.reconnect.presentation == ReconnectPresentation::Overview)
                 && let Ok(mut state) = self.agents_overview.view_state.lock()
             {
-                state.connection_notice = Some("Reconnecting — agent list is stale");
+                state.connection_notice = Some("正在重新连接，智能体列表可能已过期");
             }
             if preserve_startup_input {
                 // Draining admission never reopens. Wait for this connection to close before
@@ -619,7 +619,7 @@ impl App {
             if self.thread_unavailable(id) && !self.chat_widget.is_read_only_view() {
                 self.agent_navigation.mark_stopped(id);
                 self.chat_widget.pause_unavailable_thread();
-                self.chat_widget.add_info_message("This conversation is unavailable. Its cached transcript and draft remain here; input is paused. Open the agent picker or return to the parent to continue.".into(), /*hint*/ None);
+                self.chat_widget.add_info_message("此对话不可用。已缓存的记录和草稿仍保留在此，输入已暂停。请打开智能体选择器或返回父会话以继续。".into(), /*hint*/ None);
             } else {
                 self.schedule_recap_check(id, Instant::now());
             }
@@ -661,7 +661,7 @@ impl App {
         #[cfg(any(target_os = "windows", test))]
         if interrupted_windows_setup {
             self.chat_widget.add_error_message(
-                "Windows sandbox setup was interrupted. Restart Codex before using Agent mode."
+                "Windows 沙箱设置已中断。使用 Agent 模式前请重启 NaiCode。"
                     .to_string(),
             );
         }

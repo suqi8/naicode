@@ -30,10 +30,10 @@ impl HistoryCell for RequestUserInputResultCell {
             .count();
         let unanswered = total.saturating_sub(answered);
 
-        let mut header = vec!["•".dim(), " ".into(), "Questions".bold()];
-        header.push(format!(" {answered}/{total} answered").dim());
+        let mut header = vec!["•".dim(), " ".into(), "问题".bold()];
+        header.push(format!(" 已回答 {answered}/{total}").dim());
         if self.interrupted {
-            header.push(" (interrupted)".fg(accent_color()));
+            header.push("（已中断）".fg(accent_color()));
         }
 
         let mut lines = vec![HyperlinkLine::new(header.into())];
@@ -48,11 +48,10 @@ impl HistoryCell for RequestUserInputResultCell {
                 &question.question,
                 width,
                 "  • ".into(),
-                "    ".into(),
                 Style::default(),
             );
             if answer_missing && let Some(last) = question_lines.last_mut() {
-                let suffix = " (unanswered)";
+                let suffix = "（未回答）";
                 last.line.spans.push(suffix.dim());
                 if let Some(source) = &mut last.source {
                     // The suffix is deliberately appended after wrapping, matching the existing UI.
@@ -80,8 +79,7 @@ impl HistoryCell for RequestUserInputResultCell {
                 lines.extend(wrap_with_prefix(
                     "••••••",
                     width,
-                    "    answer: ".dim(),
-                    "            ".dim(),
+                    "    回答： ".dim(),
                     Style::default().fg(accent_color()),
                 ));
                 continue;
@@ -93,36 +91,31 @@ impl HistoryCell for RequestUserInputResultCell {
                 lines.extend(wrap_with_prefix(
                     &option,
                     width,
-                    "    answer: ".dim(),
-                    "            ".dim(),
+                    "    回答： ".dim(),
                     Style::default().fg(accent_color()),
                 ));
             }
             if let Some(note) = note {
-                let (label, continuation, style) = if question.options.is_some() {
-                    (
-                        "    note: ".dim(),
-                        "          ".dim(),
-                        Style::default().fg(accent_color()),
-                    )
+                let label = if question.options.is_some() {
+                    "    备注： ".dim()
                 } else {
-                    (
-                        "    answer: ".dim(),
-                        "            ".dim(),
-                        Style::default().fg(accent_color()),
-                    )
+                    "    回答： ".dim()
                 };
-                lines.extend(wrap_with_prefix(&note, width, label, continuation, style));
+                lines.extend(wrap_with_prefix(
+                    &note,
+                    width,
+                    label,
+                    Style::default().fg(accent_color()),
+                ));
             }
         }
 
         if self.interrupted && unanswered > 0 {
-            let summary = format!("interrupted with {unanswered} unanswered");
+            let summary = format!("已中断，仍有 {unanswered} 个未回答");
             lines.extend(wrap_with_prefix(
                 &summary,
                 width,
                 "  ↳ ".fg(accent_color()),
-                "    ".dim(),
                 Style::default().fg(accent_color()),
             ));
         }
@@ -145,9 +138,9 @@ impl HistoryCell for RequestUserInputResultCell {
                     .is_some_and(|answer| !answer.answers.is_empty())
             })
             .count();
-        let mut lines = vec![Line::from(format!("Questions {answered}/{total} answered"))];
+        let mut lines = vec![Line::from(format!("问题 已回答 {answered}/{total}"))];
         if self.interrupted {
-            lines.push(Line::from("(interrupted)"));
+            lines.push(Line::from("（已中断）"));
         }
         for question in &self.questions {
             lines.push(Line::from(question.question.clone()));
@@ -157,20 +150,20 @@ impl HistoryCell for RequestUserInputResultCell {
                 .filter(|answer| !answer.answers.is_empty())
             {
                 if question.is_secret {
-                    lines.push(Line::from("answer: ******"));
+                    lines.push(Line::from("回答: ******"));
                 } else {
                     let (options, note) = split_request_user_input_answer(answer);
                     lines.extend(
                         options
                             .into_iter()
-                            .map(|option| Line::from(format!("answer: {option}"))),
+                            .map(|option| Line::from(format!("回答: {option}"))),
                     );
                     if let Some(note) = note {
-                        lines.push(Line::from(format!("note: {note}")));
+                        lines.push(Line::from(format!("备注: {note}")));
                     }
                 }
             } else {
-                lines.push(Line::from("(unanswered)"));
+                lines.push(Line::from("（未回答）"));
             }
         }
         lines
@@ -178,14 +171,16 @@ impl HistoryCell for RequestUserInputResultCell {
 }
 
 /// Retain the first-line label as text, keeping continuation alignment display-only.
+/// Continuation rows align with the label's display width, so full-width labels stay aligned.
 fn wrap_with_prefix(
     text: &str,
     width: usize,
     initial_prefix: Span<'static>,
-    subsequent_prefix: Span<'static>,
     style: Style,
 ) -> Vec<HyperlinkLine> {
     let label = initial_prefix.content.trim_start_matches(' ').to_owned();
+    let subsequent_prefix =
+        Span::styled(" ".repeat(initial_prefix.width()), initial_prefix.style);
     let line = HyperlinkLine::new(Line::from(Span::from(text.to_string()).set_style(style)));
     let opts = RtOptions::new(width.max(1))
         .initial_indent(Line::from(vec![initial_prefix]))

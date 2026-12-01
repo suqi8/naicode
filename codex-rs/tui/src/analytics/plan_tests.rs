@@ -48,7 +48,7 @@ async fn resize_keeps_visible_weekly_selection_and_respects_manual_scroll() {
     assert!(
         dashboard
             .iter()
-            .any(|line| line.to_string().contains("Weekly limits"))
+            .any(|line| line.to_string().contains("每周限额"))
     );
     view.zoomed = true;
     view.plan.expanded[0] = None;
@@ -66,15 +66,15 @@ async fn resize_keeps_visible_weekly_selection_and_respects_manual_scroll() {
         render(&mut view, /*width*/ 80, /*height*/ 24);
     }
     view.handle_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
-    assert!(render(&mut view, /*width*/ 80, /*height*/ 24).contains("Sep 1 00:00 – Sep 8 00:00"));
+    assert!(render(&mut view, /*width*/ 80, /*height*/ 24).contains("9月1日 00:00 – 9月8日 00:00"));
     render(&mut view, /*width*/ 120, /*height*/ 36);
     view.handle_key(KeyEvent::new(KeyCode::Char('?'), KeyModifiers::NONE));
     render(&mut view, /*width*/ 40, /*height*/ 16);
     view.handle_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
     let narrow = render(&mut view, /*width*/ 40, /*height*/ 16);
     assert!(view.scroll_offset() > 0);
-    assert!(narrow.contains("Sep 1 00:00 – Sep 8 00:00"));
-    assert!(narrow.contains("↑/↓ period · enter details"));
+    assert!(narrow.contains("9月1日 00:00 – 9月8日 00:00"));
+    assert!(narrow.contains("↑/↓ 周期 · enter 详情"));
     view.handle_key(KeyEvent::new(KeyCode::PageUp, KeyModifiers::NONE));
     render(&mut view, /*width*/ 40, /*height*/ 16);
     let reading_position = view.scroll_offset();
@@ -322,7 +322,7 @@ fn moving_period_selection_collapses_its_previous_details() {
                 terminal
                     .backend()
                     .to_string()
-                    .contains("Sep 1 00:00 – Sep 8 00:00")
+                    .contains("9月1日 00:00 – 9月8日 00:00")
             );
         }
     }

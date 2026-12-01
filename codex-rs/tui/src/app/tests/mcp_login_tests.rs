@@ -131,7 +131,7 @@ async fn mcp_login_retry_suppresses_old_completion_and_late_browser_open() {
         app.handle_thread_event_replay(event);
         assert_eq!(
             next_history_message(&mut events),
-            "• Signed in to enterprise."
+            "• 已登录 enterprise。"
         );
     }
     assert!(events.try_recv().is_err());
@@ -189,7 +189,7 @@ async fn mcp_login_retry_suppresses_old_completion_and_late_browser_open() {
         app.handle_thread_event_replay(snapshot.events.last().unwrap().clone());
         assert_eq!(
             next_history_message(&mut events),
-            format!("• Signed in to {name}.")
+            format!("• 已登录 {name}。")
         );
     }
     server.shutdown().await.unwrap();

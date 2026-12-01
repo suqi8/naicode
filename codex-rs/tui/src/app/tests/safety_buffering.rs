@@ -270,7 +270,7 @@ async fn safety_recourse_handles_a_policy_block() -> Result<()> {
         }
         wait_for_turn_completed(&mut app, &mut server, source_id).await;
         let notice = next_history_message(&mut events);
-        assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("This content can"));
+        assert!(!render_bottom_popup(&app.chat_widget, /*width*/ 80).contains("无 法 显 示 此 内 容"));
         if domain != error_domain {
             let generic =
                 history_cell::new_safety_access_block_event().display_lines(/*width*/ 80);
@@ -1193,7 +1193,7 @@ goals = true
             .expect("unsupported permissions should be added to history");
         insta::assert_snapshot!(
             lines_to_single_string(&error_cell.display_lines(/*width*/ 200)),
-            @"■ Failed to retry with a faster model: the selected permission profile cannot be safely represented by the legacy app-server sandbox policy; select a named or legacy-compatible permission profile"
+            @"■ 使用更快的模型重试失败：the selected permission profile cannot be safely represented by the legacy app-server sandbox policy; select a named or legacy-compatible permission profile"
         );
         if let Some(release_active_response) = release_active_response.take() {
             let _ = release_active_response.send(());
@@ -1321,7 +1321,7 @@ goals = true
         }
     }
     assert_eq!(
-        replayed_history.contains("Conversation interrupted"),
+        replayed_history.contains("对话已中断"),
         scenario == SafetyRetryScenario::InterruptedPrevious
     );
     let forked_history = replayed_history

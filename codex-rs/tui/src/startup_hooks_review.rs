@@ -168,9 +168,7 @@ async fn run_startup_hooks_review_app(
                         )
                         .await
                         .map(|_| ())
-                        .map_err(|err| {
-                            format!("Failed to trust hooks: {}", format_config_error(&err))
-                        });
+                        .map_err(|err| format!("信任钩子失败：{}", format_config_error(&err)));
                         match result {
                             Ok(()) => return Ok(StartupHooksReviewOutcome::Continue),
                             Err(err) => {
@@ -231,29 +229,27 @@ fn selection_view_params(
 ) -> SelectionViewParams {
     let count = review_needed_count(entry);
     let count_line = match count {
-        1 => "1 hook is new or changed.".to_string(),
-        count => format!("{count} hooks are new or changed."),
+        1 => "有 1 个钩子是新增或已变更的。".to_string(),
+        count => format!("有 {count} 个钩子是新增或已变更的。"),
     };
     let mut header = ColumnRenderable::new();
-    header.push(Line::from("Hooks need review".bold()));
+    header.push(Line::from("钩子需要审查".bold()));
     header.push(Paragraph::new(Line::from(count_line).yellow()).wrap(Wrap { trim: false }));
     header.push(
-        Paragraph::new(Line::from(
-            "Hooks can run outside the sandbox after you trust them.".dim(),
-        ))
-        .wrap(Wrap { trim: false }),
+        Paragraph::new(Line::from("信任钩子后，它们可以在沙箱之外运行。".dim()))
+            .wrap(Wrap { trim: false }),
     );
     if let Some(error) = trust_all_error {
         header.push(Paragraph::new(Line::from(error.to_string()).red()).wrap(Wrap { trim: false }));
     } else if trusting_all {
-        header.push(Line::from("Trusting hooks...".dim()));
+        header.push(Line::from("正在信任钩子...".dim()));
     }
 
     let mut hints = Vec::new();
     if !trusting_all {
         for (action, label) in [
-            (ListAction::Accept, "confirm"),
-            (ListAction::Cancel, "skip"),
+            (ListAction::Accept, "确认"),
+            (ListAction::Cancel, "跳过"),
         ] {
             if let Some(hint) = keymap.list.primary_hint(action) {
                 if !hints.is_empty() {
@@ -268,12 +264,12 @@ fn selection_view_params(
     SelectionViewParams {
         footer_hint: Some(hints.into()),
         items: vec![
-            selection_item("Review hooks", trusting_all),
+            selection_item("审查钩子", trusting_all),
             SelectionItem {
                 require_explicit_confirmation: true,
-                ..selection_item("Trust all and continue", trusting_all)
+                ..selection_item("全部信任并继续", trusting_all)
             },
-            selection_item("Continue without trusting (hooks won't run)", trusting_all),
+            selection_item("不信任直接继续（钩子将不会运行）", trusting_all),
         ],
         header: Box::new(header),
         ..SelectionViewParams::picker()
@@ -505,7 +501,7 @@ mod tests {
         let view = selection_view(
             &entry(),
             Some(
-                "Failed to trust hooks: config/batchWrite failed in TUI: Invalid configuration: features.fast_mode=true is not supported; allowed set [fast_mode=false]",
+                "信任钩子失败：config/batchWrite failed in TUI: Invalid configuration: features.fast_mode=true is not supported; allowed set [fast_mode=false]",
             ),
             /*trusting_all*/ false,
             AppEventSender::new(tx_raw),

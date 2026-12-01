@@ -3344,7 +3344,7 @@ async fn try_run_sampling_request(
                 });
             }
             break Err(CodexErr::Stream(
-                "stream closed before response.completed".into(),
+                "服务器提前关闭流，未收到完成事件".into(),
             ));
         };
         let event = match event {

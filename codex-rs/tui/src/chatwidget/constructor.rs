@@ -66,8 +66,10 @@ impl ChatWidget {
         };
 
         let empty_state_animation = crate::empty_state_animation::EmptyStateAnimation::default();
-        let header = Self::placeholder_session_header_cell(&config);
-        let active_cell = Some(header);
+        // Only show the placeholder header the first time a project is opened. Later starts,
+        // /clear, resume, and fork would otherwise flash a large logo box while configuring.
+        let active_cell: Option<Box<dyn HistoryCell>> =
+            is_first_run.then(|| Self::placeholder_session_header_cell(&config));
 
         let current_cwd = PathUri::from_abs_path(&config.cwd);
         let current_workspace_roots = config
@@ -169,6 +171,7 @@ impl ChatWidget {
             windows_sandbox_elevated_setup_complete: false,
             token_info: None,
             token_usage_pending: false,
+            token_info_turn_id: None,
             rate_limit_snapshots_by_limit_id: BTreeMap::new(),
             inherited_quota_provider: None,
             refreshing_status_outputs: Vec::new(),

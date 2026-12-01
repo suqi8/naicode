@@ -42,15 +42,9 @@ pub(super) fn render(source: &str, width: Option<usize>, theme: &Theme) -> Vec<L
         Ok(diagram) => diagram,
         Err(error) => {
             let notice = match error {
-                RenderError::Unsupported => {
-                    "This Mermaid diagram uses features the terminal renderer doesn't support."
-                }
-                RenderError::TooWide => {
-                    "This Mermaid diagram doesn't fit the current terminal width."
-                }
-                RenderError::Limit => {
-                    "This Mermaid diagram exceeds the terminal renderer's size limits."
-                }
+                RenderError::Unsupported => "此 Mermaid 图使用了终端渲染器不支持的功能。",
+                RenderError::TooWide => "此 Mermaid 图超出了当前终端宽度。",
+                RenderError::Limit => "此 Mermaid 图超出了终端渲染器的尺寸上限。",
             };
             let mut lines = textwrap::wrap(notice, width.max(/*other*/ 1))
                 .into_iter()

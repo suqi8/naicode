@@ -167,15 +167,15 @@ pub enum SessionPickerLaunchContext {
 impl SessionPickerAction {
     fn title(self) -> &'static str {
         match self {
-            SessionPickerAction::Resume => "Resume a previous session",
-            SessionPickerAction::Fork => "Fork a previous session",
+            SessionPickerAction::Resume => "恢复此前的会话",
+            SessionPickerAction::Fork => "从此前的会话分叉",
         }
     }
 
     fn action_label(self) -> &'static str {
         match self {
-            SessionPickerAction::Resume => "resume",
-            SessionPickerAction::Fork => "fork",
+            SessionPickerAction::Resume => "恢复",
+            SessionPickerAction::Fork => "分叉",
         }
     }
 
@@ -1597,7 +1597,7 @@ impl PickerState {
             return;
         };
         let Some(thread_id) = row.thread_id else {
-            self.inline_error = Some("No transcript available for this session".to_string());
+            self.inline_error = Some("该会话没有可用的会话记录".to_string());
             self.request_frame();
             return;
         };
@@ -1742,10 +1742,10 @@ impl PickerState {
                     }
                     self.inline_error = Some(match path {
                         Some(path) => {
-                            format!("Failed to read session metadata from {}", path.display())
+                            format!("无法从 {} 读取会话元数据", path.display())
                         }
                         None => {
-                            String::from("Failed to read session metadata from selected session")
+                            String::from("无法从选中的会话读取会话元数据")
                         }
                     });
                     self.request_frame();
@@ -1936,7 +1936,7 @@ impl PickerState {
                 self.pagination.next_cursor = next_cursor;
                 self.continue_search_if_needed();
                 self.inline_error =
-                    Some("Could not load one backend. Reopen the picker to retry.".into());
+                    Some("有一个后端加载失败。请重新打开选择器重试。".into());
                 self.request_frame();
             }
             BackgroundEvent::Page {
@@ -1984,7 +1984,7 @@ impl PickerState {
                         self.pending_page_down_target = None;
                         self.frozen_footer_percent = None;
                         self.search_state = SearchState::Idle;
-                        self.inline_error = Some("Could not load more sessions".to_string());
+                        self.inline_error = Some("无法加载更多会话".to_string());
                         self.request_frame();
                         return Ok(None);
                     }
@@ -2052,7 +2052,7 @@ impl PickerState {
                         self.chord_matcher.cancel();
                         self.pending_transcript_open = None;
                         self.transcript_loading_frame_shown = false;
-                        self.inline_error = Some("Could not load transcript preview".to_string());
+                        self.inline_error = Some("无法加载会话记录预览".to_string());
                     }
                 }
                 self.request_frame();
@@ -2458,7 +2458,7 @@ impl PickerState {
         self.ensure_selected_visible();
         if let Err(err) = self.persist_density().await {
             warn!(error = %err, "failed to persist session picker view mode");
-            self.inline_error = Some(format!("Failed to save view mode: {err}"));
+            self.inline_error = Some(format!("保存视图模式失败：{err}"));
         }
         self.request_frame();
     }
@@ -2604,7 +2604,7 @@ fn row_from_app_server_thread(thread: Thread) -> Option<Row> {
         history_mode: None,
         path: thread.path,
         preview: if preview.is_empty() {
-            String::from("(no message yet)")
+            String::from("（还没有消息）")
         } else {
             preview.to_string()
         },
@@ -2712,9 +2712,9 @@ fn search_line(state: &PickerState, width: u16) -> Line<'_> {
         return Line::from(truncate_text(error, usize::from(width)).red());
     }
     if state.query.is_empty() {
-        "Type to search".set_style(secondary_text_style()).into()
+        "输入以搜索".set_style(secondary_text_style()).into()
     } else {
-        truncate_text(&format!("Search: {}", state.query), usize::from(width)).into()
+        truncate_text(&format!("搜索：{}", state.query), usize::from(width)).into()
     }
 }
 
@@ -3168,7 +3168,7 @@ fn render_transcript_loading_overlay(frame: &mut crate::custom_terminal::Frame, 
         return;
     }
 
-    let message = "Loading transcript…";
+    let message = "正在加载会话记录…";
     let message_width = UnicodeWidthStr::width(message) as u16;
     let overlay_width = if area.width >= message_width.saturating_add(10) {
         message_width + 10
@@ -3362,7 +3362,7 @@ fn render_list(frame: &mut crate::custom_terminal::Frame, area: Rect, state: &Pi
     if state.pagination.is_loading() && y < content_area.y.saturating_add(content_area.height) {
         let loading_line: Line = vec![
             "  ".into(),
-            "Loading older sessions…"
+            "正在加载更早的会话…"
                 .set_style(secondary_text_style())
                 .italic(),
         ]
@@ -3885,7 +3885,7 @@ fn render_transcript_preview_lines(
             vec![
                 vec![
                     "  │ ".set_style(secondary_text_style()),
-                    "Loading recent transcript..."
+                    "正在加载最近的会话记录..."
                         .set_style(secondary_text_style())
                         .italic(),
                 ]
@@ -3895,7 +3895,7 @@ fn render_transcript_preview_lines(
         Some(TranscriptPreviewState::Failed) => vec![
             vec![
                 "  │ ".set_style(secondary_text_style()),
-                "Could not load transcript preview"
+                "无法加载会话记录预览"
                     .set_style(crate::style::status_style(
                         crate::style::StatusTone::Failure,
                     ))
@@ -3976,7 +3976,7 @@ fn render_conversation_preview_lines(
         return vec![
             vec![
                 "  └ ".set_style(secondary_text_style()),
-                "No transcript preview available"
+                "没有可用的会话记录预览"
                     .set_style(secondary_text_style())
                     .italic(),
             ]
@@ -4183,17 +4183,17 @@ fn render_empty_state_line(state: &PickerState) -> Line<'static> {
         if state.search_state.is_active()
             || (state.pagination.is_loading() && state.pagination.next_cursor.is_some())
         {
-            return vec!["Searching…".set_style(secondary_text_style()).italic()].into();
+            return vec!["正在搜索…".set_style(secondary_text_style()).italic()].into();
         }
         if state.pagination.reached_scan_cap {
             let msg = format!(
-                "Search scanned first {} sessions; more may exist",
+                "搜索已扫描前 {} 个会话；可能还有更多",
                 state.pagination.num_scanned_files
             );
             return vec![Span::from(msg).set_style(secondary_text_style()).italic()].into();
         }
         return vec![
-            "No results for your search"
+            "没有匹配你搜索的结果"
                 .set_style(secondary_text_style())
                 .italic(),
         ]
@@ -4203,21 +4203,21 @@ fn render_empty_state_line(state: &PickerState) -> Line<'static> {
     if state.pagination.is_loading() {
         if state.all_rows.is_empty() && state.pagination.num_scanned_files == 0 {
             return vec![
-                "Loading sessions…"
+                "正在加载会话…"
                     .set_style(secondary_text_style())
                     .italic(),
             ]
             .into();
         }
         return vec![
-            "Loading older sessions…"
+            "正在加载更早的会话…"
                 .set_style(secondary_text_style())
                 .italic(),
         ]
         .into();
     }
 
-    vec!["No sessions yet".set_style(secondary_text_style()).italic()].into()
+    vec!["还没有会话".set_style(secondary_text_style()).italic()].into()
 }
 
 #[cfg(test)]
@@ -5973,7 +5973,7 @@ mod tests {
 
         assert_eq!(
             state.inline_error.as_deref(),
-            Some("No transcript available for this session")
+            Some("该会话没有可用的会话记录")
         );
     }
 
@@ -6314,7 +6314,7 @@ session_picker_view = "dense"
             state
                 .inline_error
                 .as_deref()
-                .is_some_and(|error| error.contains("Failed to save view mode")),
+                .is_some_and(|error| error.contains("保存视图模式失败")),
             "expected persistence error, got {:?}",
             state.inline_error
         );
@@ -7666,9 +7666,7 @@ session_picker_view = "dense"
         assert!(selection.is_none());
         assert_eq!(
             state.inline_error,
-            Some(String::from(
-                "Failed to read session metadata from /tmp/missing.jsonl"
-            ))
+            Some(String::from("无法从 /tmp/missing.jsonl 读取会话元数据"))
         );
     }
 

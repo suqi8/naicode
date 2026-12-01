@@ -17,8 +17,9 @@ use ratatui::style::Stylize;
 use ratatui::text::Line;
 use std::cmp::Ordering;
 use std::ops::Range;
+use unicode_width::UnicodeWidthStr;
 
-pub(super) const METRICS: [&str; 3] = ["Weekly %", "5-hour %", "Balance credits"];
+pub(super) const METRICS: [&str; 3] = ["每周 %", "5 小时 %", "余额积分"];
 
 fn compare(a: Option<&TaskUsageAmounts>, b: Option<&TaskUsageAmounts>, metric: usize) -> Ordering {
     if metric == 2 {
@@ -158,7 +159,7 @@ impl AnalyticsView {
                 wrap(vec![
                     self.tasks
                         .message()
-                        .unwrap_or("No task usage reported.")
+                        .unwrap_or("暂无任务用量记录。")
                         .to_string()
                         .into(),
                 ]),
@@ -168,21 +169,21 @@ impl AnalyticsView {
         let metric = self.task_metric();
         let mut lines = wrap(vec![
             format!(
-                "Usage estimates · active in past 30 days · sorted by {}",
+                "用量估算 · 最近 30 天活跃 · 排序：{}",
                 METRICS[metric]
             )
             .set_style(secondary_style())
             .into(),
             if metric == 2 {
-                "Credits debited from balance · includes adjustments"
+                "从余额扣除的积分 · 含调整项"
             } else {
-                "Recorded usage / current full limit · may exceed 100%"
+                "已记录用量 / 当前完整限额 · 可能超过 100%"
             }
             .set_style(secondary_style())
             .into(),
         ]);
         if chats.rows.is_empty() {
-            lines.push("No recent local chats.".into());
+            lines.push("近期没有本地会话。".into());
             return (lines, 0..1);
         }
         let missing = chats
@@ -201,22 +202,23 @@ impl AnalyticsView {
             .count();
         if missing + partial > 0 {
             lines.extend(wrap(vec![
-                format!("Partial ranking · {partial} partial · {missing} unavailable")
+                format!("排名不完整 · {partial} 个部分数据 · {missing} 个不可用")
                     .set_style(secondary_style())
                     .into(),
             ]));
         }
         let metrics = self.task_metrics();
+        // Column widths are display widths: the CJK headers take two columns per glyph.
         let widths = metrics
             .iter()
             .map(|index| {
                 chats
                     .rows
                     .iter()
-                    .map(|chat| amount(available(chat), *index).len())
+                    .map(|chat| amount(available(chat), *index).width())
                     .max()
                     .unwrap_or_default()
-                    .max(METRICS[*index].len())
+                    .max(METRICS[*index].width())
             })
             .collect::<Vec<_>>();
         let show_all = widths.iter().sum::<usize>() + widths.len() * 2 + 24 <= width;
@@ -235,14 +237,17 @@ impl AnalyticsView {
                         || METRICS[*index].to_string(),
                         |chat| amount(available(chat), *index),
                     );
-                    format!("{value:>column_width$}")
+                    format!(
+                        "{}{value}",
+                        " ".repeat(column_width.saturating_sub(value.width()))
+                    )
                 })
                 .collect::<Vec<_>>()
                 .join("  ")
         };
         lines.push(Line::default());
         lines.push(columns(
-            "  Chat".bold().into(),
+            "  会话".bold().into(),
             metric_text(/*chat*/ None).bold().into(),
             width,
         ));
@@ -259,7 +264,7 @@ impl AnalyticsView {
                     .as_ref()
                     .is_some_and(|task| task.data_status == TaskUsageStatus::Partial)
                 {
-                    " · partial"
+                    " · 部分数据"
                 } else {
                     ""
                 };
@@ -311,13 +316,13 @@ impl AnalyticsView {
                             });
                             row.push(Line::default());
                             row.push(columns(
-                                "  Model / effort / speed".bold().into(),
+                                "  模型 / 推理强度 / 速度".bold().into(),
                                 METRICS[metric].bold().into(),
                                 width,
                             ));
                             for group in groups {
-                                let model = self
-                                    .model_name(group.model.as_deref().unwrap_or("Not reported"));
+                                let model =
+                                    self.model_name(group.model.as_deref().unwrap_or("未上报"));
                                 let value = amount(Some(&group.amounts), metric);
                                 row.push(columns(
                                     truncate(
@@ -330,12 +335,9 @@ impl AnalyticsView {
                                 row.push(
                                     format!(
                                         "    {} · {} · {}",
-                                        group.reasoning_effort.as_deref().unwrap_or("Not reported"),
-                                        group.speed.as_deref().unwrap_or("Not reported"),
-                                        group
-                                            .product_experience
-                                            .as_deref()
-                                            .unwrap_or("Not reported")
+                                        group.reasoning_effort.as_deref().unwrap_or("未上报"),
+                                        group.speed.as_deref().unwrap_or("未上报"),
+                                        group.product_experience.as_deref().unwrap_or("未上报")
                                     )
                                     .set_style(secondary_style())
                                     .into(),
@@ -344,9 +346,7 @@ impl AnalyticsView {
                         }
                     } else {
                         row.push(
-                            "  Task usage unavailable."
-                                .set_style(secondary_style())
-                                .into(),
+                            "  任务用量不可用。".set_style(secondary_style()).into(),
                         );
                     }
                     row.push(Line::default());
@@ -364,13 +364,13 @@ impl AnalyticsView {
             })
             .collect::<Vec<_>>();
         let mut coverage = vec![
-            "Local chats · includes discovered descendants · excludes archived roots"
+            "本地会话 · 含已发现的子会话 · 不含已归档的根会话"
                 .set_style(secondary_style())
                 .into(),
         ];
         if chats.truncated {
             coverage.push(
-                "Partial ranking · 100 most recently active chats"
+                "排名不完整 · 仅含最近活跃的 100 个会话"
                     .set_style(secondary_style())
                     .into(),
             );
@@ -378,7 +378,7 @@ impl AnalyticsView {
         if let Some(time) = chats.updated_at {
             coverage.push(
                 format!(
-                    "Updated {} UTC · recent activity may be delayed",
+                    "更新于 {} UTC · 近期活动可能有延迟",
                     time.format(self.clock_format.date_time_format())
                 )
                 .set_style(secondary_style())
@@ -389,7 +389,7 @@ impl AnalyticsView {
             let count = rows.len();
             lines.extend(rows.into_iter().take(/*n*/ 5).flatten());
             lines.push(Line::default());
-            lines.push(format!("Showing top {} of {count} chats", count.min(/*other*/ 5)).into());
+            lines.push(format!("显示前 {} 个，共 {count} 个会话", count.min(/*other*/ 5)).into());
             lines.extend(wrap(coverage));
             (lines, 0..1)
         } else {

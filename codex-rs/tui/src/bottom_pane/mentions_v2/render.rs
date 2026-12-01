@@ -75,8 +75,8 @@ pub(super) fn render_popup(
         ..rect
     };
     for (offset, line) in [
-        Line::from("Mentions".bold()),
-        Line::from("Files, directories, plugins, skills and tasks".dim()),
+        Line::from("提及".bold()),
+        Line::from("文件、目录、插件、技能和任务".dim()),
     ]
     .into_iter()
     .take(usize::from(header.height))
@@ -102,7 +102,7 @@ pub(super) fn render_popup(
         .unwrap_or_default();
     render_filled_tab_bar(&modes.map(SearchMode::label), active, inset(tabs), buf);
     let query = if query.is_empty() {
-        "Type to search mentions"
+        "输入以搜索要提及的内容"
     } else {
         query
     };

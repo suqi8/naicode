@@ -101,3 +101,45 @@ fn wrapped_hook_command_preserves_the_complete_url_destination() {
         render_lines(&view, /*width*/ 44)
     );
 }
+
+#[test]
+fn cjk_detail_labels_pad_by_display_width_without_splitting_characters() {
+    let url = "https://example.com/hook";
+    let rendered = detail_wrapped_lines(
+        "钩子来源路径",
+        &format!("{url}\nnext"),
+        /*width*/ 60,
+        /*max_lines*/ None,
+    )
+    .into_iter()
+    .map(|line| {
+        (
+            line.line
+                .spans
+                .iter()
+                .map(|span| span.content.as_ref())
+                .collect::<String>(),
+            line.hyperlinks
+                .iter()
+                .map(|link| link.columns.clone())
+                .collect::<Vec<_>>(),
+        )
+    })
+    .collect::<Vec<_>>();
+
+    assert_eq!(
+        rendered,
+        vec![
+            (format!("钩子来源路径 {url}"), vec![13..37]),
+            ("             next".to_string(), Vec::new()),
+        ]
+    );
+    assert_eq!(
+        detail_line("事件", "PreToolUse").line.spans[0].content,
+        "事件      "
+    );
+    assert_eq!(
+        detail_line("MCP 服务", "docs").line.spans[0].content,
+        "MCP 服务  "
+    );
+}

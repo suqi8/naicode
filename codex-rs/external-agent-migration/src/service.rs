@@ -46,6 +46,7 @@ use codex_core_plugins::PluginsManager;
 use codex_core_plugins::marketplace::MarketplacePluginInstallPolicy;
 use codex_login::AuthManager;
 use codex_protocol::MemoryVersion;
+use codex_protocol::PROJECT_CONFIG_DIR_NAME;
 use codex_protocol::protocol::Product;
 use codex_rollout::StateDbHandle;
 use serde_json::Value as JsonValue;
@@ -577,7 +578,9 @@ impl ExternalAgentConfigService {
         let source_settings = self.source_settings(&scope);
         let target_config = match &scope {
             MigrationScope::Home => self.codex_home.join("config.toml"),
-            MigrationScope::Repository { root } => root.join(".codex").join("config.toml"),
+            MigrationScope::Repository { root } => {
+                root.join(PROJECT_CONFIG_DIR_NAME).join("config.toml")
+            }
         };
         let Some(settings) = self.effective_source_settings(&scope)? else {
             return Ok(None);
@@ -625,7 +628,9 @@ impl ExternalAgentConfigService {
         };
         let target_config = match &scope {
             MigrationScope::Home => self.codex_home.join("config.toml"),
-            MigrationScope::Repository { root } => root.join(".codex").join("config.toml"),
+            MigrationScope::Repository { root } => {
+                root.join(PROJECT_CONFIG_DIR_NAME).join("config.toml")
+            }
         };
         let settings = self.effective_source_settings(&scope)?;
         let migrated = self.build_mcp_config(&scope, settings)?;
@@ -668,7 +673,7 @@ impl ExternalAgentConfigService {
             ),
             MigrationScope::Repository { root } => (
                 root.join(self.source.config_dir()).join("agents"),
-                root.join(".codex").join("agents"),
+                root.join(PROJECT_CONFIG_DIR_NAME).join("agents"),
             ),
         };
 
@@ -681,7 +686,9 @@ impl ExternalAgentConfigService {
         };
         let target_hooks = match &scope {
             MigrationScope::Home => self.codex_home.join("hooks.json"),
-            MigrationScope::Repository { root } => root.join(".codex").join("hooks.json"),
+            MigrationScope::Repository { root } => {
+                root.join(PROJECT_CONFIG_DIR_NAME).join("hooks.json")
+            }
         };
         let source_external_agent_dir = self.source_config_dir(&scope);
 

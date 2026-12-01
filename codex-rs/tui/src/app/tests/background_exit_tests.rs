@@ -295,9 +295,9 @@ async fn embedded_exit_keeps_the_session_summary() {
         .join("\n")
         .replace(&thread_id.to_string(), "THREAD_ID");
     assert_snapshot!(output, @"
-    Token usage: total=2 input=0 output=2
-    To continue this session, run:
-      codex resume THREAD_ID
+    Token 用量：总计=2 输入=0 输出=2
+    要继续此会话，请运行：
+      naicode resume THREAD_ID
     ");
 }
 

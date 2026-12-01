@@ -38,30 +38,30 @@ impl Notification {
         match self {
             Notification::AgentTurnComplete { response } => {
                 Notification::agent_turn_preview(response)
-                    .unwrap_or_else(|| "Agent turn complete".to_string())
+                    .unwrap_or_else(|| "智能体回合已完成".to_string())
             }
             Notification::ExecApprovalRequested { subject } => {
-                format!("Approval requested: {subject}")
+                format!("请求审批：{subject}")
             }
             Notification::EditApprovalRequested { cwd, changes } => {
                 format!(
-                    "Codex wants to edit {}",
+                    "NaiCode 想要编辑 {}",
                     if changes.len() == 1 {
                         #[allow(clippy::unwrap_used)]
                         display_path_for(changes.first().unwrap(), cwd)
                     } else {
-                        format!("{} files", changes.len())
+                        format!("{} 个文件", changes.len())
                     }
                 )
             }
             Notification::ElicitationRequested { server_name } => {
-                format!("Approval requested by {server_name}")
+                format!("{server_name} 请求审批")
             }
             Notification::PlanModePrompt { title } => {
-                format!("Plan mode prompt: {title}")
+                format!("Plan 模式提示：{title}")
             }
             Notification::AsyncQuestion { title } => {
-                format!("Question: {title}")
+                format!("问题：{title}")
             }
         }
     }

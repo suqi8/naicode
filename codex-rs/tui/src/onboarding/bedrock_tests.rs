@@ -1,6 +1,7 @@
 use super::*;
 use crossterm::event::KeyModifiers;
 use pretty_assertions::assert_eq;
+use unicode_width::UnicodeWidthStr;
 
 #[test]
 fn gov_cloud_guidance_requires_acknowledgement() {
@@ -28,6 +29,7 @@ fn gov_cloud_guidance_requires_acknowledgement() {
 fn gov_cloud_guidance_scrolls_in_short_panes() {
     let mut state = BedrockState::guidance();
     let area = Rect::new(0, 0, 24, 6);
+    let full = render_visible_at(&state, Rect::new(0, 0, 24, 40));
     let initial = render_visible_at(&state, area);
     insta::assert_snapshot!("gov_cloud_warning_short", initial);
 
@@ -35,23 +37,27 @@ fn gov_cloud_guidance_scrolls_in_short_panes() {
     for height in [6, 2] {
         let area = Rect::new(0, 0, 24, height);
         let mut seen = String::new();
+        let mut seen_text = String::new();
         for _ in 0..20 {
             let mut buffer = Buffer::empty(area);
             state.render(area, &mut buffer, /*error*/ None);
             seen.extend(buffer.content.iter().map(ratatui::buffer::Cell::symbol));
-            assert!(render_visible_at(&state, area).contains("Acknowledge"));
+            seen_text.push_str(&visible_text(&buffer, area));
+            seen_text.push('\n');
+            assert!(render_visible_at(&state, area).contains("我已知晓"));
             assert!(
                 !state.handle_guidance_key_event(&KeyEvent::new(KeyCode::Down, KeyModifiers::NONE))
             );
         }
-        assert!(seen.contains("Using Codex with AWS"));
-        assert!(seen.contains("proceeding."));
+        for line in full.lines().take_while(|line| !line.starts_with("> ")) {
+            assert!(seen_text.contains(line), "missing guidance line: {line}");
+        }
         assert!(seen.contains(GOV_CLOUD_GUIDANCE_URL));
         for _ in 0..20 {
             state.handle_guidance_key_event(&KeyEvent::new(KeyCode::Up, KeyModifiers::NONE));
             render_visible_at(&state, area);
         }
-        assert!(render_visible_at(&state, area).starts_with("Using Codex with AWS"));
+        assert!(render_visible_at(&state, area).starts_with("在 AWS GovCloud"));
     }
     assert_eq!(render_visible_at(&state, area), initial);
     state.handle_guidance_key_event(&KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
@@ -66,15 +72,22 @@ fn render_visible(state: &BedrockState) -> String {
 fn render_visible_at(state: &BedrockState, area: Rect) -> String {
     let mut buffer = Buffer::empty(area);
     state.render(area, &mut buffer, /*error*/ None);
+    visible_text(&buffer, area)
+}
+
+fn visible_text(buffer: &Buffer, area: Rect) -> String {
     let mut rows = (area.top()..area.bottom())
         .map(|row| {
-            (area.left()..area.right())
-                .map(|column| {
-                    crate::terminal_hyperlinks::strip_osc8(buffer[(column, row)].symbol())
-                })
-                .collect::<String>()
-                .trim_end()
-                .to_string()
+            let mut text = String::new();
+            let mut column = area.left();
+            while column < area.right() {
+                let symbol = crate::terminal_hyperlinks::strip_osc8(buffer[(column, row)].symbol());
+                // A wide grapheme also covers the next cell, which only holds a blank placeholder.
+                let width = u16::try_from(symbol.width()).unwrap_or(1).max(1);
+                text.push_str(&symbol);
+                column = column.saturating_add(width);
+            }
+            text.trim_end().to_string()
         })
         .collect::<Vec<_>>();
     while rows.last().is_some_and(String::is_empty) {
@@ -87,19 +100,19 @@ fn render_visible_at(state: &BedrockState, area: Rect) -> String {
 fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
     let discovering = BedrockState::discovering(RequestId::Integer(1));
     insta::assert_snapshot!(render_visible(&discovering), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Checking for existing AWS credentials...
+      正在检查现有的 AWS 凭据...
     "###);
 
     let mut configuring = discovering;
     configuring.view = BedrockView::Configuring(RequestId::Integer(2));
     insta::assert_snapshot!(render_visible(&configuring), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Setting up Amazon Bedrock...
+      正在设置 Amazon Bedrock...
 
-      Press esc to go back
+      按 esc 返回
     "###);
     assert!(
         configuring
@@ -184,24 +197,23 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
         ]
     );
     insta::assert_snapshot!(render_visible(&profile_and_bearer), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      AWS profile detected: engineering
-      Region: us-east-2
+      检测到 AWS 配置文件：engineering
+      区域：us-east-2
 
-    > 1. Continue with engineering
-         Use your existing AWS credentials
+    > 1. 使用 engineering 继续
+         使用你现有的 AWS 凭据
 
-      2. Continue with detected credentials
-         Use the Bedrock API key from the server environment
+      2. 使用检测到的凭据继续
+         使用服务器环境中的 Bedrock API 密钥
 
-      3. Other AWS sign-in methods
-         Use another profile, access keys, environment variables, or a
-    Bedrock API key
+      3. 其他 AWS 登录方式
+         使用其他配置文件、访问密钥、环境变量或 Bedrock API 密钥
 
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
     profile_and_bearer.select_method(BedrockMethod::OtherMethods);
     assert_eq!(
@@ -214,25 +226,25 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
         ]
     );
     insta::assert_snapshot!(render_visible(&profile_and_bearer), @r"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Choose how you authenticate with AWS.
+      请选择 AWS 认证方式。
 
-    > 1. AWS profile
-         Use AWS SSO or a named profile
+    > 1. AWS 配置文件
+         使用 AWS SSO 或具名配置文件
 
-      2. AWS access keys
-         Enter an access key ID and secret access key
+      2. AWS 访问密钥
+         输入访问密钥 ID 和秘密访问密钥
 
-      3. Environment variables
-         Use AWS credentials exported in your shell
+      3. 环境变量
+         使用 shell 中已导出的 AWS 凭据
 
-      4. Bedrock API key
-         Enter a Bedrock API key
+      4. Bedrock API 密钥
+         输入 Bedrock API 密钥
 
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     ");
 
     let profile_state = BedrockState::discovered(BedrockDiscoverResponse {
@@ -240,21 +252,20 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
         environment_credentials: Vec::new(),
     });
     insta::assert_snapshot!(render_visible(&profile_state), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      AWS profile detected: engineering
-      Region: us-east-2
+      检测到 AWS 配置文件：engineering
+      区域：us-east-2
 
-    > 1. Continue with engineering
-         Use your existing AWS credentials
+    > 1. 使用 engineering 继续
+         使用你现有的 AWS 凭据
 
-      2. Other AWS sign-in methods
-         Use another profile, access keys, environment variables, or a
-    Bedrock API key
+      2. 其他 AWS 登录方式
+         使用其他配置文件、访问密钥、环境变量或 Bedrock API 密钥
 
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
 
     let multiple_profiles = BedrockState::discovered(BedrockDiscoverResponse {
@@ -271,9 +282,9 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
         environment_credentials: Vec::new(),
     });
     insta::assert_snapshot!(render_visible(&multiple_profiles), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Choose an AWS profile.
+      请选择一个 AWS 配置文件。
 
     > 1. engineering
          us-east-2
@@ -281,13 +292,12 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
       2. production
          us-west-2
 
-      3. Other AWS sign-in methods
-         Use another profile, access keys, environment variables, or a
-    Bedrock API key
+      3. 其他 AWS 登录方式
+         使用其他配置文件、访问密钥、环境变量或 Bedrock API 密钥
 
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
 
     let environment_state = BedrockState::discovered(BedrockDiscoverResponse {
@@ -298,17 +308,17 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
         }],
     });
     insta::assert_snapshot!(render_visible(&environment_state), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      AWS credentials detected in the server environment.
+      在服务器环境中检测到了 AWS 凭据。
 
-    > 1. Continue with detected credentials
+    > 1. 使用检测到的凭据继续
 
-      2. Other AWS sign-in methods
+      2. 其他 AWS 登录方式
 
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
 
     let empty_state = BedrockState::discovered(BedrockDiscoverResponse {
@@ -316,26 +326,26 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
         environment_credentials: Vec::new(),
     });
     insta::assert_snapshot!(render_visible(&empty_state), @r"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      No AWS credentials found.
-      Choose how you authenticate with AWS.
+      未找到 AWS 凭据。
+      请选择 AWS 认证方式。
 
-    > 1. AWS profile
-         Use AWS SSO or a named profile
+    > 1. AWS 配置文件
+         使用 AWS SSO 或具名配置文件
 
-      2. AWS access keys
-         Enter an access key ID and secret access key
+      2. AWS 访问密钥
+         输入访问密钥 ID 和秘密访问密钥
 
-      3. Environment variables
-         Use AWS credentials exported in your shell
+      3. 环境变量
+         使用 shell 中已导出的 AWS 凭据
 
-      4. Bedrock API key
-         Enter a Bedrock API key
+      4. Bedrock API 密钥
+         输入 Bedrock API 密钥
 
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     ");
 
     let mut many_profiles = BedrockState::discovered(BedrockDiscoverResponse {
@@ -351,13 +361,10 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
     let area = Rect::new(0, 0, 72, 10);
     let mut buffer = Buffer::empty(area);
     many_profiles.render(area, &mut buffer, /*error*/ None);
-    let visible = (area.top()..area.bottom())
-        .flat_map(|row| (area.left()..area.right()).map(move |column| (column, row)))
-        .map(|position| buffer[position].symbol())
-        .collect::<String>();
-    assert!(visible.contains("Other AWS sign-in methods"));
-    assert!(visible.contains("Press enter to continue"));
-    assert!(visible.contains("Press esc to go back"));
+    let visible = visible_text(&buffer, area);
+    assert!(visible.contains("其他 AWS 登录方式"));
+    assert!(visible.contains("按 enter 继续"));
+    assert!(visible.contains("按 esc 返回"));
 
     let narrow_area = Rect::new(0, 0, 24, 12);
     let mut narrow_buffer = Buffer::empty(narrow_area);
@@ -366,17 +373,9 @@ fn discovery_prioritizes_profiles_and_groups_other_sign_in_methods() {
         &mut narrow_buffer,
         Some("AWS credentials unavailable in this terminal".to_string()),
     );
-    let narrow_visible = (narrow_area.top()..narrow_area.bottom())
-        .map(|row| {
-            (narrow_area.left()..narrow_area.right())
-                .map(|column| narrow_buffer[(column, row)].symbol())
-                .collect::<String>()
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(narrow_visible.contains("Press enter to"));
-    assert!(narrow_visible.contains("continue"));
-    assert!(narrow_visible.contains("Press esc to go back"));
+    let narrow_visible = visible_text(&narrow_buffer, narrow_area);
+    assert!(narrow_visible.contains("按 enter 继续"));
+    assert!(narrow_visible.contains("按 esc 返回"));
     assert!(narrow_visible.contains("AWS credentials"));
     assert!(narrow_visible.contains("unavailable"));
 }
@@ -424,38 +423,38 @@ fn credential_entries_share_region_and_keep_aws_secrets_hidden() {
     };
     let visible = render_visible(&access_keys);
     insta::assert_snapshot!(visible, @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Enter your AWS access keys.
+      输入你的 AWS 访问密钥。
 
-      AWS access key ID: AKIAEXAMPLE
-    > AWS secret access key: •••••••••••e
-      AWS session token (optional): •••••••••••••
+      AWS 访问密钥 ID：AKIAEXAMPLE
+    > AWS 秘密访问密钥：•••••••••••e
+      AWS 会话令牌（可选）：•••••••••••••
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
     assert!(visible.contains("AKIAEXAMPLE"));
-    assert!(visible.contains("AWS secret access key: •••••••••••e"));
+    assert!(visible.contains("AWS 秘密访问密钥：•••••••••••e"));
     assert!(!visible.contains("secret-value"));
     assert!(!visible.contains("session-value"));
 
     access_keys.handle_key_event(&KeyEvent::new(KeyCode::Char('x'), KeyModifiers::NONE));
-    assert!(render_visible(&access_keys).contains("AWS secret access key: ••••••••••••x"));
+    assert!(render_visible(&access_keys).contains("AWS 秘密访问密钥：••••••••••••x"));
 
     access_keys.handle_key_event(&KeyEvent::new(KeyCode::Down, KeyModifiers::NONE));
     let visible = render_visible(&access_keys);
     insta::assert_snapshot!(visible, @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Enter your AWS access keys.
+      输入你的 AWS 访问密钥。
 
-      AWS access key ID: AKIAEXAMPLE
-      AWS secret access key: •••••••••••••
-    > AWS session token (optional): ••••••••••••e
+      AWS 访问密钥 ID：AKIAEXAMPLE
+      AWS 秘密访问密钥：•••••••••••••
+    > AWS 会话令牌（可选）：••••••••••••e
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
     assert!(!visible.contains("secret-value"));
     assert!(!visible.contains("session-value"));
@@ -474,56 +473,56 @@ fn credential_entries_share_region_and_keep_aws_secrets_hidden() {
     access_keys.handle_key_event(&KeyEvent::new(KeyCode::End, KeyModifiers::NONE));
     let visible = render_visible(&access_keys);
     insta::assert_snapshot!(visible, @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Enter your Amazon Bedrock API key.
+      输入你的 Amazon Bedrock API 密钥。
 
-      Bedrock API key: ••••••••••••••y
+      Bedrock API 密钥：••••••••••••••y
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
     assert!(!visible.contains("bedrock-api-key"));
     access_keys.handle_key_event(&KeyEvent::new(KeyCode::Char('z'), KeyModifiers::NONE));
-    assert!(render_visible(&access_keys).contains("Bedrock API key: •••••••••••••••z"));
+    assert!(render_visible(&access_keys).contains("Bedrock API 密钥：•••••••••••••••z"));
 
     access_keys.view = BedrockView::ProfileEntry("engineering".into());
     insta::assert_snapshot!(render_visible(&access_keys), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Enter the name of your AWS profile.
+      输入你的 AWS 配置文件名称。
 
-      AWS profile: engineering
+      AWS 配置文件：engineering
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
 
     access_keys.enter_region(BedrockCredential::Environment, "us-west-1");
     insta::assert_snapshot!(render_visible(&access_keys), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Enter the AWS Region to use with Amazon Bedrock.
+      输入 Amazon Bedrock 要使用的 AWS 区域。
 
-      AWS Region: us-west-1
+      AWS 区域：us-west-1
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
 
     access_keys.view = BedrockView::EnvironmentInstructions;
     insta::assert_snapshot!(render_visible(&access_keys), @r###"
-    > Set up Amazon Bedrock
+    > 设置 Amazon Bedrock
 
-      Export AWS credentials, then run `codex --no-daemon` in that shell.
+      导出 AWS 凭据后，在同一个 shell 中运行 `naicode --no-daemon`。
 
-      Setup guide: https://learn.chatgpt.com/docs/amazon-bedrock
+      设置指南：https://learn.chatgpt.com/docs/amazon-bedrock
 
-    > 1. Choose another sign-in method
+    > 1. 选择其他登录方式
 
 
-      Press enter to continue
-      Press esc to go back
+      按 enter 继续
+      按 esc 返回
     "###);
 
     for view in [

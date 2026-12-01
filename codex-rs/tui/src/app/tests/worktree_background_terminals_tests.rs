@@ -31,7 +31,7 @@ fn old_local_daemon_worktree_error_suggests_update() -> Result<()> {
     let cell = crate::history_cell::new_error_event(message.to_string());
     insta::assert_snapshot!(
         lines_to_single_string(&cell.display_lines(/*width*/ 120)),
-        @"■ The local Codex service cannot check background terminals. Run `codex app-server daemon update`, then restart Codex."
+        @"■ 本地 NaiCode 服务无法检查后台终端。请运行 `naicode app-server daemon update`，然后重启 NaiCode。"
     );
     assert_eq!(
         managed_worktree_creation::background_terminals_blocker(
@@ -50,7 +50,7 @@ fn old_local_daemon_worktree_error_suggests_update() -> Result<()> {
             &target,
             &features,
         ),
-        Some("Active background terminals block /cd."),
+        Some("存在活动的后台终端，无法执行 /cd。"),
     );
     assert_eq!(
         managed_worktree_creation::background_terminals_blocker(
@@ -58,7 +58,7 @@ fn old_local_daemon_worktree_error_suggests_update() -> Result<()> {
             &AppServerTarget::Embedded,
             &features,
         ),
-        Some("Active background terminals block /cd."),
+        Some("存在活动的后台终端，无法执行 /cd。"),
     );
     assert_eq!(
         managed_worktree_creation::background_terminals_blocker(
@@ -81,7 +81,7 @@ fn old_local_daemon_worktree_error_suggests_update() -> Result<()> {
     let cell = crate::history_cell::new_error_event(message.to_string());
     insta::assert_snapshot!(
         lines_to_single_string(&cell.display_lines(/*width*/ 120)),
-        @"■ The local Codex service cannot check background terminals. Contact your administrator to update it."
+        @"■ 本地 NaiCode 服务无法检查后台终端。请联系管理员进行更新。"
     );
     Ok(())
 }

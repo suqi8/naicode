@@ -69,7 +69,7 @@ impl ThreadToolTransport {
         {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::AlreadyExists,
-                "a configured MCP server already owns the TUI tools namespace",
+                "已有配置的 MCP 服务器占用了 TUI 工具命名空间",
             ));
         }
         Ok(())

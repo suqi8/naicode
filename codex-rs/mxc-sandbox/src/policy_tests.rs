@@ -259,11 +259,13 @@ fn native_grants_preserve_denies_and_read_only_carveouts() -> Result<()> {
         root.join(".aws"),
         root.join(".codex"),
         root.join(".git"),
+        root.join(".naicode"),
         readonly,
         writable_child.join(".agents"),
         writable_child.join(".aws"),
         writable_child.join(".codex"),
         writable_child.join(".git"),
+        writable_child.join(".naicode"),
     ];
     expected_read.sort();
     assert_eq!(
@@ -334,6 +336,7 @@ fn volume_expansion_does_not_turn_read_only_child_writable() -> Result<()> {
             root.join(".aws").to_str().unwrap(),
             root.join(".codex").to_str().unwrap(),
             root.join(".git").to_str().unwrap(),
+            root.join(".naicode").to_str().unwrap(),
             readonly.to_str().unwrap()
         ]
     );
@@ -659,7 +662,7 @@ fn root_deny_keeps_only_narrow_explicit_grants() -> Result<()> {
             FileSystemAccessMode::Read => (Vec::new(), allowed),
             FileSystemAccessMode::Write => (
                 allowed,
-                [".agents", ".aws", ".codex", ".git"]
+                [".agents", ".aws", ".codex", ".git", ".naicode"]
                     .map(|name| child.join(name).to_str().unwrap().to_owned())
                     .to_vec(),
             ),
@@ -830,7 +833,7 @@ fn symbolic_root_preserves_equal_path_precedence_and_denies() -> Result<()> {
         volumes[..2]
             .iter()
             .flat_map(
-                |volume| [".agents", ".aws", ".codex", ".git"].map(|name| volume
+                |volume| [".agents", ".aws", ".codex", ".git", ".naicode"].map(|name| volume
                     .join(name)
                     .to_str()
                     .unwrap()

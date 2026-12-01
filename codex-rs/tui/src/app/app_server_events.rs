@@ -652,8 +652,8 @@ impl App {
                         .retain_input_after_failed_permission_selection();
                 }
                 self.chat_widget.add_error_message(format!(
-                    "Windows sandbox setup failed: {}",
-                    result.error.unwrap_or_else(|| "unknown error".to_string())
+                    "Windows 沙箱设置失败：{}",
+                    result.error.unwrap_or_else(|| "未知错误".to_string())
                 ));
             }
             return;

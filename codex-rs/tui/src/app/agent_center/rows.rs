@@ -49,17 +49,17 @@ impl AgentsOverviewView {
         if indices.is_empty() {
             line(
                 if state.connection_notice.is_some() {
-                    "Reconnecting…"
+                    "正在重新连接…"
                 } else if state.history.is_some() {
-                    "No matching tasks"
+                    "没有匹配的任务"
                 } else if state.loading && self.rows.is_empty() {
-                    "Loading tasks…"
+                    "正在加载任务…"
                 } else if state.refresh_failed {
-                    "Could not load tasks"
+                    "无法加载任务"
                 } else if self.rows.is_empty() {
-                    "No tasks yet"
+                    "暂无任务"
                 } else {
-                    "No matching tasks"
+                    "没有匹配的任务"
                 }
                 .dim(),
                 area,
@@ -81,9 +81,9 @@ impl AgentsOverviewView {
         let viewport = row(area, padding, area.height - padding * 2);
         if padding > 0 && self.dock_focused.is_none() {
             let (title, status, updated) = columns(row(area, /*offset*/ 0, /*height*/ 1));
-            line("Tasks".dim(), title, buf);
-            line("Status".dim(), status, buf);
-            Line::from("Updated".dim())
+            line("任务".dim(), title, buf);
+            line("状态".dim(), status, buf);
+            Line::from("更新时间".dim())
                 .right_aligned()
                 .render(updated, buf);
         }
@@ -155,18 +155,18 @@ impl AgentsOverviewView {
                     buf.set_style(background, style);
                     let label = if let Some(search) = &state.history {
                         if search.loading {
-                            "Searching history…"
+                            "正在搜索历史记录…"
                         } else if search.failed {
-                            "Show more (retry)"
+                            "显示更多（重试）"
                         } else {
-                            "Show more matches"
+                            "显示更多匹配项"
                         }
                     } else if state.loading {
-                        "Loading more…"
+                        "正在加载更多…"
                     } else if state.refresh_failed {
-                        "Show more (retry)"
+                        "显示更多（重试）"
                     } else {
-                        "Show more"
+                        "显示更多"
                     };
                     let marker = if selected { "›" } else { " " };
                     line(
@@ -181,7 +181,7 @@ impl AgentsOverviewView {
             if matches!(entry, TaskListRow::Group(_)) {
                 let group = match state.grouping {
                     AgentsOverviewGrouping::Status => task.group.label().to_owned(),
-                    _ if self.is_pinned(index) => "Pinned".to_owned(),
+                    _ if self.is_pinned(index) => "已置顶".to_owned(),
                     AgentsOverviewGrouping::Project => format_directory_display(
                         &self.project_groups[index].heading,
                         /*max_width*/ None,
@@ -205,7 +205,7 @@ impl AgentsOverviewView {
                 let count = if count == total {
                     count.to_string()
                 } else {
-                    format!("{count} of {total}")
+                    format!("{count}/{total}")
                 };
                 let group = if matches!(
                     state.grouping,
@@ -267,7 +267,7 @@ impl AgentsOverviewView {
                     /*height*/ 1,
                 );
                 title.width -= 8;
-                line(Line::from("  voice").style(style), badge, buf);
+                line(Line::from("  语音").style(style), badge, buf);
             }
             let title_style = if index == self.selected {
                 style

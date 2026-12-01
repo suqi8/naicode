@@ -360,7 +360,7 @@ async fn backend_banner_fallback_handles_settings_failure_and_queued_manual_sele
             .filter(|event| match event {
                 AppEvent::InsertHistoryCell(cell) => {
                     lines_to_single_string(&cell.display_lines(/*width*/ 80))
-                        .contains("Automatically switched")
+                        .contains("已自动切")
                 }
                 _ => false,
             })

@@ -330,7 +330,7 @@ impl ClipboardWorker {
         let (deadline, owner, result) = self.read_result.take()?;
         (owner.strong_count() > 0).then(|| {
             if Instant::now() >= deadline {
-                Err("clipboard read timed out".into())
+                Err("读取剪贴板超时".into())
             } else {
                 result
             }
@@ -475,7 +475,7 @@ impl ClipboardWorker {
                 self.read_result = Some((
                     read.deadline,
                     read.owner.clone(),
-                    Err("clipboard read timed out".into()),
+                    Err("读取剪贴板超时".into()),
                 ));
             }
             match read.response.as_ref().map(mpsc::Receiver::try_recv) {

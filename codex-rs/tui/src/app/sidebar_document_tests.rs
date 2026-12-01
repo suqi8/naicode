@@ -117,7 +117,7 @@ async fn document_preview_scenario() -> Result<()> {
     };
     Box::pin(app.handle_event(&mut tui, &mut server, next_document_event(true).await)).await?;
     let loading = side_frame(&mut app, &mut tui, size)?;
-    assert!(loading.contains("Opening…"), "{loading}");
+    assert!(loading.contains("正 在 打 开 …"), "{loading}");
 
     Box::pin(app.handle_event(&mut tui, &mut server, next_document_event(false).await)).await?;
     let error = side_frame(&mut app, &mut tui, Size::new(size.width, /*height*/ 24))?;
@@ -128,11 +128,11 @@ async fn document_preview_scenario() -> Result<()> {
         .collect();
     let directory = dir.path().canonicalize()?;
     assert!(
-        pane_text.contains(&format!("File not foundguide.mdin {}", directory.display())),
+        pane_text.contains(&format!("找 不 到 文 件guide.md位 于  {}", directory.display())),
         "{error}"
     );
 
-    assert!(pane_text.ends_with("esc close"), "{error}");
+    assert!(pane_text.ends_with("esc 关 闭"), "{error}");
 
     std::fs::write(
         dir.path().join("guide.md"),
@@ -189,7 +189,7 @@ async fn document_preview_scenario() -> Result<()> {
     let hints = visible_sidebar_row(&tui, sidebar, sidebar.bottom() - 1);
     insta::assert_snapshot!(format!("{gap:?}\n{hints}"), @r#"
     ""
-    ↑/↓ read · f3 find · Tab link · ⌃x [ select · Esc close
+    ↑/↓ 阅 读  · f3 查 找  · Tab 链 接  · ⌃x [ 选 择  · Esc 关 闭
     "#);
     let original_scroll = app.keymap.pager.scroll_down.clone();
     for key in [
@@ -466,7 +466,7 @@ async fn document_preview_scenario() -> Result<()> {
     insta::assert_snapshot!(preview, @"
     guide.md      ×  main.rs       ×                              +
     3 let value = 3;                                               ↑
-    ↑/↓ read · f3 find · Tab link · f8 select · Esc clear highlight
+    ↑/↓ 阅 读  · f3 查 找  · Tab 链 接  · f8 选 择  · Esc 清 除 高 亮
     ");
     let panel = app.conversation_frame.panel_area().unwrap();
     let buffer = tui.terminal.previous_buffer();
@@ -529,15 +529,15 @@ async fn document_preview_scenario() -> Result<()> {
         .map(|row| row.rsplit('│').next().unwrap_or(row).trim())
         .filter(|row| {
             row.contains("PNG ·")
-                || row.contains("Image preview unavailable")
-                || row.contains("←/→ tabs")
+                || row.contains("当 前 终 端 无 法 预 览 图 片")
+                || row.contains("←/→ 切 换 标 签")
         })
         .collect::<Vec<_>>()
         .join("\n");
     insta::assert_snapshot!(image_rows, @"
     PNG · 24 × 16
-    Image preview unavailable in this terminal
-    ←/→ tabs · Esc close
+    当 前 终 端 无 法 预 览 图 片
+    ←/→ 切 换 标 签  · Esc 关 闭
     ");
     assert_eq!(app.sidebar().unwrap().documents.len(), 2);
     app.open_document(
@@ -736,7 +736,7 @@ size 123
     // restore the scrolled reader, even after the intervening error frame.
     let moved = dir.path().join("moved");
     std::fs::rename(&directory, &moved)?;
-    wait_for_preview(&mut app, &mut tui, &mut server, "File not found").await?;
+    wait_for_preview(&mut app, &mut tui, &mut server, "找 不 到 文 件").await?;
     std::fs::rename(moved, directory)?;
     wait_for_preview(&mut app, &mut tui, &mut server, "Updated ending.").await?;
     let sidebar = app.conversation_frame.panel_area().expect("document panel");
@@ -777,19 +777,18 @@ fn preview_error_keeps_the_filename_visible_in_a_narrow_pane() -> Result<()> {
             .join("\n")
     };
     insta::assert_snapshot!(message("fs/readFile", "No such file or directory (os error 2)"), @"
-    File not found
+    找不到文件
 
     2026-09-11-tmux-attach-freeze.md
-    in /archive/worktrees/docs/
+    位于 /archive/worktrees/docs/
 
-    This file may have moved since the
-    link was added.
+    添加链接后，此文件可能已被移动。
     ");
 
     let denied = message("fs/readFile", "Permission denied (os error 13)");
-    assert_eq!(denied.lines().next(), Some("Permission denied"));
+    assert_eq!(denied.lines().next(), Some("权限不足"));
     let thread_error = message("thread/read", "No such file or directory (os error 2)");
-    assert_eq!(thread_error.lines().next(), Some("Could not open file"));
+    assert_eq!(thread_error.lines().next(), Some("无法打开文件"));
     assert!(message("fs/readFile", "Storage offline").ends_with("Storage offline"));
     Ok(())
 }

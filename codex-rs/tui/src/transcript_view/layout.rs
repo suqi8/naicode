@@ -36,13 +36,12 @@ pub(super) fn activity_layout(
         return layout;
     }
     let label = match (expanded, lines.disclosure) {
-        (true, Some(ActivityDisclosure::OutputLines(_))) => "− Show less".to_owned(),
-        (true, Some(ActivityDisclosure::Generic) | None) => "− Hide details".to_owned(),
+        (true, Some(ActivityDisclosure::OutputLines(_))) => "− 收起".to_owned(),
+        (true, Some(ActivityDisclosure::Generic) | None) => "− 隐藏详情".to_owned(),
         (false, Some(ActivityDisclosure::OutputLines(count))) => {
-            let noun = if count == 1 { "line" } else { "lines" };
-            let mut label = format!("+ {count} {noun}");
+            let mut label = format!("+ {count} 行");
             if let Some(shortcut) = shortcut {
-                let hint = format!(" ({} to expand)", shortcut.display_label());
+                let hint = format!("（按 {} 展开）", shortcut.display_label());
                 let indent = usize::from(width / 4).min(/*other*/ 4);
                 if Line::from(format!("{label}{hint}")).width() + indent <= usize::from(width) {
                     label.push_str(&hint);
@@ -50,7 +49,7 @@ pub(super) fn activity_layout(
             }
             label
         }
-        (false, Some(ActivityDisclosure::Generic) | None) => "+ Show details".to_owned(),
+        (false, Some(ActivityDisclosure::Generic) | None) => "+ 显示详情".to_owned(),
     };
     match source_offset {
         Some(offset) => layout.with_disclosure_control_at(label, offset),

@@ -66,13 +66,13 @@ static OSS_SELECT_OPTIONS: LazyLock<Vec<SelectOption>> = LazyLock::new(|| {
     vec![
         SelectOption {
             label: Line::from(vec!["L".underlined(), "M Studio".into()]),
-            description: "Local LM Studio server (default port 1234)",
+            description: "本地 LM Studio 服务器（默认端口 1234）",
             key: KeyCode::Char('l'),
             provider_id: LMSTUDIO_OSS_PROVIDER_ID,
         },
         SelectOption {
             label: Line::from(vec!["O".underlined(), "llama".into()]),
-            description: "Local Ollama server (Responses API, default port 11434)",
+            description: "本地 Ollama 服务器（Responses API，默认端口 11434）",
             key: KeyCode::Char('o'),
             provider_id: OLLAMA_OSS_PROVIDER_ID,
         },
@@ -210,13 +210,13 @@ impl WidgetRef for &OssSelectionWidget<'_> {
         column.push(/*flex*/ 1, RenderableItem::Borrowed(&""));
         column.push(
             /*flex*/ 0,
-            Paragraph::new("Select an open-source provider".bold())
+            Paragraph::new("选择开源提供方".bold())
                 .wrap(Wrap { trim: false })
                 .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
         );
         column.push(
             /*flex*/ 1,
-            Paragraph::new("Choose a local AI server for this session.".dim())
+            Paragraph::new("选择本次会话要使用的本地 AI 服务器。".dim())
                 .wrap(Wrap { trim: false })
                 .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),
         );
@@ -226,9 +226,9 @@ impl WidgetRef for &OssSelectionWidget<'_> {
             .zip(&self.provider_statuses)
             .map(|(option, status)| {
                 let (label, color) = match status {
-                    ProviderStatus::Running => ("● Running", Color::Green),
-                    ProviderStatus::NotRunning => ("○ Not running", Color::Red),
-                    ProviderStatus::Unknown => ("? Unknown", Color::Yellow),
+                    ProviderStatus::Running => ("● 运行中", Color::Green),
+                    ProviderStatus::NotRunning => ("○ 未运行", Color::Red),
+                    ProviderStatus::Unknown => ("? 未知", Color::Yellow),
                 };
                 let mut line = option.label.clone();
                 line.spans.extend([" · ".dim(), label.fg(color)]);
@@ -250,13 +250,13 @@ impl WidgetRef for &OssSelectionWidget<'_> {
             /*flex*/ 0,
             Paragraph::new(Line::from(vec![
                 "↑/↓".bold(),
-                " choose · ".dim(),
+                " 切换 · ".dim(),
                 key_hint::plain(KeyCode::Enter).into(),
-                " select · ".dim(),
+                " 选择 · ".dim(),
                 key_hint::plain(KeyCode::Esc).into(),
                 " LM Studio · ".dim(),
                 key_hint::ctrl(KeyCode::Char('c')).into(),
-                " exit".dim(),
+                " 退出".dim(),
             ]))
             .wrap(Wrap { trim: false })
             .inset(Insets::vh(/*v*/ 0, /*h*/ 2)),

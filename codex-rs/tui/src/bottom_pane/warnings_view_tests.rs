@@ -39,11 +39,19 @@ fn draw(view: &WarningsView, width: u16, height: u16) -> String {
         .content
         .chunks(usize::from(width))
         .map(|row| {
-            row.iter()
-                .map(|cell| crate::terminal_hyperlinks::strip_osc8(cell.symbol()))
-                .collect::<String>()
-                .trim_end()
-                .to_string()
+            // Skip the cell each wide (CJK) glyph covers so text reads as rendered.
+            let mut covered = 0;
+            let mut text = String::new();
+            for cell in row {
+                if covered > 0 {
+                    covered -= 1;
+                    continue;
+                }
+                let symbol = crate::terminal_hyperlinks::strip_osc8(cell.symbol());
+                covered = crate::width::display_width(&symbol).saturating_sub(1);
+                text.push_str(&symbol);
+            }
+            text.trim_end().to_string()
         })
         .collect::<Vec<_>>()
         .join("\n")
@@ -62,7 +70,7 @@ fn warning_pages_copy_only_the_current_diagnostic() {
     for (navigation, index) in [(KeyCode::Char('x'), 1), (KeyCode::Left, 0)] {
         key(&mut view, navigation);
         let screen = draw(&view, /*width*/ 80, /*height*/ 12);
-        assert!(screen.contains(&format!("{} of 2", index + 1)));
+        assert!(screen.contains(&format!("第 {}/2 条", index + 1)));
         assert!(screen.contains(entries()[index].details.lines().next().unwrap()));
         view.handle_key(KeyEvent::new(code, modifiers));
         assert!(
@@ -112,20 +120,20 @@ fn scroll_hint_tracks_wheel_and_keys_across_wrapped_rows() {
         row: 3,
         modifiers: KeyModifiers::NONE,
     };
-    assert!(draw(&view, /*width*/ 84, height).ends_with(" · z scroll"));
+    assert!(draw(&view, /*width*/ 84, height).ends_with(" · z 滚动"));
     for row in [1, height - 1] {
         assert!(!view.scroll_mouse(MouseEvent { row, ..wheel }));
     }
     key(&mut view, KeyCode::Char('z'));
-    assert!(draw(&view, /*width*/ 84, height).ends_with(" · ↑/z scroll"));
+    assert!(draw(&view, /*width*/ 84, height).ends_with(" · ↑/z 滚动"));
     assert!(view.scroll_mouse(wheel));
-    assert!(draw(&view, /*width*/ 84, height).ends_with(" · ↑ scroll"));
+    assert!(draw(&view, /*width*/ 84, height).ends_with(" · ↑ 滚动"));
     assert!(view.scroll_mouse(MouseEvent {
         kind: MouseEventKind::ScrollUp,
         ..wheel
     }));
-    assert!(draw(&view, /*width*/ 84, height).ends_with(" · z scroll"));
-    assert!(!draw(&view, /*width*/ 120, height).contains("scroll"));
+    assert!(draw(&view, /*width*/ 84, height).ends_with(" · z 滚动"));
+    assert!(!draw(&view, /*width*/ 120, height).contains("滚动"));
     assert!(!view.scroll_mouse(wheel));
 }
 
@@ -144,10 +152,10 @@ fn warnings_dismiss_only_drawn_pages_after_navigation_skips_a_frame() {
         RuntimeKeymap::defaults(),
         AppEventSender::new(tx),
     );
-    assert!(draw(&view, /*width*/ 80, /*height*/ 12).contains("1 of 3"));
+    assert!(draw(&view, /*width*/ 80, /*height*/ 12).contains("第 1/3 条"));
     assert!(!key(&mut view, KeyCode::Right));
     assert!(!key(&mut view, KeyCode::Right));
-    assert!(draw(&view, /*width*/ 80, /*height*/ 12).contains("3 of 3"));
+    assert!(draw(&view, /*width*/ 80, /*height*/ 12).contains("第 3/3 条"));
     key(&mut view, KeyCode::Left);
     assert!(key(&mut view, KeyCode::F(2)));
     view.close();
@@ -185,12 +193,12 @@ fn warnings_keep_current_and_next_without_dismissing_unvisited_pages() {
     let mut view = WarningsView::new(data, Arc::default(), keymap, AppEventSender::new(tx));
     assert!(!key(&mut view, KeyCode::Char('k')));
     let screen = draw(&view, /*width*/ 80, /*height*/ 12);
-    assert!(screen.contains("2 of 3"));
-    assert!(screen.contains("⌃c dismiss & close"));
+    assert!(screen.contains("第 2/3 条"));
+    assert!(screen.contains("⌃c 忽略并关闭"));
     let repeat =
         KeyEvent::new_with_kind(KeyCode::Char('k'), KeyModifiers::NONE, KeyEventKind::Repeat);
     assert!(!view.handle_key(repeat));
-    assert!(draw(&view, /*width*/ 80, /*height*/ 12).contains("2 of 3"));
+    assert!(draw(&view, /*width*/ 80, /*height*/ 12).contains("第 2/3 条"));
     key(&mut view, KeyCode::Left);
     assert!(key(&mut view, KeyCode::F(2)));
     view.close();

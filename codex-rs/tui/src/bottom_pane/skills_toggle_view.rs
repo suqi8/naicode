@@ -34,7 +34,7 @@ use super::popup_consts::MAX_POPUP_ROWS;
 use super::scroll_state::ScrollState;
 use super::selection_popup_common::GenericDisplayRow;
 
-const SEARCH_PLACEHOLDER: &str = "Type to search skills";
+const SEARCH_PLACEHOLDER: &str = "输入以搜索技能";
 
 pub(crate) struct SkillsToggleItem {
     pub name: String,
@@ -64,11 +64,11 @@ impl SkillsToggleView {
     ) -> Self {
         let mut header = ColumnRenderable::new();
         header.push(
-            Paragraph::new(Line::from("Enable/Disable Skills".bold())).wrap(Wrap { trim: false }),
+            Paragraph::new(Line::from("启用/禁用技能".bold())).wrap(Wrap { trim: false }),
         );
         header.push(
             Paragraph::new(Line::from(
-                "Turn skills on or off. Your changes are saved automatically.".dim(),
+                "打开或关闭技能。你的更改会自动保存。".dim(),
             ))
             .wrap(Wrap { trim: false }),
         );
@@ -325,7 +325,7 @@ impl Renderable for SkillsToggleView {
                 &rows,
                 &self.state,
                 render_area.height as usize,
-                "no matches",
+                "无匹配",
             );
         }
 
@@ -352,11 +352,11 @@ fn skills_toggle_hint_line(keymap: &ListKeymap) -> Line<'static> {
         toggle.push_str(&accept.display_label());
     }
     let mut spans = key_hint::key_label_spans(&toggle);
-    spans.push(" toggle".dim());
+    spans.push(" 切换".dim());
     if let Some(cancel) = cancel {
         spans.push(" · ".dim());
         spans.extend(cancel.spans());
-        spans.push(" close".dim());
+        spans.push(" 关闭".dim());
     }
     spans.into()
 }

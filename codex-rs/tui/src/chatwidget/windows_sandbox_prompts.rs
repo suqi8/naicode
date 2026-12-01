@@ -35,12 +35,12 @@ impl ChatWidget {
         header.push(*Box::new(
             crate::terminal_hyperlinks::HyperlinkText::new(if allow_unelevated {
                 vec![
-                    line!["Set up the Codex agent sandbox to protect your files and control network access. Learn more <https://developers.openai.com/codex/windows>"],
+                    line!["设置 NaiCode 智能体沙箱，以保护你的文件并控制网络访问。了解更多 <https://developers.openai.com/codex/windows>"],
                 ]
             } else {
                 vec![
-                    line!["Your organization requires the default Codex agent sandbox to continue. Set it up to protect your files and control network access."],
-                    line!["Learn more <https://developers.openai.com/codex/windows>"],
+                    line!["组织策略要求启用默认的 NaiCode 智能体沙箱才能继续。请完成设置，以保护你的文件并控制网络访问。"],
+                    line!["了解更多 <https://developers.openai.com/codex/windows>"],
                 ]
             }),
         ));
@@ -53,7 +53,7 @@ impl ChatWidget {
         let retry_preset = preset.clone();
         let retry_profile_selection = profile_selection.clone();
         let elevated_item = SelectionItem {
-            name: "Set up default sandbox (requires Administrator permissions)".to_string(),
+            name: "设置默认沙箱（需要管理员权限）".to_string(),
             description: None,
             actions: vec![Box::new(move |tx| {
                 accept_otel.counter(
@@ -79,7 +79,7 @@ impl ChatWidget {
         };
         if allow_unelevated {
             items.push(SelectionItem {
-                name: "Use non-admin sandbox (higher risk if prompt injected)".to_string(),
+                name: "使用非管理员沙箱（遭遇提示词注入时风险更高）".to_string(),
                 description: None,
                 actions: vec![Box::new(move |tx| {
                     legacy_otel.counter(
@@ -98,7 +98,7 @@ impl ChatWidget {
             });
         }
         items.push(SelectionItem {
-            name: "Quit".to_string(),
+            name: "退出".to_string(),
             description: None,
             actions: vec![Box::new(move |tx| {
                 quit_otel.counter(
@@ -152,20 +152,18 @@ impl ChatWidget {
             !allow_unelevated || self.elevated_windows_sandbox_setup_required();
         let mut lines = Vec::new();
         lines.push(line![
-            "Couldn't set up your sandbox with Administrator permissions".bold()
+            "无法以管理员权限设置沙箱".bold()
         ]);
         lines.push(line![""]);
         if allow_unelevated {
             lines.push(line![
-                "You can still use Codex in a non-admin sandbox. It carries greater risk if prompt injected."
+                "你仍可在非管理员沙箱中使用 NaiCode，但遭遇提示词注入时风险更大。"
             ]);
         } else {
-            lines.push(line![
-                "Your organization requires the default sandbox before Codex can continue."
-            ]);
+            lines.push(line!["组织策略要求启用默认沙箱后 NaiCode 才能继续运行。"]);
         }
         lines.push(line![
-            "Learn more <https://developers.openai.com/codex/windows>"
+            "了解更多 <https://developers.openai.com/codex/windows>"
         ]);
 
         let mut header = ColumnRenderable::new();
@@ -179,7 +177,7 @@ impl ChatWidget {
         let legacy_profile_selection = profile_selection;
         let quit_otel = self.session_telemetry.clone();
         let elevated_item = SelectionItem {
-            name: "Try setting up admin sandbox again".to_string(),
+            name: "重新尝试设置管理员沙箱".to_string(),
             description: None,
             actions: vec![Box::new({
                 let otel = self.session_telemetry.clone();
@@ -209,7 +207,7 @@ impl ChatWidget {
         };
         if allow_unelevated {
             items.push(SelectionItem {
-                name: "Use Codex with non-admin sandbox".to_string(),
+                name: "在非管理员沙箱中使用 NaiCode".to_string(),
                 description: None,
                 actions: vec![Box::new({
                     let otel = self.session_telemetry.clone();
@@ -232,7 +230,7 @@ impl ChatWidget {
             });
         }
         items.push(SelectionItem {
-            name: "Quit".to_string(),
+            name: "退出".to_string(),
             description: None,
             actions: vec![Box::new(move |tx| {
                 quit_otel.counter(
@@ -296,15 +294,15 @@ impl ChatWidget {
         // accidentally queue messages that will run under an unexpected mode.
         self.bottom_pane.set_composer_input_enabled(
             /*enabled*/ false,
-            Some("Input disabled until setup completes.".to_string()),
+            Some("设置完成前禁止输入。".to_string()),
         );
         self.bottom_pane.reset_status_timer(Duration::ZERO);
         self.bottom_pane.ensure_status_indicator();
         self.bottom_pane
             .set_interrupt_hint_visible(/*visible*/ false);
         self.set_status(
-            "Setting up sandbox...".to_string(),
-            Some("Hang tight, this may take a few minutes".to_string()),
+            "正在设置沙箱...".to_string(),
+            Some("请稍候，这可能需要几分钟".to_string()),
             StatusDetailsCapitalization::CapitalizeFirst,
             STATUS_DETAILS_DEFAULT_MAX_LINES,
         );
