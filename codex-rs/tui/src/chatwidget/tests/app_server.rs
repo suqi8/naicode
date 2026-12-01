@@ -1145,7 +1145,8 @@ async fn live_app_server_turn_started_sets_feedback_turn_id() {
         crate::bottom_pane::FeedbackAudience::External,
         /*can_save*/ true,
     );
-    chat.handle_key_event(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+    // NaiCode 不上传反馈，只能 Ctrl+S 保存 ZIP；turn_id 仍要带上。
+    chat.handle_key_event(KeyEvent::new(KeyCode::Char('s'), KeyModifiers::CONTROL));
 
     assert_matches!(
         rx.try_recv(),
@@ -1154,7 +1155,7 @@ async fn live_app_server_turn_started_sets_feedback_turn_id() {
             reason: None,
             turn_id: Some(turn_id),
             include_logs: false,
-            destination: crate::app_event::FeedbackDestination::OpenAi,
+            destination: crate::app_event::FeedbackDestination::LocalZip,
         }) if turn_id == "turn-1"
     );
 }
