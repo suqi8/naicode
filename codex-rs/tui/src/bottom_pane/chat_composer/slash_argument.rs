@@ -113,7 +113,7 @@ impl WidgetRef for ArgumentPopup {
             &self.rows(),
             &self.state,
             MAX_POPUP_ROWS,
-            "no matches",
+            "无匹配",
         );
     }
 }

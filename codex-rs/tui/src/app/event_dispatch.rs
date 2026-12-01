@@ -155,7 +155,7 @@ impl App {
             if matches!(&event, AppEvent::ToggleAgentsOverviewPin { .. }) {
                 self.repaint_agents_overview();
             }
-            self.add_agents_overview_error("Open this task before using that action.".into());
+            self.add_agents_overview_error("请先打开此任务，再执行该操作。".into());
             return Ok(AppRunControl::Continue);
         }
         if matches!(
@@ -425,7 +425,7 @@ impl App {
                     || !self.chat_widget.can_change_working_directory(thread_id)
                 {
                     self.chat_widget.add_error_message(
-                        "Changing directories requires an idle primary session without queued input."
+                        "切换目录需要主会话处于空闲状态且没有排队的输入。"
                             .to_string(),
                     );
                 } else if crate::uses_remote_workspace_or_environment(
@@ -454,7 +454,7 @@ impl App {
                             .chat_widget
                             .add_error_message(format!("不是目录：{}", cwd.display())),
                         Err(error) => self.chat_widget.add_error_message(format!(
-                            "Cannot access directory {}: {error}",
+                            "无法访问目录 {}：{error}",
                             cwd.display()
                         )),
                     }
@@ -624,7 +624,7 @@ impl App {
             AppEvent::SelectTranscriptCopy { guard } => {
                 self.refresh_owned_transcript(tui)?;
                 if !self.transcript_view.begin_copy_mode(&self.transcript_cells, Some(guard)) {
-                    self.chat_widget.add_info_message("Nothing to copy".into(), /*hint*/ None);
+                    self.chat_widget.add_info_message("没有可复制的内容".into(), /*hint*/ None);
                 }
                 tui.frame_requester().schedule_frame();
             }
@@ -791,7 +791,7 @@ impl App {
                 if let Some(thread_id) = self.chat_widget.thread_id() {
                     if self.pending_server_profiles.contains_key(&thread_id) {
                         self.chat_widget.add_error_message(
-                            "Wait for permissions to update before forking.".into(),
+                            "请等待权限更新完成后再分叉。".into(),
                         );
                         return Ok(AppRunControl::Continue);
                     }
@@ -834,7 +834,7 @@ impl App {
                                         None
                                     }
                                     Err(err) => {
-                                        Some(format!("Failed to name the forked session: {err}"))
+                                        Some(format!("为分叉的会话命名失败：{err}"))
                                     }
                                 }
                             } else {
@@ -1348,16 +1348,16 @@ impl App {
                     }) || self.running_side_thread_id().await.is_some()) =>
             {
                 self.chat_widget.show_selection_view(SelectionViewParams {
-                    title: Some("Quit and stop running sessions?".into()),
-                    subtitle: Some("Quitting this TUI will stop its running sessions.".into()),
+                    title: Some("退出并停止正在运行的会话？".into()),
+                    subtitle: Some("退出此 TUI 将停止其中正在运行的会话。".into()),
                     items: vec![
                         SelectionItem {
-                            name: "Stay in Codex".into(),
+                            name: "留在 Codex".into(),
                             dismiss_on_select: true,
                             ..Default::default()
                         },
                         SelectionItem {
-                            name: "Stop sessions and quit".into(),
+                            name: "停止会话并退出".into(),
                             actions: vec![Box::new(move |tx| {
                                 tx.send(AppEvent::ConfirmedEmbeddedExit(mode))
                             })],
@@ -1595,9 +1595,9 @@ impl App {
                                 if method == "turn/start"
                         ) || unsupported_permissions)
                         && chat_widget
-                            .handle_turn_start_rejection(format!("Failed to start turn: {err:#}"));
+                            .handle_turn_start_rejection(format!("启动轮次失败：{err:#}"));
                     if is_realtime_conversation {
-                        let message = format!("Voice conversation failed: {err:#}");
+                        let message = format!("语音对话失败：{err:#}");
                         if is_realtime_stop {
                             if chat_widget.thread_id() == realtime_stop_thread_id {
                                 chat_widget.reset_realtime_conversation();
@@ -2233,7 +2233,7 @@ impl App {
                     {
                         self.handle_skills_list_result(
                             result.map_err(|err| color_eyre::eyre::eyre!(err)),
-                            "failed to refresh skills",
+                            "刷新技能失败",
                         );
                     }
                 }
@@ -2737,7 +2737,7 @@ impl App {
                         && let Some(owner) = self.voice_widget_for_thread(thread_id)
                     {
                         owner.on_realtime_error(
-                            format!("Voice conversation failed: {error:#}"),
+                            format!("语音对话失败：{error:#}"),
                             crate::chatwidget::RealtimeFailureCause::AppServerRequest,
                         );
                     }
@@ -2946,7 +2946,7 @@ impl App {
                             model.as_str(),
                             Some(default_effort),
                         ),
-                        "default model and reasoning effort",
+                        "默认模型和推理强度",
                     )
                     .await
                 {
@@ -3504,7 +3504,7 @@ impl App {
                 if let Err(err) = self.persist_model_defaults(
                     app_server.request_handle(),
                     vec![edit],
-                    "Plan mode reasoning effort",
+                    "规划模式推理强度",
                 )
                 .await
                 {
@@ -3847,7 +3847,7 @@ impl App {
                         && self.document_preview_available(tui, app_server);
                     match path {
                         Ok(path) => Box::pin(self.open_resolved_document(tui, app_server, source, original_path, path, location, focus)).await?,
-                        Err(error) if focus => self.chat_widget.add_error_message(format!("Could not open {original_path}: {error}")),
+                        Err(error) if focus => self.chat_widget.add_error_message(format!("无法打开 {original_path}：{error}")),
                         Err(_) => {}
                     }
                 }
@@ -4213,7 +4213,7 @@ impl App {
                 if let Err(err) = tui.discard_pending_input_before_interactive_screen() {
                     tracing::warn!(%err, "failed to discard input before opening config editor");
                     self.chat_widget.config_editor_open_failed(format!(
-                        "Failed to open setting because terminal input could not be cleared: {err}"
+                        "无法打开设置：终端输入未能清空：{err}"
                     ));
                 } else {
                     let resume_current_availability =
@@ -4692,7 +4692,7 @@ impl App {
         };
         if show_progress {
             self.chat_widget
-                .set_footer_hint_override(Some(vec![("Archiving…".into(), String::new())]));
+                .set_footer_hint_override(Some(vec![("正在归档…".into(), String::new())]));
             // Cleanup waits outside the event loop. Paint before sending its first request.
             if let Err(error) = (|| -> Result<_> {
                 let screen_size = tui.prepare_draw_size()?;

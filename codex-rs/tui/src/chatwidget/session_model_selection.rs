@@ -68,15 +68,15 @@ impl ChatWidget {
         let mut hints = Vec::new();
         if let Some(accept) = keymap.primary_hint(ListAction::Accept) {
             let label = if effort == Some(ReasoningEffortConfig::Ultra) {
-                " apply · "
+                " 应用 · "
             } else {
-                " default · "
+                " 设为默认 · "
             };
             hints.extend([accept.into(), label.dim()]);
         }
-        hints.extend([key.into(), " session".dim()]);
+        hints.extend([key.into(), " 仅本会话".dim()]);
         if let Some(cancel) = keymap.primary_hint(ListAction::Cancel) {
-            hints.extend([" · ".dim(), cancel.into(), " back".dim()]);
+            hints.extend([" · ".dim(), cancel.into(), " 返回".dim()]);
         }
         let warning = effort
             .as_ref()

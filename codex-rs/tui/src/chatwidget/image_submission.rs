@@ -42,7 +42,7 @@ impl ChatWidget {
                 prepare_images(images, remote_bytes)
             })
             .await
-            .unwrap_or_else(|error| Err(format!("Failed to prepare images: {error}")));
+            .unwrap_or_else(|error| Err(format!("准备图片失败：{error}")));
             if tx.send(prepared).is_ok() {
                 events.send(AppEvent::ImagesPrepared(id));
             }
@@ -68,7 +68,7 @@ impl ChatWidget {
         match pending
             .result
             .try_recv()
-            .unwrap_or_else(|error| Err(format!("Failed to prepare images: {error}")))
+            .unwrap_or_else(|error| Err(format!("准备图片失败：{error}")))
         {
             Ok(images) => {
                 let (accepted, _) = self.submit_user_message_with_prepared_images(
@@ -145,7 +145,7 @@ fn prepare_images(
             };
             let prepared = (|| -> std::io::Result<()> {
                 let too_large =
-                    || std::io::Error::other("image attachments exceed the 32 MiB transport limit");
+                    || std::io::Error::other("图片附件超过 32 MiB 传输上限");
                 if std::fs::metadata(&image.path)?.len() > (remaining_image_bytes / 4 * 3) as u64 {
                     return Err(too_large());
                 }
@@ -162,7 +162,7 @@ fn prepare_images(
                 Ok(())
             })();
             prepared.map_err(|error| {
-                format!("Failed to prepare image: {}: {error}", image.path.display())
+                format!("准备图片 {} 失败：{error}", image.path.display())
             })?;
             let mut input = UserInput::from(input);
             if let UserInput::Image { detail, .. } = &mut input {

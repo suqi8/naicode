@@ -44,15 +44,15 @@ impl State {
 
     pub(super) fn label(self) -> (&'static str, &'static str) {
         match self {
-            Self::Starting => ("●", "Starting"),
-            Self::Running => ("●", "Running"),
-            Self::Waiting => ("●", "Waiting"),
-            Self::Idle => ("○", "Idle"),
-            Self::Completed => ("○", "Completed"),
-            Self::Stopped => ("○", "Stopped"),
-            Self::Failed => ("!", "Failed"),
-            Self::Closed => ("○", "Closed"),
-            Self::Unavailable => ("○", "Unavailable"),
+            Self::Starting => ("●", "启动中"),
+            Self::Running => ("●", "运行中"),
+            Self::Waiting => ("●", "等待中"),
+            Self::Idle => ("○", "空闲"),
+            Self::Completed => ("○", "已完成"),
+            Self::Stopped => ("○", "已停止"),
+            Self::Failed => ("!", "失败"),
+            Self::Closed => ("○", "已关闭"),
+            Self::Unavailable => ("○", "不可用"),
         }
     }
 }

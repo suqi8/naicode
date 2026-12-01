@@ -462,9 +462,9 @@ impl TextArea {
             return None;
         }
         Some(match self.vim_mode {
-            VimMode::Normal => "Vim: Normal".magenta(),
-            VimMode::Insert => "Vim: Insert".green(),
-            VimMode::Replace => "Vim: Replace".cyan(),
+            VimMode::Normal => "Vim 普通模式".magenta(),
+            VimMode::Insert => "Vim 插入模式".green(),
+            VimMode::Replace => "Vim 替换模式".cyan(),
         })
     }
 

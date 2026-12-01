@@ -132,7 +132,7 @@ impl TranscriptOverlay {
             .keymap
             .primary_hint("jump_bottom", &self.keymap.jump_bottom)
             .map_or_else(String::new, |hint| {
-                format!("{} latest", hint.display_label())
+                format!("{} 最新", hint.display_label())
             });
         if let Some(mut footer) =
             self.view
@@ -161,7 +161,7 @@ impl TranscriptOverlay {
                 self.view
                     .status_line_with_navigation(
                         &format!(
-                            "{} select",
+                            "{} 选择",
                             crate::key_hint::ctrl(KeyCode::Char(' ')).display_label()
                         ),
                         self.motion,

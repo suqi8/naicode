@@ -43,18 +43,18 @@ impl UsageNoticeState {
             format!("{}%", 100 - window.used_percent)
         };
         let emphasis = if window.used_percent >= 95 {
-            "only "
+            "仅"
         } else {
             ""
         };
-        let summary = format!("⚠ {label} limit: {emphasis}{remaining} left");
+        let summary = format!("⚠ {label} 限额：{emphasis}剩余 {remaining}");
         let reset = window
             .resets_at
             .and_then(|timestamp| DateTime::from_timestamp(timestamp, /*nsecs*/ 0))
             .filter(|reset| *reset > now)
             .map(|reset| {
                 format!(
-                    " · resets at {}",
+                    " · 重置于 {}",
                     crate::status::format_reset_timestamp(
                         reset.with_timezone(&Local),
                         now,
@@ -67,7 +67,7 @@ impl UsageNoticeState {
         if window.used_percent >= 90 {
             style = style.bold();
         }
-        let compact = Line::from(format!("⚠ {label} {remaining} left"));
+        let compact = Line::from(format!("⚠ {label} 剩余 {remaining}"));
         // Prefer half the row, but keep a complete warning on narrow terminals.
         let notice_width = (usize::from(width) / 2)
             .max(compact.width())

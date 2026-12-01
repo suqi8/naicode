@@ -1030,7 +1030,7 @@ fn app_server_target_for_launch(
         if explicit_remote_endpoint.is_some() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
-                "workload identity must be configured on the remote app-server host",
+                "工作负载身份必须在远程 app-server 主机上配置",
             ));
         }
         return Ok(AppServerTarget::Embedded);
@@ -1447,7 +1447,7 @@ async fn run_ratatui_app(
                 .await?;
             color_eyre::eyre::ensure!(
                 selected.model_provider_id == selected_id,
-                "The current configuration selects {} instead of {selected_id}.",
+                "当前配置选择的是 {}，而不是 {selected_id}。",
                 selected.model_provider_id
             );
             embedded_network_policy.bind_config(&mut selected);
@@ -1556,7 +1556,7 @@ async fn run_ratatui_app(
                 disconnect_info: None,
                 update_action: None,
                 exit_reason: ExitReason::Fatal(format!(
-                    "No saved session found with ID {id_str}. Run `codex {action}` without an ID to choose from existing sessions."
+                    "未找到 ID 为 {id_str} 的已保存会话。请运行不带 ID 的 `codex {action}`，从已有会话中选择。"
                 )),
             })
         };
@@ -2293,7 +2293,7 @@ async fn run_ratatui_app(
                 local_settings.clone(),
             ),
             Err(error) => tui.insert_history_lines(vec![ratatui::text::Line::from(format!(
-                "Could not add the Cloud connection. {error}"
+                "无法添加 Cloud 连接。{error}"
             ))]),
         }
     }

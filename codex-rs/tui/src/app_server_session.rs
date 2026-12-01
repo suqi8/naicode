@@ -620,7 +620,7 @@ pub(crate) enum TurnPermissionsOverride {
 
 #[derive(Debug, thiserror::Error)]
 #[error(
-    "the selected permission profile cannot be safely represented by the legacy app-server sandbox policy; select a named or legacy-compatible permission profile"
+    "所选权限配置无法用旧版 app-server 沙箱策略安全表示；请选择具名的或兼容旧版的权限配置"
 )]
 pub(crate) struct UnsupportedLegacyPermissionProfile;
 
@@ -1080,7 +1080,7 @@ impl AppServerSession {
             });
         if default_model.is_none() && self.thread_params_mode != ThreadParamsMode::Cloud {
             color_eyre::eyre::bail!(
-                "No models are available. Set `model` explicitly or check your model catalog configuration."
+                "没有可用的模型。请显式设置 `model`，或检查模型目录配置。"
             );
         }
         self.default_model.clone_from(&default_model);
@@ -1189,7 +1189,7 @@ impl AppServerSession {
             && selected_profile.is_some()
         {
             color_eyre::eyre::bail!(
-                "Cloud conversations currently use server-selected permissions."
+                "云端对话目前使用服务器选定的权限。"
             );
         }
         let request_id = self.next_request_id();
@@ -1518,7 +1518,7 @@ impl AppServerSession {
         config_source: ForkConfigSource<'_>,
     ) -> Result<AppServerStartedThread> {
         if self.thread_params_mode == ThreadParamsMode::Cloud {
-            color_eyre::eyre::bail!("Cloud conversations cannot be forked in the TUI yet.");
+            color_eyre::eyre::bail!("暂不支持在 TUI 中派生云端对话。");
         }
         self.thread_tool_transport()
             .check_namespace(&self.request_handle, &config.cwd)
@@ -2084,7 +2084,7 @@ impl AppServerSession {
             // The UI awaits manual renames. Never hold it up behind a native Cloud RPC.
             Some(gate) if matches!(&self.request_handle, AppServerRequestHandle::Cloud(_)) => {
                 Some(gate.try_acquire().wrap_err(
-                    "An automatic title is still being saved. Try renaming the thread again.",
+                    "自动标题仍在保存中，请重新尝试重命名会话。",
                 )?)
             }
             Some(gate) => Some(gate.acquire().await?),

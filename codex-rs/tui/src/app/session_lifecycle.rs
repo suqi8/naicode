@@ -804,7 +804,7 @@ impl App {
         }
         if self.windows_sandbox_blocks_thread_switch() {
             self.chat_widget.add_info_message(
-                "Finish Windows sandbox setup before switching threads.".to_string(),
+                "请先完成 Windows 沙箱设置，再切换会话。".to_string(),
                 /*hint*/ None,
             );
             return false;
@@ -1323,10 +1323,10 @@ impl App {
                             .downcast_ref::<history_cell::StartupWarningsCell>()
                     })
                     .filter(|cell| cell.pending_header)
-                    .map(|cell| format!("\n\nStartup warnings:\n{}", cell.messages.join("\n")))
+                    .map(|cell| format!("\n\n启动警告：\n{}", cell.messages.join("\n")))
                     .unwrap_or_default();
                 return Err(color_eyre::eyre::eyre!(
-                    "Failed to start a fresh session through the app server: {err}{warnings}"
+                    "无法通过 app server 启动新会话：{err}{warnings}"
                 ));
             }
         }
@@ -1489,7 +1489,7 @@ impl App {
             crate::boxed_future!(self.load_new_session_config(app_server))
                 .await
                 .map_err(|err| {
-                    color_eyre::eyre::eyre!("Failed to read new session defaults: {err}")
+                    color_eyre::eyre::eyre!("读取新会话默认设置失败：{err}")
                 })?;
         let started = crate::boxed_future!(app_server.start_thread_with_session_start_source(
             &self.local_settings,
@@ -1501,7 +1501,7 @@ impl App {
         ))
         .await
         .map_err(|err| {
-            color_eyre::eyre::eyre!("Failed to start a fresh session through the app server: {err}")
+            color_eyre::eyre::eyre!("无法通过 app server 启动新会话：{err}")
         })?;
         Ok(PreparedFreshSession {
             started,
@@ -1972,7 +1972,7 @@ impl App {
         }
         if self.windows_sandbox_blocks_thread_switch() {
             self.chat_widget.add_info_message(
-                "Finish Windows sandbox setup before switching threads.".to_string(),
+                "请先完成 Windows 沙箱设置，再切换会话。".to_string(),
                 /*hint*/ None,
             );
             return Ok(AppRunControl::Continue);
@@ -2005,7 +2005,7 @@ impl App {
     ) -> Result<AppRunControl> {
         if prepared.backend_id != app_server.backend_id() {
             self.add_session_picker_error(
-                "This session belongs to a different backend. Open the session picker again."
+                "此会话属于其他后端，请重新打开会话选择器。"
                     .to_string(),
             );
             return Ok(AppRunControl::Continue);

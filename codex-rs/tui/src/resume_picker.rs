@@ -128,7 +128,7 @@ impl SessionTarget {
     pub(crate) fn ensure_backend(&self, backend_id: crate::backend_id::BackendId) -> Result<()> {
         color_eyre::eyre::ensure!(
             self.backend_id == backend_id,
-            "This session belongs to a different backend. Open the session picker again."
+            "该会话属于另一个后端。请重新打开会话选择器。"
         );
         Ok(())
     }
@@ -137,7 +137,7 @@ impl SessionTarget {
         self.path
             .as_ref()
             .map(|path| path.display().to_string())
-            .unwrap_or_else(|| format!("thread {}", self.thread_id))
+            .unwrap_or_else(|| format!("线程 {}", self.thread_id))
     }
 }
 
@@ -893,7 +893,7 @@ async fn picker_provider_filter(
 
 fn picker_runtime_keymap(config: &crate::local_settings::LocalSettings) -> Result<RuntimeKeymap> {
     RuntimeKeymap::from_config(&config.tui.keymap)
-        .map_err(|err| color_eyre::eyre::eyre!("invalid keymap configuration: {err}"))
+        .map_err(|err| color_eyre::eyre::eyre!("快捷键配置无效：{err}"))
 }
 
 fn picker_cwd_filter(
@@ -1115,9 +1115,9 @@ fn spawn_app_server_source(backend: AppServerPickerBackend) -> sources::Source {
 /// Returns the human-readable column header for the given sort key.
 fn sort_key_label(sort_key: ThreadSortKey) -> &'static str {
     match sort_key {
-        ThreadSortKey::CreatedAt => "Created",
+        ThreadSortKey::CreatedAt => "创建时间",
         ThreadSortKey::UpdatedAt | ThreadSortKey::RecencyAt | ThreadSortKey::SectionPosition => {
-            "Updated"
+            "更新时间"
         }
     }
 }
@@ -2471,7 +2471,7 @@ impl PickerState {
             .set_session_picker_view(SessionPickerViewMode::from(self.density))
             .apply()
             .await
-            .map_err(|err| color_eyre::eyre::eyre!("failed to write config.toml: {err}"))?;
+            .map_err(|err| color_eyre::eyre::eyre!("写入 config.toml 失败：{err}"))?;
 
         Ok(())
     }
@@ -2731,11 +2731,11 @@ fn toolbar_for_width(state: &PickerState, width: u16) -> Line<'static> {
         ToolbarControl::Filter => filter_control_spans(state, /*compact*/ true),
         ToolbarControl::Sort => sort_control_spans(state, /*compact*/ true),
         ToolbarControl::Status => vec![
-            "Status:".set_style(secondary_text_style()),
+            "状态：".set_style(secondary_text_style()),
             toolbar_value(
                 match state.status {
-                    SessionStatus::Active => "Active",
-                    SessionStatus::Archived => "Archived",
+                    SessionStatus::Active => "活动",
+                    SessionStatus::Archived => "已归档",
                 },
                 /*active*/ true,
                 /*focused*/ true,
@@ -2758,8 +2758,8 @@ fn toolbar_line(state: &PickerState, compact: bool) -> Line<'static> {
         let status_focused = state.toolbar_focus == ToolbarControl::Status;
         if compact {
             let active_status = match state.status {
-                SessionStatus::Active => "Active",
-                SessionStatus::Archived => "Archived",
+                SessionStatus::Active => "活动",
+                SessionStatus::Archived => "已归档",
             };
             spans.push(toolbar_value(
                 active_status,
@@ -2767,14 +2767,14 @@ fn toolbar_line(state: &PickerState, compact: bool) -> Line<'static> {
                 status_focused,
             ));
         } else {
-            spans.push("Status: ".set_style(secondary_text_style()));
+            spans.push("状态：".set_style(secondary_text_style()));
             spans.push(toolbar_value(
-                "Active",
+                "活动",
                 state.status == SessionStatus::Active,
                 status_focused,
             ));
             spans.push(toolbar_value(
-                "Archived",
+                "已归档",
                 state.status == SessionStatus::Archived,
                 status_focused,
             ));
@@ -2789,7 +2789,7 @@ fn sort_control_spans(state: &PickerState, compact: bool) -> Vec<Span<'static>> 
     let sort_focused = state.toolbar_focus == ToolbarControl::Sort;
     if compact {
         return vec![
-            "Sort:".set_style(secondary_text_style()),
+            "排序：".set_style(secondary_text_style()),
             toolbar_value(
                 sort_key_label(state.sort_key),
                 /*active*/ true,
@@ -2798,7 +2798,7 @@ fn sort_control_spans(state: &PickerState, compact: bool) -> Vec<Span<'static>> 
         ];
     }
     vec![
-        "Sort: ".set_style(secondary_text_style()),
+        "排序：".set_style(secondary_text_style()),
         toolbar_value(
             sort_key_label(ThreadSortKey::UpdatedAt),
             state.sort_key == ThreadSortKey::UpdatedAt,
@@ -2816,7 +2816,7 @@ fn filter_control_spans(state: &PickerState, compact: bool) -> Vec<Span<'static>
     let filter_focused = state.toolbar_focus == ToolbarControl::Filter;
     if compact || state.filter_cwd.is_none() {
         return vec![
-            "Filter:".set_style(secondary_text_style()),
+            "筛选：".set_style(secondary_text_style()),
             toolbar_value(
                 filter_mode_label(state.filter_mode),
                 /*active*/ true,
@@ -2825,7 +2825,7 @@ fn filter_control_spans(state: &PickerState, compact: bool) -> Vec<Span<'static>
         ];
     }
     let mut values = vec![
-        "Filter: ".set_style(secondary_text_style()),
+        "筛选：".set_style(secondary_text_style()),
         toolbar_value(
             filter_mode_label(SessionFilterMode::Cwd),
             state.filter_mode == SessionFilterMode::Cwd,
@@ -2863,9 +2863,9 @@ fn toolbar_value(label: &'static str, active: bool, focused: bool) -> Span<'stat
 
 fn filter_mode_label(filter_mode: SessionFilterMode) -> &'static str {
     match filter_mode {
-        SessionFilterMode::Cwd => "Cwd",
-        SessionFilterMode::Repo => "Repo",
-        SessionFilterMode::All => "All",
+        SessionFilterMode::Cwd => "当前目录",
+        SessionFilterMode::Repo => "仓库",
+        SessionFilterMode::All => "全部",
     }
 }
 
@@ -2997,15 +2997,15 @@ fn footer_hint_lines(state: &PickerState, width: u16) -> Vec<Line<'static>> {
     if state.is_transcript_loading() {
         let hints = [
             PickerFooterHint {
-                key: "loading".to_string(),
-                wide_label: String::from("transcript"),
-                compact_label: String::from("transcript"),
+                key: "正在加载".to_string(),
+                wide_label: String::from("会话记录"),
+                compact_label: String::from("会话记录"),
                 priority: 0,
             },
             PickerFooterHint {
                 key: crate::key_hint::ctrl(KeyCode::Char('c')).display_label(),
-                wide_label: String::from("quit"),
-                compact_label: String::from("quit"),
+                wide_label: String::from("退出"),
+                compact_label: String::from("退出"),
                 priority: 1,
             },
         ];
@@ -3017,29 +3017,29 @@ fn footer_hint_lines(state: &PickerState, width: u16) -> Vec<Line<'static>> {
     }
 
     let action_label = if state.status == SessionStatus::Archived {
-        "restore"
+        "取消归档"
     } else {
         state.action.action_label()
     };
     let (esc_label, esc_compact_label) = if state.query.is_empty() {
         match state.launch_context {
-            SessionPickerLaunchContext::Startup => ("start new", "new"),
-            SessionPickerLaunchContext::ExistingSession { .. } => ("exit", "exit"),
+            SessionPickerLaunchContext::Startup => ("新建会话", "新建"),
+            SessionPickerLaunchContext::ExistingSession { .. } => ("返回", "返回"),
         }
     } else {
-        ("clear search", "clear")
+        ("清除搜索", "清除")
     };
     let ctrl_c_label = match state.launch_context {
-        SessionPickerLaunchContext::Startup => "quit",
-        SessionPickerLaunchContext::ExistingSession { .. } => "exit",
+        SessionPickerLaunchContext::Startup => "退出",
+        SessionPickerLaunchContext::ExistingSession { .. } => "返回",
     };
     let density_label = match state.density {
-        SessionListDensity::Comfortable => "dense view",
-        SessionListDensity::Dense => "comfortable view",
+        SessionListDensity::Comfortable => "紧凑视图",
+        SessionListDensity::Dense => "宽松视图",
     };
     let density_compact_label = match state.density {
-        SessionListDensity::Comfortable => "dense",
-        SessionListDensity::Dense => "comfy",
+        SessionListDensity::Comfortable => "紧凑",
+        SessionListDensity::Dense => "宽松",
     };
     let mut first_row_hints = Vec::new();
     if let Some(accept) = state.keymap.list.primary_hint(ListAction::Accept) {
@@ -3053,8 +3053,8 @@ fn footer_hint_lines(state: &PickerState, width: u16) -> Vec<Line<'static>> {
     if !state.filtered_rows.is_empty() && state.archive_shortcut_available() {
         first_row_hints.push(PickerFooterHint {
             key: crate::key_hint::ctrl(KeyCode::Char('a')).display_label(),
-            wide_label: String::from("archive"),
-            compact_label: String::from("archive"),
+            wide_label: String::from("归档"),
+            compact_label: String::from("归档"),
             priority: 2,
         });
     }
@@ -3075,8 +3075,8 @@ fn footer_hint_lines(state: &PickerState, width: u16) -> Vec<Line<'static>> {
         },
         PickerFooterHint {
             key: "tab".to_string(),
-            wide_label: String::from("focus sort/filter"),
-            compact_label: String::from("focus"),
+            wide_label: String::from("聚焦排序/筛选"),
+            compact_label: String::from("聚焦"),
             priority: 7,
         },
     ]);
@@ -3089,8 +3089,8 @@ fn footer_hint_lines(state: &PickerState, width: u16) -> Vec<Line<'static>> {
     if !option_keys.is_empty() {
         first_row_hints.push(PickerFooterHint {
             key: option_keys,
-            wide_label: String::from("change option"),
-            compact_label: String::from("option"),
+            wide_label: String::from("切换选项"),
+            compact_label: String::from("选项"),
             priority: 8,
         });
     }
@@ -3103,14 +3103,14 @@ fn footer_hint_lines(state: &PickerState, width: u16) -> Vec<Line<'static>> {
         },
         PickerFooterHint {
             key: crate::key_hint::ctrl(KeyCode::Char('t')).display_label(),
-            wide_label: String::from("transcript"),
-            compact_label: String::from("preview"),
+            wide_label: String::from("会话记录"),
+            compact_label: String::from("预览"),
             priority: 4,
         },
         PickerFooterHint {
             key: crate::key_hint::ctrl(KeyCode::Char('e')).display_label(),
-            wide_label: String::from("expand"),
-            compact_label: String::from("exp"),
+            wide_label: String::from("展开"),
+            compact_label: String::from("展开"),
             priority: 6,
         },
     ];
@@ -3123,8 +3123,8 @@ fn footer_hint_lines(state: &PickerState, width: u16) -> Vec<Line<'static>> {
     if !browse_keys.is_empty() {
         second_row_hints.push(PickerFooterHint {
             key: browse_keys,
-            wide_label: String::from("browse"),
-            compact_label: String::from("browse"),
+            wide_label: String::from("浏览"),
+            compact_label: String::from("浏览"),
             priority: 5,
         });
     }
@@ -3322,7 +3322,7 @@ fn render_list(frame: &mut crate::custom_terminal::Frame, area: Rect, state: &Pi
     );
     if show_more_above {
         frame.render_widget_ref(
-            &more_line("↑ more"),
+            &more_line("↑ 更多"),
             Rect::new(area.x, area.y, area.width, 1),
         );
     }
@@ -3371,9 +3371,9 @@ fn render_list(frame: &mut crate::custom_terminal::Frame, area: Rect, state: &Pi
     }
     if show_more_below {
         let label = if state.pagination.is_loading() {
-            "↓ loading more"
+            "↓ 正在加载更多"
         } else {
-            "↓ more"
+            "↓ 更多"
         };
         frame.render_widget_ref(
             &more_line(label),
@@ -3719,8 +3719,8 @@ impl FooterPart {
         match self {
             FooterPart::Date(text) => text,
             FooterPart::Branch(Some(text)) | FooterPart::Cwd(Some(text)) => text,
-            FooterPart::Branch(None) => "no branch",
-            FooterPart::Cwd(None) => "no cwd",
+            FooterPart::Branch(None) => "无分支",
+            FooterPart::Cwd(None) => "无工作目录",
         }
     }
 
@@ -3934,33 +3934,33 @@ fn render_expanded_session_details(
         .unwrap_or_else(|| "-".to_string());
     let branch = format!(
         "{SESSION_META_BRANCH_ICON} {}",
-        row.git_branch.as_deref().unwrap_or("no branch")
+        row.git_branch.as_deref().unwrap_or("无分支")
     );
 
     vec![
-        expanded_detail_line_with("Session:", width, |value_width| {
+        expanded_detail_line_with("会话", width, |value_width| {
             session_label_style.render_text(&session, value_width)
         }),
         expanded_time_detail_line(
-            "Created:",
+            "创建",
             reference,
             row.created_at,
             width,
             state.clock_format,
         ),
         expanded_time_detail_line(
-            "Updated:",
+            "更新",
             reference,
             row.updated_at.or(row.created_at),
             width,
             state.clock_format,
         ),
-        expanded_detail_line("Directory:", &directory, width),
-        expanded_detail_line("Branch:", &branch, width),
+        expanded_detail_line("目录", &directory, width),
+        expanded_detail_line("分支", &branch, width),
         vec!["  │".set_style(secondary_text_style())].into(),
         vec![
             "  │ ".set_style(secondary_text_style()),
-            "Conversation:".set_style(secondary_text_style()),
+            "对话：".set_style(secondary_text_style()),
         ]
         .into(),
     ]
@@ -4125,47 +4125,47 @@ pub(crate) fn format_relative_time(reference: DateTime<Utc>, ts: Option<DateTime
     };
     let seconds = (reference - ts).num_seconds().max(0);
     if seconds == 0 {
-        return "now".to_string();
+        return "刚刚".to_string();
     }
     if seconds < 60 {
-        return format!("{seconds}s ago");
+        return format!("{seconds} 秒前");
     }
     let minutes = seconds / 60;
     if minutes < 60 {
-        return format!("{minutes}m ago");
+        return format!("{minutes} 分钟前");
     }
     let hours = minutes / 60;
     if hours < 24 {
-        return format!("{hours}h ago");
+        return format!("{hours} 小时前");
     }
     let days = hours / 24;
-    format!("{days}d ago")
+    format!("{days} 天前")
 }
 
 fn format_relative_time_long(reference: DateTime<Utc>, ts: DateTime<Utc>) -> String {
     let seconds = (reference - ts).num_seconds().max(0);
     if seconds == 0 {
-        return "now".to_string();
+        return "刚刚".to_string();
     }
     if seconds < 60 {
-        return plural_time(seconds, "second");
+        return plural_time(seconds, "秒");
     }
     let minutes = seconds / 60;
     if minutes < 60 {
-        return plural_time(minutes, "minute");
+        return plural_time(minutes, "分钟");
     }
     let hours = minutes / 60;
     if hours < 24 {
-        return plural_time(hours, "hour");
+        return plural_time(hours, "小时");
     }
-    plural_time(hours / 24, "day")
+    plural_time(hours / 24, "天")
 }
 
 fn plural_time(value: i64, unit: &str) -> String {
     if value == 1 {
-        format!("1 {unit} ago")
+        format!("1 {unit}前")
     } else {
-        format!("{value} {unit}s ago")
+        format!("{value} {unit}前")
     }
 }
 

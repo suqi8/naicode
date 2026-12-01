@@ -59,15 +59,15 @@ impl AgentsOverviewView {
 
     pub(super) fn center_help_lines(&self, width: u16) -> Vec<Line<'static>> {
         let mut navigate = Group {
-            title: "Navigate",
+            title: "导航",
             entries: Vec::new(),
         };
         for (action, label) in [
-            (ListAction::MoveUp, "Up"),
-            (ListAction::MoveDown, "Down"),
-            (ListAction::Accept, "Open"),
-            (ListAction::PageUp, "Page up"),
-            (ListAction::PageDown, "Page down"),
+            (ListAction::MoveUp, "上移"),
+            (ListAction::MoveDown, "下移"),
+            (ListAction::Accept, "打开"),
+            (ListAction::PageUp, "上一页"),
+            (ListAction::PageDown, "下一页"),
         ] {
             navigate.push(self.center_list_hint(action), label);
         }
@@ -76,13 +76,13 @@ impl AgentsOverviewView {
                 "next_group",
                 &self.agents_keymap.next_group,
                 ListAction::MoveDown,
-                "Next group",
+                "下一组",
             ),
             (
                 "previous_group",
                 &self.agents_keymap.previous_group,
                 ListAction::MoveUp,
-                "Previous group",
+                "上一组",
             ),
         ] {
             let primary = self.agents_keymap.primary_hint(action, bindings);
@@ -108,26 +108,26 @@ impl AgentsOverviewView {
         }
         navigate
             .entries
-            .push(Shortcut::new(key_hint::ctrl(KeyCode::Char('c')), "Quit"));
+            .push(Shortcut::new(key_hint::ctrl(KeyCode::Char('c')), "退出"));
         let mut tasks = Group {
-            title: "Tasks",
+            title: "任务",
             entries: Vec::new(),
         };
         for (action, bindings, label) in [
-            ("new_task", &self.agents_keymap.new_task, "New"),
+            ("new_task", &self.agents_keymap.new_task, "新建"),
             (
                 "new_worktree",
                 &self.agents_keymap.new_worktree,
-                "New worktree",
+                "新建工作树",
             ),
-            ("resume", &self.agents_keymap.resume, "Resume"),
-            ("fork", &self.agents_keymap.fork, "Fork"),
-            ("rename", &self.agents_keymap.rename, "Rename"),
-            ("stop", &self.agents_keymap.stop, "Stop"),
-            ("archive", &self.agents_keymap.archive, "Archive"),
-            ("hide", &self.agents_keymap.hide, "Hide"),
-            ("delete", &self.agents_keymap.delete, "Delete"),
-            ("toggle_pin", &self.agents_keymap.toggle_pin, "Pin/unpin"),
+            ("resume", &self.agents_keymap.resume, "恢复"),
+            ("fork", &self.agents_keymap.fork, "分叉"),
+            ("rename", &self.agents_keymap.rename, "重命名"),
+            ("stop", &self.agents_keymap.stop, "停止"),
+            ("archive", &self.agents_keymap.archive, "归档"),
+            ("hide", &self.agents_keymap.hide, "隐藏"),
+            ("delete", &self.agents_keymap.delete, "删除"),
+            ("toggle_pin", &self.agents_keymap.toggle_pin, "置顶/取消置顶"),
         ] {
             if (action != "new_worktree" || self.worktrees_enabled)
                 && (action != "toggle_pin" || self.can_toggle_selected_pin())
@@ -136,27 +136,27 @@ impl AgentsOverviewView {
             }
         }
         let mut view = Group {
-            title: "View",
+            title: "视图",
             entries: Vec::new(),
         };
         let filter = self.center_filter_hint();
         if !filter.is_empty() {
             view.entries.push(Shortcut {
                 key: filter,
-                action: "Filter",
+                action: "筛选",
             });
         }
         for (action, bindings, label) in [
-            ("search", &self.agents_keymap.search, "Search"),
+            ("search", &self.agents_keymap.search, "搜索"),
             (
                 "toggle_grouping",
                 &self.agents_keymap.toggle_grouping,
-                "Group",
+                "分组",
             ),
         ] {
             view.push(self.agents_keymap.primary_hint(action, bindings), label);
         }
-        let mut lines = vec!["Task shortcuts".bold().into(), Line::default()];
+        let mut lines = vec!["任务快捷键".bold().into(), Line::default()];
         lines.extend(crate::shortcut_help::group_lines(
             [navigate, tasks, view],
             width,
@@ -176,7 +176,7 @@ impl AgentsOverviewView {
                         .is_pressed(KeyEvent::new(KeyCode::Char('?'), modifiers))
                 })
         {
-            hints.push(("?".into(), "help".into()));
+            hints.push(("?".into(), "帮助".into()));
         }
         let cancel = if state.help {
             self.keymap.primary_hint(ListAction::Cancel)
@@ -186,7 +186,7 @@ impl AgentsOverviewView {
             None
         };
         if let Some(hint) = cancel {
-            hints.push((hint.display_label(), "back".into()));
+            hints.push((hint.display_label(), "返回".into()));
         }
         if state.help {
             return hints;
@@ -199,16 +199,16 @@ impl AgentsOverviewView {
                 .collect::<Vec<_>>()
                 .join("/");
             if !navigation.is_empty() {
-                hints.push((navigation, "move".into()));
+                hints.push((navigation, "移动".into()));
             }
         }
         if let Some(hint) = self.center_list_hint(ListAction::Accept) {
             hints.push((
                 hint.display_label(),
                 if state.rename_target.is_some() {
-                    "rename"
+                    "重命名"
                 } else {
-                    "open"
+                    "打开"
                 }
                 .into(),
             ));
@@ -218,7 +218,7 @@ impl AgentsOverviewView {
                 .agents_keymap
                 .primary_hint("new_task", &self.agents_keymap.new_task)
         {
-            hints.push((hint.display_label(), "new".into()));
+            hints.push((hint.display_label(), "新建".into()));
         }
         hints
     }

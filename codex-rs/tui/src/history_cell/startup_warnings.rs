@@ -55,7 +55,7 @@ impl HistoryCell for StartupWarningsCell {
             .iter()
             .map(|message| WarningEntry {
                 id: WarningId::Message(message.clone()),
-                source: "Startup".into(),
+                source: "启动".into(),
                 details: message.clone(),
             })
             .chain(self.mcp_servers.iter().map(|server| WarningEntry {
@@ -63,11 +63,11 @@ impl HistoryCell for StartupWarningsCell {
                 source: format!("MCP · {server}"),
                 details: {
                     let mut details = self.mcp_details.get(server).map_or_else(
-                        || format!("MCP startup incomplete: {server}"),
+                        || format!("MCP 启动未完成：{server}"),
                         |messages| messages.join("\n\n"),
                     );
                     if self.sign_in_servers.contains(server) {
-                        details.push_str("\n\nSign-in required.");
+                        details.push_str("\n\n需要登录。");
                     }
                     details
                 },

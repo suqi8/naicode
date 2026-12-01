@@ -123,7 +123,7 @@ impl IdeContextError {
 
 #[cfg(any(unix, windows))]
 fn hint_with_retry(message: &str) -> String {
-    format!("{message} {KEEP_TRYING_HINT}")
+    format!("{message}{KEEP_TRYING_HINT}")
 }
 
 #[cfg(unix)]

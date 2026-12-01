@@ -21,13 +21,13 @@ impl ChatWidget {
                 let provider = provider_name(model_provider);
                 let current = provider_name(current_model_provider);
                 format!(
-                    "This chat uses {provider}, but Codex now uses {current}, so this chat is read-only."
+                    "此对话使用 {provider}，但 Codex 现在使用 {current}，因此此对话为只读。"
                 )
             }
             ModelProviderError::ModelProviderNotConfigured { model_provider } => {
                 let provider = provider_name(model_provider);
                 format!(
-                    "This chat uses model provider “{provider}”, which is no longer configured. Restore this provider’s configuration to continue."
+                    "此对话使用的模型提供方“{provider}”已不再配置。请恢复该提供方的配置后继续。"
                 )
             }
             ModelProviderError::ModelProviderPolicyConflict {
@@ -37,7 +37,7 @@ impl ChatWidget {
                 let provider = provider_name(model_provider);
                 let required = provider_name(required_model_provider);
                 format!(
-                    "This chat uses model provider “{provider}”, but your organization requires “{required}”. Contact your administrator or start a new chat using the required provider."
+                    "此对话使用模型提供方“{provider}”，但你的组织要求使用“{required}”。请联系管理员，或使用指定的提供方开始新对话。"
                 )
             }
             ModelProviderError::ModelProviderPolicyConflict { .. } => error.to_string(),

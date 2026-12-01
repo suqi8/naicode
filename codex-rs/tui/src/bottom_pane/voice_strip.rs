@@ -95,7 +95,7 @@ impl Renderable for VoiceStrip {
             "◌".dark_gray()
         };
         let activity = format!(" {}", self.state.activity).into();
-        let mut status = Line::from(vec!["voice ".dim(), marker, activity]);
+        let mut status = Line::from(vec!["语音 ".dim(), marker, activity]);
         let mute = self.state.mute_hint.map_or_else(
             || "/voice mute".to_string(),
             |hint| {
@@ -103,9 +103,9 @@ impl Renderable for VoiceStrip {
                     "{} {}",
                     hint.display_label(),
                     if self.state.microphone_muted {
-                        "unmute"
+                        "取消静音"
                     } else {
-                        "mute  "
+                        "静音    "
                     }
                 )
             },
@@ -115,7 +115,7 @@ impl Renderable for VoiceStrip {
         let can_mute = !connecting || self.state.microphone_live || self.state.microphone_muted;
         if can_mute
             && available < status.width() + full_controls.width() + 1
-            && available >= "voice ".len() + full_controls.width() + 2
+            && available >= "语音 ".len() + full_controls.width() + 2
         {
             status.spans.pop();
         }
@@ -126,7 +126,7 @@ impl Renderable for VoiceStrip {
             "/voice stop"
         };
         if available < status.width() + controls.width() + 1 {
-            status = Line::from(vec!["voice".dim()]);
+            status = Line::from(vec!["语音".dim()]);
         }
         status.spans.push(
             " ".repeat(available.saturating_sub(status.width() + controls.width()))
@@ -135,9 +135,9 @@ impl Renderable for VoiceStrip {
         if show_full_controls && let Some(hint) = self.state.mute_hint {
             status.spans.extend(hint.spans());
             status.spans.push(if self.state.microphone_muted {
-                " unmute   /voice stop".dim()
+                " 取消静音   /voice stop".dim()
             } else {
-                " mute     /voice stop".dim()
+                " 静音       /voice stop".dim()
             });
         } else {
             status.spans.push(controls.dim());
@@ -151,7 +151,7 @@ impl Renderable for VoiceStrip {
             .saturating_div(/*rhs*/ 2)
             .min(/*other*/ 6);
         let mut meters = Vec::with_capacity(meter_width * 2 + 2);
-        meters.push("  mic ".dim());
+        meters.push("  麦克风 ".dim());
         append_voice_history(
             &mut meters,
             &self.state.microphone_history,

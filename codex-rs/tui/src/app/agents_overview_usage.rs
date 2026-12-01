@@ -190,19 +190,19 @@ pub(super) fn usage_lines(
     let mut lines = Vec::new();
     let mut tokens = Vec::new();
     if let Some(input) = input {
-        tokens.push(format!("{} in", format_tokens_compact(input)));
+        tokens.push(format!("输入 {}", format_tokens_compact(input)));
     }
     if let Some(output) = output {
-        tokens.push(format!("{} out", format_tokens_compact(output)));
+        tokens.push(format!("输出 {}", format_tokens_compact(output)));
     }
     if !tokens.is_empty() {
-        lines.push(vec!["Tokens: ".dim(), tokens.join(" · ").into()].into());
+        lines.push(vec!["Token：".dim(), tokens.join(" · ").into()].into());
     }
     if let Some(estimate) = &usage.estimate {
         let mut values = Vec::new();
         if plan_type != Some(PlanType::Ent26) && estimate.estimated_usage_credits_micros >= 0 {
             values.push(format!(
-                "{} credits",
+                "{} 积分",
                 format_credit_micros(estimate.estimated_usage_credits_micros)
             ));
         }
@@ -212,7 +212,7 @@ pub(super) fn usage_lines(
             values.push(cost);
         }
         if !values.is_empty() {
-            lines.push(vec!["Est. usage: ".dim(), values.join(" · ").into()].into());
+            lines.push(vec!["预估用量：".dim(), values.join(" · ").into()].into());
         }
     }
     lines

@@ -65,7 +65,7 @@ fn render_agents_config_lines(config: &Config) -> Vec<Line<'static>> {
         )
         .into(),
         format!(
-            "  - max_depth = {} (V1 only; ignored by V2)",
+            "  - max_depth = {}（仅 V1；V2 会忽略）",
             config.agent_max_depth
         )
         .into(),
@@ -133,14 +133,14 @@ fn render_debug_config_lines(
         for (index, layer) in layers.enumerate() {
             let source = format_config_layer_source(&layer.name, CONFIG_TOML_FILE);
             let status = if layer.is_disabled() {
-                "disabled"
+                "已禁用"
             } else {
-                "enabled"
+                "已启用"
             };
-            lines.push(format!("  {}. {source} ({status})", index + 1).into());
+            lines.push(format!("  {}. {source}（{status}）", index + 1).into());
             lines.extend(render_non_file_layer_details(layer));
             if let Some(reason) = &layer.disabled_reason {
-                lines.push(format!("     reason: {reason}").dim().into());
+                lines.push(format!("     原因：{reason}").dim().into());
             }
         }
     }
@@ -149,7 +149,7 @@ fn render_debug_config_lines(
     let requirements_toml = stack.requirements_toml();
 
     lines.push("".into());
-    lines.push("Requirements:".bold().into());
+    lines.push("要求：".bold().into());
     let mut requirement_lines = Vec::new();
 
     if let Some(sqlite_home) = requirements.sqlite_home.as_ref() {
@@ -436,30 +436,30 @@ fn render_non_file_layer_value(layer: &ConfigLayerEntry) -> Vec<Line<'static>> {
         .map(ToString::to_string)
         .unwrap_or_else(|| format_toml_value(&layer.config));
     if value.is_empty() {
-        return vec![format!("     {label}: <empty>").dim().into()];
+        return vec![format!("     {label}：<empty>").dim().into()];
     }
 
     if value.contains('\n') {
-        let mut lines = vec![format!("     {label}:").into()];
+        let mut lines = vec![format!("     {label}：").into()];
         lines.extend(value.lines().map(|line| format!("       {line}").into()));
         lines
     } else {
-        vec![format!("     {label}: {value}").into()]
+        vec![format!("     {label}：{value}").into()]
     }
 }
 
 fn non_file_layer_value_label(source: &ConfigLayerSource) -> &'static str {
     match source {
         ConfigLayerSource::Mdm { .. } | ConfigLayerSource::LegacyManagedConfigTomlFromMdm => {
-            "MDM value"
+            "MDM 值"
         }
-        ConfigLayerSource::EnterpriseManaged { .. } => "Enterprise-managed config value",
+        ConfigLayerSource::EnterpriseManaged { .. } => "企业托管配置值",
         ConfigLayerSource::PackagedDefaults { .. }
         | ConfigLayerSource::SessionFlags
         | ConfigLayerSource::System { .. }
         | ConfigLayerSource::User { .. }
         | ConfigLayerSource::Project { .. }
-        | ConfigLayerSource::LegacyManagedConfigTomlFromFile { .. } => "Layer value",
+        | ConfigLayerSource::LegacyManagedConfigTomlFromFile { .. } => "配置层值",
     }
 }
 
@@ -500,7 +500,7 @@ fn requirement_line(
     let source = source
         .map(ToString::to_string)
         .unwrap_or_else(|| "<unspecified>".to_string());
-    format!("  - {name}: {value} (source: {source})").into()
+    format!("  - {name}: {value}（来源：{source}）").into()
 }
 
 fn join_or_empty(values: Vec<String>) -> String {

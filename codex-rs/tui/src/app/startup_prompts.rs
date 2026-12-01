@@ -135,9 +135,9 @@ pub(super) fn model_upgrade_for_migration(
         _ => return None,
     };
     let availability = if model == "openai.gpt-5.4" {
-        "no longer offered in Codex"
+        "已不再在 Codex 中提供"
     } else {
-        "no longer available"
+        "已不再可用"
     };
     Some(ModelUpgrade {
         id: target_model.to_string(),
@@ -145,7 +145,7 @@ pub(super) fn model_upgrade_for_migration(
         model_link: None,
         upgrade_copy: None,
         migration_markdown: Some(format!(
-            "{current_name} is {availability}\n\nCodex now uses {target_name} in place of {current_name}. Switch to {target_name} to continue.\n"
+            "{current_name} {availability}\n\nCodex 现已使用 {target_name} 替代 {current_name}。请切换到 {target_name} 以继续。\n"
         )),
         retirement_at: None,
     })

@@ -87,7 +87,7 @@ impl HistoryCell for WarningHistoryCell {
     fn warning_entries(&self) -> Vec<WarningEntry> {
         vec![WarningEntry {
             id: WarningId::Message(self.key.clone()),
-            source: "Warning".into(),
+            source: "警告".into(),
             details: self.diagnostic.clone(),
         }]
     }

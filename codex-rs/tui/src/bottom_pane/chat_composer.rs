@@ -2010,7 +2010,7 @@ impl ChatComposer {
     }
 
     fn next_large_paste_placeholder(&self, char_count: usize) -> String {
-        let base = format!("[Pasted Content {char_count} chars]");
+        let base = format!("[已粘贴 {char_count} 个字符]");
         let prefix = format!("{base} #");
         let mut max_suffix = 0usize;
 

@@ -13,7 +13,7 @@ pub(crate) struct DelegatedMessageCell {
 impl DelegatedMessageCell {
     pub(crate) fn new(source_thread_id: &str, markdown: String) -> Self {
         Self {
-            attribution: format!("Sent by Codex from task {source_thread_id}"),
+            attribution: format!("由 Codex 从任务 {source_thread_id} 发送"),
             markdown,
         }
     }

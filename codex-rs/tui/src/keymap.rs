@@ -2273,7 +2273,7 @@ impl RuntimeKeymap {
                     || matches!(code, KeyCode::Char(_)) && crate::key_hint::is_altgr(modifiers)
             }) {
                 return Err(format!(
-                    "tui.keymap.{action}: printable keys are reserved for text input"
+                    "tui.keymap.{action}：可打印按键保留用于文本输入"
                 ));
             }
         }
@@ -2315,7 +2315,7 @@ impl RuntimeKeymap {
         ] {
             if bindings.contains(&key_hint::ctrl(KeyCode::Char('z'))) {
                 return Err(format!(
-                    "tui.keymap.{action}: ctrl-z is reserved for suspend"
+                    "tui.keymap.{action}：ctrl-z 保留用于挂起"
                 ));
             }
         }
@@ -2324,7 +2324,7 @@ impl RuntimeKeymap {
                 if crate::key_hint::is_altgr(modifiers))
         }) {
             return Err(
-                "tui.keymap.global.open_agents: AltGr characters are reserved for text input"
+                "tui.keymap.global.open_agents：AltGr 字符保留用于文本输入"
                     .to_string(),
             );
         }
@@ -2820,7 +2820,7 @@ impl RuntimeKeymap {
             #[cfg(unix)]
             if bindings.contains(&key_hint::ctrl(KeyCode::Char('z'))) {
                 return Err(format!(
-                    "tui.keymap.agents.{action}: ctrl-z is reserved for suspend"
+                    "tui.keymap.agents.{action}：ctrl-z 保留用于挂起"
                 ));
             }
             if bindings.iter().any(|binding| {
@@ -2831,7 +2831,7 @@ impl RuntimeKeymap {
                     || (matches!(code, KeyCode::Char(_)) && crate::key_hint::is_altgr(modifiers))
             }) {
                 return Err(format!(
-                    "tui.keymap.agents.{action}: AltGr and backspace are reserved for editing"
+                    "tui.keymap.agents.{action}：AltGr 和 backspace 保留用于编辑"
                 ));
             }
         }

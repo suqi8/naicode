@@ -67,14 +67,14 @@ impl TranscriptView {
         let label = if block.anchor == block.active {
             current.label()
         } else if current.heading.is_some() {
-            "sections"
+            "章节"
         } else {
-            "blocks"
+            "块"
         };
         let (expand, compact_expand) = match block.expansion_target(blocks) {
             Some(parent) => (
-                format!(" · tab expand to {}", blocks[parent].label()),
-                " · tab expand",
+                format!(" · tab 展开到 {}", blocks[parent].label()),
+                " · tab 展开",
             ),
             None => (String::new(), ""),
         };
@@ -85,24 +85,24 @@ impl TranscriptView {
                 || layout.block_at(cursor.offset) != Some(block.active));
         let shrink = if can_shrink {
             let backtab = crate::key_hint::shift(KeyCode::Tab).display_label();
-            format!(" · {backtab} shrink")
+            format!(" · {backtab} 收缩")
         } else {
             String::new()
         };
-        let motion = "←→/hl move · ↑↓/jk extend";
+        let motion = "←→/hl 移动 · ↑↓/jk 扩展";
         Some([
             format!(
-                "Markdown {label} · {motion}{expand}{shrink} · v mark text · y copy · esc clear"
+                "Markdown {label} · {motion}{expand}{shrink} · v 标记文本 · y 复制 · esc 清除"
             ),
-            format!("{label} · {motion}{compact_expand}{shrink} · y copy"),
-            format!("{label} · ←→ move · ↑↓ extend · y copy"),
-            format!("{label} · y copy"),
+            format!("{label} · {motion}{compact_expand}{shrink} · y 复制"),
+            format!("{label} · ←→ 移动 · ↑↓ 扩展 · y 复制"),
+            format!("{label} · y 复制"),
         ])
     }
 
     pub(in crate::transcript_view) fn block_hint(&self) -> Option<&'static str> {
         if self.select_cursor_is_on_table() {
-            return Some("cell");
+            return Some("单元格");
         }
         let cursor = self.select_mode?.cursor(self.selection.as_ref()?);
         let layout = &self

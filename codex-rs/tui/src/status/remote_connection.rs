@@ -33,7 +33,7 @@ pub(crate) fn remote_connection_status_value(
                 RemoteAppServerEndpoint::WebSocket { websocket_url, .. } => {
                     sanitized_websocket_url(websocket_url)
                         .map(|url| url.to_string())
-                        .unwrap_or_else(|| "<invalid websocket URL>".to_string())
+                        .unwrap_or_else(|| "<无效的 WebSocket URL>".to_string())
                 }
                 RemoteAppServerEndpoint::UnixSocket { socket_path } => {
                     format!("unix://{}", socket_path.display())
@@ -53,11 +53,11 @@ pub(crate) fn remote_connection_status_value(
 pub(crate) fn server_version_notice(client: &str, server: Option<&str>) -> Option<String> {
     let server = server?;
     let comparison = match crate::update_versions::server_version_notice_kind(client, server)? {
-        ServerVersionNoticeKind::Older => "older than",
-        ServerVersionNoticeKind::Different => "different from",
+        ServerVersionNoticeKind::Older => "版本低于",
+        ServerVersionNoticeKind::Different => "版本不同于",
     };
     Some(format!(
-        "A background Codex service is running v{server}, {comparison} your Codex CLI v{client}."
+        "后台 Codex 服务正在运行 v{server}，{comparison}你的 Codex CLI v{client}。"
     ))
 }
 

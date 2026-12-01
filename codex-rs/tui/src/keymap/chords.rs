@@ -402,8 +402,7 @@ impl RuntimeChordKeymap {
                 if let Some(completion) = raw.strip_prefix("leader ") {
                     let invalid_binding = || {
                         format!(
-                            "Invalid `{}` = `{raw}`. Use `leader` followed by one key, such as \
-`leader c`.",
+                            "`{}` = `{raw}` 无效。请使用 `leader` 加一个按键，例如 `leader c`。",
                             action.config_path()
                         )
                     };
@@ -417,8 +416,8 @@ impl RuntimeChordKeymap {
                 } else if let Some((prefix, completion)) = raw.split_once(' ') {
                     let invalid_binding = || {
                         format!(
-                            "Invalid `{}` = `{raw}`. Use a single key such as `ctrl-a` \
-or a two-stroke chord such as `ctrl-x ctrl-t`.",
+                            "`{}` = `{raw}` 无效。请使用单个按键（如 `ctrl-a`）\
+或两段组合键（如 `ctrl-x ctrl-t`）。",
                             action.config_path()
                         )
                     };
@@ -483,8 +482,8 @@ or a two-stroke chord such as `ctrl-x ctrl-t`.",
             .saturating_mul(keymap_chords.leader.len());
         if explicit_count > MAX_LEADER_CHORD_BINDINGS {
             return Err(format!(
-                "Too many leader shortcut combinations (maximum {MAX_LEADER_CHORD_BINDINGS}). \
-Reduce `tui.keymap.global.leader` alternatives or `leader ...` bindings."
+                "leader 快捷键组合过多（最多 {MAX_LEADER_CHORD_BINDINGS} 个）。\
+请减少 `tui.keymap.global.leader` 的备选按键或 `leader ...` 绑定。"
             ));
         }
         for (action, completion, spec) in leader_bindings {
@@ -647,7 +646,7 @@ impl PendingChord {
         Some(ShortcutHud::new(
             self.prefix.display_label(),
             rows,
-            vec!["Esc cancel".dim().into()],
+            vec!["Esc 取消".dim().into()],
         ))
     }
 
@@ -801,14 +800,14 @@ pub(super) fn install_dispatch_bindings(keymap: &mut RuntimeKeymap) -> Result<()
     for action in actions {
         let binding = dispatch_binding(action).ok_or_else(|| {
             format!(
-                "Cannot dispatch `{}`: the keymap action inventory exceeds {} internal tokens.",
+                "无法分发 `{}`：快捷键操作数量超过了 {} 个内部令牌的上限。",
                 action.config_path(),
                 LAST_DISPATCH_FUNCTION_KEY - FIRST_DISPATCH_FUNCTION_KEY + 1,
             )
         })?;
         if !push_binding_for_action(keymap, action, binding) {
             return Err(format!(
-                "Cannot dispatch unknown keymap action `{}`.",
+                "无法分发未知的快捷键操作 `{}`。",
                 action.config_path()
             ));
         }
@@ -899,7 +898,7 @@ pub(super) fn validate_chord_conflicts(keymap: &RuntimeKeymap) -> Result<(), Str
                 }))
         {
             return Err(format!(
-                "Ambiguous `{}` = `{}`: repeating the leader is reserved for cancellation.",
+                "`{}` = `{}` 存在歧义：重复按 leader 键保留用于取消。",
                 binding.action.config_path(),
                 binding.spec,
             ));
@@ -914,8 +913,8 @@ pub(super) fn validate_chord_conflicts(keymap: &RuntimeKeymap) -> Result<(), Str
             })
         {
             return Err(format!(
-                "Ambiguous `{}` = `{}`: its prefix shadows `{}`. \
-Unbind or remap the existing shortcut before using it as a chord prefix.",
+                "`{}` = `{}` 存在歧义：它的前缀会遮蔽 `{}`。\
+请先解绑或重新映射已有的快捷键，再把它用作组合键前缀。",
                 binding.action.config_path(),
                 binding.spec,
                 conflict.id.config_path(),
@@ -941,8 +940,8 @@ Unbind or remap the existing shortcut before using it as a chord prefix.",
                 )
             {
                 return Err(format!(
-                    "Ambiguous `{}` = `{}`: the same chord is already assigned to `{}`. \
-Choose a unique chord and retry.",
+                    "`{}` = `{}` 存在歧义：相同的组合键已分配给 `{}`。\
+请选择一个唯一的组合键后重试。",
                     binding.action.config_path(),
                     binding.spec,
                     previous.action.config_path(),
@@ -963,8 +962,8 @@ fn validate_binding_shape(binding: &RuntimeChordBinding) -> Result<(), String> {
         && !binding.action.context.allows_plain_chord_prefix()
     {
         return Err(format!(
-            "Invalid `{path}` = `{}`: a ctrl-alt character prefix may be AltGr text input on \
-Windows. Choose a different chord and retry.",
+            "`{path}` = `{}` 无效：在 Windows 上，ctrl-alt 加字符的前缀可能是 AltGr 文本输入。\
+请换用其他组合键后重试。",
             binding.spec
         ));
     }
@@ -975,8 +974,8 @@ Windows. Choose a different chord and retry.",
         && binding.action.context != KeymapContext::Agents
     {
         return Err(format!(
-            "Invalid `{path}` = `{}`: a chord prefix outside Vim or the command center must use ctrl, \
-alt, super, or a non-character key so ordinary text input is not intercepted.",
+            "`{path}` = `{}` 无效：在 Vim 和命令中心之外，组合键前缀必须使用 ctrl、alt、super \
+或非字符键，以免拦截普通文本输入。",
             binding.spec
         ));
     }
@@ -993,7 +992,7 @@ fn validate_reserved_strokes(binding: &RuntimeChordBinding) -> Result<(), String
 
     if strokes.contains(&(KeyCode::Esc, KeyModifiers::NONE)) {
         return Err(format!(
-            "Ambiguous `{path}` = `{}`: plain `esc` is reserved for cancelling a pending chord.",
+            "`{path}` = `{}` 存在歧义：单独的 `esc` 保留用于取消未完成的组合键。",
             binding.spec
         ));
     }
@@ -1002,7 +1001,7 @@ fn validate_reserved_strokes(binding: &RuntimeChordBinding) -> Result<(), String
         && binding.chord.prefix.parts() == (KeyCode::Backspace, KeyModifiers::NONE)
     {
         return Err(format!(
-            "Invalid `{path}` = `{}`: `backspace` is reserved for editing task input.",
+            "`{path}` = `{}` 无效：`backspace` 保留用于编辑任务输入。",
             binding.spec
         ));
     }
@@ -1010,8 +1009,8 @@ fn validate_reserved_strokes(binding: &RuntimeChordBinding) -> Result<(), String
     #[cfg(unix)]
     if strokes.contains(&crate::key_hint::ctrl(KeyCode::Char('z')).parts()) {
         return Err(format!(
-            "Ambiguous `{path}` = `{}`: `ctrl-z` is reserved for suspending the terminal on Unix. \
-Choose a different chord and retry.",
+            "`{path}` = `{}` 存在歧义：在 Unix 上 `ctrl-z` 保留用于挂起终端。\
+请换用其他组合键后重试。",
             binding.spec
         ));
     }
@@ -1037,8 +1036,8 @@ Choose a different chord and retry.",
                     || reserved.parts() == ctrl(KeyCode::Char('c')).parts())
     }) {
         return Err(format!(
-            "Ambiguous `{path}` = `{}`: the chord uses the key reserved by \
-`{reserved_action}`. Choose a different chord and retry.",
+            "`{path}` = `{}` 存在歧义：该组合键使用了被 \
+`{reserved_action}` 保留的按键。请换用其他组合键后重试。",
             binding.spec
         ));
     }

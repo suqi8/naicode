@@ -14,11 +14,11 @@ use std::path::Path;
 /// possible without relying on DCS passthrough.
 pub(super) fn copy(text: &str) -> Result<(), String> {
     let executable = codex_utils_path::system_executable("tmux")
-        .ok_or_else(|| "tmux is unavailable in the system PATH".to_string())?;
+        .ok_or_else(|| "系统 PATH 中找不到 tmux".to_string())?;
     let path = codex_utils_path::system_path()
-        .map_err(|error| format!("failed to resolve system PATH: {error}"))?;
+        .map_err(|error| format!("解析系统 PATH 失败：{error}"))?;
     let pane = std::env::var("TMUX_PANE")
-        .map_err(|_| "tmux clipboard forwarding is unavailable: no current pane".to_string())?;
+        .map_err(|_| "tmux 剪贴板转发不可用：没有当前窗格".to_string())?;
     let client = clipboard_target(
         || command_output(&executable, &path, ["show-options", "-gv", "set-clipboard"]),
         || {
@@ -49,25 +49,25 @@ pub(super) fn copy(text: &str) -> Result<(), String> {
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::piped())
         .spawn()
-        .map_err(|e| format!("failed to spawn tmux: {e}"))?;
+        .map_err(|e| format!("启动 tmux 失败：{e}"))?;
 
     let Some(mut stdin) = child.stdin.take() else {
         let _ = child.kill();
         let _ = child.wait();
-        return Err("failed to open tmux stdin".to_string());
+        return Err("打开 tmux 标准输入失败".to_string());
     };
 
     if let Err(err) = stdin.write_all(text.as_bytes()) {
         let _ = child.kill();
         let _ = child.wait();
-        return Err(format!("failed to write to tmux: {err}"));
+        return Err(format!("写入 tmux 失败：{err}"));
     }
 
     drop(stdin);
 
     let output = child
         .wait_with_output()
-        .map_err(|e| format!("failed to wait for tmux: {e}"))?;
+        .map_err(|e| format!("等待 tmux 失败：{e}"))?;
 
     if output.status.success() {
         Ok(())
@@ -75,9 +75,9 @@ pub(super) fn copy(text: &str) -> Result<(), String> {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
         if stderr.is_empty() {
             let status = output.status;
-            Err(format!("tmux exited with status {status}"))
+            Err(format!("tmux 退出状态异常：{status}"))
         } else {
-            Err(format!("tmux failed: {stderr}"))
+            Err(format!("tmux 执行失败：{stderr}"))
         }
     }
 }
@@ -90,7 +90,7 @@ fn clipboard_target(
 ) -> Result<String, String> {
     let set_clipboard = set_clipboard_fn()?;
     if set_clipboard.trim() == "off" {
-        return Err("tmux clipboard forwarding is disabled".to_string());
+        return Err("tmux 剪贴板转发已禁用".to_string());
     }
 
     // list-clients is scoped to the current pane's session. Unlike tmux's
@@ -106,14 +106,14 @@ fn clipboard_target(
         .max_by_key(|(activity, _)| *activity)
         .map(|(_, client)| client.to_string())
         .ok_or_else(|| {
-            "tmux clipboard forwarding is unavailable: no attached client".to_string()
+            "tmux 剪贴板转发不可用：没有已连接的客户端".to_string()
         })?;
     let tmux_info = tmux_info_fn(&client)?;
     if !tmux_info.lines().any(|line| {
         line.split_once("Ms: (string) ")
             .is_some_and(|(_, sequence)| !sequence.trim().is_empty())
     }) {
-        return Err("tmux clipboard forwarding is unavailable: missing Ms capability".to_string());
+        return Err("tmux 剪贴板转发不可用：缺少 Ms 能力".to_string());
     }
 
     Ok(client)
@@ -129,17 +129,17 @@ fn command_output<const N: usize>(
         .args(args)
         .stdin(std::process::Stdio::null())
         .output()
-        .map_err(|e| format!("failed to spawn tmux: {e}"))?;
+        .map_err(|e| format!("启动 tmux 失败：{e}"))?;
 
     if output.status.success() {
-        String::from_utf8(output.stdout).map_err(|e| format!("tmux output was not UTF-8: {e}"))
+        String::from_utf8(output.stdout).map_err(|e| format!("tmux 输出不是有效的 UTF-8：{e}"))
     } else {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
         if stderr.is_empty() {
             let status = output.status;
-            Err(format!("tmux exited with status {status}"))
+            Err(format!("tmux 退出状态异常：{status}"))
         } else {
-            Err(format!("tmux failed: {stderr}"))
+            Err(format!("tmux 执行失败：{stderr}"))
         }
     }
 }

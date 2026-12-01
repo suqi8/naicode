@@ -26,7 +26,7 @@ pub(super) fn resolve(config: &TuiKeymap, chords: &mut RuntimeChordKeymap) -> Re
             .iter()
             .any(|spec| spec.as_str().contains(' '))
     }) {
-        return Err("Invalid `tui.keymap.global.leader`: use a single prefix key.".into());
+        return Err("`tui.keymap.global.leader` 无效：请使用单个前缀键。".into());
     }
     let defaults = [default];
     chords.leader = resolve_bindings(
@@ -47,16 +47,15 @@ pub(super) fn resolve(config: &TuiKeymap, chords: &mut RuntimeChordKeymap) -> Re
                 || key_hint::is_altgr(modifiers))
         {
             return Err(format!(
-                "Invalid `tui.keymap.global.leader` = `{label}`: use ctrl, alt, super, or a \
-non-character key so ordinary text input is not intercepted. Ctrl-alt characters may be AltGr \
-input on Windows."
+                "`tui.keymap.global.leader` = `{label}` 无效：请使用 ctrl、alt、super 或非字符键，\
+以免拦截普通文本输入。在 Windows 上，ctrl-alt 加字符可能是 AltGr 输入。"
             ));
         }
         #[cfg(unix)]
         if *prefix == key_hint::ctrl(KeyCode::Char('z')) {
             return Err(format!(
-                "Invalid `tui.keymap.global.leader` = `{label}`: ctrl-z is reserved for suspending \
-the terminal on Unix."
+                "`tui.keymap.global.leader` = `{label}` 无效：在 Unix 上 ctrl-z \
+保留用于挂起终端。"
             ));
         }
         if let Some((reserved_action, _)) = MAIN_RESERVED_BINDINGS
@@ -64,8 +63,8 @@ the terminal on Unix."
             .find(|(_, reserved)| prefix.parts() == reserved.parts())
         {
             return Err(format!(
-                "Invalid `tui.keymap.global.leader` = `{label}`: this key is reserved by \
-`{reserved_action}`."
+                "`tui.keymap.global.leader` = `{label}` 无效：该按键已被 \
+`{reserved_action}` 保留。"
             ));
         }
     }

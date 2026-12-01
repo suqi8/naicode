@@ -125,7 +125,7 @@ impl WidgetRef for &WelcomeWidget {
         let mut lines: Vec<Line> = vec![Line::default(); usize::from(logo_rows)];
         lines.push(Line::from(vec![
             "  ".into(),
-            "Welcome to ".into(),
+            "欢迎使用 ".into(),
             "naicode".bold(),
             "，酸奶中转站专用命令行编程助手".into(),
         ]));

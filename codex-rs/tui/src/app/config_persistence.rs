@@ -297,7 +297,7 @@ impl App {
             self.chat_widget
                 .retain_input_after_failed_permission_selection();
             self.chat_widget.add_error_message(
-                "Wait for the task to connect before selecting permissions.".into(),
+                "请等待任务连接后再选择权限。".into(),
             );
             return;
         };
@@ -358,7 +358,7 @@ impl App {
                 }
                 self.chat_widget.add_info_message(
                     format!(
-                        "Permission selection requested: {}",
+                        "已请求切换权限：{}",
                         selection.display_label
                     ),
                     /*hint*/ None,
@@ -387,7 +387,7 @@ impl App {
             .is_some_and(|thread_id| self.pending_server_profiles.contains_key(&thread_id))
         {
             self.chat_widget.add_error_message(
-                "Wait for permissions to update before changing permissions.".into(),
+                "请等待权限更新完成后再修改权限。".into(),
             );
             return true;
         }
@@ -403,7 +403,7 @@ impl App {
             return false;
         }
         self.chat_widget
-            .add_error_message("Wait for permissions to update before switching tasks.".into());
+            .add_error_message("请等待权限更新完成后再切换任务。".into());
         true
     }
 
@@ -771,7 +771,7 @@ impl App {
                         serde_json::json!(auto_review_preset.approvals_reviewer.to_string()),
                     ));
                     if previous_approvals_reviewer != auto_review_preset.approvals_reviewer {
-                        permissions_history_label = Some("Approve for me");
+                        permissions_history_label = Some("自动批准");
                     }
                 } else if !effective_enabled {
                     feature_edits.push(crate::config_update::clear_config_value(
@@ -779,7 +779,7 @@ impl App {
                     ));
                     feature_config.approvals_reviewer = ApprovalsReviewer::User;
                     if previous_approvals_reviewer != ApprovalsReviewer::User {
-                        permissions_history_label = Some("Ask for approval");
+                        permissions_history_label = Some("请求批准");
                     }
                 }
                 approvals_reviewer_override = Some(feature_config.approvals_reviewer);

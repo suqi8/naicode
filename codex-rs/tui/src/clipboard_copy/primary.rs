@@ -28,7 +28,7 @@ pub(super) fn copy(
         .set()
         .clipboard(arboard::LinuxClipboardKind::Primary)
         .text(text)
-        .map_err(|err| format!("X11 primary selection: {err}"))?;
+        .map_err(|err| format!("X11 主选区：{err}"))?;
     Ok(CopyOutcome::Copied(Some(ClipboardLease::native_linux(
         clipboard,
     ))))
@@ -39,7 +39,7 @@ pub(super) fn copy(
     _text: &str,
     _begin_delivery: impl FnOnce() -> Result<(), String>,
 ) -> Result<CopyOutcome, String> {
-    Err("X11 primary selection unavailable".into())
+    Err("X11 主选区不可用".into())
 }
 
 #[cfg(target_os = "linux")]
@@ -58,5 +58,5 @@ pub(super) fn read(deadline: Instant) -> Result<String, String> {
 
 #[cfg(not(target_os = "linux"))]
 pub(super) fn read(_deadline: Instant) -> Result<String, String> {
-    Err("X11 primary selection unavailable".into())
+    Err("X11 主选区不可用".into())
 }

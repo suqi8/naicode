@@ -39,7 +39,7 @@ pub(super) fn on_metadata(chat: &mut ChatWidget, notification: TurnModerationMet
         chat.clear_safety_buffering();
         chat.bottom_pane.ensure_status_indicator();
         chat.set_status_header(
-            "I can’t help with this request. Preparing alternative suggestions…".into(),
+            "我无法协助处理此请求，正在准备替代建议…".into(),
         );
     }
 }
@@ -107,7 +107,7 @@ pub(super) fn render_failure(
             let notice = chat.cyber_policy_notice();
             if notice == crate::daybreak::Notice::Disabled {
                 items.push(SelectionItem {
-                    name: "Enable Daybreak".into(),
+                    name: "启用 Daybreak".into(),
                     actions: vec![Box::new(move |tx| {
                         tx.send(AppEvent::PersistDaybreakSelection {
                             thread_id,
@@ -123,7 +123,7 @@ pub(super) fn render_failure(
     };
     if chat.config.feedback_enabled {
         items.push(SelectionItem {
-            name: "Give feedback".into(),
+            name: "提供反馈".into(),
             actions: vec![Box::new(move |tx| {
                 tx.send(AppEvent::OpenFeedbackConsent {
                     category: crate::app_event::FeedbackCategory::SafetyCheck,
@@ -140,7 +140,7 @@ pub(super) fn render_failure(
         chat.bottom_pane.show_selection_view(SelectionViewParams {
             view_id: Some(VIEW_ID),
             title: Some(
-                "You can choose a rewrite to start a new chat with your earlier context:".into(),
+                "你可以选择一个改写版本，带着之前的上下文开始新对话：".into(),
             ),
             items,
             ..SelectionViewParams::picker()

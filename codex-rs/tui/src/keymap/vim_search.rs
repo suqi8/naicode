@@ -107,7 +107,7 @@ impl RuntimeKeymap {
                 .find(|other| other.bindings.iter().any(|key| bindings.contains(key)))
             {
                 return Err(format!(
-                    "Conflicting `{path}` and `{}` bindings",
+                    "`{path}` 与 `{}` 的绑定冲突",
                     other.id.config_path()
                 ));
             }

@@ -50,27 +50,27 @@ impl Search {
     ) -> Line<'static> {
         let previous = crate::key_hint::ctrl(crossterm::event::KeyCode::Char('p')).display_label();
         let next = crate::key_hint::ctrl(crossterm::event::KeyCode::Char('n')).display_label();
-        let retry_hint = format!("{previous} retry");
+        let retry_hint = format!("{previous} 重试");
         let unavailable_hint = format!("历史记录不可用 · {retry_hint}");
-        let next_hint = format!("enter accept · {previous} older · {next} newer");
+        let next_hint = format!("enter 确认 · {previous} 较早 · {next} 较新");
         let exhausted_hint = format!("没有更多匹配 · {next_hint}");
         let (status, compact) = match self.progress {
             Progress::Idle | Progress::Found if self.is_reading() => {
-                ("ctrl+p older · ctrl+n newer", "ctrl+p older")
+                ("ctrl+p 较早 · ctrl+n 较新", "ctrl+p 较早")
             }
-            Progress::Idle if !self.editor.is_empty() => (next_hint.as_str(), "enter accept"),
+            Progress::Idle if !self.editor.is_empty() => (next_hint.as_str(), "enter 确认"),
             Progress::Idle => ("输入以查找", "输入以查找"),
             Progress::Restart | Progress::Scanning(_) => ("正在搜索…", "正在搜索…"),
             Progress::AwaitingHistory if history == TranscriptHistoryState::Failed => {
                 (unavailable_hint.as_str(), retry_hint.as_str())
             }
             Progress::AwaitingHistory => ("正在搜索更早的历史…", "正在加载…"),
-            Progress::Found => (next_hint.as_str(), "enter accept"),
+            Progress::Found => (next_hint.as_str(), "enter 确认"),
             Progress::Exhausted if self.is_reading() && self.current.is_some() => {
-                ("没有更多匹配 · ctrl+p older · ctrl+n newer", "ctrl+p older")
+                ("没有更多匹配 · ctrl+p 较早 · ctrl+n 较新", "ctrl+p 较早")
             }
             Progress::Exhausted if self.current.is_some() => {
-                (exhausted_hint.as_str(), "enter accept")
+                (exhausted_hint.as_str(), "enter 确认")
             }
             Progress::Exhausted => ("无匹配", "无匹配"),
         };
@@ -82,9 +82,9 @@ impl Search {
         if self.is_reading() {
             return crate::footer_hint::first_fitting_line(
                 [
-                    format!("查找 · {status} · esc latest"),
-                    format!("查找 · {compact} · esc latest"),
-                    "esc latest".to_owned(),
+                    format!("查找 · {status} · esc 最新"),
+                    format!("查找 · {compact} · esc 最新"),
+                    "esc 最新".to_owned(),
                 ]
                 .map(|hint| crate::transcript_view::footer::navigation_line(&hint)),
                 width,
@@ -92,11 +92,11 @@ impl Search {
         }
         crate::footer_hint::first_fitting_line(
             [
-                format!("{status} · 完整转录记录 · esc cancel{limit}"),
-                format!("{status} · esc cancel{limit}"),
-                format!("{compact} · esc cancel"),
+                format!("{status} · 完整转录记录 · esc 取消{limit}"),
+                format!("{status} · esc 取消{limit}"),
+                format!("{compact} · esc 取消"),
                 format!("{compact} · esc"),
-                "esc cancel".to_owned(),
+                "esc 取消".to_owned(),
             ]
             .map(|hint| crate::transcript_view::footer::navigation_line(&hint)),
             width,

@@ -134,7 +134,7 @@ async fn run_git_capture_stdout(
         Ok(output.stdout)
     } else {
         Err(format!(
-            "git {:?} failed with status {}",
+            "git {:?} 执行失败，退出状态 {}",
             args, output.exit_code
         ))
     }
@@ -154,7 +154,7 @@ async fn run_git_capture_diff(
         Ok(output.stdout)
     } else {
         Err(format!(
-            "git {:?} failed with status {}",
+            "git {:?} 执行失败，退出状态 {}",
             args, output.exit_code
         ))
     }
@@ -177,7 +177,7 @@ async fn diff_filter_config_overrides(
     let output = run_git_command(runner, cwd, fsmonitor, &[], &args).await?;
     if output.exit_code != 0 && output.exit_code != 1 {
         return Err(format!(
-            "git {:?} failed with status {}",
+            "git {:?} 执行失败，退出状态 {}",
             args, output.exit_code
         ));
     }

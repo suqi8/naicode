@@ -76,7 +76,7 @@ impl BottomPane {
         let mut lines = vec![Line::from(vec![
             "  ? ".dim(),
             Span::styled(
-                format!("{count} question{}", if count == 1 { "" } else { "s" }),
+                format!("{count} 个问题"),
                 crate::style::accent_style(),
             )
             .bold(),
@@ -85,7 +85,7 @@ impl BottomPane {
         if let Some(binding) = self.pending_input_preview.edit_binding {
             let mut hint = Line::from("    ");
             hint.spans.extend(binding.spans());
-            hint.spans.push(" to answer".dim());
+            hint.spans.push(" 回答".dim());
             lines.push(hint);
         }
         Some(lines)

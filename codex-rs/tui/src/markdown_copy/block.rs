@@ -28,13 +28,13 @@ pub(crate) enum Kind {
 impl Kind {
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Self::Paragraph => "paragraph",
-            Self::Heading(_) => "heading",
-            Self::Code => "code block",
-            Self::Quote => "blockquote",
-            Self::List => "list",
-            Self::Item => "list item",
-            Self::Table => "table",
+            Self::Paragraph => "段落",
+            Self::Heading(_) => "标题",
+            Self::Code => "代码块",
+            Self::Quote => "引用",
+            Self::List => "列表",
+            Self::Item => "列表项",
+            Self::Table => "表格",
         }
     }
 }

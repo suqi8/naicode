@@ -156,7 +156,7 @@ impl PendingAppServerRequests {
                 {
                     return Some(UnsupportedAppServerRequest {
                         request_id: request_id.clone(),
-                        message: format!("failed to localize requested filesystem paths: {err}"),
+                        message: format!("无法解析请求的文件系统路径：{err}"),
                     });
                 }
                 self.permissions_approvals.insert(
